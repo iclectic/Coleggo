@@ -50,7 +50,10 @@ final backendApiClientProvider = Provider(
 );
 
 final clientTelemetryServiceProvider = Provider(
-  (ref) => ClientTelemetryService(ref.watch(backendApiClientProvider)),
+  (ref) => ClientTelemetryService(
+    ref.watch(backendApiClientProvider),
+    ref.watch(sharedPreferencesProvider),
+  ),
 );
 
 final authRepositoryProvider = Provider<AuthRepository>(

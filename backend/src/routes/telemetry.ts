@@ -103,4 +103,31 @@ router.get('/traces', requireAuth, async (req: AuthRequest, res) => {
   });
 });
 
+/** Pilot mock attestation policy for facilitator diagnostics. */
+router.get('/attestation', requireAuth, (_req: AuthRequest, res) => {
+  res.json({
+    provider: 'mock',
+    header: 'X-Coleggo-Attestation',
+    note:
+      'Pilot builds use mock tokens only. Real Play Integrity / App Attest remain deferred.',
+    tokens: [
+      {
+        value: 'mock-ok',
+        state: 'verified',
+        description: 'Accepted mock attestation for staging diagnostics.',
+      },
+      {
+        value: 'mock-fail',
+        state: 'rejected',
+        description: 'Rejected mock attestation; telemetry posts return 403.',
+      },
+      {
+        value: null,
+        state: 'unverified',
+        description: 'Missing or unknown header; events are stored as unverified.',
+      },
+    ],
+  });
+});
+
 export default router;
