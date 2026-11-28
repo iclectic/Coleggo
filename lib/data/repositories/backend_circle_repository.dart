@@ -185,6 +185,7 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
     String? departureWindow,
     String? costShareAgreement,
     int? costShareAmountPence,
+    String? idempotencyKey,
   }) async {
     try {
       await _client.patch<Map<String, dynamic>>(
@@ -199,7 +200,7 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
           if (costShareAmountPence != null)
             'costShareAmountPence': costShareAmountPence,
         },
-        idempotencyKey:
+        idempotencyKey: idempotencyKey ??
             'circle-patch-$circleId-${DateTime.now().millisecondsSinceEpoch}',
       );
       return await getCircles();

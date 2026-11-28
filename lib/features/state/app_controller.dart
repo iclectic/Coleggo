@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/utils/formatters.dart';
 import '../../data/mock/mock_data.dart';
 import '../../data/models/app_state.dart';
 import '../../data/models/cancellation_record.dart';
@@ -843,6 +844,18 @@ class AppController extends Notifier<AppState> {
     String? costShareAgreement,
     int? costShareAmountPence,
   }) async {
+    final payload = <String, dynamic>{
+      'circleId': circleId,
+      if (seats != null) 'seats': seats,
+      if (days != null) 'days': days,
+      if (meetingPointLabel != null) 'meetingPointLabel': meetingPointLabel,
+      if (departureWindow != null) 'departureWindow': departureWindow,
+      if (costShareAgreement != null) 'costShareAgreement': costShareAgreement,
+      if (costShareAmountPence != null)
+        'costShareAmountPence': costShareAmountPence,
+    };
+    final idempotencyKey =
+        'circle-patch-$circleId-${DateTime.now().microsecondsSinceEpoch}';
     final result =
         await ref.read(commuteCircleRepositoryProvider).updateCircleDetails(
               circles: state.circles,
@@ -853,8 +866,39 @@ class AppController extends Notifier<AppState> {
               departureWindow: departureWindow,
               costShareAgreement: costShareAgreement,
               costShareAmountPence: costShareAmountPence,
+              idempotencyKey: idempotencyKey,
             );
     if (result.hasError || result.value == null) {
+      if (_isConnectivityFailure(result.errorMessage)) {
+        await _queueOutbox(
+          OutboxOperationType.updateCircleDetails,
+          payload,
+          idempotencyKey: idempotencyKey,
+        );
+        final parsed = departureWindow == null
+            ? null
+            : parseDepartureWindow(departureWindow);
+        final optimistic = state.circles.map((circle) {
+          if (circle.id != circleId) return circle;
+          return circle.copyWith(
+            availableSeats: seats,
+            days: days?.toSet(),
+            meetingPointArea: meetingPointLabel,
+            departureWindowStartMinutes: parsed?.start,
+            departureWindowEndMinutes: parsed?.end,
+            costShareAgreement: costShareAgreement,
+            costShareAmountPence: costShareAmountPence,
+          );
+        }).toList();
+        await _setAndPersist(
+          state.copyWith(
+            circles: optimistic,
+            errorMessage:
+                'You are offline. Circle details will sync when connectivity returns.',
+          ),
+        );
+        return;
+      }
       state = state.copyWith(
         errorMessage:
             result.errorMessage ?? 'Circle details could not be updated.',
@@ -1600,6 +1644,20 @@ class AppController extends Notifier<AppState> {
           circles: state.circles,
           circleId: payload['circleId'] as String,
           profileId: payload['profileId'] as String,
+        );
+        return _outcomeFromResult(result);
+      case OutboxOperationType.updateCircleDetails:
+        final rawDays = payload['days'] as List?;
+        final result = await circleRepo.updateCircleDetails(
+          circles: state.circles,
+          circleId: payload['circleId'] as String,
+          seats: payload['seats'] as int?,
+          days: rawDays?.map((day) => (day as num).toInt()).toList(),
+          meetingPointLabel: payload['meetingPointLabel'] as String?,
+          departureWindow: payload['departureWindow'] as String?,
+          costShareAgreement: payload['costShareAgreement'] as String?,
+          costShareAmountPence: payload['costShareAmountPence'] as int?,
+          idempotencyKey: idempotencyKey,
         );
         return _outcomeFromResult(result);
     }

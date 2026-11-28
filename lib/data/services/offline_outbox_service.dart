@@ -13,6 +13,7 @@ enum OutboxOperationType {
   resumeCircle,
   pauseParticipation,
   leaveCircle,
+  updateCircleDetails,
 }
 
 /// Flush outcome for one outbox entry.

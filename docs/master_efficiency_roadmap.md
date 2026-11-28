@@ -286,7 +286,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 45. Overnight window labels on Circle list/details. **Done** (`docs/pilot_overnight_window_execution_report.md`).
 46. Overnight journey generation (window-end past-skip). **Done** (`docs/pilot_overnight_journeys_execution_report.md`).
 47. Cost-share corridor band picker and clear. **Done** (`docs/pilot_cost_share_bands_execution_report.md`).
-48. Live IdP/FCM credentials after human validation. **Next after validation.**
+48. Organiser Circle details offline outbox. **Done** (`docs/pilot_organiser_outbox_execution_report.md`).
+49. Live IdP/FCM credentials after human validation. **Next after validation.**
 
 ## Critique of earlier plans (keep / change / drop)
 
