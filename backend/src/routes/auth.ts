@@ -3,7 +3,7 @@ import bcrypt from 'bcrypt';
 import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
 import { hasActiveLegalHold } from '../lib/legalHold';
-import { exchangeOidcCode, oidcAuthorizeUrl } from '../lib/oidc';
+import { exchangeOidcCode, oidcAuthorizeUrl, oidcExchangeReady } from '../lib/oidc';
 import { prisma } from '../lib/prisma';
 import { checkRateLimit } from '../lib/rateLimit';
 import { getRuntimeConfig } from '../lib/runtimeConfig';
@@ -209,13 +209,18 @@ router.post('/login', async (req, res) => {
 
 router.get('/oidc/status', async (_req, res) => {
   const config = getRuntimeConfig();
+  const exchangeReady = oidcExchangeReady(config.oidc);
   res.json({
     enabled: config.oidc.enabled,
     provider: config.oidc.provider,
     mock: config.oidc.provider === 'mock',
-    note: config.oidc.provider === 'mock'
-      ? 'Mock workplace SSO for pilot builds. Real IdP exchange remains deferred.'
-      : 'OIDC authorize URL is configured; token exchange may still be deferred.',
+    exchangeReady,
+    note:
+      config.oidc.provider === 'mock'
+        ? 'Mock workplace SSO for pilot builds. Set OIDC_PROVIDER=oidc with token and userinfo URLs for real exchange.'
+        : exchangeReady
+          ? 'Real OIDC token exchange is configured.'
+          : 'OIDC provider selected but token/userinfo credentials are incomplete (fail closed).',
   });
 });
 

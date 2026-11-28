@@ -76,6 +76,9 @@ See `.env.example` for required values.
 - `NODE_ENV` - `development` or `production`
 - `CORS_ORIGIN` - Allowed web application origin. Required in production.
 - `ALLOW_MANUAL_JOBS` - Set `true` to allow authenticated job triggers in production
+- `OIDC_ENABLED` / `OIDC_PROVIDER` - Workplace SSO (`mock` or `oidc`)
+- `OIDC_CLIENT_ID` / `OIDC_CLIENT_SECRET` / `OIDC_AUTHORIZATION_URL` / `OIDC_TOKEN_URL` / `OIDC_USERINFO_URL` / `OIDC_REDIRECT_URI` - Real IdP settings when `OIDC_PROVIDER=oidc`
+- `PUSH_PROVIDER` - `mock`, `fcm`, or `apns` (credentials required for live sends)
 
 ## Security notes
 
@@ -97,6 +100,7 @@ See `.env.example` for required values.
 | `POST /auth/redeem-invite` | Resolve an employer invitation code |
 | `PATCH /auth/preferences` | Quiet hours preferences |
 | `GET /auth/export` | Export account data for the signed-in user |
+| `GET /auth/oidc/status` | OIDC enabled / provider / exchangeReady |
 | `GET /auth/oidc/start` | Begin OIDC login (enabled via `OIDC_ENABLED`) |
 | `POST /auth/oidc/callback` | Exchange OIDC code for Coleggo tokens |
 | `POST /push/devices` | Register a device push token |

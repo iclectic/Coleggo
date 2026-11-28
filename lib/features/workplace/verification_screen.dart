@@ -20,6 +20,9 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
   bool _sent = false;
   bool _busy = false;
   bool _ssoAvailable = false;
+  bool _ssoMock = true;
+  bool _ssoExchangeReady = false;
+  String? _ssoNote;
 
   @override
   void initState() {
@@ -38,7 +41,12 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
     final status =
         await ref.read(appControllerProvider.notifier).loadOidcStatus();
     if (!mounted) return;
-    setState(() => _ssoAvailable = status?['enabled'] == true);
+    setState(() {
+      _ssoAvailable = status?['enabled'] == true;
+      _ssoMock = status?['mock'] != false;
+      _ssoExchangeReady = status?['exchangeReady'] == true;
+      _ssoNote = status?['note'] as String?;
+    });
   }
 
   Future<void> _signInWithSso() async {
@@ -189,13 +197,24 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
                   if (_ssoAvailable) ...[
                     const SizedBox(height: 12),
                     OutlinedButton.icon(
-                      onPressed: _busy ? null : _signInWithSso,
+                      onPressed: _busy || (!_ssoMock && !_ssoExchangeReady)
+                          ? null
+                          : _signInWithSso,
                       icon: const Icon(Icons.apartment_outlined),
-                      label: const Text('Continue with workplace SSO (mock)'),
+                      label: Text(
+                        _ssoMock
+                            ? 'Continue with workplace SSO (mock)'
+                            : 'Continue with workplace SSO',
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Mock SSO signs you in with the staging workplace identity. Real company IdP redirects remain deferred.',
+                      _ssoNote ??
+                          (_ssoMock
+                              ? 'Mock SSO signs you in with the staging workplace identity.'
+                              : _ssoExchangeReady
+                                  ? 'Real OIDC token exchange is configured for this environment.'
+                                  : 'Workplace SSO is selected but IdP credentials are incomplete.'),
                       style: Theme.of(context).textTheme.bodySmall,
                       textAlign: TextAlign.center,
                     ),

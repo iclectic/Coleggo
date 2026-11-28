@@ -7,7 +7,10 @@ export interface OidcRuntimeConfig {
   mockEmail: string;
   mockFirstName: string;
   clientId?: string;
+  clientSecret?: string;
   authorizationUrl?: string;
+  tokenUrl?: string;
+  userInfoUrl?: string;
   redirectUri?: string;
 }
 
@@ -53,7 +56,10 @@ export function getRuntimeConfig(environment = process.env): RuntimeConfig {
       mockEmail: environment.OIDC_MOCK_EMAIL ?? 'sso.pilot@northstar.example',
       mockFirstName: environment.OIDC_MOCK_FIRST_NAME ?? 'Sam',
       clientId: environment.OIDC_CLIENT_ID,
+      clientSecret: environment.OIDC_CLIENT_SECRET,
       authorizationUrl: environment.OIDC_AUTHORIZATION_URL,
+      tokenUrl: environment.OIDC_TOKEN_URL,
+      userInfoUrl: environment.OIDC_USERINFO_URL,
       redirectUri: environment.OIDC_REDIRECT_URI,
     },
   };
