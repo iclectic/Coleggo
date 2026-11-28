@@ -330,7 +330,7 @@ class CircleDetailsScreen extends ConsumerWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   const Text(
-                                    'Public corridor timing only. Exact home leave times are not stored here.',
+                                    'Public corridor timing only. Exact home leave times are not stored here. If the end is earlier than the start, the window runs overnight.',
                                   ),
                                   const SizedBox(height: 12),
                                   ListTile(
@@ -393,12 +393,12 @@ class CircleDetailsScreen extends ConsumerWidget {
                           ),
                         );
                         if (saved != true) return;
-                        if (end <= start) {
+                        if (end == start) {
                           if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: Text(
-                                'Choose an end time after the start of the window.',
+                                'Choose a different end time so the window has a length.',
                               ),
                             ),
                           );

@@ -16,5 +16,5 @@ Let organisers edit the Circle departure window from Flutter, map the API `HH:MM
 
 ## Explicitly deferred
 
-- Overnight windows that wrap past midnight.
+- Journey generation overnight end math (see overnight window slice).
 - Live IdP / FCM credentials after human validation.
