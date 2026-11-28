@@ -207,6 +207,14 @@ describe('Phase 3 hard reliability', () => {
       expect.arrayContaining([2, 4]),
     );
 
+    const efficiencyExport = await request(app)
+      .get('/metrics/efficiency/export?format=markdown')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(efficiencyExport.status).toBe(200);
+    expect(efficiencyExport.headers['content-type']).toMatch(/markdown/);
+    expect(efficiencyExport.text).toContain('Coleggo corridor efficiency');
+    expect(efficiencyExport.text).not.toMatch(/home address/i);
+
     const slo = await request(app)
       .get('/metrics/slo')
       .set('Authorization', `Bearer ${organiserToken}`);

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -876,6 +877,24 @@ class AppController extends Notifier<AppState> {
     } on Object {
       state = state.copyWith(
         errorMessage: 'Efficiency metrics could not be loaded.',
+      );
+      return null;
+    }
+  }
+
+  /// Employer-safe efficiency pack for clipboard export (markdown by default).
+  Future<String?> loadEfficiencyExport({String format = 'markdown'}) async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref.read(backendApiClientProvider).get<String>(
+        '/metrics/efficiency/export',
+        queryParameters: {'format': format},
+        options: Options(responseType: ResponseType.plain),
+      );
+      return response.data;
+    } on Object {
+      state = state.copyWith(
+        errorMessage: 'Efficiency export could not be loaded.',
       );
       return null;
     }
