@@ -36,6 +36,17 @@ export interface MatchBreakdown {
   recurring: number;
 }
 
+/** Maximum contribution per factor for explainability UI. */
+export const MATCH_WEIGHT_CAPS = {
+  worksite: 25,
+  area: 20,
+  time: 20,
+  days: 15,
+  role: 10,
+  seats: 5,
+  recurring: 5,
+} as const;
+
 export interface MatchResultDto {
   profile: {
     id: string;

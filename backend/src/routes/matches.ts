@@ -1,6 +1,11 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma';
-import { rankMatches, type MatchProfile } from '../lib/matching';
+import {
+  MATCH_WEIGHT_CAPS,
+  rankMatches,
+  scoreMatch,
+  type MatchProfile,
+} from '../lib/matching';
 import { requireAuth, type AuthRequest } from '../middleware/auth';
 
 const router = Router();
@@ -60,7 +65,28 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
     candidates.map(toMatchProfile),
   );
 
-  res.json({ matches });
+  res.json({ matches, weightCaps: MATCH_WEIGHT_CAPS });
+});
+
+router.get('/:candidateProfileId', requireAuth, async (req: AuthRequest, res) => {
+  const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  const candidateId = String(req.params.candidateProfileId);
+  const candidate = await prisma.profile.findFirst({
+    where: {
+      id: candidateId,
+      worksiteId: profile.worksiteId,
+    },
+  });
+  if (!candidate) {
+    res.status(404).json({ error: 'Match candidate not found' });
+    return;
+  }
+  const match = scoreMatch(toMatchProfile(profile), toMatchProfile(candidate));
+  res.json({ match, weightCaps: MATCH_WEIGHT_CAPS });
 });
 
 export default router;

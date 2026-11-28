@@ -8,17 +8,53 @@ import '../../core/widgets/privacy_notice.dart';
 import '../../core/widgets/profile_avatar.dart';
 import '../../core/widgets/workplace_badge.dart';
 import '../../data/mock/mock_data.dart';
+import '../../data/models/match_result.dart';
 import '../../data/models/ride_request.dart';
+import '../../data/repositories/backend_domain_repositories.dart';
 import '../state/providers.dart';
+import 'match_breakdown_section.dart';
 
-class MatchDetailsScreen extends ConsumerWidget {
+class MatchDetailsScreen extends ConsumerStatefulWidget {
   const MatchDetailsScreen({required this.profileId, super.key});
   final String profileId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MatchDetailsScreen> createState() => _MatchDetailsScreenState();
+}
+
+class _MatchDetailsScreenState extends ConsumerState<MatchDetailsScreen> {
+  MatchResult? _serverMatch;
+  Map<String, int>? _weightCaps;
+  bool _loadingExplain = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.microtask(_loadExplain);
+  }
+
+  Future<void> _loadExplain() async {
+    if (!ref.read(backendModeEnabledProvider)) return;
+    final repo = ref.read(matchRepositoryProvider);
+    if (repo is! BackendMatchRepository) return;
+    setState(() => _loadingExplain = true);
+    final result = await repo.loadMatchExplain(widget.profileId);
+    if (!mounted) return;
+    setState(() {
+      _loadingExplain = false;
+      if (!result.hasError && result.value != null) {
+        _serverMatch = result.value;
+        _weightCaps = repo.weightCaps;
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final user = ref.watch(appControllerProvider).profile!;
-    final match = ref.watch(matchRepositoryProvider).getMatch(user, profileId);
+    final cached =
+        ref.watch(matchRepositoryProvider).getMatch(user, widget.profileId);
+    final match = _serverMatch ?? cached;
     final profile = match.profile;
     final requestKind = user.role.canRide && profile.role.canDrive
         ? RequestKind.seat
@@ -30,8 +66,10 @@ class MatchDetailsScreen extends ConsumerWidget {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: FilledButton.icon(
-            onPressed: () =>
-                context.push('/matches/$profileId/confirm', extra: requestKind),
+            onPressed: () => context.push(
+              '/matches/${widget.profileId}/confirm',
+              extra: requestKind,
+            ),
             icon: Icon(
               requestKind == RequestKind.seat
                   ? Icons.event_seat_rounded
@@ -65,6 +103,11 @@ class MatchDetailsScreen extends ConsumerWidget {
               CompatibilityIndicator(score: match.score, size: 70),
             ],
           ),
+          if (_loadingExplain)
+            const Padding(
+              padding: EdgeInsets.only(top: 12),
+              child: LinearProgressIndicator(minHeight: 2),
+            ),
           const SizedBox(height: 24),
           Card(
             child: Padding(
@@ -75,8 +118,8 @@ class MatchDetailsScreen extends ConsumerWidget {
                   Text(
                     'Why this is a ${match.level.label.toLowerCase()}',
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+                          fontWeight: FontWeight.w800,
+                        ),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -86,7 +129,27 @@ class MatchDetailsScreen extends ConsumerWidget {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
+                  const SizedBox(height: 16),
+                  MatchBreakdownSection(
+                    breakdown: match.breakdown,
+                    weightCaps: _weightCaps ?? const {
+                      'worksite': 25,
+                      'area': 20,
+                      'time': 20,
+                      'days': 15,
+                      'role': 10,
+                      'seats': 5,
+                      'recurring': 5,
+                    },
+                  ),
                   const SizedBox(height: 14),
+                  Text(
+                    'Why it scored this way',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                  ),
+                  const SizedBox(height: 10),
                   for (final reason in match.positiveReasons)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 10),
@@ -106,8 +169,8 @@ class MatchDetailsScreen extends ConsumerWidget {
                     Text(
                       'Things to consider',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
+                            fontWeight: FontWeight.w800,
+                          ),
                     ),
                     const SizedBox(height: 10),
                     for (final limitation in match.limitations)
@@ -136,8 +199,8 @@ class MatchDetailsScreen extends ConsumerWidget {
                   Text(
                     'Commute overview',
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+                          fontWeight: FontWeight.w800,
+                        ),
                   ),
                   const SizedBox(height: 14),
                   _Detail(
@@ -196,21 +259,21 @@ class _Detail extends StatelessWidget {
   final String value;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 14),
-    child: Row(
-      children: [
-        Icon(icon, size: 21),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, style: Theme.of(context).textTheme.labelMedium),
-              Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
-            ],
-          ),
+        padding: const EdgeInsets.only(bottom: 14),
+        child: Row(
+          children: [
+            Icon(icon, size: 21),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: Theme.of(context).textTheme.labelMedium),
+                  Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
+                ],
+              ),
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+      );
 }

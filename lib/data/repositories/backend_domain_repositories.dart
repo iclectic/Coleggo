@@ -61,6 +61,8 @@ class BackendMatchRepository implements MatchRepository {
     return _cacheByProfile[profile.id] ?? const [];
   }
 
+  Map<String, int>? weightCaps;
+
   @override
   MatchResult getMatch(CommuterProfile profile, String candidateId) {
     final matches = getMatches(profile);
@@ -75,12 +77,35 @@ class BackendMatchRepository implements MatchRepository {
   ) async {
     try {
       final response = await _client.get<Map<String, dynamic>>('/matches');
+      final caps = response.data?['weightCaps'];
+      if (caps is Map<String, dynamic>) {
+        weightCaps = caps.map((key, value) => MapEntry(key, value as int));
+      }
       final matches = (response.data!['matches'] as List<dynamic>)
           .cast<Map<String, dynamic>>()
           .map(_mapMatch)
           .toList();
       _cacheByProfile[profile.id] = matches;
       return RepositoryResult.data(matches);
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  Future<RepositoryResult<MatchResult>> loadMatchExplain(
+    String candidateProfileId,
+  ) async {
+    try {
+      final response = await _client.get<Map<String, dynamic>>(
+        '/matches/$candidateProfileId',
+      );
+      final caps = response.data?['weightCaps'];
+      if (caps is Map<String, dynamic>) {
+        weightCaps = caps.map((key, value) => MapEntry(key, value as int));
+      }
+      return RepositoryResult.data(
+        _mapMatch(response.data!['match'] as Map<String, dynamic>),
+      );
     } on DioException catch (e) {
       return RepositoryResult.failure(handleDioError(e));
     }
