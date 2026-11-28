@@ -25,6 +25,7 @@ describe('Phase 3 hard reliability', () => {
       prisma.message.deleteMany(),
       prisma.messageThread.deleteMany(),
       prisma.domainEvent.deleteMany(),
+      prisma.devicePushToken.deleteMany(),
       prisma.legalHold.deleteMany(),
       prisma.idempotencyKey.deleteMany(),
       prisma.refreshToken.deleteMany(),

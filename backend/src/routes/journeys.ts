@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
 import { withIdempotency } from '../lib/idempotency';
 import { assertTransition } from '../lib/journeyStates';
+import { notifyUser } from '../lib/notifyUser';
 import { prisma } from '../lib/prisma';
 import { checkRateLimit } from '../lib/rateLimit';
 import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
@@ -110,6 +111,23 @@ router.post('/:id/confirm', requireAuth, withIdempotency, async (req: AuthReques
     payload: { status: parsed.data.status, attendanceId: attendance.id },
   });
 
+  const peers = await prisma.circleMembership.findMany({
+    where: {
+      circleId: journey.circleId,
+      profileId: { not: profile.id },
+      paused: false,
+    },
+    include: { profile: true },
+  });
+  for (const peer of peers) {
+    await notifyUser({
+      userId: peer.profile.userId,
+      type: 'journeyConfirmation',
+      title: 'Circle attendance updated',
+      body: `${profile.firstName} confirmed their journey response.`,
+    });
+  }
+
   res.json({ attendance });
 });
 
@@ -163,6 +181,16 @@ router.post('/:id/cancel', requireAuth, withIdempotency, async (req: AuthRequest
     subjectId: journey.id,
     payload: { reason: parsed.data.reason, affectedPassengers: affected },
   });
+
+  for (const member of journey.circle.memberships) {
+    if (member.profileId === profile.id) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: 'cancellation',
+      title: 'Journey cancelled',
+      body: `${profile.firstName} cancelled the next commute. A backup may be needed.`,
+    });
+  }
 
   const backupCandidates = journey.circle.memberships
     .filter((member) => member.profileId !== profile.id)

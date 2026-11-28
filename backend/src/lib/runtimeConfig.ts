@@ -1,8 +1,21 @@
 const developmentJwtSecret = 'dev-secret-change-in-production';
 
+export interface OidcRuntimeConfig {
+  enabled: boolean;
+  provider: 'mock' | 'oidc';
+  mockCode: string;
+  mockEmail: string;
+  mockFirstName: string;
+  clientId?: string;
+  authorizationUrl?: string;
+  redirectUri?: string;
+}
+
 export interface RuntimeConfig {
   corsOrigin: string;
   jwtSecret: string;
+  pushProvider: 'mock';
+  oidc: OidcRuntimeConfig;
 }
 
 export function getRuntimeConfig(environment = process.env): RuntimeConfig {
@@ -21,5 +34,22 @@ export function getRuntimeConfig(environment = process.env): RuntimeConfig {
     throw new Error('CORS_ORIGIN must be configured in production.');
   }
 
-  return { corsOrigin, jwtSecret };
+  const oidcEnabled = (environment.OIDC_ENABLED ?? 'false').toLowerCase() === 'true';
+  const oidcProvider = (environment.OIDC_PROVIDER ?? 'mock') === 'oidc' ? 'oidc' : 'mock';
+
+  return {
+    corsOrigin,
+    jwtSecret,
+    pushProvider: 'mock',
+    oidc: {
+      enabled: oidcEnabled,
+      provider: oidcProvider,
+      mockCode: environment.OIDC_MOCK_CODE ?? 'mock-coleggo-code',
+      mockEmail: environment.OIDC_MOCK_EMAIL ?? 'sso.pilot@northstar.example',
+      mockFirstName: environment.OIDC_MOCK_FIRST_NAME ?? 'Sam',
+      clientId: environment.OIDC_CLIENT_ID,
+      authorizationUrl: environment.OIDC_AUTHORIZATION_URL,
+      redirectUri: environment.OIDC_REDIRECT_URI,
+    },
+  };
 }

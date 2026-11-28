@@ -3,8 +3,8 @@ import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
 import { withIdempotency } from '../lib/idempotency';
 import { assessMessageBody } from '../lib/messageSafety';
+import { notifyUser } from '../lib/notifyUser';
 import { prisma } from '../lib/prisma';
-import { isInQuietHours } from '../lib/quietHours';
 import { checkRateLimit } from '../lib/rateLimit';
 import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
 
@@ -113,23 +113,16 @@ router.post('/circles/:id/messages', requireAuth, withIdempotency, async (req: A
     include: { sender: true },
   });
 
-  // Create in-app notifications for other members, respecting quiet hours.
   const members = await prisma.circleMembership.findMany({
     where: { circleId, paused: false, profileId: { not: profile.id } },
-    include: { profile: { include: { user: true } } },
+    include: { profile: true },
   });
-  const now = new Date();
   for (const member of members) {
-    if (isInQuietHours(now, member.profile.quietHoursStart, member.profile.quietHoursEnd)) {
-      continue;
-    }
-    await prisma.notification.create({
-      data: {
-        userId: member.profile.userId,
-        type: 'secureMessage',
-        title: 'New circle message',
-        body: `${message.sender.firstName} sent a message in your Commute Circle.`,
-      },
+    await notifyUser({
+      userId: member.profile.userId,
+      type: 'secureMessage',
+      title: 'New circle message',
+      body: `${message.sender.firstName} sent a message in your Commute Circle.`,
     });
   }
 

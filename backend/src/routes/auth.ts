@@ -3,8 +3,10 @@ import bcrypt from 'bcrypt';
 import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
 import { hasActiveLegalHold } from '../lib/legalHold';
+import { exchangeOidcCode, oidcAuthorizeUrl } from '../lib/oidc';
 import { prisma } from '../lib/prisma';
 import { checkRateLimit } from '../lib/rateLimit';
+import { getRuntimeConfig } from '../lib/runtimeConfig';
 import {
   emailMatchesWorkplace,
   isVerificationCurrent,
@@ -197,10 +199,96 @@ router.post('/login', async (req, res) => {
   const user = await prisma.user.findUnique({
     where: { email: parsed.data.email },
   });
-  if (!user || !(await bcrypt.compare(parsed.data.password, user.passwordHash))) {
+  if (!user?.passwordHash || !(await bcrypt.compare(parsed.data.password, user.passwordHash))) {
     res.status(401).json({ error: 'Invalid email or password' });
     return;
   }
+  const payload = await authPayload(user.id);
+  res.json(payload);
+});
+
+router.get('/oidc/start', async (req, res) => {
+  const config = getRuntimeConfig();
+  if (!config.oidc.enabled) {
+    res.status(404).json({ error: 'OIDC is not enabled' });
+    return;
+  }
+  const state = typeof req.query.state === 'string' ? req.query.state : 'coleggo';
+  const authorizeUrl = oidcAuthorizeUrl(state);
+  if (!authorizeUrl) {
+    res.status(503).json({ error: 'OIDC authorize URL is not configured' });
+    return;
+  }
+  res.json({
+    authorizeUrl,
+    provider: config.oidc.provider,
+    state,
+  });
+});
+
+router.post('/oidc/callback', async (req, res) => {
+  const schema = z.object({
+    code: z.string().min(1),
+    worksiteId: z.string().min(1).optional(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid OIDC callback' });
+    return;
+  }
+  const identity = await exchangeOidcCode(parsed.data.code);
+  if (!identity) {
+    res.status(401).json({ error: 'OIDC code exchange failed' });
+    return;
+  }
+
+  let user = await prisma.user.findFirst({
+    where: {
+      OR: [
+        { oidcSubject: identity.subject },
+        { email: identity.email },
+      ],
+    },
+    include: { profile: true },
+  });
+
+  if (!user) {
+    const worksiteId = parsed.data.worksiteId
+      ?? (await prisma.worksite.findFirst({ orderBy: { createdAt: 'asc' } }))?.id;
+    if (!worksiteId) {
+      res.status(400).json({ error: 'No worksite available for OIDC registration' });
+      return;
+    }
+    user = await prisma.user.create({
+      data: {
+        email: identity.email,
+        oidcSubject: identity.subject,
+        passwordHash: null,
+        profile: {
+          create: {
+            worksiteId,
+            firstName: identity.firstName,
+            initials: identity.firstName.slice(0, 2).toUpperCase(),
+            role: 'passenger',
+            homeArea: 'Unspecified',
+            corridor: 'Unspecified',
+            days: [1, 2, 3, 4, 5],
+            arrivalMinutes: 540,
+            departureMinutes: 1020,
+            availableSeats: 0,
+          },
+        },
+      },
+      include: { profile: true },
+    });
+  } else if (!user.oidcSubject) {
+    user = await prisma.user.update({
+      where: { id: user.id },
+      data: { oidcSubject: identity.subject },
+      include: { profile: true },
+    });
+  }
+
   const payload = await authPayload(user.id);
   res.json(payload);
 });

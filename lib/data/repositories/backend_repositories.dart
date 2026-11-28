@@ -65,6 +65,44 @@ class BackendAuthRepository implements AuthRepository {
     }
   }
 
+  @override
+  Future<RepositoryResult<String>> beginOidcLogin({String state = 'coleggo'}) async {
+    try {
+      final response = await _client.get<Map<String, dynamic>>(
+        '/auth/oidc/start',
+        queryParameters: {'state': state},
+      );
+      final authorizeUrl = response.data!['authorizeUrl'] as String?;
+      if (authorizeUrl == null || authorizeUrl.isEmpty) {
+        return const RepositoryResult.failure('Workplace sign-in is not available.');
+      }
+      return RepositoryResult.data(authorizeUrl);
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  @override
+  Future<RepositoryResult<AuthUser>> completeOidcLogin({
+    required String code,
+    String? worksiteId,
+  }) async {
+    try {
+      final response = await _client.post<Map<String, dynamic>>(
+        '/auth/oidc/callback',
+        data: {
+          'code': code,
+          if (worksiteId != null) 'worksiteId': worksiteId,
+        },
+      );
+      final data = response.data!;
+      await _saveAuthTokens(data);
+      return RepositoryResult.data(_mapAuthUser(data['user'] as Map<String, dynamic>));
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
   Future<void> _saveAuthTokens(Map<String, dynamic> data) async {
     final access = (data['accessToken'] as String?) ?? (data['token'] as String);
     await _client.saveToken(access);

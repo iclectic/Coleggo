@@ -97,6 +97,10 @@ See `.env.example` for required values.
 | `POST /auth/redeem-invite` | Resolve an employer invitation code |
 | `PATCH /auth/preferences` | Quiet hours preferences |
 | `GET /auth/export` | Export account data for the signed-in user |
+| `GET /auth/oidc/start` | Begin OIDC login (enabled via `OIDC_ENABLED`) |
+| `POST /auth/oidc/callback` | Exchange OIDC code for Coleggo tokens |
+| `POST /push/devices` | Register a device push token |
+| `GET /push/deliveries` | Inspect mock push deliveries (non-production) |
 | `GET /metrics/slo` | Rolling API latency / error-budget snapshot |
 | `GET /metrics/audit-events` | Recent domain audit events for the signed-in actor |
 | `PATCH /moderation/reports/:id` | Review, dismiss or escalate a message report |

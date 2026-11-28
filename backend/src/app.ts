@@ -11,6 +11,7 @@ import metricsRoutes from './routes/metrics';
 import jobRoutes from './routes/jobs';
 import messageRoutes from './routes/messages';
 import moderationRoutes from './routes/moderation';
+import pushRoutes from './routes/push';
 import { getRuntimeConfig } from './lib/runtimeConfig';
 import { requestLogging } from './middleware/requestLogging';
 
@@ -35,6 +36,7 @@ export function createApp() {
   app.use('/journeys', journeyRoutes);
   app.use('/notifications', notificationRoutes);
   app.use('/moderation', moderationRoutes);
+  app.use('/push', pushRoutes);
   app.use(messageRoutes);
 
   return app;

@@ -15,6 +15,7 @@ import '../../data/repositories/repository_interfaces.dart';
 import '../../data/services/backend_api_client.dart';
 import '../../data/services/local_storage_service.dart';
 import '../../data/services/matching_service.dart';
+import '../../data/services/offline_outbox_service.dart';
 import '../../data/services/token_storage_service.dart';
 import 'app_controller.dart';
 
@@ -29,6 +30,10 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
 
 final storageServiceProvider = Provider(
   (ref) => LocalStorageService(ref.watch(sharedPreferencesProvider)),
+);
+
+final offlineOutboxServiceProvider = Provider(
+  (ref) => OfflineOutboxService(ref.watch(sharedPreferencesProvider)),
 );
 
 final tokenStorageServiceProvider = Provider(

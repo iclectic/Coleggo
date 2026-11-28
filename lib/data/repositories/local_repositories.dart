@@ -234,6 +234,30 @@ class MockJourneyRepository implements JourneyRepository {
   @override
   Future<RepositoryResult<List<JourneyOccurrence>>> getJourneys() async =>
       RepositoryResult.data(MockData.journeys());
+
+  @override
+  Future<RepositoryResult<void>> confirmAttendance({
+    required String journeyId,
+    required JourneyAttendanceStatus status,
+    String? idempotencyKey,
+  }) async =>
+      const RepositoryResult.data(null);
+
+  @override
+  Future<RepositoryResult<void>> cancelJourney({
+    required String journeyId,
+    required String reason,
+    String? idempotencyKey,
+  }) async =>
+      const RepositoryResult.data(null);
+
+  @override
+  Future<RepositoryResult<void>> selectBackup({
+    required String journeyId,
+    required String driverProfileId,
+    String? idempotencyKey,
+  }) async =>
+      const RepositoryResult.data(null);
 }
 
 class MockReliabilityRepository implements ReliabilityRepository {

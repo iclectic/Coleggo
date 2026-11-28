@@ -19,6 +19,7 @@ describe('Phase 2 workplace operating system', () => {
       prisma.message.deleteMany(),
       prisma.messageThread.deleteMany(),
       prisma.domainEvent.deleteMany(),
+      prisma.devicePushToken.deleteMany(),
       prisma.legalHold.deleteMany(),
       prisma.idempotencyKey.deleteMany(),
       prisma.refreshToken.deleteMany(),

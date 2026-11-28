@@ -246,7 +246,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 5. Run the prototype validation plan with 5–8 real commuters. **Next.**
 6. Phase 2 workplace ops slice (invites, organiser tools, messaging). **Done.**
 7. Phase 3 hard reliability slice (audit, SLO, export/retention, capacity hints). **Done.**
-8. Optional SSO (OIDC), real push delivery, full offline outbox. **Next after validation.**
+8. Pilot connectivity: mock OIDC, mock push, Flutter offline outbox for journey writes. **Done** (`docs/pilot_connectivity_execution_report.md`).
+9. Real IdP SSO and FCM/APNs providers. **Next after validation.**
 
 ## Critique of earlier plans (keep / change / drop)
 
