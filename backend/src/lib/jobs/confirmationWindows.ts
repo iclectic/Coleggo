@@ -1,5 +1,32 @@
 import { JourneyState, PrismaClient } from '@prisma/client';
 import { canTransition } from '../journeyStates';
+import {
+  isOvernightDepartureWindow,
+  parseDepartureWindow,
+  windowEndFor,
+} from './generateJourneys';
+
+function startOfUtcDay(date: Date): Date {
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+}
+
+/**
+ * True when an unresolved journey should become missed.
+ * Same-day windows miss after scheduledFor; overnight windows wait until window end.
+ */
+export function shouldMarkJourneyMissed(
+  scheduledFor: Date,
+  departureWindow: string,
+  now: Date,
+): boolean {
+  if (scheduledFor.getTime() >= now.getTime()) return false;
+  const parsed = parseDepartureWindow(departureWindow);
+  if (!parsed) return true;
+  if (!isOvernightDepartureWindow(parsed.start, parsed.end)) return true;
+  const day = startOfUtcDay(scheduledFor);
+  const endAt = windowEndFor(day, parsed.start, parsed.end);
+  return endAt.getTime() < now.getTime();
+}
 
 /**
  * Move scheduled journeys into awaitingConfirmation inside the confirmation window,
@@ -42,10 +69,22 @@ export async function advanceConfirmationWindows(
       state: { in: [JourneyState.scheduled, JourneyState.awaitingConfirmation] },
       scheduledFor: { lt: now },
     },
+    include: {
+      circle: { select: { departureWindow: true } },
+    },
   });
 
   let missed = 0;
   for (const journey of unresolved) {
+    if (
+      !shouldMarkJourneyMissed(
+        journey.scheduledFor,
+        journey.circle.departureWindow,
+        now,
+      )
+    ) {
+      continue;
+    }
     if (!canTransition(journey.state, JourneyState.missed)) continue;
     await prisma.journeyOccurrence.update({
       where: { id: journey.id },

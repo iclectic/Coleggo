@@ -18,5 +18,8 @@ Honour overnight departure windows when generating journey occurrences, so late-
 
 ## Explicitly deferred
 
-- Confirmation-window “missed” math still keys off `scheduledFor` (window start), not overnight end.
 - Live IdP / FCM credentials after human validation.
+
+## Follow-up
+
+- Overnight confirmation missed math: `docs/pilot_overnight_confirm_execution_report.md`.
