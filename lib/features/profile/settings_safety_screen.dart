@@ -85,6 +85,16 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   const Divider(height: 1),
                   ListTile(
+                    leading: const Icon(Icons.speed_outlined),
+                    title: const Text('API reliability'),
+                    subtitle: const Text(
+                      'SLO snapshot, error budget and recent audit events',
+                    ),
+                    trailing: const Icon(Icons.arrow_forward_rounded),
+                    onTap: () => context.push('/slo'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
                     leading: const Icon(Icons.fact_check_outlined),
                     title: const Text('Validation notes'),
                     subtitle: const Text(
