@@ -157,5 +157,11 @@ describe('Pilot hardening steps', () => {
     expect(metrics.status).toBe(200);
     expect(metrics.body.metrics).toHaveProperty('lateCancellationRate');
     expect(metrics.body.metrics).toHaveProperty('medianTimeToConfirmMinutes');
+
+    const mine = await request(app)
+      .get('/requests/mine')
+      .set('Authorization', `Bearer ${token}`);
+    expect(mine.status).toBe(200);
+    expect(Array.isArray(mine.body.requests)).toBe(true);
   });
 });

@@ -9,6 +9,7 @@ import '../../data/repositories/backend_circle_repository.dart';
 import '../../data/repositories/backend_domain_repositories.dart';
 import '../../data/repositories/backend_journey_repository.dart';
 import '../../data/repositories/backend_messaging_repository.dart';
+import '../../data/repositories/backend_request_repository.dart';
 import '../../data/repositories/backend_repositories.dart';
 import '../../data/repositories/local_repositories.dart';
 import '../../data/repositories/repository_interfaces.dart';
@@ -105,7 +106,9 @@ final workplaceVerificationRepositoryProvider =
     );
 
 final commuteRequestRepositoryProvider = Provider<CommuteRequestRepository>(
-  (ref) => MockCommuteRequestRepository(),
+  (ref) => _useBackend
+      ? BackendCommuteRequestRepository(ref.watch(backendApiClientProvider))
+      : MockCommuteRequestRepository(),
 );
 
 final messagingRepositoryProvider = Provider<MessagingRepository>(

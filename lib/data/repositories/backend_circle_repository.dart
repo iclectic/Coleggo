@@ -138,6 +138,85 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
     }
   }
 
+  @override
+  Future<RepositoryResult<List<CommuteCircle>>> pauseCircle({
+    required List<CommuteCircle> circles,
+    required String circleId,
+  }) async {
+    try {
+      await _client.post<Map<String, dynamic>>(
+        '/circles/$circleId/pause',
+        idempotencyKey: 'circle-pause-$circleId',
+      );
+      return await getCircles();
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  @override
+  Future<RepositoryResult<List<CommuteCircle>>> resumeCircle({
+    required List<CommuteCircle> circles,
+    required String circleId,
+  }) async {
+    try {
+      await _client.post<Map<String, dynamic>>(
+        '/circles/$circleId/resume',
+        idempotencyKey: 'circle-resume-$circleId',
+      );
+      return await getCircles();
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  @override
+  Future<RepositoryResult<List<CommuteCircle>>> updateCircleDetails({
+    required List<CommuteCircle> circles,
+    required String circleId,
+    int? seats,
+    String? meetingPointLabel,
+    String? costShareAgreement,
+    int? costShareAmountPence,
+  }) async {
+    try {
+      await _client.patch<Map<String, dynamic>>(
+        '/circles/$circleId',
+        data: {
+          if (seats != null) 'seats': seats,
+          if (meetingPointLabel != null) 'meetingPointLabel': meetingPointLabel,
+          if (costShareAgreement != null)
+            'costShareAgreement': costShareAgreement,
+          if (costShareAmountPence != null)
+            'costShareAmountPence': costShareAmountPence,
+        },
+        idempotencyKey:
+            'circle-patch-$circleId-${DateTime.now().millisecondsSinceEpoch}',
+      );
+      return await getCircles();
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  @override
+  Future<RepositoryResult<List<CommuteCircle>>> nominateBackupDriver({
+    required List<CommuteCircle> circles,
+    required String circleId,
+    required String profileId,
+  }) async {
+    try {
+      await _client.post<Map<String, dynamic>>(
+        '/circles/$circleId/backup-driver',
+        data: {'profileId': profileId},
+        idempotencyKey: 'circle-backup-$circleId-$profileId',
+      );
+      return await getCircles();
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
   CommuteCircle _mapCircle(Map<String, dynamic> json) {
     final members = (json['members'] as List<dynamic>? ?? const [])
         .cast<Map<String, dynamic>>()
@@ -149,19 +228,23 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
       id: json['id'] as String,
       name: json['name'] as String,
       workplaceId: '',
-      worksiteId: '',
+      worksiteId: (json['worksiteId'] as String?) ?? '',
       state: CommuteCircleState.values.byName(stateName),
       members: members,
       days: (json['days'] as List<dynamic>? ?? const []).cast<int>().toSet(),
       departureWindowStartMinutes: shift.departureWindowStartMinutes,
       departureWindowEndMinutes: shift.departureWindowEndMinutes,
       arrivalTargetMinutes: (json['arrivalTargetMinutes'] as int?) ?? shift.endMinutes,
-      meetingPointArea: json['meetingPointArea'] as String? ?? 'Public transport stop',
+      meetingPointArea: json['meetingPointLabel'] as String? ??
+          json['meetingPointArea'] as String? ??
+          'Public meeting point',
       availableSeats: (json['seats'] as int?) ?? 0,
       rules: const [],
       shiftPattern: shift,
       activity: const [],
       reliabilitySummaries: const [],
+      costShareAgreement: json['costShareAgreement'] as String?,
+      costShareAmountPence: json['costShareAmountPence'] as int?,
     );
   }
 
@@ -177,13 +260,21 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
         _ => CircleMemberRole.passenger,
       };
 
+  CommuteRequestStatus _mapStatus(String statusName) => switch (statusName) {
+        'declined' => CommuteRequestStatus.rejected,
+        'accepted' => CommuteRequestStatus.accepted,
+        'cancelled' => CommuteRequestStatus.cancelled,
+        'expired' => CommuteRequestStatus.expired,
+        _ => CommuteRequestStatus.pending,
+      };
+
   CommuteRequest _mapRequest(Map<String, dynamic> json) {
     final statusName = json['status'] as String? ?? 'pending';
     return CommuteRequest(
       id: json['id'] as String,
       requesterProfileId: json['requesterId'] as String? ?? '',
       type: CommuteRequestType.joinCircle,
-      status: CommuteRequestStatus.values.byName(statusName),
+      status: _mapStatus(statusName),
       intendedDays: const {},
       windowStartMinutes: 0,
       windowEndMinutes: 0,

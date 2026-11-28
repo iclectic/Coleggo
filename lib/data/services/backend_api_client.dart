@@ -66,6 +66,20 @@ class BackendApiClient {
     );
   }
 
+  Future<Response<T>> patch<T>(
+    String path, {
+    Object? data,
+    String? idempotencyKey,
+  }) async {
+    return _dio.patch<T>(
+      path,
+      data: data,
+      options: idempotencyKey == null
+          ? null
+          : Options(headers: {'Idempotency-Key': idempotencyKey}),
+    );
+  }
+
   Future<Response<T>> delete<T>(String path) async {
     return _dio.delete<T>(path);
   }

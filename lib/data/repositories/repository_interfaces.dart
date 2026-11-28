@@ -110,6 +110,27 @@ abstract interface class CommuteCircleRepository {
     required String circleId,
     required String profileId,
   });
+  Future<RepositoryResult<List<CommuteCircle>>> pauseCircle({
+    required List<CommuteCircle> circles,
+    required String circleId,
+  });
+  Future<RepositoryResult<List<CommuteCircle>>> resumeCircle({
+    required List<CommuteCircle> circles,
+    required String circleId,
+  });
+  Future<RepositoryResult<List<CommuteCircle>>> updateCircleDetails({
+    required List<CommuteCircle> circles,
+    required String circleId,
+    int? seats,
+    String? meetingPointLabel,
+    String? costShareAgreement,
+    int? costShareAmountPence,
+  });
+  Future<RepositoryResult<List<CommuteCircle>>> nominateBackupDriver({
+    required List<CommuteCircle> circles,
+    required String circleId,
+    required String profileId,
+  });
 }
 
 abstract interface class JourneyRepository {

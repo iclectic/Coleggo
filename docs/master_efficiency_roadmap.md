@@ -243,12 +243,13 @@ Peer contributions may exist. Driver profit marketplaces should not.
 2. Finish Phase 1 server parity for matching, requests and verification. **Done.**
 3. Add occurrence generation and confirmation-window jobs. **Done.**
 4. Instrument the efficiency metrics table above. **Done** (`GET /metrics/efficiency`).
-5. Run the prototype validation plan with 5–8 real commuters. **Next.**
+5. Run the prototype validation plan with 5–8 real commuters. **Next** (facilitator tooling ready).
 6. Phase 2 workplace ops slice (invites, organiser tools, messaging). **Done.**
 7. Phase 3 hard reliability slice (audit, SLO, export/retention, capacity hints). **Done.**
 8. Pilot connectivity: mock OIDC, mock push, Flutter offline outbox for journey writes. **Done** (`docs/pilot_connectivity_execution_report.md`).
 9. Pilot hardening: late-cancel/time-to-confirm metrics, request expiry, incidents, validation notes, meeting-point/cost-share. **Done** (`docs/pilot_hardening_execution_report.md`).
-10. Real IdP SSO and FCM/APNs providers. **Next after validation.**
+10. Pilot client parity: Flutter sync, organiser/facilitator surfaces, requests API. **Done** (`docs/pilot_client_parity_execution_report.md`).
+11. Real IdP SSO and FCM/APNs providers. **Next after validation.**
 
 ## Critique of earlier plans (keep / change / drop)
 
