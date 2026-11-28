@@ -27,6 +27,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Employer-safe efficiency markdown/JSON export for facilitator clipboard
 - Offline outbox for membership pause/leave with optimistic local updates
 - Mock attestation diagnostics client (mode switch + policy endpoint)
+- Offline outbox inspector (list, flush, discard)
 
 ## Remaining (deferred)
 

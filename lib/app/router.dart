@@ -17,6 +17,7 @@ import '../features/messages/message_thread_screen.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/notifications/push_deliveries_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
+import '../features/profile/offline_outbox_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/profile/profile_setup_screen.dart';
 import '../features/profile/settings_safety_screen.dart';
@@ -168,6 +169,10 @@ GoRouter createRouter(AppState state) {
       GoRoute(
         path: '/telemetry-diagnostics',
         builder: (context, state) => const TelemetryDiagnosticsScreen(),
+      ),
+      GoRoute(
+        path: '/offline-outbox',
+        builder: (context, state) => const OfflineOutboxScreen(),
       ),
       GoRoute(
         path: '/moderation-queue',
