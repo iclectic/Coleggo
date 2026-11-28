@@ -292,7 +292,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 51. Meeting-point organiser polish + audit. **Done** (`docs/pilot_meeting_point_execution_report.md`).
 52. Cost-share apply/clear offline outbox. **Done** (`docs/pilot_cost_share_outbox_execution_report.md`).
 53. Optimistic Circle pause/resume/backup offline. **Done** (`docs/pilot_pause_optimistic_execution_report.md`).
-54. Live IdP/FCM credentials after human validation. **Next after validation.**
+54. Overnight facilitator demo script. **Done** (`docs/pilot_overnight_demo_execution_report.md`).
+55. Live IdP/FCM credentials after human validation. **Next after validation.**
 
 ## Critique of earlier plans (keep / change / drop)
 

@@ -40,6 +40,7 @@
 | Overnight departure windows | Done | `docs/pilot_overnight_window_execution_report.md` |
 | Overnight journey generation | Done | `docs/pilot_overnight_journeys_execution_report.md` |
 | Overnight confirmation missed math | Done | `docs/pilot_overnight_confirm_execution_report.md` |
+| Overnight facilitator demo | Done | `docs/pilot_overnight_demo_execution_report.md` |
 | Hardening metrics, incidents, validation notes | Done | Hardening + validation pack |
 | Flutter facilitator surfaces | Done | Parity through SLO client |
 | Optional colleague cost-share suggestion | Done | Cost-share slice |
@@ -72,6 +73,7 @@ bash backend/scripts/demo_pilot_hardening.sh
 bash backend/scripts/demo_pilot_observability.sh
 bash backend/scripts/demo_pilot_validation_pack.sh
 bash backend/scripts/demo_pilot_organiser_ops.sh
+bash backend/scripts/demo_pilot_overnight.sh
 ```
 
 In the Flutter backend build (Settings):
