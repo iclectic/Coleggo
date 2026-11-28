@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../state/providers.dart';
@@ -15,6 +16,7 @@ class _EfficiencyMetricsScreenState
     extends ConsumerState<EfficiencyMetricsScreen> {
   Map<String, dynamic>? _payload;
   bool _loading = true;
+  bool _exporting = false;
 
   @override
   void initState() {
@@ -32,11 +34,53 @@ class _EfficiencyMetricsScreenState
     });
   }
 
+  Future<void> _copyExport() async {
+    setState(() => _exporting = true);
+    final markdown = await ref
+        .read(appControllerProvider.notifier)
+        .loadEfficiencyExport();
+    if (!mounted) return;
+    setState(() => _exporting = false);
+    if (markdown == null || markdown.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Efficiency export is available in backend mode.',
+          ),
+        ),
+      );
+      return;
+    }
+    await Clipboard.setData(ClipboardData(text: markdown));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Copied employer-safe efficiency report to the clipboard.'),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final metrics = _payload?['metrics'] as Map<String, dynamic>?;
     return Scaffold(
-      appBar: AppBar(title: const Text('Corridor efficiency')),
+      appBar: AppBar(
+        title: const Text('Corridor efficiency'),
+        actions: [
+          if (metrics != null)
+            IconButton(
+              tooltip: 'Copy markdown export',
+              onPressed: _exporting ? null : _copyExport,
+              icon: _exporting
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.copy_all_outlined),
+            ),
+        ],
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : metrics == null
@@ -51,6 +95,12 @@ class _EfficiencyMetricsScreenState
                     Text(
                       'Employer-safe aggregates for your worksite. Individual home locations are never shown.',
                       style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: _exporting ? null : _copyExport,
+                      icon: const Icon(Icons.ios_share_outlined),
+                      label: const Text('Copy efficiency report'),
                     ),
                     const SizedBox(height: 16),
                     _MetricTile(
@@ -86,7 +136,8 @@ class _EfficiencyMetricsScreenState
                         .map(
                           (hint) => ListTile(
                             contentPadding: EdgeInsets.zero,
-                            title: Text(hint['corridor'] as String? ?? 'Corridor'),
+                            title:
+                                Text(hint['corridor'] as String? ?? 'Corridor'),
                             subtitle: Text(
                               '${hint['message'] ?? ''}'
                               '${hint['gap'] != null ? ' · Gap ${hint['gap']}' : ''}',

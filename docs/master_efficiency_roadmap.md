@@ -271,7 +271,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 30. Incident queue Flutter client. **Done** (`docs/pilot_incident_client_execution_report.md`).
 31. Attendance summary Flutter client. **Done** (`docs/pilot_attendance_client_execution_report.md`).
 32. Backup nomination Flutter client. **Done** (`docs/pilot_backup_client_execution_report.md`).
-33. Live IdP/FCM credentials after human validation. **Next after validation.**
+33. Efficiency markdown export for employer-safe reports. **Done** (`docs/pilot_efficiency_export_execution_report.md`).
+34. Live IdP/FCM credentials after human validation. **Next after validation.**
 
 ## Critique of earlier plans (keep / change / drop)
 

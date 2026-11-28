@@ -24,6 +24,7 @@
 | Incident queue client | Done | `docs/pilot_incident_client_execution_report.md` |
 | Attendance summary client | Done | `docs/pilot_attendance_client_execution_report.md` |
 | Backup nomination client | Done | `docs/pilot_backup_client_execution_report.md` |
+| Efficiency markdown export | Done | `docs/pilot_efficiency_export_execution_report.md` |
 | Hardening metrics, incidents, validation notes | Done | Hardening + validation pack |
 | Flutter facilitator surfaces | Done | Parity through SLO client |
 | Optional colleague cost-share suggestion | Done | Cost-share slice |

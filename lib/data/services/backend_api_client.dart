@@ -48,8 +48,16 @@ class BackendApiClient {
   Future<String?> getToken() => _tokenStorage.readToken();
   Future<String?> getRefreshToken() => _tokenStorage.readRefreshToken();
 
-  Future<Response<T>> get<T>(String path, {Map<String, dynamic>? queryParameters}) async {
-    return _dio.get<T>(path, queryParameters: queryParameters);
+  Future<Response<T>> get<T>(
+    String path, {
+    Map<String, dynamic>? queryParameters,
+    Options? options,
+  }) async {
+    return _dio.get<T>(
+      path,
+      queryParameters: queryParameters,
+      options: options,
+    );
   }
 
   Future<Response<T>> post<T>(
