@@ -180,6 +180,7 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
     required List<CommuteCircle> circles,
     required String circleId,
     int? seats,
+    List<int>? days,
     String? meetingPointLabel,
     String? departureWindow,
     String? costShareAgreement,
@@ -190,6 +191,7 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
         '/circles/$circleId',
         data: {
           if (seats != null) 'seats': seats,
+          if (days != null) 'days': days,
           if (meetingPointLabel != null) 'meetingPointLabel': meetingPointLabel,
           if (departureWindow != null) 'departureWindow': departureWindow,
           if (costShareAgreement != null)

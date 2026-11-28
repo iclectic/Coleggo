@@ -834,6 +834,7 @@ class AppController extends Notifier<AppState> {
   Future<void> updateCircleDetails({
     required String circleId,
     int? seats,
+    List<int>? days,
     String? meetingPointLabel,
     String? departureWindow,
     String? costShareAgreement,
@@ -844,6 +845,7 @@ class AppController extends Notifier<AppState> {
               circles: state.circles,
               circleId: circleId,
               seats: seats,
+              days: days,
               meetingPointLabel: meetingPointLabel,
               departureWindow: departureWindow,
               costShareAgreement: costShareAgreement,

@@ -172,6 +172,7 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
   const schema = z.object({
     seats: z.number().int().min(1).max(8).optional(),
+    days: z.array(z.number().int().min(1).max(7)).min(1).max(7).optional(),
     departureWindow: z.string().min(3).optional(),
     meetingPointLabel: z.string().min(3).max(120).nullable().optional(),
     costShareAgreement: z.string().min(3).max(500).nullable().optional(),
@@ -196,10 +197,14 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
       return;
     }
   }
+  const uniqueDays = parsed.data.days
+    ? [...new Set(parsed.data.days)].sort((a, b) => a - b)
+    : undefined;
   const circle = await prisma.commuteCircle.update({
     where: { id },
     data: {
       seats: parsed.data.seats,
+      days: uniqueDays,
       departureWindow: parsed.data.departureWindow,
       meetingPointLabel: parsed.data.meetingPointLabel,
       costShareAgreement: parsed.data.costShareAgreement,
@@ -222,6 +227,15 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
       subjectType: 'circle',
       subjectId: id,
       payload: { departureWindow: parsed.data.departureWindow },
+    });
+  }
+  if (uniqueDays != null) {
+    await recordEvent({
+      type: 'circle.days_updated',
+      actorUserId: req.userId,
+      subjectType: 'circle',
+      subjectId: id,
+      payload: { days: uniqueDays },
     });
   }
   res.json({ circle });

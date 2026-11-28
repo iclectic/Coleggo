@@ -122,6 +122,7 @@ abstract interface class CommuteCircleRepository {
     required List<CommuteCircle> circles,
     required String circleId,
     int? seats,
+    List<int>? days,
     String? meetingPointLabel,
     String? departureWindow,
     String? costShareAgreement,
