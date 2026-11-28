@@ -279,6 +279,63 @@ class AppController extends Notifier<AppState> {
         ),
       );
 
+  Future<Map<String, dynamic>?> resolveInvitationCode(String code) async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref.read(backendApiClientProvider).post<Map<String, dynamic>>(
+        '/workplaces/invite/resolve',
+        data: {'invitationCode': code.trim()},
+      );
+      return response.data?['workplace'] as Map<String, dynamic>?;
+    } on Object {
+      state = state.copyWith(
+        errorMessage: 'That invitation code could not be resolved.',
+      );
+      return null;
+    }
+  }
+
+  Future<bool> selectWorkplaceFromInvite({
+    required String workplaceId,
+    required String worksiteId,
+    String? invitationCode,
+  }) async {
+    await selectWorkplace(workplaceId, worksiteId);
+    if (invitationCode != null && invitationCode.isNotEmpty) {
+      await _setAndPersist(
+        state.copyWith(workEmail: state.workEmail),
+      );
+    }
+    return true;
+  }
+
+  Future<Map<String, dynamic>?> loadWorkplaceInvitation() async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>('/workplaces/me/invitation');
+      return response.data;
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<Map<String, dynamic>?> rotateWorkplaceInvitation() async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .post<Map<String, dynamic>>('/workplaces/me/invitation/rotate');
+      return response.data;
+    } on Object {
+      state = state.copyWith(
+        errorMessage: 'The invitation code could not be rotated.',
+      );
+      return null;
+    }
+  }
+
   Future<bool> startWorkEmailVerification(String email) async {
     final workplaceId = state.selectedWorkplaceId;
     final worksiteId = state.selectedWorksiteId;

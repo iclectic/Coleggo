@@ -21,6 +21,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Mock push client inspection (devices, deliveries, quiet hours, test push)
 - Optional colleague cost-share suggestion (no payments, not marketplace fares)
 - Flutter mock workplace SSO against the pilot OIDC seam
+- Workplace invitation redeem/rotate client surfaces
 
 ## Remaining (deferred)
 

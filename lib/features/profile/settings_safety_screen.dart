@@ -105,6 +105,16 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   const Divider(height: 1),
                   ListTile(
+                    leading: const Icon(Icons.vpn_key_outlined),
+                    title: const Text('Workplace invitation'),
+                    subtitle: const Text(
+                      'View or rotate the employer invitation code',
+                    ),
+                    trailing: const Icon(Icons.arrow_forward_rounded),
+                    onTap: () => context.push('/workplace-invitation'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
                     leading: const Icon(Icons.sync),
                     title: const Text('Sync from server'),
                     subtitle: const Text(

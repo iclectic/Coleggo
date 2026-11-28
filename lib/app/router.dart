@@ -23,6 +23,7 @@ import '../features/requests/requests_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/validation/validation_notes_screen.dart';
 import '../features/workplace/efficiency_metrics_screen.dart';
+import '../features/workplace/invitation_screen.dart';
 import '../features/workplace/verification_screen.dart';
 import '../features/workplace/workplace_search_screen.dart';
 
@@ -143,6 +144,10 @@ GoRouter createRouter(AppState state) {
       GoRoute(
         path: '/push-deliveries',
         builder: (context, state) => const PushDeliveriesScreen(),
+      ),
+      GoRoute(
+        path: '/workplace-invitation',
+        builder: (context, state) => const InvitationScreen(),
       ),
       GoRoute(
         path: '/matches/:profileId',
