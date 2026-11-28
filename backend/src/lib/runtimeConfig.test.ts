@@ -48,4 +48,16 @@ describe('getRuntimeConfig', () => {
     expect(config.oidc.enabled).toBe(true);
     expect(config.oidc.mockCode).toBe('pilot-code');
   });
+
+  it('selects FCM or APNs push providers from environment', () => {
+    expect(getRuntimeConfig({ NODE_ENV: 'development', PUSH_PROVIDER: 'fcm' }).pushProvider).toBe(
+      'fcm',
+    );
+    expect(getRuntimeConfig({ NODE_ENV: 'development', PUSH_PROVIDER: 'apns' }).pushProvider).toBe(
+      'apns',
+    );
+    expect(
+      getRuntimeConfig({ NODE_ENV: 'development', PUSH_PROVIDER: 'unknown' }).pushProvider,
+    ).toBe('mock');
+  });
 });

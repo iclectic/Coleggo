@@ -258,7 +258,9 @@ Peer contributions may exist. Driver profit marketplaces should not.
 17. Pilot invite client: redeem/rotate workplace invitation codes in Flutter. **Done** (`docs/pilot_invite_client_execution_report.md`).
 18. Pilot SLO client: Flutter API reliability / audit snapshot. **Done** (`docs/pilot_slo_client_execution_report.md`).
 19. Pilot readiness gate doc for human validation. **Done** (`docs/pilot_readiness.md`).
-20. Real IdP SSO and FCM/APNs providers. **Next after validation.**
+20. FCM/APNs provider seam (fail-closed HTTP stub). **Done** (`docs/pilot_fcm_seam_execution_report.md`).
+21. Real IdP OIDC token exchange seam. **Next.**
+22. Live IdP/FCM credentials after human validation. **Next after validation.**
 
 ## Critique of earlier plans (keep / change / drop)
 
