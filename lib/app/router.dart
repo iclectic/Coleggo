@@ -25,6 +25,7 @@ import '../features/validation/validation_notes_screen.dart';
 import '../features/workplace/efficiency_metrics_screen.dart';
 import '../features/workplace/invitation_screen.dart';
 import '../features/workplace/slo_screen.dart';
+import '../features/workplace/verification_renewal_screen.dart';
 import '../features/workplace/verification_screen.dart';
 import '../features/workplace/workplace_search_screen.dart';
 
@@ -149,6 +150,10 @@ GoRouter createRouter(AppState state) {
       GoRoute(
         path: '/workplace-invitation',
         builder: (context, state) => const InvitationScreen(),
+      ),
+      GoRoute(
+        path: '/verification-renewal',
+        builder: (context, state) => const VerificationRenewalScreen(),
       ),
       GoRoute(
         path: '/slo',

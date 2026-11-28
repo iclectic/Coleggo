@@ -144,6 +144,14 @@ class ProfileScreen extends ConsumerWidget {
                 icon: const Icon(Icons.edit_outlined),
                 label: const Text('Edit profile and commute'),
               ),
+              if (ref.watch(backendModeEnabledProvider)) ...[
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () => context.push('/verification-renewal'),
+                  icon: const Icon(Icons.mark_email_read_outlined),
+                  label: const Text('Renew workplace verification'),
+                ),
+              ],
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: () => context.push('/safety'),

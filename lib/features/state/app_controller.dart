@@ -409,6 +409,55 @@ class AppController extends Notifier<AppState> {
     }
   }
 
+  /// Loads workplace verification currency and expiry from `/auth/me`.
+  Future<Map<String, dynamic>?> loadVerificationStatus() async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>('/auth/me');
+      final user = response.data?['user'] as Map<String, dynamic>?;
+      final profile = user?['profile'] as Map<String, dynamic>?;
+      if (profile == null) return null;
+      final worksite = profile['worksite'] as Map<String, dynamic>?;
+      final workplace = worksite?['workplace'] as Map<String, dynamic>?;
+      return {
+        'workplaceVerified': profile['workplaceVerified'] == true,
+        'verificationCurrent': profile['verificationCurrent'] == true,
+        'verifiedAt': profile['verifiedAt'],
+        'verificationExpiresAt': profile['verificationExpiresAt'],
+        'verificationValidDays': workplace?['verificationValidDays'],
+        'workplaceName': workplace?['name'],
+        'workplaceDomain': workplace?['domain'],
+        'email': user?['email'],
+      };
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Renews domain verification via `/auth/verify-workplace`.
+  Future<Map<String, dynamic>?> renewWorkplaceVerification(String email) async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .post<Map<String, dynamic>>(
+        '/auth/verify-workplace',
+        data: {'email': email},
+      );
+      final body = response.data;
+      if (body?['verified'] == true) {
+        await _setAndPersist(
+          state.copyWith(workEmail: email, workplaceVerified: true),
+        );
+      }
+      return body;
+    } on Object {
+      return null;
+    }
+  }
+
   /// Completes mock workplace SSO without opening a browser.
   /// Real IdP browser redirects remain deferred.
   Future<bool> signInWithWorkplaceSso() async {

@@ -13,6 +13,7 @@
 | Mock OIDC / mock push / offline outbox | Done | Connectivity + push/OIDC clients |
 | FCM/APNs fail-closed provider seam | Done | `docs/pilot_fcm_seam_execution_report.md` |
 | OIDC token/userinfo exchange seam | Done | `docs/pilot_oidc_seam_execution_report.md` |
+| Verification renewal Flutter client | Done | `docs/pilot_renewal_client_execution_report.md` |
 | Hardening metrics, incidents, validation notes | Done | Hardening + validation pack |
 | Flutter facilitator surfaces | Done | Parity through SLO client |
 | Optional colleague cost-share suggestion | Done | Cost-share slice |
