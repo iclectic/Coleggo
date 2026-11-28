@@ -107,9 +107,13 @@ class CircleDetailsScreen extends ConsumerWidget {
                     ),
                     OutlinedButton(
                       onPressed: () async {
-                        final suggestion = await ref
+                        var band = 'medium';
+                        Map<String, dynamic>? suggestion = await ref
                             .read(appControllerProvider.notifier)
-                            .loadCostShareSuggestion(circle.id);
+                            .loadCostShareSuggestion(
+                              circle.id,
+                              corridorBand: band,
+                            );
                         if (!context.mounted) return;
                         if (suggestion == null) {
                           ScaffoldMessenger.of(context).showSnackBar(
@@ -121,32 +125,98 @@ class CircleDetailsScreen extends ConsumerWidget {
                           );
                           return;
                         }
-                        final amount =
-                            ((suggestion['amountPence'] as num?) ?? 0) / 100;
-                        final apply = await showDialog<bool>(
+                        final decision = await showDialog<String>(
                           context: context,
-                          builder: (context) => AlertDialog(
-                            title: const Text('Optional cost-share'),
-                            content: Text(
-                              'Suggested £${amount.toStringAsFixed(2)} per journey between colleagues.\n\n'
-                              '${suggestion['disclaimer'] ?? ''}',
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(context, false),
-                                child: const Text('Cancel'),
-                              ),
-                              FilledButton(
-                                onPressed: () => Navigator.pop(context, true),
-                                child: const Text('Apply suggestion'),
-                              ),
-                            ],
+                          builder: (context) => StatefulBuilder(
+                            builder: (context, setDialogState) {
+                              final amount =
+                                  ((suggestion?['amountPence'] as num?) ??
+                                      0) /
+                                  100;
+                              return AlertDialog(
+                                title: const Text('Optional cost-share'),
+                                content: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'Pick a rough corridor band. This is a colleague share of running costs, not a fare.',
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Wrap(
+                                      spacing: 8,
+                                      children: [
+                                        for (final option in const [
+                                          ('short', 'Short'),
+                                          ('medium', 'Medium'),
+                                          ('long', 'Long'),
+                                        ])
+                                          ChoiceChip(
+                                            label: Text(option.$2),
+                                            selected: band == option.$1,
+                                            onSelected: (selected) async {
+                                              if (!selected) return;
+                                              band = option.$1;
+                                              final next = await ref
+                                                  .read(
+                                                    appControllerProvider
+                                                        .notifier,
+                                                  )
+                                                  .loadCostShareSuggestion(
+                                                    circle.id,
+                                                    corridorBand: band,
+                                                  );
+                                              setDialogState(() {
+                                                suggestion = next ?? suggestion;
+                                              });
+                                            },
+                                          ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      'Suggested £${amount.toStringAsFixed(2)} per journey between colleagues.\n\n'
+                                      '${suggestion?['disclaimer'] ?? ''}',
+                                    ),
+                                  ],
+                                ),
+                                actions: [
+                                  if (circle.costShareAgreement != null)
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(context, 'clear'),
+                                      child: const Text('Clear'),
+                                    ),
+                                  TextButton(
+                                    onPressed: () =>
+                                        Navigator.pop(context, 'cancel'),
+                                    child: const Text('Cancel'),
+                                  ),
+                                  FilledButton(
+                                    onPressed: () =>
+                                        Navigator.pop(context, 'apply'),
+                                    child: const Text('Apply suggestion'),
+                                  ),
+                                ],
+                              );
+                            },
                           ),
                         );
-                        if (apply != true) return;
-                        await ref
-                            .read(appControllerProvider.notifier)
-                            .applyCostShareSuggestion(circleId: circle.id);
+                        if (decision == 'clear') {
+                          await ref
+                              .read(appControllerProvider.notifier)
+                              .applyCostShareSuggestion(
+                                circleId: circle.id,
+                                clear: true,
+                              );
+                        } else if (decision == 'apply') {
+                          await ref
+                              .read(appControllerProvider.notifier)
+                              .applyCostShareSuggestion(
+                                circleId: circle.id,
+                                corridorBand: band,
+                              );
+                        }
                       },
                       child: const Text('Suggest cost-share'),
                     ),
