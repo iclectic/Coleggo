@@ -87,7 +87,10 @@ class _EfficiencyMetricsScreenState
                           (hint) => ListTile(
                             contentPadding: EdgeInsets.zero,
                             title: Text(hint['corridor'] as String? ?? 'Corridor'),
-                            subtitle: Text(hint['message'] as String? ?? ''),
+                            subtitle: Text(
+                              '${hint['message'] ?? ''}'
+                              '${hint['gap'] != null ? ' · Gap ${hint['gap']}' : ''}',
+                            ),
                           ),
                         )),
                   ],

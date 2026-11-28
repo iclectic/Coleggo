@@ -21,6 +21,7 @@ export interface CapacityHint {
   underServedLabels: string[];
   demand: number;
   seatSupply: number;
+  gap: number;
   message: string;
 }
 
@@ -69,14 +70,18 @@ export function buildCapacityHints(input: {
     .map(([corridor, value]) => {
       const underServedDays = value.days.sort((a, b) => a - b);
       const underServedLabels = underServedDays.map((day) => DAY_LABELS[day] ?? String(day));
+      const gap = value.demand - value.seatSupply;
       return {
         corridor,
         underServedDays,
         underServedLabels,
         demand: value.demand,
         seatSupply: value.seatSupply,
-        message: `This corridor is under-served on ${underServedLabels.join('/')} nights`,
+        gap,
+        message:
+          `This corridor is under-served on ${underServedLabels.join('/')} nights ` +
+          `(demand ${value.demand}, seats ${value.seatSupply}, gap ${gap}).`,
       };
     })
-    .sort((a, b) => (b.demand - b.seatSupply) - (a.demand - a.seatSupply));
+    .sort((a, b) => b.gap - a.gap);
 }

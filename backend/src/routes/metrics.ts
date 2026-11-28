@@ -127,6 +127,61 @@ router.get('/efficiency', requireAuth, async (req: AuthRequest, res) => {
   });
 });
 
+/** Organiser-facing capacity hints for the authenticated user's worksite. */
+router.get('/capacity-hints', requireAuth, async (req: AuthRequest, res) => {
+  const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+
+  const circles = await prisma.commuteCircle.findMany({
+    where: { worksiteId: profile.worksiteId, state: { in: ['active', 'full', 'paused'] } },
+    include: {
+      memberships: { include: { profile: { select: { corridor: true } } } },
+    },
+  });
+  const worksiteProfiles = await prisma.profile.findMany({
+    where: { worksiteId: profile.worksiteId },
+    select: { corridor: true, days: true },
+  });
+  const capacityHints = buildCapacityHints({
+    profiles: worksiteProfiles,
+    circles: circles.map((circle) => {
+      const corridors = circle.memberships.map((member) => member.profile.corridor);
+      const corridorHint =
+        corridors.sort(
+          (a, b) =>
+            corridors.filter((value) => value === b).length -
+            corridors.filter((value) => value === a).length,
+        )[0] ?? null;
+      return {
+        corridorHint,
+        days: circle.days,
+        seats: circle.seats,
+      };
+    }),
+  });
+
+  await recordEvent({
+    type: 'metrics.capacity_hints_viewed',
+    actorUserId: req.userId,
+    subjectType: 'worksite',
+    subjectId: profile.worksiteId,
+    payload: { hintCount: capacityHints.length },
+  });
+
+  res.json({
+    worksiteId: profile.worksiteId,
+    hintCount: capacityHints.length,
+    capacityHints,
+    note:
+      capacityHints.length === 0
+        ? 'No under-served corridors right now. Seat supply covers weekday demand for known corridors.'
+        : 'Employer-safe corridor gaps. Individual home locations are never shown.',
+  });
+});
+
 /** Rolling in-process API latency / error-budget snapshot for staging on-call. */
 router.get('/slo', requireAuth, async (_req: AuthRequest, res) => {
   res.json({ slo: getSloSnapshot() });
