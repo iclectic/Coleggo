@@ -29,6 +29,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Mock attestation diagnostics client (mode switch + policy endpoint)
 - Offline outbox inspector (list, flush, discard)
 - Organiser Circle seat adjustment with membership floor validation
+- Custom quiet hours start/end picker on push deliveries
 
 ## Remaining (deferred)
 

@@ -17,6 +17,8 @@ class _PushDeliveriesScreenState extends ConsumerState<PushDeliveriesScreen> {
   Map<String, dynamic>? _preferences;
   Map<String, dynamic>? _providerStatus;
   String _providerName = 'mock';
+  int _startMinutes = 22 * 60;
+  int _endMinutes = 7 * 60;
 
   @override
   void initState() {
@@ -40,6 +42,10 @@ class _PushDeliveriesScreenState extends ConsumerState<PushDeliveriesScreen> {
           (inspection['status'] is Map<String, dynamic>
               ? inspection['status'] as Map<String, dynamic>
               : null);
+      final start = prefs?['quietHoursStart'];
+      final end = prefs?['quietHoursEnd'];
+      if (start is num) _startMinutes = start.toInt();
+      if (end is num) _endMinutes = end.toInt();
       _loading = false;
     });
   }
@@ -61,8 +67,8 @@ class _PushDeliveriesScreenState extends ConsumerState<PushDeliveriesScreen> {
 
   Future<void> _saveQuietHours({required bool enabled}) async {
     final ok = await ref.read(appControllerProvider.notifier).saveQuietHours(
-          startMinutes: enabled ? 22 * 60 : null,
-          endMinutes: enabled ? 7 * 60 : null,
+          startMinutes: enabled ? _startMinutes : null,
+          endMinutes: enabled ? _endMinutes : null,
         );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -70,13 +76,52 @@ class _PushDeliveriesScreenState extends ConsumerState<PushDeliveriesScreen> {
         content: Text(
           ok
               ? (enabled
-                  ? 'Quiet hours set to 22:00 to 07:00.'
+                  ? 'Quiet hours set to ${_formatMinutes(_startMinutes)} to ${_formatMinutes(_endMinutes)}.'
                   : 'Quiet hours cleared.')
               : 'Quiet hours could not be saved.',
         ),
       ),
     );
     await _refresh();
+  }
+
+  Future<void> _pickStart() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(
+        hour: _startMinutes ~/ 60,
+        minute: _startMinutes % 60,
+      ),
+      helpText: 'Quiet hours start',
+    );
+    if (picked == null) return;
+    setState(() => _startMinutes = picked.hour * 60 + picked.minute);
+    final quietEnabled = _preferences?['quietHoursStart'] != null &&
+        _preferences?['quietHoursEnd'] != null;
+    if (quietEnabled) await _saveQuietHours(enabled: true);
+  }
+
+  Future<void> _pickEnd() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(
+        hour: _endMinutes ~/ 60,
+        minute: _endMinutes % 60,
+      ),
+      helpText: 'Quiet hours end',
+    );
+    if (picked == null) return;
+    setState(() => _endMinutes = picked.hour * 60 + picked.minute);
+    final quietEnabled = _preferences?['quietHoursStart'] != null &&
+        _preferences?['quietHoursEnd'] != null;
+    if (quietEnabled) await _saveQuietHours(enabled: true);
+  }
+
+  String _formatMinutes(int minutes) {
+    final hour = (minutes ~/ 60) % 24;
+    final minute = minutes % 60;
+    return '${hour.toString().padLeft(2, '0')}:'
+        '${minute.toString().padLeft(2, '0')}';
   }
 
   @override
@@ -114,13 +159,35 @@ class _PushDeliveriesScreenState extends ConsumerState<PushDeliveriesScreen> {
                 const SizedBox(height: 12),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Quiet hours (22:00 to 07:00)'),
+                  title: Text(
+                    quietEnabled
+                        ? 'Quiet hours (${_formatMinutes(_startMinutes)} to ${_formatMinutes(_endMinutes)})'
+                        : 'Quiet hours',
+                  ),
                   subtitle: const Text(
                     'Deferred deliveries are still logged with quietHoursDeferred.',
                   ),
                   value: quietEnabled,
                   onChanged: (value) => _saveQuietHours(enabled: value),
                 ),
+                if (quietEnabled) ...[
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Starts'),
+                    trailing: TextButton(
+                      onPressed: _pickStart,
+                      child: Text(_formatMinutes(_startMinutes)),
+                    ),
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Ends'),
+                    trailing: TextButton(
+                      onPressed: _pickEnd,
+                      child: Text(_formatMinutes(_endMinutes)),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 8),
                 Text(
                   'Recent deliveries',
