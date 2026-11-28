@@ -44,7 +44,16 @@ void main() {
         createdAt: DateTime.utc(2026, 11, 28, 1),
       ),
     );
-    expect(outbox.pendingCount(), 2);
+    await outbox.enqueue(
+      OutboxEntry(
+        id: '3',
+        type: OutboxOperationType.nominateBackupDriver,
+        payload: {'circleId': 'c1', 'profileId': 'p2'},
+        idempotencyKey: 'backup-1',
+        createdAt: DateTime.utc(2026, 11, 28, 2),
+      ),
+    );
+    expect(outbox.pendingCount(), 3);
     expect(prefs.containsKey('coleggo_offline_outbox_v2'), isTrue);
     expect(prefs.containsKey('coleggo_offline_outbox_v1'), isFalse);
   });

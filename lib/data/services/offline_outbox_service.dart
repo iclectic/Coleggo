@@ -6,6 +6,7 @@ enum OutboxOperationType {
   confirmAttendance,
   cancelJourney,
   selectBackup,
+  nominateBackupDriver,
   sendMessage,
   joinCircle,
   pauseCircle,

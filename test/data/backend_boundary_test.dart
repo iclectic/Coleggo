@@ -99,7 +99,7 @@ void main() {
   );
 
   test(
-    'backend circle repository rejects pause and leave as unsupported',
+    'backend circle repository surfaces API failures for pause and leave without a session',
     () async {
       final client = BackendApiClient(
         tokenStorage: const TokenStorageService(FlutterSecureStorage()),

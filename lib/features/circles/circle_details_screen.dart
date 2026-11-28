@@ -192,6 +192,68 @@ class CircleDetailsScreen extends ConsumerWidget {
                       },
                       child: const Text('Edit meeting point'),
                     ),
+                    OutlinedButton(
+                      onPressed: () async {
+                        final candidates = circle.members
+                            .where(
+                              (member) =>
+                                  member.role !=
+                                      CircleMemberRole.primaryDriver &&
+                                  member.status ==
+                                      CircleParticipationStatus.active,
+                            )
+                            .toList();
+                        if (candidates.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Add an active passenger before nominating a backup driver.',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+                        final selected = await showDialog<String>(
+                          context: context,
+                          builder: (context) => SimpleDialog(
+                            title: const Text('Nominate backup driver'),
+                            children: [
+                              const Padding(
+                                padding: EdgeInsets.fromLTRB(24, 0, 24, 12),
+                                child: Text(
+                                  'Choose a Circle member who can cover when the primary driver cannot travel. This is behavioural coverage, not a safety rating.',
+                                ),
+                              ),
+                              for (final member in candidates)
+                                SimpleDialogOption(
+                                  onPressed: () => Navigator.pop(
+                                    context,
+                                    member.profileId,
+                                  ),
+                                  child: Text(
+                                    _memberDisplayName(
+                                      member.profileId,
+                                      profileId,
+                                    ),
+                                  ),
+                                ),
+                              SimpleDialogOption(
+                                onPressed: () => Navigator.pop(context),
+                                child: const Text('Cancel'),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (selected == null) return;
+                        await ref
+                            .read(appControllerProvider.notifier)
+                            .nominateCircleBackupDriver(
+                              circleId: circle.id,
+                              profileId: selected,
+                            );
+                      },
+                      child: const Text('Nominate backup'),
+                    ),
                   ],
                 ),
               ],
@@ -606,6 +668,11 @@ class _Section extends StatelessWidget {
       ),
     ),
   );
+}
+
+String _memberDisplayName(String memberProfileId, String? currentProfileId) {
+  if (memberProfileId == currentProfileId) return 'You';
+  return MockData.commuter(memberProfileId).firstName;
 }
 
 String _costShareLabel(CommuteCircle circle) {

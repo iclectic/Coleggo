@@ -725,6 +725,50 @@ class AppController extends Notifier<AppState> {
     await _setAndPersist(state.copyWith(circles: result.value));
   }
 
+  /// Nominates a Circle-level backup driver (organiser only). Distinct from
+  /// journey-level [selectBackupDriver] used after a cancellation.
+  Future<void> nominateCircleBackupDriver({
+    required String circleId,
+    required String profileId,
+  }) async {
+    final result = await ref
+        .read(commuteCircleRepositoryProvider)
+        .nominateBackupDriver(
+          circles: state.circles,
+          circleId: circleId,
+          profileId: profileId,
+        );
+    if (result.hasError || result.value == null) {
+      if (_isConnectivityFailure(result.errorMessage)) {
+        await _queueOutbox(
+          OutboxOperationType.nominateBackupDriver,
+          {'circleId': circleId, 'profileId': profileId},
+          idempotencyKey: 'circle-backup-$circleId-$profileId',
+        );
+        state = state.copyWith(
+          errorMessage:
+              'You are offline. Backup nomination will sync when connectivity returns.',
+        );
+        return;
+      }
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'The backup driver could not be nominated.',
+      );
+      return;
+    }
+    final next = await _withNotification(
+      state.copyWith(circles: result.value),
+      type: CommuteNotificationType.backupDriver,
+      title: 'Backup driver nominated',
+      body:
+          'This Circle now has a named backup driver for disruption coverage.',
+      priority: CommuteNotificationPriority.actionRequired,
+      contextRoute: '/circles/$circleId',
+    );
+    await _setAndPersist(next);
+  }
+
   Future<Map<String, dynamic>?> loadCostShareSuggestion(String circleId) async {
     if (!ref.read(backendModeEnabledProvider)) return null;
     try {
@@ -1364,6 +1408,13 @@ class AppController extends Notifier<AppState> {
           journeyId: payload['journeyId'] as String,
           driverProfileId: payload['driverProfileId'] as String,
           idempotencyKey: idempotencyKey,
+        );
+        return _outcomeFromResult(result);
+      case OutboxOperationType.nominateBackupDriver:
+        final result = await circleRepo.nominateBackupDriver(
+          circles: state.circles,
+          circleId: payload['circleId'] as String,
+          profileId: payload['profileId'] as String,
         );
         return _outcomeFromResult(result);
       case OutboxOperationType.sendMessage:
