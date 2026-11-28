@@ -709,9 +709,19 @@ class AppController extends Notifier<AppState> {
           {'circleId': circleId},
           idempotencyKey: 'circle-pause-$circleId',
         );
-        state = state.copyWith(
-          errorMessage:
-              'You are offline. Pause will sync when connectivity returns.',
+        final optimistic = state.circles
+            .map(
+              (circle) => circle.id == circleId
+                  ? circle.copyWith(state: CommuteCircleState.paused)
+                  : circle,
+            )
+            .toList();
+        await _setAndPersist(
+          state.copyWith(
+            circles: optimistic,
+            errorMessage:
+                'You are offline. Pause will sync when connectivity returns.',
+          ),
         );
         return;
       }
@@ -735,9 +745,19 @@ class AppController extends Notifier<AppState> {
           {'circleId': circleId},
           idempotencyKey: 'circle-resume-$circleId',
         );
-        state = state.copyWith(
-          errorMessage:
-              'You are offline. Resume will sync when connectivity returns.',
+        final optimistic = state.circles.map((circle) {
+          if (circle.id != circleId) return circle;
+          final nextState = circle.members.length >= circle.availableSeats
+              ? CommuteCircleState.full
+              : CommuteCircleState.active;
+          return circle.copyWith(state: nextState);
+        }).toList();
+        await _setAndPersist(
+          state.copyWith(
+            circles: optimistic,
+            errorMessage:
+                'You are offline. Resume will sync when connectivity returns.',
+          ),
         );
         return;
       }
@@ -769,9 +789,28 @@ class AppController extends Notifier<AppState> {
           {'circleId': circleId, 'profileId': profileId},
           idempotencyKey: 'circle-backup-$circleId-$profileId',
         );
-        state = state.copyWith(
-          errorMessage:
-              'You are offline. Backup nomination will sync when connectivity returns.',
+        final optimistic = state.circles.map((circle) {
+          if (circle.id != circleId) return circle;
+          return circle.copyWith(
+            members: circle.members
+                .map(
+                  (member) => member.profileId == profileId
+                      ? CircleMember(
+                          profileId: member.profileId,
+                          role: CircleMemberRole.backupDriver,
+                          status: member.status,
+                        )
+                      : member,
+                )
+                .toList(),
+          );
+        }).toList();
+        await _setAndPersist(
+          state.copyWith(
+            circles: optimistic,
+            errorMessage:
+                'You are offline. Backup nomination will sync when connectivity returns.',
+          ),
         );
         return;
       }
