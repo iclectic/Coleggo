@@ -16,5 +16,8 @@ Allow Circle departure windows that cross midnight (for example late-shift corri
 
 ## Explicitly deferred
 
-- Journey generation scheduling math for overnight ends (still uses window start).
 - Live IdP / FCM credentials after human validation.
+
+## Follow-up
+
+- Journey generation overnight end math: `docs/pilot_overnight_journeys_execution_report.md`.

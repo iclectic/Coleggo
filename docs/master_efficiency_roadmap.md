@@ -284,7 +284,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 43. Weekend commuting day labels for organisers. **Done** (`docs/pilot_weekend_days_execution_report.md`).
 44. Overnight departure window support. **Done** (`docs/pilot_overnight_window_execution_report.md`).
 45. Overnight window labels on Circle list/details. **Done** (`docs/pilot_overnight_window_execution_report.md`).
-46. Live IdP/FCM credentials after human validation. **Next after validation.**
+46. Overnight journey generation (window-end past-skip). **Done** (`docs/pilot_overnight_journeys_execution_report.md`).
+47. Live IdP/FCM credentials after human validation. **Next after validation.**
 
 ## Critique of earlier plans (keep / change / drop)
 

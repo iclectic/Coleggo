@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
 import { suggestCostShare } from '../lib/costShareSuggestion';
 import { withIdempotency } from '../lib/idempotency';
+import { parseDepartureWindow } from '../lib/jobs/generateJourneys';
 import { prisma } from '../lib/prisma';
 import { checkRateLimit } from '../lib/rateLimit';
 import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
@@ -193,6 +194,15 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
     if (parsed.data.seats < members) {
       res.status(400).json({
         error: `Seats cannot be below the current ${members} members.`,
+      });
+      return;
+    }
+  }
+  if (parsed.data.departureWindow != null) {
+    if (!parseDepartureWindow(parsed.data.departureWindow)) {
+      res.status(400).json({
+        error:
+          'Departure window must be HH:MM-HH:MM with a non-zero length. End earlier than start means overnight.',
       });
       return;
     }

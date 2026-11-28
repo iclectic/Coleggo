@@ -22,19 +22,23 @@ curl -sS -X PATCH "$BASE_URL/circles/$CIRCLE" \
   -H 'Idempotency-Key: demo-org-seats' \
   -d '{"seats":4}'; echo
 
-echo "== commuting days =="
+echo "== commuting days (incl weekend overnight start day) =="
 curl -sS -X PATCH "$BASE_URL/circles/$CIRCLE" \
   -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
   -H 'Idempotency-Key: demo-org-days' \
   -d '{"days":[1,2,3,4,5]}'; echo
 
-echo "== departure window =="
+echo "== departure window (overnight late shift) =="
 curl -sS -X PATCH "$BASE_URL/circles/$CIRCLE" \
   -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
   -H 'Idempotency-Key: demo-org-window' \
-  -d '{"departureWindow":"07:05-07:25"}'; echo
+  -d '{"departureWindow":"22:00-06:00"}'; echo
+
+echo "== generate journeys (honours overnight window end) =="
+curl -sS -X POST "$BASE_URL/jobs/generate-journeys" \
+  -H "Authorization: Bearer $TOKEN"; echo
 
 echo "== nominate backup =="
 curl -sS -X POST "$BASE_URL/circles/$CIRCLE/backup-driver" \

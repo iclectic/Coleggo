@@ -260,24 +260,36 @@ class CircleDetailsScreen extends ConsumerWidget {
                           builder: (context) => StatefulBuilder(
                             builder: (context, setDialogState) => AlertDialog(
                               title: const Text('Commuting days'),
-                              content: Wrap(
-                                spacing: 8,
-                                runSpacing: 8,
+                              content: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  for (final entry in weekdayLabels.entries)
-                                    FilterChip(
-                                      label: Text(entry.value),
-                                      selected: selected.contains(entry.key),
-                                      onSelected: (value) {
-                                        setDialogState(() {
-                                          if (value) {
-                                            selected.add(entry.key);
-                                          } else {
-                                            selected.remove(entry.key);
-                                          }
-                                        });
-                                      },
-                                    ),
+                                  const Text(
+                                    'Days are departure-start days. For overnight windows, pick the evening the journey leaves (for example Friday for a Friday night into Saturday morning corridor).',
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 8,
+                                    children: [
+                                      for (final entry
+                                          in weekdayLabels.entries)
+                                        FilterChip(
+                                          label: Text(entry.value),
+                                          selected:
+                                              selected.contains(entry.key),
+                                          onSelected: (value) {
+                                            setDialogState(() {
+                                              if (value) {
+                                                selected.add(entry.key);
+                                              } else {
+                                                selected.remove(entry.key);
+                                              }
+                                            });
+                                          },
+                                        ),
+                                    ],
+                                  ),
                                 ],
                               ),
                               actions: [
