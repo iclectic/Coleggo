@@ -147,7 +147,7 @@ Principles:
 ### Phase 3: Scale and hard reliability
 
 **Goal:** Uber-grade operational discipline for the commuting domain.  
-**Status:** Slice executed on 26 November 2026. See `docs/phase3_execution_report.md`. Full Flutter offline outbox, OTEL collectors, crash reporting and device attestation remain deferred.
+**Status:** Slice executed on 26 November 2026. See `docs/phase3_execution_report.md`. Offline journey outbox and pilot crash/mock-OTEL intake shipped later; real OTEL collectors and vendor crash reporting remain deferred.
 
 1. Event-sourced audit log for membership, attendance, cancellation and moderation actions.
 2. Observability: structured logs, traces, SLOs on API latency and error budget, crash reporting in the app.
@@ -249,7 +249,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 8. Pilot connectivity: mock OIDC, mock push, Flutter offline outbox for journey writes. **Done** (`docs/pilot_connectivity_execution_report.md`).
 9. Pilot hardening: late-cancel/time-to-confirm metrics, request expiry, incidents, validation notes, meeting-point/cost-share. **Done** (`docs/pilot_hardening_execution_report.md`).
 10. Pilot client parity: Flutter sync, organiser/facilitator surfaces, requests API. **Done** (`docs/pilot_client_parity_execution_report.md`).
-11. Real IdP SSO and FCM/APNs providers. **Next after validation.**
+11. Pilot observability: client crash intake, mock OTEL traces, error-budget SLO. **Done** (`docs/pilot_observability_execution_report.md`).
+12. Real IdP SSO and FCM/APNs providers. **Next after validation.**
 
 ## Critique of earlier plans (keep / change / drop)
 

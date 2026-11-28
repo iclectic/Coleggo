@@ -15,14 +15,15 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Meeting-point labels, optional cost-share agreements
 - Incident reports and validation session notes APIs
 - Flutter organiser controls and facilitator screens (pilot client parity)
+- Client telemetry intake, mock OTEL JSON traces, error-budget SLO fields, mock attestation header
 
 ## Remaining (deferred)
 
 - Real company IdP SSO (OIDC/SAML against Entra/Okta/Auth0)
 - Real FCM / APNs push delivery
-- OpenTelemetry collector and mobile crash reporting
+- Real OpenTelemetry collectors and vendor crash reporting (Sentry/Crashlytics)
 - Drift/SQLite local database beyond SharedPreferences outbox
-- Device attestation
+- Real Play Integrity / App Attest (mock header only today)
 - Live human prototype validation sessions (5–8 real commuters)
 - Payment rails (explicit non-goal for marketplace; optional settlement later only)
 

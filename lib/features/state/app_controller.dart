@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/mock/mock_data.dart';
@@ -14,10 +17,67 @@ import '../../data/services/offline_outbox_service.dart';
 import 'providers.dart';
 
 class AppController extends Notifier<AppState> {
+  bool _telemetryHooksInstalled = false;
+
   @override
   AppState build() {
     Future<void>.microtask(_restore);
     return const AppState(isLoading: true);
+  }
+
+  void installClientTelemetryHooks() {
+    if (_telemetryHooksInstalled || !ref.read(backendModeEnabledProvider)) {
+      return;
+    }
+    _telemetryHooksInstalled = true;
+    final previous = FlutterError.onError;
+    FlutterError.onError = (details) {
+      previous?.call(details);
+      unawaited(
+        ref.read(clientTelemetryServiceProvider).report(
+              kind: 'error',
+              message: details.exceptionAsString(),
+              stack: details.stack?.toString(),
+              platform: defaultTargetPlatform.name,
+              appVersion: 'flutter-pilot',
+              metadata: {'library': details.library},
+            ),
+      );
+    };
+    PlatformDispatcher.instance.onError = (error, stack) {
+      unawaited(
+        ref.read(clientTelemetryServiceProvider).report(
+              kind: 'crash',
+              message: error.toString(),
+              stack: stack.toString(),
+              platform: defaultTargetPlatform.name,
+              appVersion: 'flutter-pilot',
+            ),
+      );
+      return false;
+    };
+  }
+
+  Future<bool> sendDiagnosticReport({String? note}) async {
+    if (!ref.read(backendModeEnabledProvider)) return false;
+    try {
+      await ref.read(clientTelemetryServiceProvider).report(
+            kind: 'diagnostic',
+            message: note?.trim().isNotEmpty == true
+                ? note!.trim()
+                : 'Manual diagnostic report from settings',
+            platform: defaultTargetPlatform.name,
+            appVersion: 'flutter-pilot',
+            metadata: {
+              'onboardingComplete': state.onboardingComplete,
+              'circleCount': state.circles.length,
+              'journeyCount': state.journeys.length,
+            },
+          );
+      return true;
+    } on Object {
+      return false;
+    }
   }
 
   Future<void> _restore() async {

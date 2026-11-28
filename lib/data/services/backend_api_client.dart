@@ -56,13 +56,16 @@ class BackendApiClient {
     String path, {
     Object? data,
     String? idempotencyKey,
+    Map<String, String>? headers,
   }) async {
+    final merged = <String, String>{
+      if (headers != null) ...headers,
+      if (idempotencyKey != null) 'Idempotency-Key': idempotencyKey,
+    };
     return _dio.post<T>(
       path,
       data: data,
-      options: idempotencyKey == null
-          ? null
-          : Options(headers: {'Idempotency-Key': idempotencyKey}),
+      options: merged.isEmpty ? null : Options(headers: merged),
     );
   }
 

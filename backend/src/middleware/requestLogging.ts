@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 import type { NextFunction, Request, Response } from 'express';
+import { recordMockSpan } from '../lib/mockOtel';
 import { recordRequestSample } from '../lib/requestMetrics';
 
 export function requestLogging(req: Request, res: Response, next: NextFunction) {
@@ -28,6 +29,18 @@ export function requestLogging(req: Request, res: Response, next: NextFunction) 
       method: req.method,
       status: res.statusCode,
       latencyMs,
+    });
+    recordMockSpan({
+      name: `${req.method} ${req.path}`,
+      durationMs: latencyMs,
+      attributes: {
+        'http.method': req.method,
+        'http.route': req.path,
+        'http.status_code': res.statusCode,
+        'coleggo.request_id': requestId,
+      },
+      status: res.statusCode >= 500 ? 'error' : 'ok',
+      traceId: requestId.replace(/-/g, '').slice(0, 32),
     });
   });
 

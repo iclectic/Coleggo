@@ -81,6 +81,7 @@ model User {
   pushTokens      DevicePushToken[]
   incidents       IncidentReport[]
   validationNotes ValidationSession[]
+  telemetryEvents ClientTelemetryEvent[]
 
   @@map("users")
 }
@@ -405,4 +406,23 @@ model ValidationSession {
 
   @@index([createdAt])
   @@map("validation_sessions")
+}
+
+/// Client crash / diagnostic reports for pilot on-call (no exact home locations).
+model ClientTelemetryEvent {
+  id               String   @id @default(cuid())
+  userId           String?
+  kind             String
+  message          String
+  stack            String?
+  platform         String?
+  appVersion       String?
+  attestationState String   @default("unverified")
+  metadata         Json?
+  createdAt        DateTime @default(now())
+  user             User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([kind, createdAt])
+  @@map("client_telemetry_events")
 }
