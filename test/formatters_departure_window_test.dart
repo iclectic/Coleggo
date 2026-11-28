@@ -10,4 +10,10 @@ void main() {
     expect(parsed?.end, 7 * 60 + 20);
     expect(parseDepartureWindow('not-a-window'), isNull);
   });
+
+  test('formats weekday labels including weekends', () {
+    expect(formatDays({1, 6, 7}), 'Mon, Sat, Sun');
+    expect(weekdayLabels[6], 'Sat');
+    expect(weekdayLabels[7], 'Sun');
+  });
 }
