@@ -32,8 +32,14 @@ String formatDepartureWindow(int startMinutes, int endMinutes) {
   final start = int.parse(match.group(1)!) * 60 + int.parse(match.group(2)!);
   final end = int.parse(match.group(3)!) * 60 + int.parse(match.group(4)!);
   if (start < 0 || start > 1439 || end < 0 || end > 1439) return null;
+  // end == start is invalid; end < start means overnight (for example 22:00-06:00).
+  if (end == start) return null;
   return (start: start, end: end);
 }
+
+/// True when a departure window crosses midnight (end earlier than start).
+bool isOvernightDepartureWindow(int startMinutes, int endMinutes) =>
+    endMinutes < startMinutes;
 
 String formatDays(Set<int> days) {
   final sorted = days.toList()..sort();

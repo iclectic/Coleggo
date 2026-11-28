@@ -16,4 +16,12 @@ void main() {
     expect(weekdayLabels[6], 'Sat');
     expect(weekdayLabels[7], 'Sun');
   });
+
+  test('accepts overnight departure windows', () {
+    final overnight = parseDepartureWindow('22:00-06:00');
+    expect(overnight?.start, 22 * 60);
+    expect(overnight?.end, 6 * 60);
+    expect(isOvernightDepartureWindow(22 * 60, 6 * 60), isTrue);
+    expect(parseDepartureWindow('07:00-07:00'), isNull);
+  });
 }

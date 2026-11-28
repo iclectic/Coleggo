@@ -282,7 +282,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 41. Organiser ops facilitator demo script. **Done** (`docs/pilot_organiser_demo_execution_report.md`).
 42. Rate-limit diagnostics Flutter client. **Done** (`docs/pilot_rate_limit_client_execution_report.md`).
 43. Weekend commuting day labels for organisers. **Done** (`docs/pilot_weekend_days_execution_report.md`).
-44. Live IdP/FCM credentials after human validation. **Next after validation.**
+44. Overnight departure window support. **Done** (`docs/pilot_overnight_window_execution_report.md`).
+45. Live IdP/FCM credentials after human validation. **Next after validation.**
 
 ## Critique of earlier plans (keep / change / drop)
 
