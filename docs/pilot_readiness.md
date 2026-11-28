@@ -59,13 +59,22 @@ cd backend && npm test
 bash backend/scripts/demo_pilot_hardening.sh
 bash backend/scripts/demo_pilot_observability.sh
 bash backend/scripts/demo_pilot_validation_pack.sh
+bash backend/scripts/demo_pilot_organiser_ops.sh
 ```
 
 In the Flutter backend build (Settings):
 
-- Corridor efficiency
+- Corridor efficiency (copy markdown export)
 - API reliability
 - Validation notes
-- Mock push deliveries
+- Mock push deliveries (custom quiet hours)
+- Telemetry diagnostics (mock attestation)
+- Offline outbox inspector
 - Workplace invitation
 - Sync / flush offline outbox
+
+On Circle details (organiser):
+
+- Adjust seats, commuting days, departure window
+- Nominate backup
+- Attendance summary
