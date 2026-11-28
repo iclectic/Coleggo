@@ -6,6 +6,7 @@ import {
   renderEfficiencyMarkdown,
 } from '../lib/efficiencyReport';
 import { prisma } from '../lib/prisma';
+import { snapshotUserRateLimits } from '../lib/rateLimit';
 import { getSloSnapshot } from '../lib/requestMetrics';
 import { requireAuth, type AuthRequest } from '../middleware/auth';
 
@@ -116,6 +117,19 @@ router.get('/capacity-hints', requireAuth, async (req: AuthRequest, res) => {
 /** Rolling in-process API latency / error-budget snapshot for staging on-call. */
 router.get('/slo', requireAuth, async (_req: AuthRequest, res) => {
   res.json({ slo: getSloSnapshot() });
+});
+
+/** In-process per-user rate-limit remaining for facilitator diagnosis. */
+router.get('/rate-limits', requireAuth, async (req: AuthRequest, res) => {
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    select: { id: true },
+  });
+  res.json({
+    note:
+      'In-process staging counters only. Not a cross-instance production quota dashboard.',
+    limits: snapshotUserRateLimits(req.userId!, profile?.id),
+  });
 });
 
 /** Recent domain audit events for the authenticated actor (on-call diagnosis). */

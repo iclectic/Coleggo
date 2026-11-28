@@ -61,4 +61,8 @@ curl -sS -X PATCH "$BASE_URL/auth/preferences" \
   -H 'Content-Type: application/json' \
   -d '{"quietHoursStart":1320,"quietHoursEnd":420}'; echo
 
+echo "== rate-limit remaining =="
+curl -sS "$BASE_URL/metrics/rate-limits" \
+  -H "Authorization: Bearer $TOKEN"; echo
+
 echo "== pilot organiser ops demo complete =="

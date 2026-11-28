@@ -32,6 +32,8 @@
 | Custom quiet hours picker | Done | `docs/pilot_quiet_hours_execution_report.md` |
 | Departure window organiser client | Done | `docs/pilot_departure_window_execution_report.md` |
 | Commuting days organiser client | Done | `docs/pilot_circle_days_execution_report.md` |
+| Organiser ops facilitator demo | Done | `docs/pilot_organiser_demo_execution_report.md` |
+| Rate-limit diagnostics client | Done | `docs/pilot_rate_limit_client_execution_report.md` |
 | Hardening metrics, incidents, validation notes | Done | Hardening + validation pack |
 | Flutter facilitator surfaces | Done | Parity through SLO client |
 | Optional colleague cost-share suggestion | Done | Cost-share slice |
