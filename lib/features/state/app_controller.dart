@@ -425,6 +425,45 @@ class AppController extends Notifier<AppState> {
     await _setAndPersist(state.copyWith(circles: result.value));
   }
 
+  Future<Map<String, dynamic>?> loadCostShareSuggestion(String circleId) async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref.read(backendApiClientProvider).get<Map<String, dynamic>>(
+        '/circles/$circleId/cost-share-suggestion',
+        queryParameters: {'band': 'medium'},
+      );
+      return response.data?['suggestion'] as Map<String, dynamic>?;
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<bool> applyCostShareSuggestion({
+    required String circleId,
+    String corridorBand = 'medium',
+    bool clear = false,
+  }) async {
+    if (!ref.read(backendModeEnabledProvider)) return false;
+    try {
+      await ref.read(backendApiClientProvider).post<Map<String, dynamic>>(
+        '/circles/$circleId/cost-share/apply',
+        data: {
+          if (!clear) 'corridorBand': corridorBand,
+          if (clear) 'clear': true,
+        },
+        idempotencyKey:
+            'cost-share-$circleId-${clear ? 'clear' : corridorBand}-${DateTime.now().millisecondsSinceEpoch}',
+      );
+      await syncFromServer();
+      return true;
+    } on Object {
+      state = state.copyWith(
+        errorMessage: 'Cost-share could not be updated.',
+      );
+      return false;
+    }
+  }
+
   Future<void> updateCircleDetails({
     required String circleId,
     int? seats,

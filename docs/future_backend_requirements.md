@@ -19,6 +19,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Facilitator validation pack (checklist, summary against success criteria, markdown export)
 - Expanded offline outbox (journeys, join, messages, organiser pause/resume) with conflict discard
 - Mock push client inspection (devices, deliveries, quiet hours, test push)
+- Optional colleague cost-share suggestion (no payments, not marketplace fares)
 
 ## Remaining (deferred)
 

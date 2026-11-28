@@ -2,6 +2,7 @@ import { MembershipRole, RequestStatus } from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
+import { suggestCostShare } from '../lib/costShareSuggestion';
 import { withIdempotency } from '../lib/idempotency';
 import { prisma } from '../lib/prisma';
 import { checkRateLimit } from '../lib/rateLimit';
@@ -197,6 +198,87 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
     },
   });
   res.json({ circle });
+});
+
+router.get('/:id/cost-share-suggestion', requireAuth, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const circle = await prisma.commuteCircle.findUnique({
+    where: { id },
+    include: { _count: { select: { memberships: true } } },
+  });
+  if (!circle) {
+    res.status(404).json({ error: 'Circle not found' });
+    return;
+  }
+  const band = String(req.query.band ?? 'medium');
+  const corridorBand =
+    band === 'short' || band === 'long' ? band : 'medium';
+  const suggestion = suggestCostShare({
+    dayCount: circle.days.length,
+    seatCount: circle.seats,
+    memberCount: circle._count.memberships,
+    corridorBand,
+  });
+  res.json({ suggestion });
+});
+
+router.post('/:id/cost-share/apply', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const schema = z.object({
+    corridorBand: z.enum(['short', 'medium', 'long']).optional(),
+    amountPence: z.number().int().min(0).max(5000).optional(),
+    clear: z.boolean().optional(),
+  });
+  const parsed = schema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid cost-share apply payload' });
+    return;
+  }
+  const access = await requireOrganiser(req.userId, id);
+  if (!access.ok) {
+    res.status(access.status).json({ error: access.error });
+    return;
+  }
+  if (parsed.data.clear) {
+    const cleared = await prisma.commuteCircle.update({
+      where: { id },
+      data: { costShareAgreement: null, costShareAmountPence: null },
+    });
+    res.json({ circle: cleared, suggestion: null });
+    return;
+  }
+  const circle = await prisma.commuteCircle.findUnique({
+    where: { id },
+    include: { _count: { select: { memberships: true } } },
+  });
+  if (!circle) {
+    res.status(404).json({ error: 'Circle not found' });
+    return;
+  }
+  const suggestion = suggestCostShare({
+    dayCount: circle.days.length,
+    seatCount: circle.seats,
+    memberCount: circle._count.memberships,
+    corridorBand: parsed.data.corridorBand ?? 'medium',
+  });
+  const amountPence = parsed.data.amountPence ?? suggestion.amountPence;
+  const updated = await prisma.commuteCircle.update({
+    where: { id },
+    data: {
+      costShareAgreement: suggestion.agreement,
+      costShareAmountPence: amountPence,
+    },
+  });
+  await recordEvent({
+    actorUserId: req.userId,
+    type: 'circle.cost_share_updated',
+    subjectType: 'circle',
+    subjectId: id,
+    payload: { amountPence, corridorBand: suggestion.assumptions.corridorBand },
+  });
+  res.json({ circle: updated, suggestion: { ...suggestion, amountPence } });
 });
 
 router.post('/:id/backup-driver', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
