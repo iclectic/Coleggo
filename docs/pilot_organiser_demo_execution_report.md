@@ -16,3 +16,7 @@ Give facilitators one curl script that exercises the recent organiser and diagno
 
 - Live IdP / FCM credentials after human validation.
 - Automated browser walkthrough of Flutter screens.
+
+## Follow-up
+
+- Dedicated overnight demo: `docs/pilot_overnight_demo_execution_report.md`.

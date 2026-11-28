@@ -40,6 +40,10 @@ echo "== generate journeys (honours overnight window end) =="
 curl -sS -X POST "$BASE_URL/jobs/generate-journeys" \
   -H "Authorization: Bearer $TOKEN"; echo
 
+echo "== advance confirmation windows =="
+curl -sS -X POST "$BASE_URL/jobs/advance-confirmation-windows" \
+  -H "Authorization: Bearer $TOKEN"; echo
+
 echo "== public meeting point =="
 curl -sS -X PATCH "$BASE_URL/circles/$CIRCLE" \
   -H "Authorization: Bearer $TOKEN" \
