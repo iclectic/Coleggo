@@ -87,15 +87,6 @@ class CircleDetailsScreen extends ConsumerWidget {
               ],
               const SizedBox(height: 16),
               _SummaryPanel(circle: circle),
-              if (isMember) ...[
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  onPressed: () =>
-                      context.push('/circles/${circle.id}/attendance'),
-                  icon: const Icon(Icons.fact_check_outlined),
-                  label: const Text('View attendance summary'),
-                ),
-              ],
               if (isOrganiser) ...[
                 const SizedBox(height: 12),
                 Wrap(
