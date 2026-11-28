@@ -161,6 +161,18 @@ describe('Phase 2 workplace operating system', () => {
     expect(backup.status).toBe(200);
     expect(backup.body.circle.backupDriverId).toBe(passengerProfileId);
 
+    const audit = await request(app)
+      .get('/metrics/audit-events')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(audit.status).toBe(200);
+    const events = audit.body.events as Array<{ type: string; subjectId: string }>;
+    expect(
+      events.some(
+        (event) =>
+          event.type === 'circle.backup_nominated' && event.subjectId === circleId,
+      ),
+    ).toBe(true);
+
     const paused = await request(app)
       .post(`/circles/${circleId}/pause`)
       .set('Authorization', `Bearer ${organiserToken}`);

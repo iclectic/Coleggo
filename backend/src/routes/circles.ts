@@ -312,6 +312,13 @@ router.post('/:id/backup-driver', requireAuth, withIdempotency, async (req: Auth
     where: { id },
     data: { backupDriverId: parsed.data.profileId },
   });
+  await recordEvent({
+    type: 'circle.backup_nominated',
+    actorUserId: req.userId,
+    subjectType: 'circle',
+    subjectId: id,
+    payload: { backupDriverId: parsed.data.profileId },
+  });
   res.json({ circle });
 });
 
