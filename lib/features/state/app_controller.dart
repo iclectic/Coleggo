@@ -94,6 +94,18 @@ class AppController extends Notifier<AppState> {
     }
   }
 
+  Future<Map<String, dynamic>?> loadAttendanceSummary(String circleId) async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>('/circles/$circleId/attendance-summary');
+      return response.data;
+    } on Object {
+      return null;
+    }
+  }
+
   Future<Map<String, dynamic>?> loadIncidentReports({
     String status = 'submitted',
   }) async {

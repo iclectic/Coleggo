@@ -49,6 +49,13 @@ class CircleDetailsScreen extends ConsumerWidget {
         actions: [
           if (isMember)
             IconButton(
+              tooltip: 'Attendance summary',
+              onPressed: () =>
+                  context.push('/circles/${circle.id}/attendance'),
+              icon: const Icon(Icons.fact_check_outlined),
+            ),
+          if (isMember)
+            IconButton(
               tooltip: 'Report an incident',
               onPressed: () => context.push('/circles/${circle.id}/incident'),
               icon: const Icon(Icons.report_outlined),
@@ -80,6 +87,15 @@ class CircleDetailsScreen extends ConsumerWidget {
               ],
               const SizedBox(height: 16),
               _SummaryPanel(circle: circle),
+              if (isMember) ...[
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () =>
+                      context.push('/circles/${circle.id}/attendance'),
+                  icon: const Icon(Icons.fact_check_outlined),
+                  label: const Text('View attendance summary'),
+                ),
+              ],
               if (isOrganiser) ...[
                 const SizedBox(height: 12),
                 Wrap(

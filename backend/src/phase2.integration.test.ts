@@ -178,6 +178,7 @@ describe('Phase 2 workplace operating system', () => {
       .set('Authorization', `Bearer ${organiserToken}`);
     expect(summary.status).toBe(200);
     expect(Array.isArray(summary.body.summaries)).toBe(true);
+    expect(summary.body.note).toMatch(/confirmation snapshot/i);
   });
 
   it('supports secure circle messaging, reporting and corridor metrics', async () => {

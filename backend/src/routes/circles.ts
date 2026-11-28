@@ -338,6 +338,8 @@ router.get('/:id/attendance-summary', requireAuth, async (req: AuthRequest, res)
   });
   res.json({
     circleId: id,
+    note:
+      'Recent journey confirmation snapshot for this Circle. Counts are behavioural attendance signals only.',
     summaries: journeys.map((journey) => ({
       journeyId: journey.id,
       scheduledFor: journey.scheduledFor,

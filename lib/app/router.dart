@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../data/models/app_state.dart';
 import '../data/models/ride_request.dart';
+import '../features/circles/attendance_summary_screen.dart';
 import '../features/circles/circle_details_screen.dart';
 import '../features/circles/circles_screen.dart';
 import '../features/circles/incident_report_screen.dart';
@@ -139,6 +140,12 @@ GoRouter createRouter(AppState state) {
       GoRoute(
         path: '/circles/:circleId/incident',
         builder: (context, state) => IncidentReportScreen(
+          circleId: state.pathParameters['circleId']!,
+        ),
+      ),
+      GoRoute(
+        path: '/circles/:circleId/attendance',
+        builder: (context, state) => AttendanceSummaryScreen(
           circleId: state.pathParameters['circleId']!,
         ),
       ),
