@@ -27,7 +27,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot invite client | Redeem/rotate workplace invitation codes | `docs/pilot_invite_client_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot readiness | Human validation gate and deferred company-scale items | `docs/pilot_readiness.md` |
-| Company scale | Real IdP SSO, FCM/APNs | **`docs/master_efficiency_roadmap.md`** |
+| Company scale | IdP/FCM seams; live credentials after validation | **`docs/master_efficiency_roadmap.md`** |
 
 **North star:** verified colleagues form recurring Commute Circles that survive real working weeks (confirmations, cancellations, backups) without exposing exact home addresses or pretending to verify licences, insurance or character.
 

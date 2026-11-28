@@ -11,10 +11,12 @@ export interface OidcRuntimeConfig {
   redirectUri?: string;
 }
 
+export type PushProviderKind = 'mock' | 'fcm' | 'apns';
+
 export interface RuntimeConfig {
   corsOrigin: string;
   jwtSecret: string;
-  pushProvider: 'mock';
+  pushProvider: PushProviderKind;
   oidc: OidcRuntimeConfig;
 }
 
@@ -36,11 +38,14 @@ export function getRuntimeConfig(environment = process.env): RuntimeConfig {
 
   const oidcEnabled = (environment.OIDC_ENABLED ?? 'false').toLowerCase() === 'true';
   const oidcProvider = (environment.OIDC_PROVIDER ?? 'mock') === 'oidc' ? 'oidc' : 'mock';
+  const pushRaw = (environment.PUSH_PROVIDER ?? 'mock').toLowerCase();
+  const pushProvider: PushProviderKind =
+    pushRaw === 'fcm' ? 'fcm' : pushRaw === 'apns' ? 'apns' : 'mock';
 
   return {
     corsOrigin,
     jwtSecret,
-    pushProvider: 'mock',
+    pushProvider,
     oidc: {
       enabled: oidcEnabled,
       provider: oidcProvider,

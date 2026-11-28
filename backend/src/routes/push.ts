@@ -2,10 +2,17 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { notifyUser } from '../lib/notifyUser';
 import { prisma } from '../lib/prisma';
-import { getPushDeliveryProvider } from '../lib/pushDelivery';
+import {
+  getPushDeliveryProvider,
+  getPushProviderStatus,
+} from '../lib/pushDelivery';
 import { requireAuth, type AuthRequest } from '../middleware/auth';
 
 const router = Router();
+
+router.get('/provider', requireAuth, (_req: AuthRequest, res) => {
+  res.json(getPushProviderStatus());
+});
 
 router.post('/devices', requireAuth, async (req: AuthRequest, res) => {
   const schema = z.object({
@@ -70,7 +77,11 @@ router.get('/deliveries', requireAuth, async (req: AuthRequest, res) => {
     .listDeliveries()
     .filter((item) => (mine ? item.userId === req.userId : true))
     .reverse();
-  res.json({ deliveries, provider: 'mock' });
+  res.json({
+    deliveries,
+    provider: getPushDeliveryProvider().name,
+    status: getPushProviderStatus(),
+  });
 });
 
 /** Trigger a mock notification so facilitators can inspect quiet-hours deferral. */

@@ -100,7 +100,9 @@ See `.env.example` for required values.
 | `GET /auth/oidc/start` | Begin OIDC login (enabled via `OIDC_ENABLED`) |
 | `POST /auth/oidc/callback` | Exchange OIDC code for Coleggo tokens |
 | `POST /push/devices` | Register a device push token |
-| `GET /push/deliveries` | Inspect mock push deliveries (non-production) |
+| `GET /push/provider` | Active push provider status (`mock` / `fcm` / `apns`) |
+| `GET /push/deliveries` | Inspect push deliveries (non-production) |
+| `POST /push/test` | Send a test push via the active provider |
 | `GET /metrics/slo` | Rolling API latency / error-budget snapshot |
 | `GET /metrics/audit-events` | Recent domain audit events for the signed-in actor |
 | `PATCH /moderation/reports/:id` | Review, dismiss or escalate a message report |

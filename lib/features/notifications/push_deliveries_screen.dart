@@ -15,6 +15,8 @@ class _PushDeliveriesScreenState extends ConsumerState<PushDeliveriesScreen> {
   bool _loading = true;
   List<Map<String, dynamic>> _deliveries = const [];
   Map<String, dynamic>? _preferences;
+  Map<String, dynamic>? _providerStatus;
+  String _providerName = 'mock';
 
   @override
   void initState() {
@@ -24,12 +26,20 @@ class _PushDeliveriesScreenState extends ConsumerState<PushDeliveriesScreen> {
 
   Future<void> _refresh() async {
     final notifier = ref.read(appControllerProvider.notifier);
-    final deliveries = await notifier.loadPushDeliveries();
+    final inspection = await notifier.loadPushInspection();
     final prefs = await notifier.loadQuietHoursPreferences();
+    final status = await notifier.loadPushProviderStatus();
     if (!mounted) return;
     setState(() {
-      _deliveries = deliveries;
+      _deliveries =
+          (inspection['deliveries'] as List<dynamic>? ?? const [])
+              .cast<Map<String, dynamic>>();
+      _providerName = inspection['provider'] as String? ?? 'mock';
       _preferences = prefs;
+      _providerStatus = status ??
+          (inspection['status'] is Map<String, dynamic>
+              ? inspection['status'] as Map<String, dynamic>
+              : null);
       _loading = false;
     });
   }
@@ -41,7 +51,7 @@ class _PushDeliveriesScreenState extends ConsumerState<PushDeliveriesScreen> {
       SnackBar(
         content: Text(
           ok
-              ? 'Test push recorded in the mock provider.'
+              ? 'Test push recorded by the active provider.'
               : 'Test push could not be sent.',
         ),
       ),
@@ -73,9 +83,11 @@ class _PushDeliveriesScreenState extends ConsumerState<PushDeliveriesScreen> {
   Widget build(BuildContext context) {
     final quietEnabled = _preferences?['quietHoursStart'] != null &&
         _preferences?['quietHoursEnd'] != null;
+    final note = _providerStatus?['note'] as String? ??
+        'Pilot inspection of the push provider. Real FCM/APNs need credentials.';
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mock push deliveries'),
+        title: const Text('Push deliveries'),
         actions: [
           IconButton(
             tooltip: 'Send test push',
@@ -90,8 +102,14 @@ class _PushDeliveriesScreenState extends ConsumerState<PushDeliveriesScreen> {
               padding: const EdgeInsets.all(20),
               children: [
                 Text(
-                  'Pilot inspection of the mock push provider. Real FCM/APNs remain deferred.',
+                  note,
                   style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Active provider: $_providerName'
+                  '${_providerStatus?['configured'] != null ? ' (configured: ${_providerStatus!['configured']})' : ''}',
+                  style: Theme.of(context).textTheme.titleSmall,
                 ),
                 const SizedBox(height: 12),
                 SwitchListTile(
@@ -111,7 +129,7 @@ class _PushDeliveriesScreenState extends ConsumerState<PushDeliveriesScreen> {
                 if (_deliveries.isEmpty)
                   const Padding(
                     padding: EdgeInsets.only(top: 12),
-                    child: Text('No mock deliveries yet.'),
+                    child: Text('No deliveries yet.'),
                   )
                 else
                   ..._deliveries.map(
@@ -120,8 +138,10 @@ class _PushDeliveriesScreenState extends ConsumerState<PushDeliveriesScreen> {
                       title: Text(item['title'] as String? ?? 'Push'),
                       subtitle: Text(
                         '${item['type'] ?? 'type'} · '
-                        '${item['quietHoursDeferred'] == true ? 'deferred' : 'sent'} · '
-                        '${item['body'] ?? ''}',
+                        '${item['status'] ?? (item['quietHoursDeferred'] == true ? 'deferred' : 'queued')} · '
+                        '${item['provider'] ?? _providerName} · '
+                        '${item['body'] ?? ''}'
+                        '${item['error'] != null ? ' · ${item['error']}' : ''}',
                       ),
                     ),
                   ),

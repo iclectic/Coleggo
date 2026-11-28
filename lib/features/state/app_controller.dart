@@ -128,16 +128,41 @@ class AppController extends Notifier<AppState> {
     }
   }
 
-  Future<List<Map<String, dynamic>>> loadPushDeliveries() async {
-    if (!ref.read(backendModeEnabledProvider)) return const [];
+  Future<Map<String, dynamic>> loadPushInspection() async {
+    if (!ref.read(backendModeEnabledProvider)) {
+      return const {'deliveries': <Map<String, dynamic>>[], 'provider': 'local'};
+    }
     try {
       final response = await ref
           .read(backendApiClientProvider)
           .get<Map<String, dynamic>>('/push/deliveries?mine=true');
-      return (response.data?['deliveries'] as List<dynamic>? ?? const [])
-          .cast<Map<String, dynamic>>();
+      return {
+        'deliveries':
+            (response.data?['deliveries'] as List<dynamic>? ?? const [])
+                .cast<Map<String, dynamic>>(),
+        'provider': response.data?['provider'] ?? 'mock',
+        'status': response.data?['status'],
+      };
     } on Object {
-      return const [];
+      return const {'deliveries': <Map<String, dynamic>>[], 'provider': 'unavailable'};
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> loadPushDeliveries() async {
+    final inspection = await loadPushInspection();
+    return (inspection['deliveries'] as List<dynamic>? ?? const [])
+        .cast<Map<String, dynamic>>();
+  }
+
+  Future<Map<String, dynamic>?> loadPushProviderStatus() async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>('/push/provider');
+      return response.data;
+    } on Object {
+      return null;
     }
   }
 
