@@ -46,6 +46,7 @@
 | Cost-share corridor bands + clear | Done | `docs/pilot_cost_share_bands_execution_report.md` |
 | Organiser Circle details offline outbox | Done | `docs/pilot_organiser_outbox_execution_report.md` |
 | Cost-share apply/clear offline outbox | Done | `docs/pilot_cost_share_outbox_execution_report.md` |
+| Optimistic Circle pause/resume/backup offline | Done | `docs/pilot_pause_optimistic_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
