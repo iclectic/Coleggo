@@ -37,6 +37,7 @@
 | Weekend commuting day labels | Done | `docs/pilot_weekend_days_execution_report.md` |
 | Overnight departure windows | Done | `docs/pilot_overnight_window_execution_report.md` |
 | Overnight journey generation | Done | `docs/pilot_overnight_journeys_execution_report.md` |
+| Overnight confirmation missed math | Done | `docs/pilot_overnight_confirm_execution_report.md` |
 | Hardening metrics, incidents, validation notes | Done | Hardening + validation pack |
 | Flutter facilitator surfaces | Done | Parity through SLO client |
 | Optional colleague cost-share suggestion | Done | Cost-share slice |
