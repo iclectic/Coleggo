@@ -7,6 +7,60 @@ import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
 
 const router = Router();
 
+/** Facilitator queue of message moderation reports for the caller's worksite. */
+router.get('/reports', requireAuth, async (req: AuthRequest, res) => {
+  const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  const statusFilter = typeof req.query.status === 'string' ? req.query.status : 'submitted';
+  const reports = await prisma.messageModerationReport.findMany({
+    where: {
+      ...(statusFilter === 'all'
+        ? {}
+        : { status: statusFilter as 'submitted' | 'reviewed' | 'dismissed' | 'escalated' }),
+      message: {
+        thread: {
+          circle: { worksiteId: profile.worksiteId },
+        },
+      },
+    },
+    orderBy: { createdAt: 'desc' },
+    take: 50,
+    include: {
+      message: {
+        include: {
+          thread: {
+            include: {
+              circle: true,
+            },
+          },
+        },
+      },
+    },
+  });
+
+  res.json({
+    statusFilter,
+    count: reports.length,
+    note:
+      'Prototype moderation queue for Circle messages. Review does not verify character; it only tracks reporting outcomes.',
+    reports: reports.map((report) => ({
+      id: report.id,
+      status: report.status,
+      reason: report.reason,
+      createdAt: report.createdAt,
+      resolvedAt: report.resolvedAt,
+      messageId: report.messageId,
+      messagePreview: report.message.body.slice(0, 160),
+      deliveryState: report.message.deliveryState,
+      circleId: report.message.thread.circleId,
+      circleName: report.message.thread.circle.name,
+    })),
+  });
+});
+
 router.patch('/reports/:id', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const id = paramId(req, 'id');
   if (!id) {
@@ -23,9 +77,24 @@ router.patch('/reports/:id', requireAuth, withIdempotency, async (req: AuthReque
     return;
   }
 
-  const existing = await prisma.messageModerationReport.findUnique({ where: { id } });
+  const existing = await prisma.messageModerationReport.findUnique({
+    where: { id },
+    include: {
+      message: {
+        include: {
+          thread: { include: { circle: true } },
+        },
+      },
+    },
+  });
   if (!existing) {
     res.status(404).json({ error: 'Report not found' });
+    return;
+  }
+
+  const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
+  if (!profile || existing.message.thread.circle.worksiteId !== profile.worksiteId) {
+    res.status(403).json({ error: 'Report is outside your worksite' });
     return;
   }
 
@@ -37,6 +106,13 @@ router.patch('/reports/:id', requireAuth, withIdempotency, async (req: AuthReque
       resolvedAt,
     },
   });
+
+  if (parsed.data.status === 'dismissed' || parsed.data.status === 'reviewed') {
+    await prisma.message.update({
+      where: { id: report.messageId },
+      data: { deliveryState: 'stored' },
+    });
+  }
 
   await recordEvent({
     type: parsed.data.status === 'escalated' ? 'moderation.escalated' : 'moderation.reviewed',

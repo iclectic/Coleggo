@@ -110,6 +110,7 @@ See `.env.example` for required values.
 | `POST /push/test` | Send a test push via the active provider |
 | `GET /metrics/slo` | Rolling API latency / error-budget snapshot |
 | `GET /metrics/audit-events` | Recent domain audit events for the signed-in actor |
+| `GET /moderation/reports` | Worksite moderation queue (default: submitted) |
 | `PATCH /moderation/reports/:id` | Review, dismiss or escalate a message report |
 | `POST /jobs/apply-retention` | Apply retention purge (manual/staging) |
 | `GET /workplaces` | List workplaces and worksites |

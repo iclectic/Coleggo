@@ -223,6 +223,16 @@ class SettingsScreen extends ConsumerWidget {
                     trailing: const Icon(Icons.arrow_forward_rounded),
                     onTap: () => context.push('/telemetry-diagnostics'),
                   ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.flag_outlined),
+                    title: const Text('Moderation queue'),
+                    subtitle: const Text(
+                      'Review flagged Circle messages for your worksite',
+                    ),
+                    trailing: const Icon(Icons.arrow_forward_rounded),
+                    onTap: () => context.push('/moderation-queue'),
+                  ),
                 ],
                 const Divider(height: 1),
                 ListTile(
