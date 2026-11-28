@@ -28,6 +28,7 @@
 | Membership pause/leave offline outbox | Done | `docs/pilot_membership_offline_execution_report.md` |
 | Mock attestation diagnostics client | Done | `docs/pilot_attestation_client_execution_report.md` |
 | Offline outbox inspector | Done | `docs/pilot_outbox_inspector_execution_report.md` |
+| Circle seats organiser client | Done | `docs/pilot_seats_client_execution_report.md` |
 | Hardening metrics, incidents, validation notes | Done | Hardening + validation pack |
 | Flutter facilitator surfaces | Done | Parity through SLO client |
 | Optional colleague cost-share suggestion | Done | Cost-share slice |

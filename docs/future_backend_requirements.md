@@ -28,6 +28,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Offline outbox for membership pause/leave with optimistic local updates
 - Mock attestation diagnostics client (mode switch + policy endpoint)
 - Offline outbox inspector (list, flush, discard)
+- Organiser Circle seat adjustment with membership floor validation
 
 ## Remaining (deferred)
 

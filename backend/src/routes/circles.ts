@@ -187,6 +187,15 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
     res.status(access.status).json({ error: access.error });
     return;
   }
+  if (parsed.data.seats != null) {
+    const members = await prisma.circleMembership.count({ where: { circleId: id } });
+    if (parsed.data.seats < members) {
+      res.status(400).json({
+        error: `Seats cannot be below the current ${members} members.`,
+      });
+      return;
+    }
+  }
   const circle = await prisma.commuteCircle.update({
     where: { id },
     data: {
@@ -197,6 +206,15 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
       costShareAmountPence: parsed.data.costShareAmountPence,
     },
   });
+  if (parsed.data.seats != null) {
+    await recordEvent({
+      type: 'circle.seats_updated',
+      actorUserId: req.userId,
+      subjectType: 'circle',
+      subjectId: id,
+      payload: { seats: parsed.data.seats },
+    });
+  }
   res.json({ circle });
 });
 
