@@ -106,7 +106,8 @@ class _CircleCard extends StatelessWidget {
                   _InfoChip(
                     icon: Icons.schedule_rounded,
                     label:
-                        '${formatMinutes(circle.departureWindowStartMinutes)} to ${formatMinutes(circle.departureWindowEndMinutes)}',
+                        '${formatMinutes(circle.departureWindowStartMinutes)} to ${formatMinutes(circle.departureWindowEndMinutes)}'
+                        '${isOvernightDepartureWindow(circle.departureWindowStartMinutes, circle.departureWindowEndMinutes) ? ' (overnight)' : ''}',
                   ),
                   _InfoChip(
                     icon: Icons.event_seat_outlined,

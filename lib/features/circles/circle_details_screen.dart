@@ -643,7 +643,8 @@ class _SummaryPanel extends StatelessWidget {
           _DetailChip(
             icon: Icons.schedule_rounded,
             label:
-                '${formatMinutes(circle.departureWindowStartMinutes)} to ${formatMinutes(circle.departureWindowEndMinutes)}',
+                '${formatMinutes(circle.departureWindowStartMinutes)} to ${formatMinutes(circle.departureWindowEndMinutes)}'
+                '${isOvernightDepartureWindow(circle.departureWindowStartMinutes, circle.departureWindowEndMinutes) ? ' (overnight)' : ''}',
           ),
           _DetailChip(
             icon: Icons.flag_outlined,
