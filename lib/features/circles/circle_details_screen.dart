@@ -100,6 +100,51 @@ class CircleDetailsScreen extends ConsumerWidget {
                     ),
                     OutlinedButton(
                       onPressed: () async {
+                        final suggestion = await ref
+                            .read(appControllerProvider.notifier)
+                            .loadCostShareSuggestion(circle.id);
+                        if (!context.mounted) return;
+                        if (suggestion == null) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Cost-share suggestion is available in backend mode.',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+                        final amount =
+                            ((suggestion['amountPence'] as num?) ?? 0) / 100;
+                        final apply = await showDialog<bool>(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: const Text('Optional cost-share'),
+                            content: Text(
+                              'Suggested £${amount.toStringAsFixed(2)} per journey between colleagues.\n\n'
+                              '${suggestion['disclaimer'] ?? ''}',
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context, false),
+                                child: const Text('Cancel'),
+                              ),
+                              FilledButton(
+                                onPressed: () => Navigator.pop(context, true),
+                                child: const Text('Apply suggestion'),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (apply != true) return;
+                        await ref
+                            .read(appControllerProvider.notifier)
+                            .applyCostShareSuggestion(circleId: circle.id);
+                      },
+                      child: const Text('Suggest cost-share'),
+                    ),
+                    OutlinedButton(
+                      onPressed: () async {
                         final controller = TextEditingController(
                           text: circle.meetingPointArea,
                         );

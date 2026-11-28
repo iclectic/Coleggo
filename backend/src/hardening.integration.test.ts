@@ -164,5 +164,20 @@ describe('Pilot hardening steps', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(mine.status).toBe(200);
     expect(Array.isArray(mine.body.requests)).toBe(true);
+
+    const suggestion = await request(app)
+      .get(`/circles/${circleId}/cost-share-suggestion?band=medium`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(suggestion.status).toBe(200);
+    expect(suggestion.body.suggestion.amountPence).toBeGreaterThan(0);
+
+    const applied = await request(app)
+      .post(`/circles/${circleId}/cost-share/apply`)
+      .set('Authorization', `Bearer ${token}`)
+      .set('Idempotency-Key', 'harden-cost-share-1')
+      .send({ corridorBand: 'medium' });
+    expect(applied.status).toBe(200);
+    expect(applied.body.circle.costShareAmountPence).toBeGreaterThan(0);
+    expect(applied.body.suggestion.disclaimer.toLowerCase()).toContain('payments');
   });
 });

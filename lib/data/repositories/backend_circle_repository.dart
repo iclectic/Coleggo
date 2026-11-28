@@ -221,6 +221,44 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
     }
   }
 
+  Future<RepositoryResult<Map<String, dynamic>>> costShareSuggestion(
+    String circleId, {
+    String band = 'medium',
+  }) async {
+    try {
+      final response = await _client.get<Map<String, dynamic>>(
+        '/circles/$circleId/cost-share-suggestion',
+        queryParameters: {'band': band},
+      );
+      return RepositoryResult.data(
+        (response.data?['suggestion'] as Map<String, dynamic>?) ?? const {},
+      );
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  Future<RepositoryResult<List<CommuteCircle>>> applyCostShareSuggestion({
+    required String circleId,
+    String corridorBand = 'medium',
+    bool clear = false,
+  }) async {
+    try {
+      await _client.post<Map<String, dynamic>>(
+        '/circles/$circleId/cost-share/apply',
+        data: {
+          if (!clear) 'corridorBand': corridorBand,
+          if (clear) 'clear': true,
+        },
+        idempotencyKey:
+            'cost-share-$circleId-${clear ? 'clear' : corridorBand}-${DateTime.now().millisecondsSinceEpoch}',
+      );
+      return await getCircles();
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
   CommuteCircle _mapCircle(Map<String, dynamic> json) {
     final members = (json['members'] as List<dynamic>? ?? const [])
         .cast<Map<String, dynamic>>()
