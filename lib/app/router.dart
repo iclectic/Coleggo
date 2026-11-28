@@ -14,6 +14,7 @@ import '../features/matches/matches_screen.dart';
 import '../features/matches/request_confirmation_screen.dart';
 import '../features/messages/message_thread_screen.dart';
 import '../features/notifications/notifications_screen.dart';
+import '../features/notifications/push_deliveries_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/profile/profile_setup_screen.dart';
@@ -138,6 +139,10 @@ GoRouter createRouter(AppState state) {
       GoRoute(
         path: '/validation-notes',
         builder: (context, state) => const ValidationNotesScreen(),
+      ),
+      GoRoute(
+        path: '/push-deliveries',
+        builder: (context, state) => const PushDeliveriesScreen(),
       ),
       GoRoute(
         path: '/matches/:profileId',

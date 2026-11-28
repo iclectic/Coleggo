@@ -361,6 +361,18 @@ router.post('/verify-workplace', requireAuth, async (req: AuthRequest, res) => {
   });
 });
 
+router.get('/preferences', requireAuth, async (req: AuthRequest, res) => {
+  const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  res.json({
+    quietHoursStart: profile.quietHoursStart,
+    quietHoursEnd: profile.quietHoursEnd,
+  });
+});
+
 router.patch('/preferences', requireAuth, async (req: AuthRequest, res) => {
   const schema = z.object({
     quietHoursStart: z.number().int().min(0).max(1439).nullable().optional(),
@@ -379,8 +391,14 @@ router.patch('/preferences', requireAuth, async (req: AuthRequest, res) => {
   const updated = await prisma.profile.update({
     where: { id: profile.id },
     data: {
-      quietHoursStart: parsed.data.quietHoursStart ?? profile.quietHoursStart,
-      quietHoursEnd: parsed.data.quietHoursEnd ?? profile.quietHoursEnd,
+      quietHoursStart:
+        parsed.data.quietHoursStart === undefined
+          ? profile.quietHoursStart
+          : parsed.data.quietHoursStart,
+      quietHoursEnd:
+        parsed.data.quietHoursEnd === undefined
+          ? profile.quietHoursEnd
+          : parsed.data.quietHoursEnd,
     },
   });
   res.json({

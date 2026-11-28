@@ -95,6 +95,16 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   const Divider(height: 1),
                   ListTile(
+                    leading: const Icon(Icons.notifications_active_outlined),
+                    title: const Text('Mock push deliveries'),
+                    subtitle: const Text(
+                      'Inspect quiet hours and mock provider deliveries',
+                    ),
+                    trailing: const Icon(Icons.arrow_forward_rounded),
+                    onTap: () => context.push('/push-deliveries'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
                     leading: const Icon(Icons.sync),
                     title: const Text('Sync from server'),
                     subtitle: const Text(
