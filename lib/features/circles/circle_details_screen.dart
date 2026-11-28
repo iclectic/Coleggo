@@ -74,8 +74,7 @@ class CircleDetailsScreen extends ConsumerWidget {
               if (circle.costShareAgreement != null) ...[
                 const SizedBox(height: 8),
                 Text(
-                  'Cost-share: ${circle.costShareAgreement}'
-                  '${circle.costShareAmountPence == null ? '' : ' (${(circle.costShareAmountPence! / 100).toStringAsFixed(2)} per journey, colleagues only)}',
+                  _costShareLabel(circle),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],
@@ -555,6 +554,16 @@ class _Section extends StatelessWidget {
       ),
     ),
   );
+}
+
+String _costShareLabel(CommuteCircle circle) {
+  final agreement = circle.costShareAgreement ?? '';
+  final amountPence = circle.costShareAmountPence;
+  if (amountPence == null) {
+    return 'Cost-share: $agreement';
+  }
+  final amount = (amountPence / 100).toStringAsFixed(2);
+  return 'Cost-share: $agreement ($amount per journey, colleagues only)';
 }
 
 extension on JourneyStatus {

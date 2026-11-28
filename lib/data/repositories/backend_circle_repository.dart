@@ -148,7 +148,7 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
         '/circles/$circleId/pause',
         idempotencyKey: 'circle-pause-$circleId',
       );
-      return getCircles();
+      return await getCircles();
     } on DioException catch (e) {
       return RepositoryResult.failure(handleDioError(e));
     }
@@ -164,7 +164,7 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
         '/circles/$circleId/resume',
         idempotencyKey: 'circle-resume-$circleId',
       );
-      return getCircles();
+      return await getCircles();
     } on DioException catch (e) {
       return RepositoryResult.failure(handleDioError(e));
     }
@@ -185,13 +185,15 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
         data: {
           if (seats != null) 'seats': seats,
           if (meetingPointLabel != null) 'meetingPointLabel': meetingPointLabel,
-          if (costShareAgreement != null) 'costShareAgreement': costShareAgreement,
+          if (costShareAgreement != null)
+            'costShareAgreement': costShareAgreement,
           if (costShareAmountPence != null)
             'costShareAmountPence': costShareAmountPence,
         },
-        idempotencyKey: 'circle-patch-$circleId-${DateTime.now().millisecondsSinceEpoch}',
+        idempotencyKey:
+            'circle-patch-$circleId-${DateTime.now().millisecondsSinceEpoch}',
       );
-      return getCircles();
+      return await getCircles();
     } on DioException catch (e) {
       return RepositoryResult.failure(handleDioError(e));
     }
@@ -209,7 +211,7 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
         data: {'profileId': profileId},
         idempotencyKey: 'circle-backup-$circleId-$profileId',
       );
-      return getCircles();
+      return await getCircles();
     } on DioException catch (e) {
       return RepositoryResult.failure(handleDioError(e));
     }
