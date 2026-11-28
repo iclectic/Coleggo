@@ -22,6 +22,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Optional colleague cost-share suggestion (no payments, not marketplace fares)
 - Flutter mock workplace SSO against the pilot OIDC seam
 - Workplace invitation redeem/rotate client surfaces
+- Flutter SLO / audit snapshot for pilot on-call
 
 ## Remaining (deferred)
 

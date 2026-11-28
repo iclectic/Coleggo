@@ -1,0 +1,132 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../state/providers.dart';
+
+class SloScreen extends ConsumerStatefulWidget {
+  const SloScreen({super.key});
+
+  @override
+  ConsumerState<SloScreen> createState() => _SloScreenState();
+}
+
+class _SloScreenState extends ConsumerState<SloScreen> {
+  bool _loading = true;
+  Map<String, dynamic>? _slo;
+  List<Map<String, dynamic>> _audit = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.microtask(_load);
+  }
+
+  Future<void> _load() async {
+    final notifier = ref.read(appControllerProvider.notifier);
+    final slo = await notifier.loadSloSnapshot();
+    final audit = await notifier.loadAuditEvents();
+    if (!mounted) return;
+    setState(() {
+      _slo = slo;
+      _audit = audit;
+      _loading = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final targets = _slo?['targets'] as Map<String, dynamic>?;
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('API reliability'),
+        actions: [
+          IconButton(
+            tooltip: 'Refresh',
+            onPressed: () async {
+              setState(() => _loading = true);
+              await _load();
+            },
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : _slo == null
+              ? const Center(
+                  child: Text('SLO data is available in backend mode.'),
+                )
+              : ListView(
+                  padding: const EdgeInsets.all(20),
+                  children: [
+                    Text(
+                      'Rolling API snapshot for pilot on-call. Individual home locations are never shown.',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 16),
+                    _tile('Requests in window', '${_slo?['requestCount'] ?? 0}'),
+                    _tile(
+                      'Error rate',
+                      _pct(_slo?['errorRate']),
+                    ),
+                    _tile(
+                      'p95 latency',
+                      '${(_slo?['p95LatencyMs'] as num?)?.toStringAsFixed(0) ?? '0'} ms',
+                    ),
+                    _tile(
+                      'Error budget remaining',
+                      _pct(_slo?['errorBudgetRemaining']),
+                    ),
+                    _tile(
+                      'Burning error budget',
+                      _slo?['burningErrorBudget'] == true ? 'Yes' : 'No',
+                    ),
+                    _tile(
+                      'Latency budget OK',
+                      _slo?['latencyBudgetOk'] == true ? 'Yes' : 'No',
+                    ),
+                    if (targets != null) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        'Targets: max error ${_pct(targets['maxErrorRate'])}, '
+                        'max p95 ${targets['maxP95LatencyMs']} ms',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                    const SizedBox(height: 20),
+                    Text(
+                      'Recent audit events',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    if (_audit.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 8),
+                        child: Text('No recent audit events.'),
+                      )
+                    else
+                      ..._audit.take(12).map(
+                            (event) => ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(event['type'] as String? ?? 'event'),
+                              subtitle: Text(
+                                '${event['subjectType'] ?? ''} ${event['subjectId'] ?? ''}',
+                              ),
+                            ),
+                          ),
+                  ],
+                ),
+    );
+  }
+
+  Widget _tile(String label, String value) => ListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(label),
+        trailing: Text(value, style: Theme.of(context).textTheme.titleMedium),
+      );
+
+  String _pct(Object? value) {
+    if (value == null) return 'n/a';
+    if (value is! num) return value.toString();
+    return '${(value * 100).toStringAsFixed(0)}%';
+  }
+}

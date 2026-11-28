@@ -654,6 +654,31 @@ class AppController extends Notifier<AppState> {
     }
   }
 
+  Future<Map<String, dynamic>?> loadSloSnapshot() async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>('/metrics/slo');
+      return response.data?['slo'] as Map<String, dynamic>?;
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> loadAuditEvents() async {
+    if (!ref.read(backendModeEnabledProvider)) return const [];
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>('/metrics/audit-events');
+      return (response.data?['events'] as List<dynamic>? ?? const [])
+          .cast<Map<String, dynamic>>();
+    } on Object {
+      return const [];
+    }
+  }
+
   Future<bool> saveValidationSession({
     required String participantAlias,
     required Map<String, String> taskOutcomes,
