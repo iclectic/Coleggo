@@ -117,6 +117,8 @@ class CommuteCircle {
     int? availableSeats,
     List<CircleActivity>? activity,
     String? meetingPointArea,
+    int? departureWindowStartMinutes,
+    int? departureWindowEndMinutes,
     String? costShareAgreement,
     int? costShareAmountPence,
     bool clearCostShare = false,
@@ -128,8 +130,10 @@ class CommuteCircle {
     state: state ?? this.state,
     members: members ?? this.members,
     days: days,
-    departureWindowStartMinutes: departureWindowStartMinutes,
-    departureWindowEndMinutes: departureWindowEndMinutes,
+    departureWindowStartMinutes:
+        departureWindowStartMinutes ?? this.departureWindowStartMinutes,
+    departureWindowEndMinutes:
+        departureWindowEndMinutes ?? this.departureWindowEndMinutes,
     arrivalTargetMinutes: arrivalTargetMinutes,
     meetingPointArea: meetingPointArea ?? this.meetingPointArea,
     availableSeats: availableSeats ?? this.availableSeats,

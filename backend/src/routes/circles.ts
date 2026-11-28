@@ -215,6 +215,15 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
       payload: { seats: parsed.data.seats },
     });
   }
+  if (parsed.data.departureWindow != null) {
+    await recordEvent({
+      type: 'circle.departure_window_updated',
+      actorUserId: req.userId,
+      subjectType: 'circle',
+      subjectId: id,
+      payload: { departureWindow: parsed.data.departureWindow },
+    });
+  }
   res.json({ circle });
 });
 

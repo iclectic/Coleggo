@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../core/utils/formatters.dart';
 import '../models/commute.dart';
 import '../models/commute_circle.dart';
 import '../models/commute_request.dart';
@@ -180,6 +181,7 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
     required String circleId,
     int? seats,
     String? meetingPointLabel,
+    String? departureWindow,
     String? costShareAgreement,
     int? costShareAmountPence,
   }) async {
@@ -189,6 +191,7 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
         data: {
           if (seats != null) 'seats': seats,
           if (meetingPointLabel != null) 'meetingPointLabel': meetingPointLabel,
+          if (departureWindow != null) 'departureWindow': departureWindow,
           if (costShareAgreement != null)
             'costShareAgreement': costShareAgreement,
           if (costShareAmountPence != null)
@@ -266,6 +269,9 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
         .toList();
     final stateName = json['state'] as String? ?? 'active';
     final shift = _shiftFor(json['shiftLabel'] as String? ?? 'standardOffice');
+    final parsedWindow = parseDepartureWindow(
+      json['departureWindow'] as String?,
+    );
     return CommuteCircle(
       id: json['id'] as String,
       name: json['name'] as String,
@@ -274,8 +280,10 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
       state: CommuteCircleState.values.byName(stateName),
       members: members,
       days: (json['days'] as List<dynamic>? ?? const []).cast<int>().toSet(),
-      departureWindowStartMinutes: shift.departureWindowStartMinutes,
-      departureWindowEndMinutes: shift.departureWindowEndMinutes,
+      departureWindowStartMinutes:
+          parsedWindow?.start ?? shift.departureWindowStartMinutes,
+      departureWindowEndMinutes:
+          parsedWindow?.end ?? shift.departureWindowEndMinutes,
       arrivalTargetMinutes: (json['arrivalTargetMinutes'] as int?) ?? shift.endMinutes,
       meetingPointArea: json['meetingPointLabel'] as String? ??
           json['meetingPointArea'] as String? ??

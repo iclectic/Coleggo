@@ -835,6 +835,7 @@ class AppController extends Notifier<AppState> {
     required String circleId,
     int? seats,
     String? meetingPointLabel,
+    String? departureWindow,
     String? costShareAgreement,
     int? costShareAmountPence,
   }) async {
@@ -844,6 +845,7 @@ class AppController extends Notifier<AppState> {
               circleId: circleId,
               seats: seats,
               meetingPointLabel: meetingPointLabel,
+              departureWindow: departureWindow,
               costShareAgreement: costShareAgreement,
               costShareAmountPence: costShareAmountPence,
             );

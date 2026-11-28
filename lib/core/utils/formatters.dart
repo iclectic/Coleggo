@@ -13,6 +13,26 @@ String formatMinutes(int minutes) {
   return DateFormat('HH:mm').format(date);
 }
 
+/// Formats a Circle departure window for the API (`HH:MM-HH:MM`).
+String formatDepartureWindow(int startMinutes, int endMinutes) {
+  String two(int value) => value.toString().padLeft(2, '0');
+  return '${two(startMinutes ~/ 60)}:${two(startMinutes % 60)}-'
+      '${two(endMinutes ~/ 60)}:${two(endMinutes % 60)}';
+}
+
+/// Parses `HH:MM-HH:MM` (or a single start time) into start/end minutes.
+({int start, int end})? parseDepartureWindow(String? raw) {
+  if (raw == null || raw.trim().isEmpty) return null;
+  final match = RegExp(
+    r'^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})$',
+  ).firstMatch(raw.trim());
+  if (match == null) return null;
+  final start = int.parse(match.group(1)!) * 60 + int.parse(match.group(2)!);
+  final end = int.parse(match.group(3)!) * 60 + int.parse(match.group(4)!);
+  if (start < 0 || start > 1439 || end < 0 || end > 1439) return null;
+  return (start: start, end: end);
+}
+
 String formatDays(Set<int> days) {
   final sorted = days.toList()..sort();
   return sorted.map((day) => weekdayLabels[day]).join(', ');
