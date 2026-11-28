@@ -14,6 +14,7 @@ enum OutboxOperationType {
   pauseParticipation,
   leaveCircle,
   updateCircleDetails,
+  applyCostShare,
 }
 
 /// Flush outcome for one outbox entry.

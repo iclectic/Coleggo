@@ -134,6 +134,13 @@ abstract interface class CommuteCircleRepository {
     required String circleId,
     required String profileId,
   });
+  Future<RepositoryResult<List<CommuteCircle>>> applyCostShare({
+    required List<CommuteCircle> circles,
+    required String circleId,
+    String corridorBand,
+    bool clear,
+    String? idempotencyKey,
+  });
 }
 
 abstract interface class JourneyRepository {
