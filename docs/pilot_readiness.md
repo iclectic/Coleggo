@@ -40,6 +40,7 @@
 | Hardening metrics, incidents, validation notes | Done | Hardening + validation pack |
 | Flutter facilitator surfaces | Done | Parity through SLO client |
 | Optional colleague cost-share suggestion | Done | Cost-share slice |
+| Cost-share corridor bands + clear | Done | `docs/pilot_cost_share_bands_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

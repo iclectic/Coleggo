@@ -297,6 +297,13 @@ router.post('/:id/cost-share/apply', requireAuth, withIdempotency, async (req: A
       where: { id },
       data: { costShareAgreement: null, costShareAmountPence: null },
     });
+    await recordEvent({
+      actorUserId: req.userId,
+      type: 'circle.cost_share_cleared',
+      subjectType: 'circle',
+      subjectId: id,
+      payload: {},
+    });
     res.json({ circle: cleared, suggestion: null });
     return;
   }

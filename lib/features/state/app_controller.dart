@@ -792,12 +792,15 @@ class AppController extends Notifier<AppState> {
     await _setAndPersist(next);
   }
 
-  Future<Map<String, dynamic>?> loadCostShareSuggestion(String circleId) async {
+  Future<Map<String, dynamic>?> loadCostShareSuggestion(
+    String circleId, {
+    String corridorBand = 'medium',
+  }) async {
     if (!ref.read(backendModeEnabledProvider)) return null;
     try {
       final response = await ref.read(backendApiClientProvider).get<Map<String, dynamic>>(
         '/circles/$circleId/cost-share-suggestion',
-        queryParameters: {'band': 'medium'},
+        queryParameters: {'band': corridorBand},
       );
       return response.data?['suggestion'] as Map<String, dynamic>?;
     } on Object {

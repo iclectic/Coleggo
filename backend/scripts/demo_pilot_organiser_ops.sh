@@ -40,6 +40,24 @@ echo "== generate journeys (honours overnight window end) =="
 curl -sS -X POST "$BASE_URL/jobs/generate-journeys" \
   -H "Authorization: Bearer $TOKEN"; echo
 
+echo "== cost-share suggestion (long band) =="
+curl -sS "$BASE_URL/circles/$CIRCLE/cost-share-suggestion?band=long" \
+  -H "Authorization: Bearer $TOKEN"; echo
+
+echo "== apply cost-share (long) =="
+curl -sS -X POST "$BASE_URL/circles/$CIRCLE/cost-share/apply" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -H 'Idempotency-Key: demo-org-cost-share-long' \
+  -d '{"corridorBand":"long"}'; echo
+
+echo "== clear cost-share =="
+curl -sS -X POST "$BASE_URL/circles/$CIRCLE/cost-share/apply" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -H 'Idempotency-Key: demo-org-cost-share-clear' \
+  -d '{"clear":true}'; echo
+
 echo "== nominate backup =="
 curl -sS -X POST "$BASE_URL/circles/$CIRCLE/backup-driver" \
   -H "Authorization: Bearer $TOKEN" \
