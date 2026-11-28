@@ -8,6 +8,7 @@ import '../../data/mock/mock_data.dart';
 import '../../data/models/app_state.dart';
 import '../../data/models/cancellation_record.dart';
 import '../../data/models/commute.dart';
+import '../../data/models/commute_circle.dart';
 import '../../data/models/commute_request.dart';
 import '../../data/models/commuter_profile.dart';
 import '../../data/models/journey.dart';
@@ -1177,6 +1178,43 @@ class AppController extends Notifier<AppState> {
           paused: paused,
         );
     if (result.hasError || result.value == null) {
+      if (_isConnectivityFailure(result.errorMessage)) {
+        await _queueOutbox(
+          OutboxOperationType.pauseParticipation,
+          {
+            'circleId': circleId,
+            'profileId': profileId,
+            'paused': paused,
+          },
+          idempotencyKey: 'member-pause-$circleId-$profileId-$paused',
+        );
+        final optimistic = state.circles.map((circle) {
+          if (circle.id != circleId) return circle;
+          return circle.copyWith(
+            members: circle.members
+                .map(
+                  (member) => member.profileId == profileId
+                      ? CircleMember(
+                          profileId: member.profileId,
+                          role: member.role,
+                          status: paused
+                              ? CircleParticipationStatus.paused
+                              : CircleParticipationStatus.active,
+                        )
+                      : member,
+                )
+                .toList(),
+          );
+        }).toList();
+        await _setAndPersist(
+          state.copyWith(
+            circles: optimistic,
+            errorMessage:
+                'You are offline. Participation will sync when connectivity returns.',
+          ),
+        );
+        return;
+      }
       state = state.copyWith(
         errorMessage:
             result.errorMessage ?? 'Your circle participation was not updated.',
@@ -1197,6 +1235,29 @@ class AppController extends Notifier<AppState> {
           profileId: profileId,
         );
     if (result.hasError || result.value == null) {
+      if (_isConnectivityFailure(result.errorMessage)) {
+        await _queueOutbox(
+          OutboxOperationType.leaveCircle,
+          {
+            'circleId': circleId,
+            'profileId': profileId,
+          },
+          idempotencyKey: 'member-leave-$circleId-$profileId',
+        );
+        await _setAndPersist(
+          state.copyWith(
+            circles: state.circles
+                .where((circle) => circle.id != circleId)
+                .toList(),
+            activeCircleId: state.activeCircleId == circleId
+                ? null
+                : state.activeCircleId,
+            errorMessage:
+                'You are offline. Leave will sync when connectivity returns.',
+          ),
+        );
+        return;
+      }
       state = state.copyWith(
         errorMessage: result.errorMessage ?? 'You could not leave this circle.',
       );
@@ -1484,6 +1545,21 @@ class AppController extends Notifier<AppState> {
         final result = await circleRepo.resumeCircle(
           circles: state.circles,
           circleId: payload['circleId'] as String,
+        );
+        return _outcomeFromResult(result);
+      case OutboxOperationType.pauseParticipation:
+        final result = await circleRepo.pauseParticipation(
+          circles: state.circles,
+          circleId: payload['circleId'] as String,
+          profileId: payload['profileId'] as String,
+          paused: payload['paused'] as bool,
+        );
+        return _outcomeFromResult(result);
+      case OutboxOperationType.leaveCircle:
+        final result = await circleRepo.leaveCircle(
+          circles: state.circles,
+          circleId: payload['circleId'] as String,
+          profileId: payload['profileId'] as String,
         );
         return _outcomeFromResult(result);
     }

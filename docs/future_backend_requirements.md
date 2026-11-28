@@ -25,6 +25,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Flutter SLO / audit snapshot for pilot on-call
 - Organiser Circle backup nomination client with offline outbox and audit
 - Employer-safe efficiency markdown/JSON export for facilitator clipboard
+- Offline outbox for membership pause/leave with optimistic local updates
 
 ## Remaining (deferred)
 
