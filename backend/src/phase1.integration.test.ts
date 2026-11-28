@@ -122,6 +122,15 @@ describe('Phase 1 production seam', () => {
     expect(response.body.matches.length).toBeGreaterThan(0);
     expect(response.body.matches[0].breakdown.worksite).toBe(25);
     expect(response.body.matches[0].isEligible).toBe(true);
+    expect(response.body.weightCaps.worksite).toBe(25);
+
+    const candidateId = response.body.matches[0].profile.id as string;
+    const detail = await request(app)
+      .get(`/matches/${candidateId}`)
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(detail.status).toBe(200);
+    expect(detail.body.match.profile.id).toBe(candidateId);
+    expect(detail.body.weightCaps.days).toBe(15);
   });
 
   it('creates a circle via migrate then joins, accepts, generates journeys', async () => {

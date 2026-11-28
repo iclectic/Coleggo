@@ -113,7 +113,8 @@ See `.env.example` for required values.
 | `PATCH /moderation/reports/:id` | Review, dismiss or escalate a message report |
 | `POST /jobs/apply-retention` | Apply retention purge (manual/staging) |
 | `GET /workplaces` | List workplaces and worksites |
-| `GET /matches` | Server-side explainable commute matches |
+| `GET /matches` | Server-side explainable commute matches (includes weight caps) |
+| `GET /matches/:candidateProfileId` | Single match score breakdown |
 | `GET /reliability/me` | Behavioural reliability signals for the current user |
 | `GET /metrics/efficiency` | Worksite fill / confirmation / backup aggregates |
 | `GET /metrics/capacity-hints` | Organiser under-served corridor gaps |
