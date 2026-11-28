@@ -228,6 +228,80 @@ class MockCommuteCircleRepository implements CommuteCircleRepository {
       );
     }).toList(),
   );
+
+  @override
+  Future<RepositoryResult<List<CommuteCircle>>> pauseCircle({
+    required List<CommuteCircle> circles,
+    required String circleId,
+  }) async => RepositoryResult.data(
+    circles
+        .map(
+          (circle) => circle.id == circleId
+              ? circle.copyWith(state: CommuteCircleState.paused)
+              : circle,
+        )
+        .toList(),
+  );
+
+  @override
+  Future<RepositoryResult<List<CommuteCircle>>> resumeCircle({
+    required List<CommuteCircle> circles,
+    required String circleId,
+  }) async => RepositoryResult.data(
+    circles
+        .map(
+          (circle) => circle.id == circleId
+              ? circle.copyWith(state: CommuteCircleState.active)
+              : circle,
+        )
+        .toList(),
+  );
+
+  @override
+  Future<RepositoryResult<List<CommuteCircle>>> updateCircleDetails({
+    required List<CommuteCircle> circles,
+    required String circleId,
+    int? seats,
+    String? meetingPointLabel,
+    String? costShareAgreement,
+    int? costShareAmountPence,
+  }) async => RepositoryResult.data(
+    circles
+        .map(
+          (circle) => circle.id == circleId
+              ? circle.copyWith(
+                  availableSeats: seats,
+                  meetingPointArea: meetingPointLabel,
+                  costShareAgreement: costShareAgreement,
+                  costShareAmountPence: costShareAmountPence,
+                )
+              : circle,
+        )
+        .toList(),
+  );
+
+  @override
+  Future<RepositoryResult<List<CommuteCircle>>> nominateBackupDriver({
+    required List<CommuteCircle> circles,
+    required String circleId,
+    required String profileId,
+  }) async => RepositoryResult.data(
+    circles.map((circle) {
+      if (circle.id != circleId) return circle;
+      final members = circle.members
+          .map(
+            (member) => member.profileId == profileId
+                ? CircleMember(
+                    profileId: member.profileId,
+                    role: CircleMemberRole.backupDriver,
+                    status: member.status,
+                  )
+                : member,
+          )
+          .toList();
+      return circle.copyWith(members: members);
+    }).toList(),
+  );
 }
 
 class MockJourneyRepository implements JourneyRepository {

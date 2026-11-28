@@ -189,19 +189,20 @@ class AppController extends Notifier<AppState> {
 
   Future<void> saveProfileAndCommute(CommuterProfile profile) async {
     final commute = ref.read(commuteRepositoryProvider).createFor(profile);
-    final requests = state.requests.isEmpty
+    final backendMode = ref.read(backendModeEnabledProvider);
+    final requests = state.requests.isEmpty && !backendMode
         ? ref.read(rideRequestRepositoryProvider).seededRequests()
         : state.requests;
-    final circles = state.circles.isEmpty
+    final circles = state.circles.isEmpty && !backendMode
         ? MockData.commuteCircles()
         : state.circles;
-    final journeys = state.journeys.isEmpty
+    final journeys = state.journeys.isEmpty && !backendMode
         ? MockData.journeys()
         : state.journeys;
-    final commuteRequests = state.commuteRequests.isEmpty
+    final commuteRequests = state.commuteRequests.isEmpty && !backendMode
         ? MockData.commuteRequests()
         : state.commuteRequests;
-    final reliabilityProfiles = state.reliabilityProfiles.isEmpty
+    final reliabilityProfiles = state.reliabilityProfiles.isEmpty && !backendMode
         ? [MockData.reliabilityFor(profile.id)]
         : state.reliabilityProfiles;
     await _setAndPersist(
@@ -213,9 +214,164 @@ class AppController extends Notifier<AppState> {
         journeys: journeys,
         commuteRequests: commuteRequests,
         reliabilityProfiles: reliabilityProfiles,
-        activeCircleId: circles.first.id,
+        activeCircleId: circles.isEmpty ? null : circles.first.id,
       ),
     );
+    if (backendMode) {
+      await syncFromServer();
+    }
+  }
+
+  Future<void> syncFromServer() async {
+    if (!ref.read(backendModeEnabledProvider)) return;
+    final circlesResult =
+        await ref.read(commuteCircleRepositoryProvider).getCircles();
+    final journeysResult =
+        await ref.read(journeyRepositoryProvider).getJourneys();
+    final requestsResult =
+        await ref.read(commuteRequestRepositoryProvider).getRequests();
+    var next = state;
+    if (!circlesResult.hasError && circlesResult.value != null) {
+      next = next.copyWith(circles: circlesResult.value);
+    }
+    if (!journeysResult.hasError && journeysResult.value != null) {
+      next = next.copyWith(journeys: journeysResult.value);
+    }
+    if (!requestsResult.hasError && requestsResult.value != null) {
+      next = next.copyWith(commuteRequests: requestsResult.value);
+    }
+    next = await _syncServerNotifications(next);
+    await flushOfflineOutbox();
+    await _setAndPersist(next);
+  }
+
+  Future<void> pauseCircle(String circleId) async {
+    final result = await ref.read(commuteCircleRepositoryProvider).pauseCircle(
+          circles: state.circles,
+          circleId: circleId,
+        );
+    if (result.hasError || result.value == null) {
+      state = state.copyWith(
+        errorMessage: result.errorMessage ?? 'The circle could not be paused.',
+      );
+      return;
+    }
+    await _setAndPersist(state.copyWith(circles: result.value));
+  }
+
+  Future<void> resumeCircle(String circleId) async {
+    final result = await ref.read(commuteCircleRepositoryProvider).resumeCircle(
+          circles: state.circles,
+          circleId: circleId,
+        );
+    if (result.hasError || result.value == null) {
+      state = state.copyWith(
+        errorMessage: result.errorMessage ?? 'The circle could not be resumed.',
+      );
+      return;
+    }
+    await _setAndPersist(state.copyWith(circles: result.value));
+  }
+
+  Future<void> updateCircleDetails({
+    required String circleId,
+    int? seats,
+    String? meetingPointLabel,
+    String? costShareAgreement,
+    int? costShareAmountPence,
+  }) async {
+    final result =
+        await ref.read(commuteCircleRepositoryProvider).updateCircleDetails(
+              circles: state.circles,
+              circleId: circleId,
+              seats: seats,
+              meetingPointLabel: meetingPointLabel,
+              costShareAgreement: costShareAgreement,
+              costShareAmountPence: costShareAmountPence,
+            );
+    if (result.hasError || result.value == null) {
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'Circle details could not be updated.',
+      );
+      return;
+    }
+    await _setAndPersist(state.copyWith(circles: result.value));
+  }
+
+  Future<bool> reportIncident({
+    required String circleId,
+    required String category,
+    required String summary,
+    String? journeyId,
+  }) async {
+    if (!ref.read(backendModeEnabledProvider)) {
+      state = state.copyWith(
+        errorMessage: 'Incident reporting is available in backend mode.',
+      );
+      return false;
+    }
+    try {
+      await ref.read(backendApiClientProvider).post<Map<String, dynamic>>(
+        '/incidents',
+        data: {
+          'circleId': circleId,
+          'category': category,
+          'summary': summary,
+          if (journeyId != null) 'journeyId': journeyId,
+        },
+        idempotencyKey: 'incident-$circleId-${DateTime.now().microsecondsSinceEpoch}',
+      );
+      return true;
+    } on Object {
+      state = state.copyWith(
+        errorMessage: 'The incident report could not be submitted.',
+      );
+      return false;
+    }
+  }
+
+  Future<Map<String, dynamic>?> loadEfficiencyMetrics() async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>('/metrics/efficiency');
+      return response.data;
+    } on Object {
+      state = state.copyWith(
+        errorMessage: 'Efficiency metrics could not be loaded.',
+      );
+      return null;
+    }
+  }
+
+  Future<bool> saveValidationSession({
+    required String participantAlias,
+    required Map<String, String> taskOutcomes,
+    String? device,
+    String? observations,
+    String? severity,
+  }) async {
+    if (!ref.read(backendModeEnabledProvider)) return false;
+    try {
+      await ref.read(backendApiClientProvider).post<Map<String, dynamic>>(
+        '/validation/sessions',
+        data: {
+          'participantAlias': participantAlias,
+          'taskOutcomes': taskOutcomes,
+          if (device != null) 'device': device,
+          if (observations != null) 'observations': observations,
+          if (severity != null) 'severity': severity,
+        },
+      );
+      return true;
+    } on Object {
+      state = state.copyWith(
+        errorMessage: 'The validation session could not be saved.',
+      );
+      return false;
+    }
   }
 
   Future<void> updateCommute(Commute commute) {

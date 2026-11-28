@@ -14,6 +14,7 @@ import moderationRoutes from './routes/moderation';
 import pushRoutes from './routes/push';
 import incidentRoutes from './routes/incidents';
 import validationRoutes from './routes/validation';
+import requestRoutes from './routes/requests';
 import { prisma } from './lib/prisma';
 import { getRuntimeConfig } from './lib/runtimeConfig';
 import { requestLogging } from './middleware/requestLogging';
@@ -51,6 +52,7 @@ export function createApp() {
   app.use('/push', pushRoutes);
   app.use('/incidents', incidentRoutes);
   app.use('/validation', validationRoutes);
+  app.use('/requests', requestRoutes);
   app.use(messageRoutes);
 
   return app;

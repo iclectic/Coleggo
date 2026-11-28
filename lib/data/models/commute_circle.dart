@@ -85,6 +85,8 @@ class CommuteCircle {
     required this.shiftPattern,
     this.activity = const [],
     this.reliabilitySummaries = const [],
+    this.costShareAgreement,
+    this.costShareAmountPence,
   });
 
   final String id;
@@ -103,6 +105,8 @@ class CommuteCircle {
   final ShiftPattern shiftPattern;
   final List<CircleActivity> activity;
   final List<CommuteReliabilityProfile> reliabilitySummaries;
+  final String? costShareAgreement;
+  final int? costShareAmountPence;
 
   bool get hasBackupDriver =>
       members.any((member) => member.role == CircleMemberRole.backupDriver);
@@ -112,6 +116,10 @@ class CommuteCircle {
     List<CircleMember>? members,
     int? availableSeats,
     List<CircleActivity>? activity,
+    String? meetingPointArea,
+    String? costShareAgreement,
+    int? costShareAmountPence,
+    bool clearCostShare = false,
   }) => CommuteCircle(
     id: id,
     name: name,
@@ -123,12 +131,17 @@ class CommuteCircle {
     departureWindowStartMinutes: departureWindowStartMinutes,
     departureWindowEndMinutes: departureWindowEndMinutes,
     arrivalTargetMinutes: arrivalTargetMinutes,
-    meetingPointArea: meetingPointArea,
+    meetingPointArea: meetingPointArea ?? this.meetingPointArea,
     availableSeats: availableSeats ?? this.availableSeats,
     rules: rules,
     shiftPattern: shiftPattern,
     activity: activity ?? this.activity,
     reliabilitySummaries: reliabilitySummaries,
+    costShareAgreement:
+        clearCostShare ? null : (costShareAgreement ?? this.costShareAgreement),
+    costShareAmountPence: clearCostShare
+        ? null
+        : (costShareAmountPence ?? this.costShareAmountPence),
   );
 
   Map<String, dynamic> toJson() => {
@@ -150,6 +163,8 @@ class CommuteCircle {
     'reliabilitySummaries': reliabilitySummaries
         .map((item) => item.toJson())
         .toList(),
+    'costShareAgreement': costShareAgreement,
+    'costShareAmountPence': costShareAmountPence,
   };
 
   factory CommuteCircle.fromJson(Map<String, dynamic> json) => CommuteCircle(
@@ -165,7 +180,9 @@ class CommuteCircle {
     departureWindowStartMinutes: json['departureWindowStartMinutes'] as int,
     departureWindowEndMinutes: json['departureWindowEndMinutes'] as int,
     arrivalTargetMinutes: json['arrivalTargetMinutes'] as int,
-    meetingPointArea: json['meetingPointArea'] as String,
+    meetingPointArea: json['meetingPointArea'] as String? ??
+        json['meetingPointLabel'] as String? ??
+        'Public meeting point',
     availableSeats: json['availableSeats'] as int,
     rules: (json['rules'] as List<dynamic>).cast<String>(),
     shiftPattern: ShiftPattern.fromJson(
@@ -182,5 +199,7 @@ class CommuteCircle {
               ),
             )
             .toList(),
+    costShareAgreement: json['costShareAgreement'] as String?,
+    costShareAmountPence: json['costShareAmountPence'] as int?,
   );
 }

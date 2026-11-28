@@ -72,6 +72,45 @@ class SettingsScreen extends ConsumerWidget {
                   trailing: const Icon(Icons.arrow_forward_rounded),
                   onTap: () => context.push('/safety'),
                 ),
+                if (backendModeEnabled) ...[
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.insights_outlined),
+                    title: const Text('Corridor efficiency'),
+                    subtitle: const Text(
+                      'Employer-safe fill, confirmation and capacity hints',
+                    ),
+                    trailing: const Icon(Icons.arrow_forward_rounded),
+                    onTap: () => context.push('/efficiency'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.fact_check_outlined),
+                    title: const Text('Validation notes'),
+                    subtitle: const Text(
+                      'Facilitator checklist for prototype sessions',
+                    ),
+                    trailing: const Icon(Icons.arrow_forward_rounded),
+                    onTap: () => context.push('/validation-notes'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.sync),
+                    title: const Text('Sync from server'),
+                    subtitle: const Text(
+                      'Refresh circles, journeys, requests and notifications',
+                    ),
+                    onTap: () async {
+                      await ref
+                          .read(appControllerProvider.notifier)
+                          .syncFromServer();
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Server data refreshed.')),
+                      );
+                    },
+                  ),
+                ],
                 const Divider(height: 1),
                 ListTile(
                   leading: Icon(

@@ -22,22 +22,33 @@ class CirclesScreen extends ConsumerWidget {
           constraints: const BoxConstraints(
             maxWidth: AppConstants.maxContentWidth,
           ),
-          child: circles.isEmpty
-              ? const _EmptyCircles()
-              : ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-                  children: [
-                    const Text(
-                      'Private workplace groups for recurring journeys with verified colleagues.',
-                    ),
-                    const SizedBox(height: 16),
-                    for (final circle in circles)
-                      _CircleCard(
-                        circle: circle,
-                        currentProfileId: state.profile?.id,
+          child: RefreshIndicator(
+            onRefresh: () =>
+                ref.read(appControllerProvider.notifier).syncFromServer(),
+            child: circles.isEmpty
+                ? ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: const [
+                      SizedBox(height: 120),
+                      _EmptyCircles(),
+                    ],
+                  )
+                : ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+                    children: [
+                      const Text(
+                        'Private workplace groups for recurring journeys with verified colleagues.',
                       ),
-                  ],
-                ),
+                      const SizedBox(height: 16),
+                      for (final circle in circles)
+                        _CircleCard(
+                          circle: circle,
+                          currentProfileId: state.profile?.id,
+                        ),
+                    ],
+                  ),
+          ),
         ),
       ),
     );
@@ -52,7 +63,9 @@ class _CircleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final worksite = MockData.worksite(circle.worksiteId);
+    final worksiteLabel = circle.worksiteId.isEmpty
+        ? 'Worksite'
+        : MockData.worksite(circle.worksiteId).name;
     final isMember = circle.members.any(
       (member) => member.profileId == currentProfileId,
     );
@@ -80,7 +93,7 @@ class _CircleCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              Text(worksite.name),
+              Text(worksiteLabel),
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,

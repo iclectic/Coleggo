@@ -39,9 +39,22 @@ class CircleDetailsScreen extends ConsumerWidget {
     final journey = state.journeys
         .where((item) => item.circleId == circle.id)
         .firstOrNull;
-    final worksite = MockData.worksite(circle.worksiteId);
+    final worksiteName = circle.worksiteId.isEmpty
+        ? 'Worksite'
+        : MockData.worksite(circle.worksiteId).name;
+    final isOrganiser = membership?.role == CircleMemberRole.primaryDriver;
     return Scaffold(
-      appBar: AppBar(title: const Text('Commute Circle')),
+      appBar: AppBar(
+        title: const Text('Commute Circle'),
+        actions: [
+          if (isMember)
+            IconButton(
+              tooltip: 'Report an incident',
+              onPressed: () => context.push('/circles/${circle.id}/incident'),
+              icon: const Icon(Icons.report_outlined),
+            ),
+        ],
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(
@@ -57,9 +70,80 @@ class CircleDetailsScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 6),
-              Text('${worksite.name} · ${circle.meetingPointArea}'),
+              Text('$worksiteName · ${circle.meetingPointArea}'),
+              if (circle.costShareAgreement != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  'Cost-share: ${circle.costShareAgreement}'
+                  '${circle.costShareAmountPence == null ? '' : ' (${(circle.costShareAmountPence! / 100).toStringAsFixed(2)} per journey, colleagues only)}',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
               const SizedBox(height: 16),
               _SummaryPanel(circle: circle),
+              if (isOrganiser) ...[
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    OutlinedButton(
+                      onPressed: () => ref
+                          .read(appControllerProvider.notifier)
+                          .pauseCircle(circle.id),
+                      child: const Text('Pause circle'),
+                    ),
+                    OutlinedButton(
+                      onPressed: () => ref
+                          .read(appControllerProvider.notifier)
+                          .resumeCircle(circle.id),
+                      child: const Text('Resume circle'),
+                    ),
+                    OutlinedButton(
+                      onPressed: () async {
+                        final controller = TextEditingController(
+                          text: circle.meetingPointArea,
+                        );
+                        final label = await showDialog<String>(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: const Text('Public meeting point'),
+                            content: TextField(
+                              controller: controller,
+                              decoration: const InputDecoration(
+                                hintText:
+                                    'Station forecourt, not a home address',
+                              ),
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context),
+                                child: const Text('Cancel'),
+                              ),
+                              FilledButton(
+                                onPressed: () => Navigator.pop(
+                                  context,
+                                  controller.text.trim(),
+                                ),
+                                child: const Text('Save'),
+                              ),
+                            ],
+                          ),
+                        );
+                        controller.dispose();
+                        if (label == null || label.isEmpty) return;
+                        await ref
+                            .read(appControllerProvider.notifier)
+                            .updateCircleDetails(
+                              circleId: circle.id,
+                              meetingPointLabel: label,
+                            );
+                      },
+                      child: const Text('Edit meeting point'),
+                    ),
+                  ],
+                ),
+              ],
               const SizedBox(height: 16),
               if (journey != null) _JourneyConfirmation(journey: journey),
               if (journey != null) const SizedBox(height: 16),

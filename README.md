@@ -17,6 +17,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Hard reliability P3 | Audit events, SLO logs, export/retention, capacity hints, approx scoring | `docs/phase3_execution_report.md` |
 | Pilot connectivity | Mock OIDC, mock push, offline journey outbox | `docs/pilot_connectivity_execution_report.md` |
 | Pilot hardening | Efficiency SLIs, request expiry, incidents, validation notes | `docs/pilot_hardening_execution_report.md` |
+| Pilot client parity | Flutter sync, organiser/facilitator UX, requests API | `docs/pilot_client_parity_execution_report.md` |
 | Company scale | Real IdP SSO, FCM/APNs | **`docs/master_efficiency_roadmap.md`** |
 
 **North star:** verified colleagues form recurring Commute Circles that survive real working weeks (confirmations, cancellations, backups) without exposing exact home addresses or pretending to verify licences, insurance or character.

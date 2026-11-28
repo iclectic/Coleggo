@@ -5,6 +5,7 @@ import '../data/models/app_state.dart';
 import '../data/models/ride_request.dart';
 import '../features/circles/circle_details_screen.dart';
 import '../features/circles/circles_screen.dart';
+import '../features/circles/incident_report_screen.dart';
 import '../features/commute/accepted_commute_screen.dart';
 import '../features/commute/commute_form_screen.dart';
 import '../features/home/home_screen.dart';
@@ -19,6 +20,8 @@ import '../features/profile/profile_setup_screen.dart';
 import '../features/profile/settings_safety_screen.dart';
 import '../features/requests/requests_screen.dart';
 import '../features/shell/app_shell.dart';
+import '../features/validation/validation_notes_screen.dart';
+import '../features/workplace/efficiency_metrics_screen.dart';
 import '../features/workplace/verification_screen.dart';
 import '../features/workplace/workplace_search_screen.dart';
 
@@ -121,6 +124,20 @@ GoRouter createRouter(AppState state) {
         path: '/circles/:circleId',
         builder: (context, state) =>
             CircleDetailsScreen(circleId: state.pathParameters['circleId']!),
+      ),
+      GoRoute(
+        path: '/circles/:circleId/incident',
+        builder: (context, state) => IncidentReportScreen(
+          circleId: state.pathParameters['circleId']!,
+        ),
+      ),
+      GoRoute(
+        path: '/efficiency',
+        builder: (context, state) => const EfficiencyMetricsScreen(),
+      ),
+      GoRoute(
+        path: '/validation-notes',
+        builder: (context, state) => const ValidationNotesScreen(),
       ),
       GoRoute(
         path: '/matches/:profileId',
