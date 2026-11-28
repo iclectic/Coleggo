@@ -1,6 +1,6 @@
 # Coleggo Prototype Validation Plan
 
-**Status:** ready to run. No user sessions have been recorded in this document yet.
+**Status:** ready to run. Facilitator tooling is live (`GET /validation/*`, Flutter Validation notes). No live human sessions have been recorded in this document yet.
 
 ## Goal
 

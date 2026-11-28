@@ -16,6 +16,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Incident reports and validation session notes APIs
 - Flutter organiser controls and facilitator screens (pilot client parity)
 - Client telemetry intake, mock OTEL JSON traces, error-budget SLO fields, mock attestation header
+- Facilitator validation pack (checklist, summary against success criteria, markdown export)
 
 ## Remaining (deferred)
 
