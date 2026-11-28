@@ -94,6 +94,42 @@ class AppController extends Notifier<AppState> {
     }
   }
 
+  Future<Map<String, dynamic>?> loadIncidentReports({
+    String status = 'submitted',
+  }) async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>('/incidents?status=$status');
+      return response.data;
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<bool> updateIncidentReport({
+    required String incidentId,
+    required String status,
+    String? note,
+  }) async {
+    if (!ref.read(backendModeEnabledProvider)) return false;
+    try {
+      await ref.read(backendApiClientProvider).patch<Map<String, dynamic>>(
+        '/incidents/$incidentId',
+        data: {
+          'status': status,
+          if (note != null) 'note': note,
+        },
+        idempotencyKey:
+            'incident-update-$incidentId-$status-${DateTime.now().millisecondsSinceEpoch}',
+      );
+      return true;
+    } on Object {
+      return false;
+    }
+  }
+
   Future<List<Map<String, dynamic>>> loadTelemetryEvents() async {
     if (!ref.read(backendModeEnabledProvider)) return const [];
     try {

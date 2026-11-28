@@ -112,6 +112,9 @@ See `.env.example` for required values.
 | `GET /metrics/audit-events` | Recent domain audit events for the signed-in actor |
 | `GET /moderation/reports` | Worksite moderation queue (default: submitted) |
 | `PATCH /moderation/reports/:id` | Review, dismiss or escalate a message report |
+| `GET /incidents` | Worksite incident queue (default: submitted) |
+| `POST /incidents` | Submit a commuting incident report |
+| `PATCH /incidents/:id` | Acknowledge, resolve or escalate an incident |
 | `POST /jobs/apply-retention` | Apply retention purge (manual/staging) |
 | `GET /workplaces` | List workplaces and worksites |
 | `GET /matches` | Server-side explainable commute matches (includes weight caps) |
