@@ -10,10 +10,66 @@ function addDays(date: Date, days: number): Date {
   return next;
 }
 
-function parseDepartureStartMinutes(window: string): number {
-  const match = /^(\d{1,2}):(\d{2})/.exec(window);
-  if (!match) return 7 * 60;
-  return Number(match[1]) * 60 + Number(match[2]);
+/** Parses `HH:MM-HH:MM` into start/end minutes. Equal times are invalid; end < start is overnight. */
+export function parseDepartureWindow(
+  window: string,
+): { start: number; end: number } | null {
+  const match = /^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})$/.exec(window.trim());
+  if (!match) return null;
+  const start = Number(match[1]) * 60 + Number(match[2]);
+  const end = Number(match[3]) * 60 + Number(match[4]);
+  if (
+    !Number.isFinite(start) ||
+    !Number.isFinite(end) ||
+    start < 0 ||
+    start > 1439 ||
+    end < 0 ||
+    end > 1439 ||
+    end === start
+  ) {
+    return null;
+  }
+  return { start, end };
+}
+
+export function isOvernightDepartureWindow(start: number, end: number): boolean {
+  return end < start;
+}
+
+/** Departure instant on the given UTC calendar day (commuting days are departure-start days). */
+export function scheduledDepartureFor(day: Date, startMinutes: number): Date {
+  const scheduledFor = new Date(day);
+  scheduledFor.setUTCMinutes(startMinutes);
+  return scheduledFor;
+}
+
+/** Window end instant; overnight windows end on the next UTC day. */
+export function windowEndFor(
+  day: Date,
+  startMinutes: number,
+  endMinutes: number,
+): Date {
+  const endDay = isOvernightDepartureWindow(startMinutes, endMinutes)
+    ? addDays(day, 1)
+    : day;
+  const endAt = new Date(endDay);
+  endAt.setUTCMinutes(endMinutes);
+  return endAt;
+}
+
+/**
+ * Whether a candidate journey for this day should be skipped as already past.
+ * Uses window end so late-shift overnight corridors stay creatable while the window is open.
+ */
+export function isDepartureWindowPast(
+  day: Date,
+  startMinutes: number,
+  endMinutes: number,
+  now: Date,
+  graceMs = 60 * 60 * 1000,
+): boolean {
+  const endAt = windowEndFor(day, startMinutes, endMinutes);
+  return endAt.getTime() < now.getTime() - graceMs;
 }
 
 /** Generate upcoming journey occurrences for active circles over the next N days. */
@@ -39,7 +95,9 @@ export async function generateUpcomingJourneys(
     const organiser = circle.memberships.find((member) => member.role === MembershipRole.organiser)
       ?? circle.memberships.find((member) => member.role === MembershipRole.driver)
       ?? circle.memberships[0];
-    const departureMinutes = parseDepartureStartMinutes(circle.departureWindow);
+    const parsed = parseDepartureWindow(circle.departureWindow);
+    const startMinutes = parsed?.start ?? 7 * 60;
+    const endMinutes = parsed?.end ?? startMinutes + 20;
 
     for (let offset = 0; offset < daysAhead; offset += 1) {
       const day = addDays(today, offset);
@@ -47,13 +105,12 @@ export async function generateUpcomingJourneys(
       const productDay = day.getUTCDay() === 0 ? 7 : day.getUTCDay();
       if (!circle.days.includes(productDay)) continue;
 
-      const scheduledFor = new Date(day);
-      scheduledFor.setUTCMinutes(departureMinutes);
-
-      if (scheduledFor.getTime() < now.getTime() - 60 * 60 * 1000) {
+      if (isDepartureWindowPast(day, startMinutes, endMinutes, now)) {
         skipped += 1;
         continue;
       }
+
+      const scheduledFor = scheduledDepartureFor(day, startMinutes);
 
       try {
         await prisma.journeyOccurrence.create({
