@@ -243,7 +243,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 2. Finish Phase 1 server parity for matching, requests and verification. **Done.**
 3. Add occurrence generation and confirmation-window jobs. **Done.**
 4. Instrument the efficiency metrics table above. **Done** (`GET /metrics/efficiency`).
-5. Run the prototype validation plan with 5–8 real commuters. **Next** (facilitator pack ready: checklist, summary, export).
+5. Run the prototype validation plan with 5–8 real commuters. **Next** (see `docs/pilot_readiness.md`; tooling complete).
 6. Phase 2 workplace ops slice (invites, organiser tools, messaging). **Done.**
 7. Phase 3 hard reliability slice (audit, SLO, export/retention, capacity hints). **Done.**
 8. Pilot connectivity: mock OIDC, mock push, Flutter offline outbox for journey writes. **Done** (`docs/pilot_connectivity_execution_report.md`).
@@ -257,7 +257,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 16. Pilot OIDC client: Flutter mock workplace SSO on verification. **Done** (`docs/pilot_oidc_client_execution_report.md`).
 17. Pilot invite client: redeem/rotate workplace invitation codes in Flutter. **Done** (`docs/pilot_invite_client_execution_report.md`).
 18. Pilot SLO client: Flutter API reliability / audit snapshot. **Done** (`docs/pilot_slo_client_execution_report.md`).
-19. Real IdP SSO and FCM/APNs providers. **Next after validation.**
+19. Pilot readiness gate doc for human validation. **Done** (`docs/pilot_readiness.md`).
+20. Real IdP SSO and FCM/APNs providers. **Next after validation.**
 
 ## Critique of earlier plans (keep / change / drop)
 
