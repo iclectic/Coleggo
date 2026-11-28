@@ -184,6 +184,7 @@ abstract interface class MessagingRepository {
     required MessageThread thread,
     required String senderProfileId,
     required String body,
+    String? idempotencyKey,
   });
   Future<RepositoryResult<MessageModerationReport>> reportMessage({
     required MessageThread thread,

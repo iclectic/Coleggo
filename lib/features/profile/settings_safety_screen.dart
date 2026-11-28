@@ -112,6 +112,29 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   const Divider(height: 1),
                   ListTile(
+                    leading: const Icon(Icons.cloud_upload_outlined),
+                    title: const Text('Flush offline outbox'),
+                    subtitle: Text(
+                      '${ref.read(appControllerProvider.notifier).pendingOfflineWrites()} pending write(s). Replay queued journey, message and organiser actions.',
+                    ),
+                    onTap: () async {
+                      final flushed = await ref
+                          .read(appControllerProvider.notifier)
+                          .flushOfflineOutbox();
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            flushed == 0
+                                ? 'No offline writes were flushed.'
+                                : 'Flushed $flushed offline write(s).',
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
                     leading: const Icon(Icons.bug_report_outlined),
                     title: const Text('Send diagnostic report'),
                     subtitle: const Text(

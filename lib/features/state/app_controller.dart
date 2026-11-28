@@ -311,6 +311,18 @@ class AppController extends Notifier<AppState> {
           circleId: circleId,
         );
     if (result.hasError || result.value == null) {
+      if (_isConnectivityFailure(result.errorMessage)) {
+        await _queueOutbox(
+          OutboxOperationType.pauseCircle,
+          {'circleId': circleId},
+          idempotencyKey: 'circle-pause-$circleId',
+        );
+        state = state.copyWith(
+          errorMessage:
+              'You are offline. Pause will sync when connectivity returns.',
+        );
+        return;
+      }
       state = state.copyWith(
         errorMessage: result.errorMessage ?? 'The circle could not be paused.',
       );
@@ -325,6 +337,18 @@ class AppController extends Notifier<AppState> {
           circleId: circleId,
         );
     if (result.hasError || result.value == null) {
+      if (_isConnectivityFailure(result.errorMessage)) {
+        await _queueOutbox(
+          OutboxOperationType.resumeCircle,
+          {'circleId': circleId},
+          idempotencyKey: 'circle-resume-$circleId',
+        );
+        state = state.copyWith(
+          errorMessage:
+              'You are offline. Resume will sync when connectivity returns.',
+        );
+        return;
+      }
       state = state.copyWith(
         errorMessage: result.errorMessage ?? 'The circle could not be resumed.',
       );
@@ -552,6 +576,18 @@ class AppController extends Notifier<AppState> {
           profile: profile,
         );
     if (result.hasError || result.value == null) {
+      if (_isConnectivityFailure(result.errorMessage)) {
+        await _queueOutbox(
+          OutboxOperationType.joinCircle,
+          {'circleId': circleId},
+          idempotencyKey: 'join-$circleId-${profile.id}',
+        );
+        state = state.copyWith(
+          errorMessage:
+              'You are offline. The join request will send when connectivity returns.',
+        );
+        return true;
+      }
       state = state.copyWith(
         errorMessage: result.errorMessage ?? 'Your join request was not sent.',
       );
@@ -800,63 +836,180 @@ class AppController extends Notifier<AppState> {
     OutboxOperationType type,
     Map<String, dynamic> payload,
   ) async {
-    if (!ref.read(backendModeEnabledProvider)) return;
-    final idempotencyKey =
-        'outbox-${type.name}-${payload['journeyId']}-${DateTime.now().microsecondsSinceEpoch}';
-    final result = await _dispatchOutbox(type, payload, idempotencyKey);
-    if (!result) {
-      await ref.read(offlineOutboxServiceProvider).enqueue(
-            OutboxEntry(
-              id: idempotencyKey,
-              type: type,
-              payload: payload,
-              idempotencyKey: idempotencyKey,
-              createdAt: DateTime.now(),
-            ),
-          );
-    }
+    await _trySyncOrQueue(type, payload);
   }
 
-  Future<bool> _dispatchOutbox(
+  Future<void> _queueOutbox(
+    OutboxOperationType type,
+    Map<String, dynamic> payload, {
+    String? idempotencyKey,
+  }) async {
+    if (!ref.read(backendModeEnabledProvider)) return;
+    final key = idempotencyKey ??
+        'outbox-${type.name}-${payload.values.join('-')}-${DateTime.now().microsecondsSinceEpoch}';
+    final existing = ref
+        .read(offlineOutboxServiceProvider)
+        .pending()
+        .any((entry) => entry.idempotencyKey == key);
+    if (existing) return;
+    await ref.read(offlineOutboxServiceProvider).enqueue(
+          OutboxEntry(
+            id: key,
+            type: type,
+            payload: payload,
+            idempotencyKey: key,
+            createdAt: DateTime.now(),
+          ),
+        );
+  }
+
+  Future<bool> _trySyncOrQueue(
+    OutboxOperationType type,
+    Map<String, dynamic> payload, {
+    String? idempotencyKey,
+  }) async {
+    if (!ref.read(backendModeEnabledProvider)) return true;
+    final key = idempotencyKey ??
+        'outbox-${type.name}-${payload.values.join('-')}-${DateTime.now().microsecondsSinceEpoch}';
+    final outcome = await _dispatchOutbox(type, payload, key);
+    if (outcome == OutboxFlushOutcome.flushed) return true;
+    if (outcome == OutboxFlushOutcome.discarded) return false;
+    await _queueOutbox(type, payload, idempotencyKey: key);
+    return false;
+  }
+
+  bool _isConnectivityFailure(String? message) =>
+      message?.contains('Could not reach the Coleggo server') == true;
+
+  bool _isConflictOrGone(String? message) {
+    if (message == null) return false;
+    final lower = message.toLowerCase();
+    return lower.contains('not found') ||
+        lower.contains('already') ||
+        lower.contains('conflict') ||
+        lower.contains('no longer');
+  }
+
+  Future<OutboxFlushOutcome> _dispatchOutbox(
     OutboxOperationType type,
     Map<String, dynamic> payload,
     String idempotencyKey,
   ) async {
-    final repo = ref.read(journeyRepositoryProvider);
-    final RepositoryResult<void> result = switch (type) {
-      OutboxOperationType.confirmAttendance => await repo.confirmAttendance(
+    final journeyRepo = ref.read(journeyRepositoryProvider);
+    final circleRepo = ref.read(commuteCircleRepositoryProvider);
+    final messagingRepo = ref.read(messagingRepositoryProvider);
+
+    switch (type) {
+      case OutboxOperationType.confirmAttendance:
+        final result = await journeyRepo.confirmAttendance(
           journeyId: payload['journeyId'] as String,
-          status: JourneyAttendanceStatus.values.byName(payload['status'] as String),
+          status: JourneyAttendanceStatus.values
+              .byName(payload['status'] as String),
           idempotencyKey: idempotencyKey,
-        ),
-      OutboxOperationType.cancelJourney => await repo.cancelJourney(
+        );
+        return _outcomeFromResult(result);
+      case OutboxOperationType.cancelJourney:
+        final result = await journeyRepo.cancelJourney(
           journeyId: payload['journeyId'] as String,
           reason: payload['reason'] as String,
           idempotencyKey: idempotencyKey,
-        ),
-      OutboxOperationType.selectBackup => await repo.selectBackup(
+        );
+        return _outcomeFromResult(result);
+      case OutboxOperationType.selectBackup:
+        final result = await journeyRepo.selectBackup(
           journeyId: payload['journeyId'] as String,
           driverProfileId: payload['driverProfileId'] as String,
           idempotencyKey: idempotencyKey,
-        ),
-    };
-    return !result.hasError;
+        );
+        return _outcomeFromResult(result);
+      case OutboxOperationType.sendMessage:
+        final circleId = payload['circleId'] as String;
+        final body = payload['body'] as String;
+        final profileId = payload['senderProfileId'] as String? ??
+            state.profile?.id ??
+            '';
+        final thread = state.messageThreads
+            .where((item) => item.contextId == circleId || item.id == circleId)
+            .firstOrNull;
+        if (thread == null) {
+          final opened = await openCircleThread(circleId);
+          if (opened == null) return OutboxFlushOutcome.retry;
+        }
+        final liveThread = state.messageThreads
+            .where((item) => item.contextId == circleId || item.id == circleId)
+            .firstOrNull;
+        if (liveThread == null) return OutboxFlushOutcome.retry;
+        final result = await messagingRepo.sendMessage(
+          thread: liveThread,
+          senderProfileId: profileId,
+          body: body,
+          idempotencyKey: idempotencyKey,
+        );
+        return _outcomeFromResult(result);
+      case OutboxOperationType.joinCircle:
+        final profile = state.profile;
+        final commute = state.commute;
+        if (profile == null || commute == null) {
+          return OutboxFlushOutcome.retry;
+        }
+        final result = await circleRepo.requestToJoin(
+          currentRequests: state.commuteRequests,
+          requesterProfileId: profile.id,
+          circleId: payload['circleId'] as String,
+          commute: commute,
+          profile: profile,
+        );
+        return _outcomeFromResult(result);
+      case OutboxOperationType.pauseCircle:
+        final result = await circleRepo.pauseCircle(
+          circles: state.circles,
+          circleId: payload['circleId'] as String,
+        );
+        return _outcomeFromResult(result);
+      case OutboxOperationType.resumeCircle:
+        final result = await circleRepo.resumeCircle(
+          circles: state.circles,
+          circleId: payload['circleId'] as String,
+        );
+        return _outcomeFromResult(result);
+    }
   }
 
-  /// Replay queued confirm/cancel/backup writes after connectivity returns.
+  OutboxFlushOutcome _outcomeFromResult(RepositoryResult<Object?> result) {
+    if (!result.hasError) return OutboxFlushOutcome.flushed;
+    if (_isConflictOrGone(result.errorMessage)) {
+      return OutboxFlushOutcome.discarded;
+    }
+    if (_isConnectivityFailure(result.errorMessage)) {
+      return OutboxFlushOutcome.retry;
+    }
+    // Non-retryable domain errors are discarded so the queue cannot stall.
+    return OutboxFlushOutcome.discarded;
+  }
+
+  /// Replay queued domain writes after connectivity returns.
   Future<int> flushOfflineOutbox() async {
     if (!ref.read(backendModeEnabledProvider)) return 0;
     final outbox = ref.read(offlineOutboxServiceProvider);
     var flushed = 0;
     for (final entry in outbox.pending()) {
-      final ok = await _dispatchOutbox(entry.type, entry.payload, entry.idempotencyKey);
-      if (ok) {
+      final outcome =
+          await _dispatchOutbox(entry.type, entry.payload, entry.idempotencyKey);
+      if (outcome == OutboxFlushOutcome.flushed) {
         await outbox.remove(entry.id);
         flushed += 1;
+      } else if (outcome == OutboxFlushOutcome.discarded) {
+        await outbox.remove(entry.id);
       }
+    }
+    if (flushed > 0) {
+      await syncFromServer();
     }
     return flushed;
   }
+
+  int pendingOfflineWrites() =>
+      ref.read(offlineOutboxServiceProvider).pendingCount();
 
   Future<String?> openCircleThread(String circleId) async {
     final profileId = state.profile?.id;
@@ -899,6 +1052,21 @@ class AppController extends Notifier<AppState> {
         .read(messagingRepositoryProvider)
         .sendMessage(thread: thread, senderProfileId: profileId, body: body);
     if (result.hasError || result.value == null) {
+      if (_isConnectivityFailure(result.errorMessage)) {
+        await _queueOutbox(
+          OutboxOperationType.sendMessage,
+          {
+            'circleId': thread.contextId,
+            'body': body,
+            'senderProfileId': profileId,
+          },
+        );
+        state = state.copyWith(
+          errorMessage:
+              'You are offline. The message will send when connectivity returns.',
+        );
+        return true;
+      }
       state = state.copyWith(
         errorMessage: result.errorMessage ?? 'Your message was not saved.',
       );
