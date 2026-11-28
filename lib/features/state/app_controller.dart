@@ -106,17 +106,85 @@ class AppController extends Notifier<AppState> {
     state = next;
   }
 
+  static const _mockPushTokenKey = 'coleggo_mock_push_token';
+
   Future<void> _registerMockPushDevice() async {
     try {
+      final prefs = ref.read(sharedPreferencesProvider);
+      var token = prefs.getString(_mockPushTokenKey);
+      if (token == null || token.length < 8) {
+        token = 'flutter-mock-${DateTime.now().millisecondsSinceEpoch}';
+        await prefs.setString(_mockPushTokenKey, token);
+      }
       await ref.read(backendApiClientProvider).post<Map<String, dynamic>>(
         '/push/devices',
         data: {
-          'token': 'flutter-mock-${DateTime.now().millisecondsSinceEpoch}',
+          'token': token,
           'platform': 'mock',
         },
       );
     } on Object {
       // Push registration is best-effort in pilot builds.
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> loadPushDeliveries() async {
+    if (!ref.read(backendModeEnabledProvider)) return const [];
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>('/push/deliveries?mine=true');
+      return (response.data?['deliveries'] as List<dynamic>? ?? const [])
+          .cast<Map<String, dynamic>>();
+    } on Object {
+      return const [];
+    }
+  }
+
+  Future<Map<String, dynamic>?> loadQuietHoursPreferences() async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>('/auth/preferences');
+      return response.data;
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<bool> saveQuietHours({
+    required int? startMinutes,
+    required int? endMinutes,
+  }) async {
+    if (!ref.read(backendModeEnabledProvider)) return false;
+    try {
+      await ref.read(backendApiClientProvider).patch<Map<String, dynamic>>(
+        '/auth/preferences',
+        data: {
+          'quietHoursStart': startMinutes,
+          'quietHoursEnd': endMinutes,
+        },
+      );
+      return true;
+    } on Object {
+      return false;
+    }
+  }
+
+  Future<bool> sendTestPush() async {
+    if (!ref.read(backendModeEnabledProvider)) return false;
+    try {
+      await ref.read(backendApiClientProvider).post<Map<String, dynamic>>(
+        '/push/test',
+        data: {
+          'title': 'Coleggo test push',
+          'body': 'Mock push delivery for pilot inspection.',
+        },
+      );
+      return true;
+    } on Object {
+      return false;
     }
   }
 

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { notifyUser } from '../lib/notifyUser';
 import { prisma } from '../lib/prisma';
 import { getPushDeliveryProvider } from '../lib/pushDelivery';
 import { requireAuth, type AuthRequest } from '../middleware/auth';
@@ -35,13 +36,68 @@ router.post('/devices', requireAuth, async (req: AuthRequest, res) => {
   res.status(201).json({ device });
 });
 
+router.get('/devices', requireAuth, async (req: AuthRequest, res) => {
+  const devices = await prisma.devicePushToken.findMany({
+    where: { userId: req.userId },
+    orderBy: { updatedAt: 'desc' },
+    select: {
+      id: true,
+      token: true,
+      platform: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+  res.json({ devices });
+});
+
+router.delete('/devices/:token', requireAuth, async (req: AuthRequest, res) => {
+  const token = String(req.params.token);
+  await prisma.devicePushToken.deleteMany({
+    where: { userId: req.userId, token },
+  });
+  res.status(204).send();
+});
+
 /** Staging/test inspection of the mock push provider log. */
-router.get('/deliveries', requireAuth, async (_req: AuthRequest, res) => {
+router.get('/deliveries', requireAuth, async (req: AuthRequest, res) => {
   if (process.env.NODE_ENV === 'production' && process.env.ALLOW_PUSH_INSPECTION !== 'true') {
     res.status(403).json({ error: 'Push delivery inspection is disabled in production' });
     return;
   }
-  res.json({ deliveries: getPushDeliveryProvider().listDeliveries() });
+  const mine = String(req.query.mine ?? 'false') === 'true';
+  const deliveries = getPushDeliveryProvider()
+    .listDeliveries()
+    .filter((item) => (mine ? item.userId === req.userId : true))
+    .reverse();
+  res.json({ deliveries, provider: 'mock' });
+});
+
+/** Trigger a mock notification so facilitators can inspect quiet-hours deferral. */
+router.post('/test', requireAuth, async (req: AuthRequest, res) => {
+  const schema = z.object({
+    title: z.string().min(3).max(120).default('Coleggo test push'),
+    body: z.string().min(3).max(500).default('Mock push delivery for pilot inspection.'),
+  });
+  const parsed = schema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid test push payload' });
+    return;
+  }
+  const notification = await notifyUser({
+    userId: req.userId!,
+    type: 'system',
+    title: parsed.data.title,
+    body: parsed.data.body,
+  });
+  const latest = getPushDeliveryProvider()
+    .listDeliveries()
+    .filter((item) => item.userId === req.userId)
+    .at(-1);
+  res.status(201).json({
+    notification: { id: notification.id, type: notification.type },
+    delivery: latest ?? null,
+  });
 });
 
 export default router;

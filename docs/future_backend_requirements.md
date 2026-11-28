@@ -18,11 +18,12 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Client telemetry intake, mock OTEL JSON traces, error-budget SLO fields, mock attestation header
 - Facilitator validation pack (checklist, summary against success criteria, markdown export)
 - Expanded offline outbox (journeys, join, messages, organiser pause/resume) with conflict discard
+- Mock push client inspection (devices, deliveries, quiet hours, test push)
 
 ## Remaining (deferred)
 
 - Real company IdP SSO (OIDC/SAML against Entra/Okta/Auth0)
-- Real FCM / APNs push delivery
+- Real FCM / APNs push delivery (mock provider + Flutter inspection shipped)
 - Real OpenTelemetry collectors and vendor crash reporting (Sentry/Crashlytics)
 - Drift/SQLite local database beyond SharedPreferences outbox (outbox remains SharedPreferences)
 - Real Play Integrity / App Attest (mock header only today)
