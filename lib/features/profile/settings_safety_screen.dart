@@ -216,25 +216,12 @@ class SettingsScreen extends ConsumerWidget {
                   const Divider(height: 1),
                   ListTile(
                     leading: const Icon(Icons.bug_report_outlined),
-                    title: const Text('Send diagnostic report'),
+                    title: const Text('Telemetry diagnostics'),
                     subtitle: const Text(
-                      'Upload a privacy-safe pilot diagnostic to the server',
+                      'Inspect crash intake, diagnostics and mock OTEL spans',
                     ),
-                    onTap: () async {
-                      final ok = await ref
-                          .read(appControllerProvider.notifier)
-                          .sendDiagnosticReport();
-                      if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            ok
-                                ? 'Diagnostic report sent.'
-                                : 'Diagnostic report could not be sent.',
-                          ),
-                        ),
-                      );
-                    },
+                    trailing: const Icon(Icons.arrow_forward_rounded),
+                    onTap: () => context.push('/telemetry-diagnostics'),
                   ),
                 ],
                 const Divider(height: 1),
