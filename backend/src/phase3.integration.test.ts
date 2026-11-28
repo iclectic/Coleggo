@@ -220,6 +220,13 @@ describe('Phase 3 hard reliability', () => {
     expect(exported.body.user.email).toBe('pat@auditworks.example');
     expect(exported.body.user.profile.postcodeDistrict).toBe('B5');
     expect(Array.isArray(exported.body.auditEvents)).toBe(true);
+
+    const capacity = await request(app)
+      .get('/metrics/capacity-hints')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(capacity.status).toBe(200);
+    expect(Array.isArray(capacity.body.capacityHints)).toBe(true);
+    expect(capacity.body).toHaveProperty('hintCount');
   });
 
   it('blocks account deletion under legal hold and applies retention', async () => {

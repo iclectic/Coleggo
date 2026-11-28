@@ -14,6 +14,8 @@ describe('capacityHints', () => {
     });
     expect(hints).toHaveLength(1);
     expect(hints[0].underServedDays).toEqual([2, 4]);
+    expect(hints[0].gap).toBeGreaterThan(0);
     expect(hints[0].message).toContain('Tue/Thu');
+    expect(hints[0].message).toContain('gap');
   });
 });

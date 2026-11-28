@@ -116,6 +116,7 @@ See `.env.example` for required values.
 | `GET /matches` | Server-side explainable commute matches |
 | `GET /reliability/me` | Behavioural reliability signals for the current user |
 | `GET /metrics/efficiency` | Worksite fill / confirmation / backup aggregates |
+| `GET /metrics/capacity-hints` | Organiser under-served corridor gaps |
 | `POST /jobs/generate-journeys` | Generate upcoming journeys from active Circles |
 | `POST /jobs/advance-confirmation-windows` | Open confirmation windows / mark missed journeys |
 | `GET /circles` | List commute circles for the authenticated profile |

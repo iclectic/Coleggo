@@ -85,6 +85,16 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   const Divider(height: 1),
                   ListTile(
+                    leading: const Icon(Icons.groups_outlined),
+                    title: const Text('Capacity hints'),
+                    subtitle: const Text(
+                      'Organiser view of under-served corridors and seat gaps',
+                    ),
+                    trailing: const Icon(Icons.arrow_forward_rounded),
+                    onTap: () => context.push('/capacity-hints'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
                     leading: const Icon(Icons.speed_outlined),
                     title: const Text('API reliability'),
                     subtitle: const Text(

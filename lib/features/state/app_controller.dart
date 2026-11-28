@@ -728,6 +728,18 @@ class AppController extends Notifier<AppState> {
     }
   }
 
+  Future<Map<String, dynamic>?> loadCapacityHints() async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>('/metrics/capacity-hints');
+      return response.data;
+    } on Object {
+      return null;
+    }
+  }
+
   Future<Map<String, dynamic>?> loadSloSnapshot() async {
     if (!ref.read(backendModeEnabledProvider)) return null;
     try {
