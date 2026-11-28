@@ -9,6 +9,8 @@ import '../../data/models/commuter_profile.dart';
 import '../../data/models/journey.dart';
 import '../../data/models/notification_record.dart';
 import '../../data/models/ride_request.dart';
+import '../../data/repositories/repository_interfaces.dart';
+import '../../data/services/offline_outbox_service.dart';
 import 'providers.dart';
 
 class AppController extends Notifier<AppState> {
@@ -34,10 +36,59 @@ class AppController extends Notifier<AppState> {
             errorMessage: result.errorMessage ??
                 'Your local commute data could not be moved to the server.',
           );
+        } else {
+          await flushOfflineOutbox();
+          await _registerMockPushDevice();
+          next = await _syncServerNotifications(next);
         }
       }
     }
     state = next;
+  }
+
+  Future<void> _registerMockPushDevice() async {
+    try {
+      await ref.read(backendApiClientProvider).post<Map<String, dynamic>>(
+        '/push/devices',
+        data: {
+          'token': 'flutter-mock-${DateTime.now().millisecondsSinceEpoch}',
+          'platform': 'mock',
+        },
+      );
+    } on Object {
+      // Push registration is best-effort in pilot builds.
+    }
+  }
+
+  Future<AppState> _syncServerNotifications(AppState base) async {
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>('/notifications');
+      final rows = (response.data?['notifications'] as List<dynamic>? ?? const [])
+          .cast<Map<String, dynamic>>();
+      if (rows.isEmpty) return base;
+      final mapped = rows.map((row) {
+        final typeName = row['type'] as String? ?? 'message';
+        final type = CommuteNotificationType.values.firstWhere(
+          (value) => value.name == typeName,
+          orElse: () => CommuteNotificationType.message,
+        );
+        return CommuteNotification(
+          id: row['id'] as String,
+          type: type,
+          title: row['title'] as String? ?? 'Notification',
+          body: row['body'] as String? ?? '',
+          createdAt: DateTime.tryParse(row['createdAt'] as String? ?? '') ??
+              DateTime.now(),
+          read: row['read'] as bool? ?? false,
+          priority: CommuteNotificationPriority.normal,
+        );
+      }).toList();
+      return base.copyWith(notifications: mapped);
+    } on Object {
+      return base;
+    }
   }
 
   Future<bool> migrateLocalStateToBackend() async {
@@ -398,6 +449,13 @@ class AppController extends Notifier<AppState> {
       contextRoute: '/circles/${selectedJourney.circleId}',
     );
     await _setAndPersist(next);
+    await _syncJourneyWrite(
+      OutboxOperationType.confirmAttendance,
+      {
+        'journeyId': journeyId,
+        'status': status.name,
+      },
+    );
   }
 
   Future<void> cancelJourney(String journeyId, {String? reason}) async {
@@ -406,6 +464,7 @@ class AppController extends Notifier<AppState> {
         .firstOrNull;
     final profileId = state.profile?.id;
     if (journey == null || profileId == null) return;
+    final cancelReason = reason ?? 'Driver cancelled in prototype flow';
     final cancellation = CancellationRecord(
       id: 'cancel-${DateTime.now().microsecondsSinceEpoch}',
       journeyId: journey.id,
@@ -415,7 +474,7 @@ class AppController extends Notifier<AppState> {
       affectedProfileIds: journey.memberIds
           .where((memberId) => memberId != profileId)
           .toList(),
-      reason: reason ?? 'Driver cancelled in prototype flow',
+      reason: cancelReason,
     );
     final journeys = state.journeys
         .map(
@@ -440,6 +499,13 @@ class AppController extends Notifier<AppState> {
       contextRoute: '/circles/${journey.circleId}',
     );
     await _setAndPersist(next);
+    await _syncJourneyWrite(
+      OutboxOperationType.cancelJourney,
+      {
+        'journeyId': journeyId,
+        'reason': cancelReason,
+      },
+    );
   }
 
   Future<void> selectBackupDriver(String journeyId, String profileId) async {
@@ -468,6 +534,75 @@ class AppController extends Notifier<AppState> {
       contextRoute: '/circles/${selectedJourney.circleId}',
     );
     await _setAndPersist(next);
+    await _syncJourneyWrite(
+      OutboxOperationType.selectBackup,
+      {
+        'journeyId': journeyId,
+        'driverProfileId': profileId,
+      },
+    );
+  }
+
+  Future<void> _syncJourneyWrite(
+    OutboxOperationType type,
+    Map<String, dynamic> payload,
+  ) async {
+    if (!ref.read(backendModeEnabledProvider)) return;
+    final idempotencyKey =
+        'outbox-${type.name}-${payload['journeyId']}-${DateTime.now().microsecondsSinceEpoch}';
+    final result = await _dispatchOutbox(type, payload, idempotencyKey);
+    if (!result) {
+      await ref.read(offlineOutboxServiceProvider).enqueue(
+            OutboxEntry(
+              id: idempotencyKey,
+              type: type,
+              payload: payload,
+              idempotencyKey: idempotencyKey,
+              createdAt: DateTime.now(),
+            ),
+          );
+    }
+  }
+
+  Future<bool> _dispatchOutbox(
+    OutboxOperationType type,
+    Map<String, dynamic> payload,
+    String idempotencyKey,
+  ) async {
+    final repo = ref.read(journeyRepositoryProvider);
+    final RepositoryResult<void> result = switch (type) {
+      OutboxOperationType.confirmAttendance => await repo.confirmAttendance(
+          journeyId: payload['journeyId'] as String,
+          status: JourneyAttendanceStatus.values.byName(payload['status'] as String),
+          idempotencyKey: idempotencyKey,
+        ),
+      OutboxOperationType.cancelJourney => await repo.cancelJourney(
+          journeyId: payload['journeyId'] as String,
+          reason: payload['reason'] as String,
+          idempotencyKey: idempotencyKey,
+        ),
+      OutboxOperationType.selectBackup => await repo.selectBackup(
+          journeyId: payload['journeyId'] as String,
+          driverProfileId: payload['driverProfileId'] as String,
+          idempotencyKey: idempotencyKey,
+        ),
+    };
+    return !result.hasError;
+  }
+
+  /// Replay queued confirm/cancel/backup writes after connectivity returns.
+  Future<int> flushOfflineOutbox() async {
+    if (!ref.read(backendModeEnabledProvider)) return 0;
+    final outbox = ref.read(offlineOutboxServiceProvider);
+    var flushed = 0;
+    for (final entry in outbox.pending()) {
+      final ok = await _dispatchOutbox(entry.type, entry.payload, entry.idempotencyKey);
+      if (ok) {
+        await outbox.remove(entry.id);
+        flushed += 1;
+      }
+    }
+    return flushed;
   }
 
   Future<String?> openCircleThread(String circleId) async {
@@ -595,6 +730,18 @@ class AppController extends Notifier<AppState> {
   Future<void> reset() async {
     await ref.read(commuteRepositoryProvider).clearState();
     state = const AppState();
+  }
+
+  Future<Map<String, dynamic>?> exportAccountData() async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    final result = await ref.read(authRepositoryProvider).exportAccountData();
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage: result.errorMessage ?? 'Your data export could not be prepared.',
+      );
+      return null;
+    }
+    return result.value;
   }
 
   Future<bool> deleteAccount() async {

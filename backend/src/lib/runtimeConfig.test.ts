@@ -2,10 +2,12 @@ import { getRuntimeConfig } from './runtimeConfig';
 
 describe('getRuntimeConfig', () => {
   it('uses development defaults outside production', () => {
-    expect(getRuntimeConfig({ NODE_ENV: 'development' })).toEqual({
-      corsOrigin: '*',
-      jwtSecret: 'dev-secret-change-in-production',
-    });
+    const config = getRuntimeConfig({ NODE_ENV: 'development' });
+    expect(config.corsOrigin).toBe('*');
+    expect(config.jwtSecret).toBe('dev-secret-change-in-production');
+    expect(config.pushProvider).toBe('mock');
+    expect(config.oidc.enabled).toBe(false);
+    expect(config.oidc.provider).toBe('mock');
   });
 
   it('rejects the development JWT secret in production', () => {
@@ -30,9 +32,20 @@ describe('getRuntimeConfig', () => {
         JWT_SECRET: 'a-secure-production-secret-with-32-chars',
         CORS_ORIGIN: 'https://staging.example.com',
       }),
-    ).toEqual({
+    ).toMatchObject({
       corsOrigin: 'https://staging.example.com',
       jwtSecret: 'a-secure-production-secret-with-32-chars',
+      pushProvider: 'mock',
     });
+  });
+
+  it('enables mock OIDC from environment flags', () => {
+    const config = getRuntimeConfig({
+      NODE_ENV: 'development',
+      OIDC_ENABLED: 'true',
+      OIDC_MOCK_CODE: 'pilot-code',
+    });
+    expect(config.oidc.enabled).toBe(true);
+    expect(config.oidc.mockCode).toBe('pilot-code');
   });
 });

@@ -9,16 +9,33 @@ import matchRoutes from './routes/matches';
 import reliabilityRoutes from './routes/reliability';
 import metricsRoutes from './routes/metrics';
 import jobRoutes from './routes/jobs';
+import messageRoutes from './routes/messages';
+import moderationRoutes from './routes/moderation';
+import pushRoutes from './routes/push';
+import incidentRoutes from './routes/incidents';
+import validationRoutes from './routes/validation';
+import { prisma } from './lib/prisma';
 import { getRuntimeConfig } from './lib/runtimeConfig';
+import { requestLogging } from './middleware/requestLogging';
 
 export function createApp() {
   const { corsOrigin } = getRuntimeConfig();
   const app = express();
   app.use(cors({ origin: corsOrigin }));
   app.use(express.json());
+  app.use(requestLogging);
 
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
+  });
+
+  app.get('/health/ready', async (_req, res) => {
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+      res.json({ status: 'ready', database: 'up' });
+    } catch {
+      res.status(503).json({ status: 'not_ready', database: 'down' });
+    }
   });
 
   app.use('/auth', authRoutes);
@@ -30,6 +47,11 @@ export function createApp() {
   app.use('/circles', circleRoutes);
   app.use('/journeys', journeyRoutes);
   app.use('/notifications', notificationRoutes);
+  app.use('/moderation', moderationRoutes);
+  app.use('/push', pushRoutes);
+  app.use('/incidents', incidentRoutes);
+  app.use('/validation', validationRoutes);
+  app.use(messageRoutes);
 
   return app;
 }

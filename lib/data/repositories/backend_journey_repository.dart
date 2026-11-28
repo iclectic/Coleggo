@@ -21,6 +21,66 @@ class BackendJourneyRepository implements JourneyRepository {
     }
   }
 
+  @override
+  Future<RepositoryResult<void>> confirmAttendance({
+    required String journeyId,
+    required JourneyAttendanceStatus status,
+    String? idempotencyKey,
+  }) async {
+    try {
+      await _client.post<Map<String, dynamic>>(
+        '/journeys/$journeyId/confirm',
+        data: {'status': _apiAttendanceStatus(status)},
+        idempotencyKey: idempotencyKey,
+      );
+      return const RepositoryResult.data(null);
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  @override
+  Future<RepositoryResult<void>> cancelJourney({
+    required String journeyId,
+    required String reason,
+    String? idempotencyKey,
+  }) async {
+    try {
+      await _client.post<Map<String, dynamic>>(
+        '/journeys/$journeyId/cancel',
+        data: {'reason': reason},
+        idempotencyKey: idempotencyKey,
+      );
+      return const RepositoryResult.data(null);
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  @override
+  Future<RepositoryResult<void>> selectBackup({
+    required String journeyId,
+    required String driverProfileId,
+    String? idempotencyKey,
+  }) async {
+    try {
+      await _client.post<Map<String, dynamic>>(
+        '/journeys/$journeyId/backup',
+        data: {'driverProfileId': driverProfileId},
+        idempotencyKey: idempotencyKey,
+      );
+      return const RepositoryResult.data(null);
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  String _apiAttendanceStatus(JourneyAttendanceStatus status) => switch (status) {
+        JourneyAttendanceStatus.confirmed => 'travelling',
+        JourneyAttendanceStatus.notTravelling => 'notTravelling',
+        JourneyAttendanceStatus.undecided => 'unsure',
+      };
+
   JourneyOccurrence _mapJourney(Map<String, dynamic> json) {
     final members = (json['members'] as List<dynamic>? ?? const [])
         .cast<Map<String, dynamic>>();

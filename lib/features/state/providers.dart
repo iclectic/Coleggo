@@ -8,12 +8,14 @@ import '../../data/models/match_result.dart';
 import '../../data/repositories/backend_circle_repository.dart';
 import '../../data/repositories/backend_domain_repositories.dart';
 import '../../data/repositories/backend_journey_repository.dart';
+import '../../data/repositories/backend_messaging_repository.dart';
 import '../../data/repositories/backend_repositories.dart';
 import '../../data/repositories/local_repositories.dart';
 import '../../data/repositories/repository_interfaces.dart';
 import '../../data/services/backend_api_client.dart';
 import '../../data/services/local_storage_service.dart';
 import '../../data/services/matching_service.dart';
+import '../../data/services/offline_outbox_service.dart';
 import '../../data/services/token_storage_service.dart';
 import 'app_controller.dart';
 
@@ -28,6 +30,10 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
 
 final storageServiceProvider = Provider(
   (ref) => LocalStorageService(ref.watch(sharedPreferencesProvider)),
+);
+
+final offlineOutboxServiceProvider = Provider(
+  (ref) => OfflineOutboxService(ref.watch(sharedPreferencesProvider)),
 );
 
 final tokenStorageServiceProvider = Provider(
@@ -103,7 +109,9 @@ final commuteRequestRepositoryProvider = Provider<CommuteRequestRepository>(
 );
 
 final messagingRepositoryProvider = Provider<MessagingRepository>(
-  (ref) => MockMessagingRepository(),
+  (ref) => _useBackend
+      ? BackendMessagingRepository(ref.watch(backendApiClientProvider))
+      : MockMessagingRepository(),
 );
 
 final notificationRepositoryProvider = Provider<NotificationRepository>(

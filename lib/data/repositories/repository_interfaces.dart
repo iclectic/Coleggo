@@ -46,9 +46,15 @@ abstract interface class AuthRepository {
     String? vehicleSummary,
   });
   Future<RepositoryResult<AuthUser>> login(String email, String password);
+  Future<RepositoryResult<String>> beginOidcLogin({String state = 'coleggo'});
+  Future<RepositoryResult<AuthUser>> completeOidcLogin({
+    required String code,
+    String? worksiteId,
+  });
   Future<RepositoryResult<AuthUser>> currentUser();
   Future<RepositoryResult<bool>> verifyWorkplaceEmail(String email);
   Future<RepositoryResult<AuthUser>> migrateLocalState(AppState localState);
+  Future<RepositoryResult<Map<String, dynamic>>> exportAccountData();
   Future<RepositoryResult<void>> deleteAccount();
   Future<void> logout();
 }
@@ -108,6 +114,21 @@ abstract interface class CommuteCircleRepository {
 
 abstract interface class JourneyRepository {
   Future<RepositoryResult<List<JourneyOccurrence>>> getJourneys();
+  Future<RepositoryResult<void>> confirmAttendance({
+    required String journeyId,
+    required JourneyAttendanceStatus status,
+    String? idempotencyKey,
+  });
+  Future<RepositoryResult<void>> cancelJourney({
+    required String journeyId,
+    required String reason,
+    String? idempotencyKey,
+  });
+  Future<RepositoryResult<void>> selectBackup({
+    required String journeyId,
+    required String driverProfileId,
+    String? idempotencyKey,
+  });
 }
 
 abstract interface class ReliabilityRepository {

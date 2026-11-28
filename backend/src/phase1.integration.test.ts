@@ -16,6 +16,14 @@ describe('Phase 1 production seam', () => {
 
   beforeAll(async () => {
     await prisma.$transaction([
+      prisma.incidentReport.deleteMany(),
+      prisma.validationSession.deleteMany(),
+      prisma.messageModerationReport.deleteMany(),
+      prisma.message.deleteMany(),
+      prisma.messageThread.deleteMany(),
+      prisma.domainEvent.deleteMany(),
+      prisma.devicePushToken.deleteMany(),
+      prisma.legalHold.deleteMany(),
       prisma.idempotencyKey.deleteMany(),
       prisma.refreshToken.deleteMany(),
       prisma.cancellationRecord.deleteMany(),

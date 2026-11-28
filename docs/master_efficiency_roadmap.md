@@ -131,7 +131,8 @@ Principles:
 
 ### Phase 2: Workplace operating system
 
-**Goal:** Make Coleggo efficient for a single employer or multi-site organisation.
+**Goal:** Make Coleggo efficient for a single employer or multi-site organisation.  
+**Status:** Slice executed on 26 November 2026. See `docs/phase2_execution_report.md`. SSO and real push delivery remain deferred.
 
 1. Employer/admin tenancy: organisations, worksites, invitation codes, domain allowlists, verification renewal.
 2. Optional SSO (OIDC) for company IdP.
@@ -145,7 +146,8 @@ Principles:
 
 ### Phase 3: Scale and hard reliability
 
-**Goal:** Uber-grade operational discipline for the commuting domain.
+**Goal:** Uber-grade operational discipline for the commuting domain.  
+**Status:** Slice executed on 26 November 2026. See `docs/phase3_execution_report.md`. Full Flutter offline outbox, OTEL collectors, crash reporting and device attestation remain deferred.
 
 1. Event-sourced audit log for membership, attendance, cancellation and moderation actions.
 2. Observability: structured logs, traces, SLOs on API latency and error budget, crash reporting in the app.
@@ -242,7 +244,11 @@ Peer contributions may exist. Driver profit marketplaces should not.
 3. Add occurrence generation and confirmation-window jobs. **Done.**
 4. Instrument the efficiency metrics table above. **Done** (`GET /metrics/efficiency`).
 5. Run the prototype validation plan with 5–8 real commuters. **Next.**
-6. Only then expand to SSO, push and employer admin.
+6. Phase 2 workplace ops slice (invites, organiser tools, messaging). **Done.**
+7. Phase 3 hard reliability slice (audit, SLO, export/retention, capacity hints). **Done.**
+8. Pilot connectivity: mock OIDC, mock push, Flutter offline outbox for journey writes. **Done** (`docs/pilot_connectivity_execution_report.md`).
+9. Pilot hardening: late-cancel/time-to-confirm metrics, request expiry, incidents, validation notes, meeting-point/cost-share. **Done** (`docs/pilot_hardening_execution_report.md`).
+10. Real IdP SSO and FCM/APNs providers. **Next after validation.**
 
 ## Critique of earlier plans (keep / change / drop)
 
