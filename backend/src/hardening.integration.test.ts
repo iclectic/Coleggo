@@ -13,6 +13,7 @@ describe('Pilot hardening steps', () => {
 
   beforeAll(async () => {
     await prisma.$transaction([
+      prisma.clientTelemetryEvent.deleteMany(),
       prisma.incidentReport.deleteMany(),
       prisma.validationSession.deleteMany(),
       prisma.messageModerationReport.deleteMany(),

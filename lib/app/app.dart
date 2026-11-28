@@ -20,6 +20,14 @@ class _ColeggoAppState extends ConsumerState<ColeggoApp> {
   String? _routerSignature;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(appControllerProvider.notifier).installClientTelemetryHooks();
+    });
+  }
+
+  @override
   void dispose() {
     _router?.dispose();
     super.dispose();

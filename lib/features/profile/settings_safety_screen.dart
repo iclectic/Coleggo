@@ -110,6 +110,29 @@ class SettingsScreen extends ConsumerWidget {
                       );
                     },
                   ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.bug_report_outlined),
+                    title: const Text('Send diagnostic report'),
+                    subtitle: const Text(
+                      'Upload a privacy-safe pilot diagnostic to the server',
+                    ),
+                    onTap: () async {
+                      final ok = await ref
+                          .read(appControllerProvider.notifier)
+                          .sendDiagnosticReport();
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            ok
+                                ? 'Diagnostic report sent.'
+                                : 'Diagnostic report could not be sent.',
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 ],
                 const Divider(height: 1),
                 ListTile(

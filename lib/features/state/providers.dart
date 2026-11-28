@@ -14,6 +14,7 @@ import '../../data/repositories/backend_repositories.dart';
 import '../../data/repositories/local_repositories.dart';
 import '../../data/repositories/repository_interfaces.dart';
 import '../../data/services/backend_api_client.dart';
+import '../../data/services/client_telemetry_service.dart';
 import '../../data/services/local_storage_service.dart';
 import '../../data/services/matching_service.dart';
 import '../../data/services/offline_outbox_service.dart';
@@ -46,6 +47,10 @@ final backendApiClientProvider = Provider(
     tokenStorage: ref.watch(tokenStorageServiceProvider),
     baseUrl: const String.fromEnvironment('COLEGGO_API_BASE_URL', defaultValue: 'http://localhost:3000'),
   ),
+);
+
+final clientTelemetryServiceProvider = Provider(
+  (ref) => ClientTelemetryService(ref.watch(backendApiClientProvider)),
 );
 
 final authRepositoryProvider = Provider<AuthRepository>(
