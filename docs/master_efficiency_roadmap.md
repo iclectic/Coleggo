@@ -269,7 +269,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 28. Telemetry diagnostics Flutter client. **Done** (`docs/pilot_telemetry_client_execution_report.md`).
 29. Moderation queue Flutter client. **Done** (`docs/pilot_moderation_client_execution_report.md`).
 30. Incident queue Flutter client. **Done** (`docs/pilot_incident_client_execution_report.md`).
-31. Live IdP/FCM credentials after human validation. **Next after validation.**
+31. Attendance summary Flutter client. **Done** (`docs/pilot_attendance_client_execution_report.md`).
+32. Live IdP/FCM credentials after human validation. **Next after validation.**
 
 ## Critique of earlier plans (keep / change / drop)
 
