@@ -20,10 +20,11 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Expanded offline outbox (journeys, join, messages, organiser pause/resume) with conflict discard
 - Mock push client inspection (devices, deliveries, quiet hours, test push)
 - Optional colleague cost-share suggestion (no payments, not marketplace fares)
+- Flutter mock workplace SSO against the pilot OIDC seam
 
 ## Remaining (deferred)
 
-- Real company IdP SSO (OIDC/SAML against Entra/Okta/Auth0)
+- Real company IdP SSO (OIDC/SAML against Entra/Okta/Auth0; mock client path shipped)
 - Real FCM / APNs push delivery (mock provider + Flutter inspection shipped)
 - Real OpenTelemetry collectors and vendor crash reporting (Sentry/Crashlytics)
 - Drift/SQLite local database beyond SharedPreferences outbox (outbox remains SharedPreferences)

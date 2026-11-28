@@ -23,6 +23,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot offline expand | Outbox for join/message/organiser writes | `docs/pilot_offline_expand_execution_report.md` |
 | Pilot push client | Mock deliveries UI, quiet hours, test push | `docs/pilot_push_client_execution_report.md` |
 | Pilot cost-share | Optional colleague share suggestion (not a fare) | `docs/pilot_cost_share_execution_report.md` |
+| Pilot OIDC client | Flutter mock workplace SSO on verification | `docs/pilot_oidc_client_execution_report.md` |
 | Company scale | Real IdP SSO, FCM/APNs | **`docs/master_efficiency_roadmap.md`** |
 
 **North star:** verified colleagues form recurring Commute Circles that survive real working weeks (confirmations, cancellations, backups) without exposing exact home addresses or pretending to verify licences, insurance or character.
