@@ -114,6 +114,7 @@ class _OfflineOutboxScreenState extends ConsumerState<OfflineOutboxScreen> {
         OutboxOperationType.resumeCircle => 'Resume Circle',
         OutboxOperationType.pauseParticipation => 'Pause participation',
         OutboxOperationType.leaveCircle => 'Leave Circle',
+        OutboxOperationType.updateCircleDetails => 'Update Circle details',
       };
 
   String _age(DateTime createdAt) {

@@ -127,6 +127,7 @@ abstract interface class CommuteCircleRepository {
     String? departureWindow,
     String? costShareAgreement,
     int? costShareAmountPence,
+    String? idempotencyKey,
   });
   Future<RepositoryResult<List<CommuteCircle>>> nominateBackupDriver({
     required List<CommuteCircle> circles,

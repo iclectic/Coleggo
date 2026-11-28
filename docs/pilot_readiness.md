@@ -41,6 +41,7 @@
 | Flutter facilitator surfaces | Done | Parity through SLO client |
 | Optional colleague cost-share suggestion | Done | Cost-share slice |
 | Cost-share corridor bands + clear | Done | `docs/pilot_cost_share_bands_execution_report.md` |
+| Organiser Circle details offline outbox | Done | `docs/pilot_organiser_outbox_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
