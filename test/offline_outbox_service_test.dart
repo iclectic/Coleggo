@@ -53,7 +53,25 @@ void main() {
         createdAt: DateTime.utc(2026, 11, 28, 2),
       ),
     );
-    expect(outbox.pendingCount(), 3);
+    await outbox.enqueue(
+      OutboxEntry(
+        id: '4',
+        type: OutboxOperationType.pauseParticipation,
+        payload: {'circleId': 'c1', 'profileId': 'p1', 'paused': true},
+        idempotencyKey: 'pause-1',
+        createdAt: DateTime.utc(2026, 11, 28, 3),
+      ),
+    );
+    await outbox.enqueue(
+      OutboxEntry(
+        id: '5',
+        type: OutboxOperationType.leaveCircle,
+        payload: {'circleId': 'c1', 'profileId': 'p1'},
+        idempotencyKey: 'leave-1',
+        createdAt: DateTime.utc(2026, 11, 28, 4),
+      ),
+    );
+    expect(outbox.pendingCount(), 5);
     expect(prefs.containsKey('coleggo_offline_outbox_v2'), isTrue);
     expect(prefs.containsKey('coleggo_offline_outbox_v1'), isFalse);
   });
