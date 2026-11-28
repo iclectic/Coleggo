@@ -259,8 +259,9 @@ Peer contributions may exist. Driver profit marketplaces should not.
 18. Pilot SLO client: Flutter API reliability / audit snapshot. **Done** (`docs/pilot_slo_client_execution_report.md`).
 19. Pilot readiness gate doc for human validation. **Done** (`docs/pilot_readiness.md`).
 20. FCM/APNs provider seam (fail-closed HTTP stub). **Done** (`docs/pilot_fcm_seam_execution_report.md`).
-21. Real IdP OIDC token exchange seam. **Next.**
-22. Live IdP/FCM credentials after human validation. **Next after validation.**
+21. Real IdP OIDC token exchange seam. **Done** (`docs/pilot_oidc_seam_execution_report.md`).
+22. Verification renewal Flutter client. **Next.**
+23. Live IdP/FCM credentials after human validation. **Next after validation.**
 
 ## Critique of earlier plans (keep / change / drop)
 

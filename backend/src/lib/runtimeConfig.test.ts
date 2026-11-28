@@ -49,6 +49,22 @@ describe('getRuntimeConfig', () => {
     expect(config.oidc.mockCode).toBe('pilot-code');
   });
 
+  it('loads real OIDC endpoint settings from the environment', () => {
+    const config = getRuntimeConfig({
+      NODE_ENV: 'development',
+      OIDC_ENABLED: 'true',
+      OIDC_PROVIDER: 'oidc',
+      OIDC_CLIENT_ID: 'client',
+      OIDC_CLIENT_SECRET: 'secret',
+      OIDC_TOKEN_URL: 'https://idp.example/token',
+      OIDC_USERINFO_URL: 'https://idp.example/userinfo',
+    });
+    expect(config.oidc.provider).toBe('oidc');
+    expect(config.oidc.clientSecret).toBe('secret');
+    expect(config.oidc.tokenUrl).toBe('https://idp.example/token');
+    expect(config.oidc.userInfoUrl).toBe('https://idp.example/userinfo');
+  });
+
   it('selects FCM or APNs push providers from environment', () => {
     expect(getRuntimeConfig({ NODE_ENV: 'development', PUSH_PROVIDER: 'fcm' }).pushProvider).toBe(
       'fcm',
