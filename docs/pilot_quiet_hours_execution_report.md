@@ -17,3 +17,7 @@ Let colleagues choose quiet-hours start and end times instead of a fixed 22:00 t
 
 - Real FCM / APNs delivery credentials.
 - Live IdP credentials after human validation.
+
+## Follow-up
+
+- Overnight quiet-hours label: `docs/pilot_quiet_overnight_execution_report.md`.

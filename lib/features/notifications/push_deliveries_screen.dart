@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/utils/formatters.dart';
 import '../state/providers.dart';
 
 class PushDeliveriesScreen extends ConsumerStatefulWidget {
@@ -76,7 +77,7 @@ class _PushDeliveriesScreenState extends ConsumerState<PushDeliveriesScreen> {
         content: Text(
           ok
               ? (enabled
-                  ? 'Quiet hours set to ${_formatMinutes(_startMinutes)} to ${_formatMinutes(_endMinutes)}.'
+                  ? 'Quiet hours set to ${_quietHoursLabel()}.'
                   : 'Quiet hours cleared.')
               : 'Quiet hours could not be saved.',
         ),
@@ -117,11 +118,13 @@ class _PushDeliveriesScreenState extends ConsumerState<PushDeliveriesScreen> {
     if (quietEnabled) await _saveQuietHours(enabled: true);
   }
 
-  String _formatMinutes(int minutes) {
-    final hour = (minutes ~/ 60) % 24;
-    final minute = minutes % 60;
-    return '${hour.toString().padLeft(2, '0')}:'
-        '${minute.toString().padLeft(2, '0')}';
+  String _quietHoursLabel() {
+    final range =
+        '${formatMinutes(_startMinutes)} to ${formatMinutes(_endMinutes)}';
+    if (isOvernightDepartureWindow(_startMinutes, _endMinutes)) {
+      return '$range (overnight)';
+    }
+    return range;
   }
 
   @override
@@ -161,11 +164,11 @@ class _PushDeliveriesScreenState extends ConsumerState<PushDeliveriesScreen> {
                   contentPadding: EdgeInsets.zero,
                   title: Text(
                     quietEnabled
-                        ? 'Quiet hours (${_formatMinutes(_startMinutes)} to ${_formatMinutes(_endMinutes)})'
+                        ? 'Quiet hours (${_quietHoursLabel()})'
                         : 'Quiet hours',
                   ),
                   subtitle: const Text(
-                    'Deferred deliveries are still logged with quietHoursDeferred.',
+                    'Deferred deliveries are still logged with quietHoursDeferred. If the end is earlier than the start, quiet hours run overnight.',
                   ),
                   value: quietEnabled,
                   onChanged: (value) => _saveQuietHours(enabled: value),
@@ -176,7 +179,7 @@ class _PushDeliveriesScreenState extends ConsumerState<PushDeliveriesScreen> {
                     title: const Text('Starts'),
                     trailing: TextButton(
                       onPressed: _pickStart,
-                      child: Text(_formatMinutes(_startMinutes)),
+                      child: Text(formatMinutes(_startMinutes)),
                     ),
                   ),
                   ListTile(
@@ -184,7 +187,7 @@ class _PushDeliveriesScreenState extends ConsumerState<PushDeliveriesScreen> {
                     title: const Text('Ends'),
                     trailing: TextButton(
                       onPressed: _pickEnd,
-                      child: Text(_formatMinutes(_endMinutes)),
+                      child: Text(formatMinutes(_endMinutes)),
                     ),
                   ),
                 ],

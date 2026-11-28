@@ -288,7 +288,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 47. Cost-share corridor band picker and clear. **Done** (`docs/pilot_cost_share_bands_execution_report.md`).
 48. Organiser Circle details offline outbox. **Done** (`docs/pilot_organiser_outbox_execution_report.md`).
 49. Overnight confirmation missed math. **Done** (`docs/pilot_overnight_confirm_execution_report.md`).
-50. Live IdP/FCM credentials after human validation. **Next after validation.**
+50. Quiet hours overnight label. **Done** (`docs/pilot_quiet_overnight_execution_report.md`).
+51. Live IdP/FCM credentials after human validation. **Next after validation.**
 
 ## Critique of earlier plans (keep / change / drop)
 
