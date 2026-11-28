@@ -263,6 +263,7 @@ class MockCommuteCircleRepository implements CommuteCircleRepository {
     required List<CommuteCircle> circles,
     required String circleId,
     int? seats,
+    List<int>? days,
     String? meetingPointLabel,
     String? departureWindow,
     String? costShareAgreement,
@@ -277,6 +278,7 @@ class MockCommuteCircleRepository implements CommuteCircleRepository {
                 : parseDepartureWindow(departureWindow);
             return circle.copyWith(
               availableSeats: seats,
+              days: days?.toSet(),
               meetingPointArea: meetingPointLabel,
               departureWindowStartMinutes: parsed?.start,
               departureWindowEndMinutes: parsed?.end,

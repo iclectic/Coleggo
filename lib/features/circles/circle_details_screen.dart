@@ -254,6 +254,71 @@ class CircleDetailsScreen extends ConsumerWidget {
                     ),
                     OutlinedButton(
                       onPressed: () async {
+                        final selected = {...circle.days};
+                        final saved = await showDialog<bool>(
+                          context: context,
+                          builder: (context) => StatefulBuilder(
+                            builder: (context, setDialogState) => AlertDialog(
+                              title: const Text('Commuting days'),
+                              content: Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  for (final entry in weekdayLabels.entries)
+                                    FilterChip(
+                                      label: Text(entry.value),
+                                      selected: selected.contains(entry.key),
+                                      onSelected: (value) {
+                                        setDialogState(() {
+                                          if (value) {
+                                            selected.add(entry.key);
+                                          } else {
+                                            selected.remove(entry.key);
+                                          }
+                                        });
+                                      },
+                                    ),
+                                ],
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () =>
+                                      Navigator.pop(context, false),
+                                  child: const Text('Cancel'),
+                                ),
+                                FilledButton(
+                                  onPressed: () =>
+                                      Navigator.pop(context, true),
+                                  child: const Text('Save'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                        if (saved != true) return;
+                        if (selected.isEmpty) {
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Choose at least one commuting day.',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+                        final days = selected.toList()..sort();
+                        await ref
+                            .read(appControllerProvider.notifier)
+                            .updateCircleDetails(
+                              circleId: circle.id,
+                              days: days,
+                            );
+                      },
+                      child: const Text('Edit commuting days'),
+                    ),
+                    OutlinedButton(
+                      onPressed: () async {
                         var start = circle.departureWindowStartMinutes;
                         var end = circle.departureWindowEndMinutes;
                         final saved = await showDialog<bool>(
