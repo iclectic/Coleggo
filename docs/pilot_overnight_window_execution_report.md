@@ -12,6 +12,7 @@ Allow Circle departure windows that cross midnight (for example late-shift corri
 1. Parse/format helpers treat `end < start` as overnight.
 2. Organiser departure-window dialog copy and validation updated.
 3. Unit coverage for overnight and equal start/end rejection.
+4. Circle summary chip shows `(overnight)` when the window crosses midnight.
 
 ## Explicitly deferred
 
