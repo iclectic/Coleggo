@@ -123,6 +123,7 @@ abstract interface class CommuteCircleRepository {
     required String circleId,
     int? seats,
     String? meetingPointLabel,
+    String? departureWindow,
     String? costShareAgreement,
     int? costShareAmountPence,
   });

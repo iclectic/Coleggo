@@ -1,4 +1,5 @@
 import '../../core/constants/app_constants.dart';
+import '../../core/utils/formatters.dart';
 import '../mock/mock_data.dart';
 import '../models/app_state.dart';
 import '../models/commute.dart';
@@ -263,19 +264,26 @@ class MockCommuteCircleRepository implements CommuteCircleRepository {
     required String circleId,
     int? seats,
     String? meetingPointLabel,
+    String? departureWindow,
     String? costShareAgreement,
     int? costShareAmountPence,
   }) async => RepositoryResult.data(
     circles
         .map(
-          (circle) => circle.id == circleId
-              ? circle.copyWith(
-                  availableSeats: seats,
-                  meetingPointArea: meetingPointLabel,
-                  costShareAgreement: costShareAgreement,
-                  costShareAmountPence: costShareAmountPence,
-                )
-              : circle,
+          (circle) {
+            if (circle.id != circleId) return circle;
+            final parsed = departureWindow == null
+                ? null
+                : parseDepartureWindow(departureWindow);
+            return circle.copyWith(
+              availableSeats: seats,
+              meetingPointArea: meetingPointLabel,
+              departureWindowStartMinutes: parsed?.start,
+              departureWindowEndMinutes: parsed?.end,
+              costShareAgreement: costShareAgreement,
+              costShareAmountPence: costShareAmountPence,
+            );
+          },
         )
         .toList(),
   );

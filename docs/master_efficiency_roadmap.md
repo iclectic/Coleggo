@@ -277,7 +277,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 36. Offline outbox inspector Flutter client. **Done** (`docs/pilot_outbox_inspector_execution_report.md`).
 37. Circle seats organiser Flutter client. **Done** (`docs/pilot_seats_client_execution_report.md`).
 38. Custom quiet hours picker. **Done** (`docs/pilot_quiet_hours_execution_report.md`).
-39. Live IdP/FCM credentials after human validation. **Next after validation.**
+39. Circle departure window organiser client. **Done** (`docs/pilot_departure_window_execution_report.md`).
+40. Live IdP/FCM credentials after human validation. **Next after validation.**
 
 ## Critique of earlier plans (keep / change / drop)
 

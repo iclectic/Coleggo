@@ -254,6 +254,103 @@ class CircleDetailsScreen extends ConsumerWidget {
                     ),
                     OutlinedButton(
                       onPressed: () async {
+                        var start = circle.departureWindowStartMinutes;
+                        var end = circle.departureWindowEndMinutes;
+                        final saved = await showDialog<bool>(
+                          context: context,
+                          builder: (context) => StatefulBuilder(
+                            builder: (context, setDialogState) => AlertDialog(
+                              title: const Text('Departure window'),
+                              content: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Text(
+                                    'Public corridor timing only. Exact home leave times are not stored here.',
+                                  ),
+                                  const SizedBox(height: 12),
+                                  ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    title: const Text('Starts'),
+                                    trailing: TextButton(
+                                      onPressed: () async {
+                                        final picked = await showTimePicker(
+                                          context: context,
+                                          initialTime: TimeOfDay(
+                                            hour: start ~/ 60,
+                                            minute: start % 60,
+                                          ),
+                                        );
+                                        if (picked == null) return;
+                                        setDialogState(() {
+                                          start =
+                                              picked.hour * 60 + picked.minute;
+                                        });
+                                      },
+                                      child: Text(formatMinutes(start)),
+                                    ),
+                                  ),
+                                  ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    title: const Text('Ends'),
+                                    trailing: TextButton(
+                                      onPressed: () async {
+                                        final picked = await showTimePicker(
+                                          context: context,
+                                          initialTime: TimeOfDay(
+                                            hour: end ~/ 60,
+                                            minute: end % 60,
+                                          ),
+                                        );
+                                        if (picked == null) return;
+                                        setDialogState(() {
+                                          end =
+                                              picked.hour * 60 + picked.minute;
+                                        });
+                                      },
+                                      child: Text(formatMinutes(end)),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () =>
+                                      Navigator.pop(context, false),
+                                  child: const Text('Cancel'),
+                                ),
+                                FilledButton(
+                                  onPressed: () =>
+                                      Navigator.pop(context, true),
+                                  child: const Text('Save'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                        if (saved != true) return;
+                        if (end <= start) {
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Choose an end time after the start of the window.',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+                        await ref
+                            .read(appControllerProvider.notifier)
+                            .updateCircleDetails(
+                              circleId: circle.id,
+                              departureWindow:
+                                  formatDepartureWindow(start, end),
+                            );
+                      },
+                      child: const Text('Edit departure window'),
+                    ),
+                    OutlinedButton(
+                      onPressed: () async {
                         final candidates = circle.members
                             .where(
                               (member) =>

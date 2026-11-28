@@ -30,6 +30,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Offline outbox inspector (list, flush, discard)
 - Organiser Circle seat adjustment with membership floor validation
 - Custom quiet hours start/end picker on push deliveries
+- Organiser Circle departure window edit with API string mapping
 
 ## Remaining (deferred)
 
