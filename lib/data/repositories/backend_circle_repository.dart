@@ -244,10 +244,13 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
     }
   }
 
-  Future<RepositoryResult<List<CommuteCircle>>> applyCostShareSuggestion({
+  @override
+  Future<RepositoryResult<List<CommuteCircle>>> applyCostShare({
+    required List<CommuteCircle> circles,
     required String circleId,
     String corridorBand = 'medium',
     bool clear = false,
+    String? idempotencyKey,
   }) async {
     try {
       await _client.post<Map<String, dynamic>>(
@@ -256,7 +259,7 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
           if (!clear) 'corridorBand': corridorBand,
           if (clear) 'clear': true,
         },
-        idempotencyKey:
+        idempotencyKey: idempotencyKey ??
             'cost-share-$circleId-${clear ? 'clear' : corridorBand}-${DateTime.now().millisecondsSinceEpoch}',
       );
       return await getCircles();

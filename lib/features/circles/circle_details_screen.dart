@@ -215,6 +215,11 @@ class CircleDetailsScreen extends ConsumerWidget {
                               .applyCostShareSuggestion(
                                 circleId: circle.id,
                                 corridorBand: band,
+                                agreement:
+                                    suggestion?['agreement'] as String?,
+                                amountPence:
+                                    (suggestion?['amountPence'] as num?)
+                                        ?.toInt(),
                               );
                         }
                       },

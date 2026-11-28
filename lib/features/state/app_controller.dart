@@ -813,26 +813,57 @@ class AppController extends Notifier<AppState> {
     required String circleId,
     String corridorBand = 'medium',
     bool clear = false,
+    String? agreement,
+    int? amountPence,
   }) async {
     if (!ref.read(backendModeEnabledProvider)) return false;
-    try {
-      await ref.read(backendApiClientProvider).post<Map<String, dynamic>>(
-        '/circles/$circleId/cost-share/apply',
-        data: {
-          if (!clear) 'corridorBand': corridorBand,
-          if (clear) 'clear': true,
-        },
-        idempotencyKey:
-            'cost-share-$circleId-${clear ? 'clear' : corridorBand}-${DateTime.now().millisecondsSinceEpoch}',
-      );
-      await syncFromServer();
-      return true;
-    } on Object {
+    final idempotencyKey =
+        'cost-share-$circleId-${clear ? 'clear' : corridorBand}-${DateTime.now().microsecondsSinceEpoch}';
+    final result = await ref.read(commuteCircleRepositoryProvider).applyCostShare(
+          circles: state.circles,
+          circleId: circleId,
+          corridorBand: corridorBand,
+          clear: clear,
+          idempotencyKey: idempotencyKey,
+        );
+    if (result.hasError || result.value == null) {
+      if (_isConnectivityFailure(result.errorMessage)) {
+        await _queueOutbox(
+          OutboxOperationType.applyCostShare,
+          {
+            'circleId': circleId,
+            'corridorBand': corridorBand,
+            'clear': clear,
+            if (agreement != null) 'agreement': agreement,
+            if (amountPence != null) 'amountPence': amountPence,
+          },
+          idempotencyKey: idempotencyKey,
+        );
+        final optimistic = state.circles.map((circle) {
+          if (circle.id != circleId) return circle;
+          if (clear) return circle.copyWith(clearCostShare: true);
+          return circle.copyWith(
+            costShareAgreement: agreement ??
+                'Optional fuel and running-cost share between colleagues. Not a taxi fare and not driver earnings.',
+            costShareAmountPence: amountPence,
+          );
+        }).toList();
+        await _setAndPersist(
+          state.copyWith(
+            circles: optimistic,
+            errorMessage:
+                'You are offline. Cost-share will sync when connectivity returns.',
+          ),
+        );
+        return true;
+      }
       state = state.copyWith(
-        errorMessage: 'Cost-share could not be updated.',
+        errorMessage: result.errorMessage ?? 'Cost-share could not be updated.',
       );
       return false;
     }
+    await _setAndPersist(state.copyWith(circles: result.value));
+    return true;
   }
 
   Future<void> updateCircleDetails({
@@ -1657,6 +1688,15 @@ class AppController extends Notifier<AppState> {
           departureWindow: payload['departureWindow'] as String?,
           costShareAgreement: payload['costShareAgreement'] as String?,
           costShareAmountPence: payload['costShareAmountPence'] as int?,
+          idempotencyKey: idempotencyKey,
+        );
+        return _outcomeFromResult(result);
+      case OutboxOperationType.applyCostShare:
+        final result = await circleRepo.applyCostShare(
+          circles: state.circles,
+          circleId: payload['circleId'] as String,
+          corridorBand: payload['corridorBand'] as String? ?? 'medium',
+          clear: payload['clear'] as bool? ?? false,
           idempotencyKey: idempotencyKey,
         );
         return _outcomeFromResult(result);

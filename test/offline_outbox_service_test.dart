@@ -84,7 +84,21 @@ void main() {
         createdAt: DateTime.utc(2026, 11, 28, 5),
       ),
     );
-    expect(outbox.pendingCount(), 6);
+    await outbox.enqueue(
+      OutboxEntry(
+        id: '7',
+        type: OutboxOperationType.applyCostShare,
+        payload: {
+          'circleId': 'c1',
+          'corridorBand': 'long',
+          'clear': false,
+          'amountPence': 400,
+        },
+        idempotencyKey: 'cost-1',
+        createdAt: DateTime.utc(2026, 11, 28, 6),
+      ),
+    );
+    expect(outbox.pendingCount(), 7);
     expect(prefs.containsKey('coleggo_offline_outbox_v2'), isTrue);
     expect(prefs.containsKey('coleggo_offline_outbox_v1'), isFalse);
   });

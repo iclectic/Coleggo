@@ -22,5 +22,8 @@ Unchanged: server state wins; 404/conflict-style errors discard the entry; conne
 ## Explicitly deferred
 
 - Drift/SQLite durable store (SharedPreferences outbox remains).
-- Offline queue for cost-share apply/clear HTTP helpers (still online-only).
 - Live IdP / FCM credentials after human validation.
+
+## Follow-up
+
+- Cost-share apply/clear offline outbox: `docs/pilot_cost_share_outbox_execution_report.md`.

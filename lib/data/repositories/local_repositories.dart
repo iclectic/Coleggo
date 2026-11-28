@@ -313,6 +313,35 @@ class MockCommuteCircleRepository implements CommuteCircleRepository {
       return circle.copyWith(members: members);
     }).toList(),
   );
+
+  @override
+  Future<RepositoryResult<List<CommuteCircle>>> applyCostShare({
+    required List<CommuteCircle> circles,
+    required String circleId,
+    String corridorBand = 'medium',
+    bool clear = false,
+    String? idempotencyKey,
+  }) async => RepositoryResult.data(
+    circles
+        .map(
+          (circle) {
+            if (circle.id != circleId) return circle;
+            if (clear) {
+              return circle.copyWith(clearCostShare: true);
+            }
+            return circle.copyWith(
+              costShareAgreement:
+                  'Optional fuel and running-cost share between colleagues. Not a taxi fare and not driver earnings.',
+              costShareAmountPence: switch (corridorBand) {
+                'short' => 150,
+                'long' => 400,
+                _ => 250,
+              },
+            );
+          },
+        )
+        .toList(),
+  );
 }
 
 class MockJourneyRepository implements JourneyRepository {
