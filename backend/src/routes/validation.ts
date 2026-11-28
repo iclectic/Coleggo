@@ -1,20 +1,44 @@
+import { Prisma } from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
+import {
+  renderValidationMarkdown,
+  summariseValidationSessions,
+  VALIDATION_TASK_KEYS,
+} from '../lib/validationSummary';
 import { requireAuth, type AuthRequest } from '../middleware/auth';
 
 const router = Router();
 
-router.post('/sessions', requireAuth, async (req: AuthRequest, res) => {
-  const schema = z.object({
-    participantAlias: z.string().min(2).max(64),
-    device: z.string().max(64).optional(),
-    taskOutcomes: z.record(z.string()),
-    observations: z.string().max(4000).optional(),
-    severity: z.enum(['critical', 'high', 'medium', 'low']).optional(),
-    recommendedAction: z.string().max(1000).optional(),
+const sessionBodySchema = z.object({
+  participantAlias: z.string().min(2).max(64),
+  device: z.string().max(64).optional(),
+  taskOutcomes: z.record(z.string()),
+  observations: z.string().max(4000).optional(),
+  severity: z.enum(['critical', 'high', 'medium', 'low']).optional(),
+  recommendedAction: z.string().max(1000).optional(),
+});
+
+router.get('/checklist', requireAuth, async (_req: AuthRequest, res) => {
+  res.json({
+    source: 'docs/prototype_validation_plan.md',
+    tasks: [
+      { key: 'privacy', label: 'Understand privacy' },
+      { key: 'setup', label: 'Set up a commute' },
+      { key: 'match', label: 'Evaluate a match' },
+      { key: 'join', label: 'Request to join' },
+      { key: 'journey', label: 'Manage a journey' },
+      { key: 'dataControl', label: 'Control data' },
+      { key: 'safetyLimits', label: 'Interpret safety limits' },
+    ],
+    outcomes: ['completed', 'completed_with_help', 'not_completed'],
+    taskKeys: VALIDATION_TASK_KEYS,
   });
-  const parsed = schema.safeParse(req.body);
+});
+
+router.post('/sessions', requireAuth, async (req: AuthRequest, res) => {
+  const parsed = sessionBodySchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Invalid validation session' });
     return;
@@ -24,7 +48,7 @@ router.post('/sessions', requireAuth, async (req: AuthRequest, res) => {
       facilitatorUserId: req.userId,
       participantAlias: parsed.data.participantAlias,
       device: parsed.data.device,
-      taskOutcomes: parsed.data.taskOutcomes,
+      taskOutcomes: parsed.data.taskOutcomes as Prisma.InputJsonValue,
       observations: parsed.data.observations,
       severity: parsed.data.severity,
       recommendedAction: parsed.data.recommendedAction,
@@ -33,12 +57,81 @@ router.post('/sessions', requireAuth, async (req: AuthRequest, res) => {
   res.status(201).json({ session });
 });
 
+router.patch('/sessions/:id', requireAuth, async (req: AuthRequest, res) => {
+  const parsed = sessionBodySchema.partial().safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid validation session update' });
+    return;
+  }
+  const sessionId = String(req.params.id);
+  const existing = await prisma.validationSession.findUnique({
+    where: { id: sessionId },
+  });
+  if (!existing) {
+    res.status(404).json({ error: 'Validation session not found' });
+    return;
+  }
+  if (existing.facilitatorUserId && existing.facilitatorUserId !== req.userId) {
+    res.status(403).json({ error: 'Only the recording facilitator can edit this session' });
+    return;
+  }
+  const session = await prisma.validationSession.update({
+    where: { id: existing.id },
+    data: {
+      ...(parsed.data.participantAlias
+        ? { participantAlias: parsed.data.participantAlias }
+        : {}),
+      ...(parsed.data.device !== undefined ? { device: parsed.data.device } : {}),
+      ...(parsed.data.taskOutcomes
+        ? { taskOutcomes: parsed.data.taskOutcomes as Prisma.InputJsonValue }
+        : {}),
+      ...(parsed.data.observations !== undefined
+        ? { observations: parsed.data.observations }
+        : {}),
+      ...(parsed.data.severity !== undefined
+        ? { severity: parsed.data.severity }
+        : {}),
+      ...(parsed.data.recommendedAction !== undefined
+        ? { recommendedAction: parsed.data.recommendedAction }
+        : {}),
+      facilitatorUserId: existing.facilitatorUserId ?? req.userId,
+    },
+  });
+  res.json({ session });
+});
+
 router.get('/sessions', requireAuth, async (_req: AuthRequest, res) => {
   const sessions = await prisma.validationSession.findMany({
     orderBy: { createdAt: 'desc' },
     take: 100,
   });
   res.json({ sessions });
+});
+
+router.get('/summary', requireAuth, async (_req: AuthRequest, res) => {
+  const sessions = await prisma.validationSession.findMany({
+    orderBy: { createdAt: 'desc' },
+    take: 200,
+  });
+  res.json({ summary: summariseValidationSessions(sessions) });
+});
+
+router.get('/export', requireAuth, async (req: AuthRequest, res) => {
+  const format = String(req.query.format ?? 'markdown');
+  const sessions = await prisma.validationSession.findMany({
+    orderBy: { createdAt: 'asc' },
+    take: 200,
+  });
+  if (format === 'json') {
+    res.json({
+      exportedAt: new Date().toISOString(),
+      summary: summariseValidationSessions(sessions),
+      sessions,
+    });
+    return;
+  }
+  const markdown = renderValidationMarkdown(sessions);
+  res.type('text/markdown').send(markdown);
 });
 
 export default router;

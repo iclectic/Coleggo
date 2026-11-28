@@ -1,0 +1,122 @@
+import request from 'supertest';
+import { PrismaClient } from '@prisma/client';
+import { createApp } from './app';
+import { resetRateLimits } from './lib/rateLimit';
+
+const prisma = new PrismaClient();
+const app = createApp();
+
+describe('Pilot validation pack', () => {
+  let token = '';
+  let sessionId = '';
+
+  beforeAll(async () => {
+    resetRateLimits();
+    await prisma.$transaction([
+      prisma.clientTelemetryEvent.deleteMany(),
+      prisma.incidentReport.deleteMany(),
+      prisma.validationSession.deleteMany(),
+      prisma.messageModerationReport.deleteMany(),
+      prisma.message.deleteMany(),
+      prisma.messageThread.deleteMany(),
+      prisma.domainEvent.deleteMany(),
+      prisma.legalHold.deleteMany(),
+      prisma.devicePushToken.deleteMany(),
+      prisma.idempotencyKey.deleteMany(),
+      prisma.refreshToken.deleteMany(),
+      prisma.cancellationRecord.deleteMany(),
+      prisma.attendance.deleteMany(),
+      prisma.journeyOccurrence.deleteMany(),
+      prisma.circleMembership.deleteMany(),
+      prisma.commuteRequest.deleteMany(),
+      prisma.commuteCircle.deleteMany(),
+      prisma.notification.deleteMany(),
+      prisma.profile.deleteMany(),
+      prisma.user.deleteMany(),
+      prisma.worksite.deleteMany(),
+      prisma.workplace.deleteMany(),
+    ]);
+
+    const workplace = await prisma.workplace.create({
+      data: {
+        name: 'Validation Co',
+        slug: 'validation',
+        domain: 'validation.example',
+        invitationCode: 'VALID-1',
+        worksites: { create: { name: 'Lab' } },
+      },
+      include: { worksites: true },
+    });
+
+    const registered = await request(app).post('/auth/register').send({
+      email: 'facilitator@validation.example',
+      password: 'Password123!',
+      firstName: 'Facilitator',
+      initials: 'FA',
+      worksiteId: workplace.worksites[0].id,
+      homeArea: 'Lab',
+      corridor: 'Lab to gate',
+      days: [1, 2, 3, 4, 5],
+      arrivalMinutes: 510,
+      departureMinutes: 1050,
+      role: 'passenger',
+      availableSeats: 0,
+      invitationCode: 'VALID-1',
+    });
+    expect(registered.status).toBe(201);
+    token = registered.body.accessToken as string;
+  });
+
+  afterAll(async () => {
+    await prisma.$disconnect();
+  });
+
+  it('supports checklist, patch, summary and markdown export', async () => {
+    const checklist = await request(app)
+      .get('/validation/checklist')
+      .set('Authorization', `Bearer ${token}`);
+    expect(checklist.status).toBe(200);
+    expect(checklist.body.tasks.length).toBe(7);
+
+    const created = await request(app)
+      .post('/validation/sessions')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        participantAlias: 'P-201',
+        device: 'Android',
+        taskOutcomes: {
+          privacy: 'completed',
+          setup: 'completed',
+          match: 'completed',
+          join: 'completed',
+          journey: 'completed',
+          dataControl: 'completed',
+          safetyLimits: 'completed',
+        },
+        observations: 'Clear on privacy limits',
+        severity: 'low',
+      });
+    expect(created.status).toBe(201);
+    sessionId = created.body.session.id as string;
+
+    const patched = await request(app)
+      .patch(`/validation/sessions/${sessionId}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ recommendedAction: 'Keep privacy copy as-is' });
+    expect(patched.status).toBe(200);
+    expect(patched.body.session.recommendedAction).toContain('privacy');
+
+    const summary = await request(app)
+      .get('/validation/summary')
+      .set('Authorization', `Bearer ${token}`);
+    expect(summary.status).toBe(200);
+    expect(summary.body.summary.sessionCount).toBeGreaterThanOrEqual(1);
+
+    const exported = await request(app)
+      .get('/validation/export?format=markdown')
+      .set('Authorization', `Bearer ${token}`);
+    expect(exported.status).toBe(200);
+    expect(exported.text).toContain('P-201');
+    expect(exported.text).toContain('# Coleggo prototype validation export');
+  });
+});

@@ -434,6 +434,43 @@ class AppController extends Notifier<AppState> {
     }
   }
 
+  Future<Map<String, dynamic>?> loadValidationSummary() async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>('/validation/summary');
+      return response.data?['summary'] as Map<String, dynamic>?;
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> loadValidationSessions() async {
+    if (!ref.read(backendModeEnabledProvider)) return const [];
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>('/validation/sessions');
+      return (response.data?['sessions'] as List<dynamic>? ?? const [])
+          .cast<Map<String, dynamic>>();
+    } on Object {
+      return const [];
+    }
+  }
+
+  Future<String?> exportValidationMarkdown() async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<String>('/validation/export?format=markdown');
+      return response.data;
+    } on Object {
+      return null;
+    }
+  }
+
   Future<void> updateCommute(Commute commute) {
     final profile = state.profile;
     final updatedProfile = profile?.copyWith(
