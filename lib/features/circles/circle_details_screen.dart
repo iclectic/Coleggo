@@ -194,6 +194,66 @@ class CircleDetailsScreen extends ConsumerWidget {
                     ),
                     OutlinedButton(
                       onPressed: () async {
+                        final controller = TextEditingController(
+                          text: '${circle.availableSeats}',
+                        );
+                        final memberCount = circle.members.length;
+                        final next = await showDialog<int>(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: const Text('Adjust seats'),
+                            content: TextField(
+                              controller: controller,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(
+                                labelText: 'Seats (1 to 8)',
+                                helperText:
+                                    'At least $memberCount to keep current members.',
+                              ),
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context),
+                                child: const Text('Cancel'),
+                              ),
+                              FilledButton(
+                                onPressed: () {
+                                  final parsed = int.tryParse(
+                                    controller.text.trim(),
+                                  );
+                                  Navigator.pop(context, parsed);
+                                },
+                                child: const Text('Save'),
+                              ),
+                            ],
+                          ),
+                        );
+                        controller.dispose();
+                        if (next == null) return;
+                        if (next < 1 || next > 8 || next < memberCount) {
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                next < memberCount
+                                    ? 'Seats cannot be below the current $memberCount members.'
+                                    : 'Choose between 1 and 8 seats.',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+                        await ref
+                            .read(appControllerProvider.notifier)
+                            .updateCircleDetails(
+                              circleId: circle.id,
+                              seats: next,
+                            );
+                      },
+                      child: const Text('Adjust seats'),
+                    ),
+                    OutlinedButton(
+                      onPressed: () async {
                         final candidates = circle.members
                             .where(
                               (member) =>

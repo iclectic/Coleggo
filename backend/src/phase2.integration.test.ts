@@ -154,6 +154,12 @@ describe('Phase 2 workplace operating system', () => {
     expect(seats.status).toBe(200);
     expect(seats.body.circle.seats).toBe(3);
 
+    const seatsTooLow = await request(app)
+      .patch(`/circles/${circleId}`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .send({ seats: 1 });
+    expect(seatsTooLow.status).toBe(400);
+
     const backup = await request(app)
       .post(`/circles/${circleId}/backup-driver`)
       .set('Authorization', `Bearer ${organiserToken}`)
