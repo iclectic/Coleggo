@@ -12,7 +12,11 @@ router.get('/me', requireAuth, async (req: AuthRequest, res) => {
     return;
   }
   const reliability = await buildReliabilityProfile(prisma, profile.id);
-  res.json({ reliability });
+  res.json({
+    reliability,
+    note:
+      'Behavioural journey signals only. Coleggo does not verify licences, insurance, criminal history or personal character.',
+  });
 });
 
 router.get('/:profileId', requireAuth, async (req: AuthRequest, res) => {

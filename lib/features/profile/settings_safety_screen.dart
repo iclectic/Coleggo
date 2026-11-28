@@ -105,6 +105,16 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   const Divider(height: 1),
                   ListTile(
+                    leading: const Icon(Icons.handshake_outlined),
+                    title: const Text('Reliability signals'),
+                    subtitle: const Text(
+                      'Behavioural journey signals, not character judgements',
+                    ),
+                    trailing: const Icon(Icons.arrow_forward_rounded),
+                    onTap: () => context.push('/reliability'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
                     leading: const Icon(Icons.speed_outlined),
                     title: const Text('API reliability'),
                     subtitle: const Text(

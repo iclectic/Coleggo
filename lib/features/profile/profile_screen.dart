@@ -151,6 +151,12 @@ class ProfileScreen extends ConsumerWidget {
                   icon: const Icon(Icons.mark_email_read_outlined),
                   label: const Text('Renew workplace verification'),
                 ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () => context.push('/reliability'),
+                  icon: const Icon(Icons.handshake_outlined),
+                  label: const Text('View reliability signals'),
+                ),
               ],
               const SizedBox(height: 12),
               OutlinedButton.icon(
