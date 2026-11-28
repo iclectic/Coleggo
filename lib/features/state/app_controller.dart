@@ -58,6 +58,31 @@ class AppController extends Notifier<AppState> {
     };
   }
 
+  Future<List<Map<String, dynamic>>> loadTelemetryEvents() async {
+    if (!ref.read(backendModeEnabledProvider)) return const [];
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>('/telemetry/events');
+      return (response.data?['events'] as List<dynamic>? ?? const [])
+          .cast<Map<String, dynamic>>();
+    } on Object {
+      return const [];
+    }
+  }
+
+  Future<Map<String, dynamic>?> loadTelemetryTraces() async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>('/telemetry/traces');
+      return response.data;
+    } on Object {
+      return null;
+    }
+  }
+
   Future<bool> sendDiagnosticReport({String? note}) async {
     if (!ref.read(backendModeEnabledProvider)) return false;
     try {
