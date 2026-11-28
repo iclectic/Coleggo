@@ -36,10 +36,59 @@ class AppController extends Notifier<AppState> {
             errorMessage: result.errorMessage ??
                 'Your local commute data could not be moved to the server.',
           );
+        } else {
+          await flushOfflineOutbox();
+          await _registerMockPushDevice();
+          next = await _syncServerNotifications(next);
         }
       }
     }
     state = next;
+  }
+
+  Future<void> _registerMockPushDevice() async {
+    try {
+      await ref.read(backendApiClientProvider).post<Map<String, dynamic>>(
+        '/push/devices',
+        data: {
+          'token': 'flutter-mock-${DateTime.now().millisecondsSinceEpoch}',
+          'platform': 'mock',
+        },
+      );
+    } on Object {
+      // Push registration is best-effort in pilot builds.
+    }
+  }
+
+  Future<AppState> _syncServerNotifications(AppState base) async {
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>('/notifications');
+      final rows = (response.data?['notifications'] as List<dynamic>? ?? const [])
+          .cast<Map<String, dynamic>>();
+      if (rows.isEmpty) return base;
+      final mapped = rows.map((row) {
+        final typeName = row['type'] as String? ?? 'message';
+        final type = CommuteNotificationType.values.firstWhere(
+          (value) => value.name == typeName,
+          orElse: () => CommuteNotificationType.message,
+        );
+        return CommuteNotification(
+          id: row['id'] as String,
+          type: type,
+          title: row['title'] as String? ?? 'Notification',
+          body: row['body'] as String? ?? '',
+          createdAt: DateTime.tryParse(row['createdAt'] as String? ?? '') ??
+              DateTime.now(),
+          read: row['read'] as bool? ?? false,
+          priority: CommuteNotificationPriority.normal,
+        );
+      }).toList();
+      return base.copyWith(notifications: mapped);
+    } on Object {
+      return base;
+    }
   }
 
   Future<bool> migrateLocalStateToBackend() async {

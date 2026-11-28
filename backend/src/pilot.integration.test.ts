@@ -24,6 +24,8 @@ describe('Pilot connectivity (SSO, push, journey notify)', () => {
     resetPushDeliveryProvider();
 
     await prisma.$transaction([
+      prisma.incidentReport.deleteMany(),
+      prisma.validationSession.deleteMany(),
       prisma.messageModerationReport.deleteMany(),
       prisma.message.deleteMany(),
       prisma.messageThread.deleteMany(),

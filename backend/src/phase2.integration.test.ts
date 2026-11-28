@@ -15,6 +15,8 @@ describe('Phase 2 workplace operating system', () => {
 
   beforeAll(async () => {
     await prisma.$transaction([
+      prisma.incidentReport.deleteMany(),
+      prisma.validationSession.deleteMany(),
       prisma.messageModerationReport.deleteMany(),
       prisma.message.deleteMany(),
       prisma.messageThread.deleteMany(),

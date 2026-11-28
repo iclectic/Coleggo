@@ -25,6 +25,7 @@ export async function applyRetention(
   let reportsPurged = 0;
   let idempotencyPurged = 0;
   let eventsAnonymised = 0;
+  let messagesPurged = 0;
 
   if (!globalHold) {
     const resolvedReports = await prisma.messageModerationReport.findMany({
@@ -56,12 +57,22 @@ export async function applyRetention(
       data: { actorUserId: null },
     });
     eventsAnonymised = anonymised.count;
+
+    const messageCutoff = new Date(now.getTime() - 90 * DAY_MS);
+    const messages = await prisma.message.deleteMany({
+      where: {
+        createdAt: { lte: messageCutoff },
+        deliveryState: { in: ['removed', 'flagged'] },
+      },
+    });
+    messagesPurged = messages.count;
   }
 
   return {
     reportsPurged,
     idempotencyPurged,
     eventsAnonymised,
+    messagesPurged,
     skippedDueToGlobalHold: !!globalHold,
   };
 }

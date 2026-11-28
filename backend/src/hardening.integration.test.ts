@@ -1,0 +1,161 @@
+import request from 'supertest';
+import { PrismaClient, RequestStatus } from '@prisma/client';
+import { createApp } from './app';
+
+const prisma = new PrismaClient();
+const app = createApp();
+
+describe('Pilot hardening steps', () => {
+  let worksiteId = '';
+  let token = '';
+  let circleId = '';
+  let userId = '';
+
+  beforeAll(async () => {
+    await prisma.$transaction([
+      prisma.incidentReport.deleteMany(),
+      prisma.validationSession.deleteMany(),
+      prisma.messageModerationReport.deleteMany(),
+      prisma.message.deleteMany(),
+      prisma.messageThread.deleteMany(),
+      prisma.domainEvent.deleteMany(),
+      prisma.legalHold.deleteMany(),
+      prisma.devicePushToken.deleteMany(),
+      prisma.idempotencyKey.deleteMany(),
+      prisma.refreshToken.deleteMany(),
+      prisma.cancellationRecord.deleteMany(),
+      prisma.attendance.deleteMany(),
+      prisma.journeyOccurrence.deleteMany(),
+      prisma.circleMembership.deleteMany(),
+      prisma.commuteRequest.deleteMany(),
+      prisma.commuteCircle.deleteMany(),
+      prisma.notification.deleteMany(),
+      prisma.profile.deleteMany(),
+      prisma.user.deleteMany(),
+      prisma.worksite.deleteMany(),
+      prisma.workplace.deleteMany(),
+    ]);
+
+    const workplace = await prisma.workplace.create({
+      data: {
+        name: 'Hardening Co',
+        slug: 'hardening',
+        domain: 'hardening.example',
+        invitationCode: 'HARDEN-1',
+        worksites: { create: { name: 'Yard' } },
+      },
+      include: { worksites: true },
+    });
+    worksiteId = workplace.worksites[0].id;
+
+    const register = await request(app).post('/auth/register').send({
+      email: 'ops@hardening.example',
+      password: 'Password123!',
+      firstName: 'Harper',
+      initials: 'HA',
+      worksiteId,
+      homeArea: 'Yard',
+      corridor: 'Yard to dock',
+      days: [1, 2, 3, 4, 5],
+      arrivalMinutes: 510,
+      departureMinutes: 1050,
+      role: 'driver',
+      availableSeats: 2,
+      invitationCode: 'HARDEN-1',
+    });
+    token = register.body.accessToken;
+    userId = register.body.user.id;
+
+    await request(app)
+      .post('/auth/migrate')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        circles: [{
+          name: 'Dock Circle',
+          shiftLabel: 'Early',
+          days: [1, 3, 5],
+          departureWindow: '07:00-07:15',
+          seats: 2,
+        }],
+      });
+    circleId = (await request(app)
+      .get('/circles')
+      .set('Authorization', `Bearer ${token}`)).body.circles[0].id;
+  });
+
+  afterAll(async () => {
+    await prisma.$disconnect();
+  });
+
+  it('reports readiness, meeting-point/cost-share, incidents and validation notes', async () => {
+    const ready = await request(app).get('/health/ready');
+    expect(ready.status).toBe(200);
+    expect(ready.body.database).toBe('up');
+
+    const patched = await request(app)
+      .patch(`/circles/${circleId}`)
+      .set('Authorization', `Bearer ${token}`)
+      .set('Idempotency-Key', 'harden-patch-1')
+      .send({
+        meetingPointLabel: 'Dock gate public shelter',
+        costShareAgreement: 'Optional weekly fuel share between colleagues',
+        costShareAmountPence: 250,
+      });
+    expect(patched.status).toBe(200);
+    expect(patched.body.circle.meetingPointLabel).toContain('Dock gate');
+
+    const incident = await request(app)
+      .post('/incidents')
+      .set('Authorization', `Bearer ${token}`)
+      .set('Idempotency-Key', 'harden-incident-1')
+      .send({
+        circleId,
+        category: 'reliability',
+        summary: 'Driver cancelled repeatedly without nominating backup.',
+      });
+    expect(incident.status).toBe(201);
+
+    const session = await request(app)
+      .post('/validation/sessions')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        participantAlias: 'P-101',
+        device: 'Android',
+        taskOutcomes: { privacy: 'completed', join: 'completed' },
+        observations: 'Understood workplace verification limits.',
+        severity: 'low',
+      });
+    expect(session.status).toBe(201);
+
+    const listed = await request(app)
+      .get('/validation/sessions')
+      .set('Authorization', `Bearer ${token}`);
+    expect(listed.body.sessions.length).toBeGreaterThan(0);
+  });
+
+  it('expires stale join requests and returns extended efficiency metrics', async () => {
+    await prisma.commuteRequest.create({
+      data: {
+        circleId,
+        requesterId: userId,
+        type: 'join',
+        status: RequestStatus.pending,
+        message: 'stale',
+        createdAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
+      },
+    });
+
+    const expired = await request(app)
+      .post('/jobs/expire-requests')
+      .set('Authorization', `Bearer ${token}`);
+    expect(expired.status).toBe(200);
+    expect(expired.body.expired).toBeGreaterThanOrEqual(1);
+
+    const metrics = await request(app)
+      .get('/metrics/efficiency')
+      .set('Authorization', `Bearer ${token}`);
+    expect(metrics.status).toBe(200);
+    expect(metrics.body.metrics).toHaveProperty('lateCancellationRate');
+    expect(metrics.body.metrics).toHaveProperty('medianTimeToConfirmMinutes');
+  });
+});

@@ -1,6 +1,8 @@
 import { AttendanceStatus, JourneyState } from '@prisma/client';
 import { Router } from 'express';
+import { recordEvent } from '../lib/audit';
 import { buildCapacityHints } from '../lib/capacityHints';
+import { computeLateCancellationRate, computeMedianTimeToConfirmMinutes } from '../lib/efficiencyMetrics';
 import { prisma } from '../lib/prisma';
 import { getSloSnapshot } from '../lib/requestMetrics';
 import { requireAuth, type AuthRequest } from '../middleware/auth';
@@ -35,6 +37,7 @@ router.get('/efficiency', requireAuth, async (req: AuthRequest, res) => {
   let confirmedAttendances = 0;
   let cancelledJourneys = 0;
   let cancelledWithBackup = 0;
+  const metricJourneys = [];
 
   for (const circle of circles) {
     if (circle.state !== 'active' && circle.state !== 'full') continue;
@@ -42,6 +45,7 @@ router.get('/efficiency', requireAuth, async (req: AuthRequest, res) => {
     occupiedSeats += Math.min(circle.memberships.length, circle.seats);
 
     for (const journey of circle.journeys) {
+      metricJourneys.push(journey);
       expectedAttendances += journey.attendances.length;
       confirmedAttendances += journey.attendances.filter(
         (attendance) => attendance.status === AttendanceStatus.travelling,
@@ -94,13 +98,22 @@ router.get('/efficiency', requireAuth, async (req: AuthRequest, res) => {
     }),
   });
 
+  await recordEvent({
+    type: 'metrics.efficiency_viewed',
+    actorUserId: req.userId,
+    subjectType: 'worksite',
+    subjectId: profile.worksiteId,
+    payload: { activeCircles },
+  });
+
   res.json({
     worksiteId: profile.worksiteId,
     metrics: {
       activeCircles,
       circleFillRate: seatCapacity === 0 ? 0 : occupiedSeats / seatCapacity,
       confirmationRate: expectedAttendances === 0 ? 0 : confirmedAttendances / expectedAttendances,
-      lateCancellationRate: null,
+      lateCancellationRate: computeLateCancellationRate(metricJourneys),
+      medianTimeToConfirmMinutes: computeMedianTimeToConfirmMinutes(metricJourneys),
       backupCoverage: cancelledJourneys === 0 ? null : cancelledWithBackup / cancelledJourneys,
       verificationIntegrity: totalProfiles === 0 ? 0 : verifiedProfiles / totalProfiles,
       corridorDensity: corridorGroups

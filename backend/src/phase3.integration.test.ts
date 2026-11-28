@@ -21,6 +21,8 @@ describe('Phase 3 hard reliability', () => {
     resetRateLimits();
     resetRequestSamples();
     await prisma.$transaction([
+      prisma.incidentReport.deleteMany(),
+      prisma.validationSession.deleteMany(),
       prisma.messageModerationReport.deleteMany(),
       prisma.message.deleteMany(),
       prisma.messageThread.deleteMany(),

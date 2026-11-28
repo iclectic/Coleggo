@@ -12,6 +12,9 @@ import jobRoutes from './routes/jobs';
 import messageRoutes from './routes/messages';
 import moderationRoutes from './routes/moderation';
 import pushRoutes from './routes/push';
+import incidentRoutes from './routes/incidents';
+import validationRoutes from './routes/validation';
+import { prisma } from './lib/prisma';
 import { getRuntimeConfig } from './lib/runtimeConfig';
 import { requestLogging } from './middleware/requestLogging';
 
@@ -26,6 +29,15 @@ export function createApp() {
     res.json({ status: 'ok' });
   });
 
+  app.get('/health/ready', async (_req, res) => {
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+      res.json({ status: 'ready', database: 'up' });
+    } catch {
+      res.status(503).json({ status: 'not_ready', database: 'down' });
+    }
+  });
+
   app.use('/auth', authRoutes);
   app.use('/workplaces', workplaceRoutes);
   app.use('/matches', matchRoutes);
@@ -37,6 +49,8 @@ export function createApp() {
   app.use('/notifications', notificationRoutes);
   app.use('/moderation', moderationRoutes);
   app.use('/push', pushRoutes);
+  app.use('/incidents', incidentRoutes);
+  app.use('/validation', validationRoutes);
   app.use(messageRoutes);
 
   return app;

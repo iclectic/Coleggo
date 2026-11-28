@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { prisma } from '../lib/prisma';
 import { applyRetention } from '../lib/jobs/applyRetention';
 import { advanceConfirmationWindows } from '../lib/jobs/confirmationWindows';
+import { expirePendingRequests } from '../lib/jobs/expireRequests';
 import { generateUpcomingJourneys } from '../lib/jobs/generateJourneys';
 import { requireAuth, type AuthRequest } from '../middleware/auth';
 
@@ -34,6 +35,12 @@ router.post('/advance-confirmation-windows', requireAuth, async (_req: AuthReque
 router.post('/apply-retention', requireAuth, async (_req: AuthRequest, res) => {
   if (!manualJobsAllowed(res)) return;
   const result = await applyRetention(prisma);
+  res.json(result);
+});
+
+router.post('/expire-requests', requireAuth, async (_req: AuthRequest, res) => {
+  if (!manualJobsAllowed(res)) return;
+  const result = await expirePendingRequests(prisma);
   res.json(result);
 });
 

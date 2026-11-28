@@ -37,6 +37,9 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
       seats: circle.seats,
       state: circle.state,
       backupDriverId: circle.backupDriverId,
+      meetingPointLabel: circle.meetingPointLabel,
+      costShareAgreement: circle.costShareAgreement,
+      costShareAmountPence: circle.costShareAmountPence,
       memberCount: circle._count.memberships,
       pendingRequestCount: circle._count.requests,
     })),
@@ -169,6 +172,9 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
   const schema = z.object({
     seats: z.number().int().min(1).max(8).optional(),
     departureWindow: z.string().min(3).optional(),
+    meetingPointLabel: z.string().min(3).max(120).nullable().optional(),
+    costShareAgreement: z.string().min(3).max(500).nullable().optional(),
+    costShareAmountPence: z.number().int().min(0).max(5000).nullable().optional(),
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
@@ -185,6 +191,9 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
     data: {
       seats: parsed.data.seats,
       departureWindow: parsed.data.departureWindow,
+      meetingPointLabel: parsed.data.meetingPointLabel,
+      costShareAgreement: parsed.data.costShareAgreement,
+      costShareAmountPence: parsed.data.costShareAmountPence,
     },
   });
   res.json({ circle });

@@ -5,9 +5,14 @@ const prisma = new PrismaClient();
 
 async function main() {
   await prisma.$transaction([
+    prisma.incidentReport.deleteMany(),
+    prisma.validationSession.deleteMany(),
     prisma.messageModerationReport.deleteMany(),
     prisma.message.deleteMany(),
     prisma.messageThread.deleteMany(),
+    prisma.domainEvent.deleteMany(),
+    prisma.legalHold.deleteMany(),
+    prisma.devicePushToken.deleteMany(),
     prisma.idempotencyKey.deleteMany(),
     prisma.refreshToken.deleteMany(),
     prisma.cancellationRecord.deleteMany(),
@@ -100,6 +105,9 @@ async function main() {
       seats: 3,
       state: 'active',
       backupDriverId: null,
+      meetingPointLabel: 'Solihull station forecourt (public)',
+      costShareAgreement: 'Optional fuel share agreed in-circle; not a taxi fare.',
+      costShareAmountPence: 300,
       memberships: {
         create: [
           { profileId: driverProfile.id, role: 'organiser' },
