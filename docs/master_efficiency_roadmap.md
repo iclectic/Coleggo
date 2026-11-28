@@ -265,7 +265,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 24. Capacity hints organiser Flutter surface. **Done** (`docs/pilot_capacity_client_execution_report.md`).
 25. Matching explainability Flutter surface. **Done** (`docs/pilot_match_explain_execution_report.md`).
 26. Facilitator jobs Flutter client. **Done** (`docs/pilot_jobs_client_execution_report.md`).
-27. Live IdP/FCM credentials after human validation. **Next after validation.**
+27. Reliability signals Flutter client. **Done** (`docs/pilot_reliability_client_execution_report.md`).
+28. Live IdP/FCM credentials after human validation. **Next after validation.**
 
 ## Critique of earlier plans (keep / change / drop)
 

@@ -28,6 +28,7 @@ import '../features/workplace/slo_screen.dart';
 import '../features/workplace/capacity_hints_screen.dart';
 import '../features/workplace/jobs_catalog_screen.dart';
 import '../features/workplace/privacy_data_screen.dart';
+import '../features/workplace/reliability_screen.dart';
 import '../features/workplace/verification_renewal_screen.dart';
 import '../features/workplace/verification_screen.dart';
 import '../features/workplace/workplace_search_screen.dart';
@@ -149,6 +150,10 @@ GoRouter createRouter(AppState state) {
       GoRoute(
         path: '/facilitator-jobs',
         builder: (context, state) => const JobsCatalogScreen(),
+      ),
+      GoRoute(
+        path: '/reliability',
+        builder: (context, state) => const ReliabilityScreen(),
       ),
       GoRoute(
         path: '/validation-notes',

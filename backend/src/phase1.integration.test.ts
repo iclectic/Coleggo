@@ -274,6 +274,7 @@ describe('Phase 1 production seam', () => {
     expect(reliability.status).toBe(200);
     expect(reliability.body.reliability.profileId).toBeTruthy();
     expect(Array.isArray(reliability.body.reliability.signals)).toBe(true);
+    expect(reliability.body.note).toMatch(/Behavioural journey signals/i);
 
     const metrics = await request(app)
       .get('/metrics/efficiency')
