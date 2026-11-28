@@ -95,6 +95,16 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   const Divider(height: 1),
                   ListTile(
+                    leading: const Icon(Icons.schedule_send_outlined),
+                    title: const Text('Facilitator jobs'),
+                    subtitle: const Text(
+                      'Generate journeys, open confirmations and expire requests',
+                    ),
+                    trailing: const Icon(Icons.arrow_forward_rounded),
+                    onTap: () => context.push('/facilitator-jobs'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
                     leading: const Icon(Icons.speed_outlined),
                     title: const Text('API reliability'),
                     subtitle: const Text(

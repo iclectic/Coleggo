@@ -17,6 +17,7 @@
 | Privacy / retention facilitator client | Done | `docs/pilot_retention_client_execution_report.md` |
 | Capacity hints organiser client | Done | `docs/pilot_capacity_client_execution_report.md` |
 | Matching explainability client | Done | `docs/pilot_match_explain_execution_report.md` |
+| Facilitator jobs client | Done | `docs/pilot_jobs_client_execution_report.md` |
 | Hardening metrics, incidents, validation notes | Done | Hardening + validation pack |
 | Flutter facilitator surfaces | Done | Parity through SLO client |
 | Optional colleague cost-share suggestion | Done | Cost-share slice |

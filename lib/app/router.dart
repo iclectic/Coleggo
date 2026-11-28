@@ -26,6 +26,7 @@ import '../features/workplace/efficiency_metrics_screen.dart';
 import '../features/workplace/invitation_screen.dart';
 import '../features/workplace/slo_screen.dart';
 import '../features/workplace/capacity_hints_screen.dart';
+import '../features/workplace/jobs_catalog_screen.dart';
 import '../features/workplace/privacy_data_screen.dart';
 import '../features/workplace/verification_renewal_screen.dart';
 import '../features/workplace/verification_screen.dart';
@@ -144,6 +145,10 @@ GoRouter createRouter(AppState state) {
       GoRoute(
         path: '/capacity-hints',
         builder: (context, state) => const CapacityHintsScreen(),
+      ),
+      GoRoute(
+        path: '/facilitator-jobs',
+        builder: (context, state) => const JobsCatalogScreen(),
       ),
       GoRoute(
         path: '/validation-notes',

@@ -20,6 +20,43 @@ function manualJobsAllowed(res: import('express').Response): boolean {
  * Manual job triggers for staging/dev and integration tests.
  * In production these should run from a scheduler, not public clients.
  */
+router.get('/catalog', requireAuth, async (_req: AuthRequest, res) => {
+  const allowed =
+    process.env.NODE_ENV !== 'production' || process.env.ALLOW_MANUAL_JOBS === 'true';
+  res.json({
+    allowed,
+    note: allowed
+      ? 'Manual jobs are available in this environment. Production should schedule these instead.'
+      : 'Manual jobs are disabled in production unless ALLOW_MANUAL_JOBS=true.',
+    jobs: [
+      {
+        id: 'generate-journeys',
+        path: '/jobs/generate-journeys',
+        title: 'Generate upcoming journeys',
+        description: 'Create journey occurrences for active Circles over the next fortnight.',
+      },
+      {
+        id: 'advance-confirmation-windows',
+        path: '/jobs/advance-confirmation-windows',
+        title: 'Advance confirmation windows',
+        description: 'Open confirmation for near-term journeys and mark unresolved past journeys as missed.',
+      },
+      {
+        id: 'expire-requests',
+        path: '/jobs/expire-requests',
+        title: 'Expire pending requests',
+        description: 'Mark stale pending commute requests as expired.',
+      },
+      {
+        id: 'apply-retention',
+        path: '/jobs/apply-retention',
+        title: 'Apply retention',
+        description: 'Purge aged moderation, idempotency and removed-message records.',
+      },
+    ],
+  });
+});
+
 router.post('/generate-journeys', requireAuth, async (_req: AuthRequest, res) => {
   if (!manualJobsAllowed(res)) return;
   const result = await generateUpcomingJourneys(prisma);
