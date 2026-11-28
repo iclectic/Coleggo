@@ -229,12 +229,25 @@ class CircleDetailsScreen extends ConsumerWidget {
                           context: context,
                           builder: (context) => AlertDialog(
                             title: const Text('Public meeting point'),
-                            content: TextField(
-                              controller: controller,
-                              decoration: const InputDecoration(
-                                hintText:
-                                    'Station forecourt, not a home address',
-                              ),
+                            content: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Use a public landmark colleagues already know. Do not enter a home address, flat number or private driveway.',
+                                ),
+                                const SizedBox(height: 12),
+                                TextField(
+                                  controller: controller,
+                                  decoration: const InputDecoration(
+                                    hintText:
+                                        'Station forecourt, not a home address',
+                                  ),
+                                  autofocus: true,
+                                  textCapitalization:
+                                      TextCapitalization.sentences,
+                                ),
+                              ],
                             ),
                             actions: [
                               TextButton(
@@ -252,7 +265,34 @@ class CircleDetailsScreen extends ConsumerWidget {
                           ),
                         );
                         controller.dispose();
-                        if (label == null || label.isEmpty) return;
+                        if (label == null) return;
+                        if (label.length < 3) {
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Meeting point needs at least three characters.',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+                        final lower = label.toLowerCase();
+                        final looksPrivate = RegExp(
+                              r'\b(flat|apartment|apt\.?|house|driveway|door)\b',
+                            ).hasMatch(lower) ||
+                            RegExp(r'^\d+\s').hasMatch(label);
+                        if (looksPrivate) {
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Choose a public landmark instead of a private address.',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
                         await ref
                             .read(appControllerProvider.notifier)
                             .updateCircleDetails(

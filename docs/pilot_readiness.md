@@ -31,6 +31,7 @@
 | Circle seats organiser client | Done | `docs/pilot_seats_client_execution_report.md` |
 | Custom quiet hours picker | Done | `docs/pilot_quiet_hours_execution_report.md` |
 | Quiet hours overnight label | Done | `docs/pilot_quiet_overnight_execution_report.md` |
+| Meeting-point organiser polish | Done | `docs/pilot_meeting_point_execution_report.md` |
 | Departure window organiser client | Done | `docs/pilot_departure_window_execution_report.md` |
 | Commuting days organiser client | Done | `docs/pilot_circle_days_execution_report.md` |
 | Organiser ops facilitator demo | Done | `docs/pilot_organiser_demo_execution_report.md` |

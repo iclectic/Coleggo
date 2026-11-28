@@ -248,6 +248,15 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
       payload: { days: uniqueDays },
     });
   }
+  if (parsed.data.meetingPointLabel !== undefined) {
+    await recordEvent({
+      type: 'circle.meeting_point_updated',
+      actorUserId: req.userId,
+      subjectType: 'circle',
+      subjectId: id,
+      payload: { meetingPointLabel: parsed.data.meetingPointLabel },
+    });
+  }
   res.json({ circle });
 });
 
