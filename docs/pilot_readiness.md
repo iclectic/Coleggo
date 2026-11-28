@@ -1,0 +1,50 @@
+# Coleggo pilot readiness
+
+**Date:** 28 November 2026  
+**Status:** Engineering pilot stack is ready for moderated human validation. Real IdP/FCM remain deferred.
+
+## What is ready
+
+| Area | Status | Where |
+| --- | --- | --- |
+| Commute Circles, journeys, matching | Done | Phase 1–3 + Flutter |
+| Invites, organiser tools, messaging | Done | Phase 2 + invite client |
+| Audit, SLO, export/retention, capacity | Done | Phase 3 + SLO client |
+| Mock OIDC / mock push / offline outbox | Done | Connectivity + push/OIDC clients |
+| Hardening metrics, incidents, validation notes | Done | Hardening + validation pack |
+| Flutter facilitator surfaces | Done | Parity through SLO client |
+| Optional colleague cost-share suggestion | Done | Cost-share slice |
+
+## Human gate (blocking company scale)
+
+Run `docs/prototype_validation_plan.md` with 5–8 real commuters:
+
+1. Facilitators use **Validation notes** and **Validation export**.
+2. Capture critical/high issues before wider rollout.
+3. Keep aliases only; no real home addresses or sensitive IDs.
+
+## Explicitly deferred
+
+- Real company IdP (Entra/Okta/Auth0) token exchange
+- Real FCM / APNs delivery
+- Real OpenTelemetry collectors / vendor crash reporting
+- Drift/SQLite beyond SharedPreferences outbox
+- Live payment rails (non-goal for marketplace; optional settle-outside-app share only)
+
+## Facilitator quick path
+
+```bash
+cd backend && npm test
+bash backend/scripts/demo_pilot_hardening.sh
+bash backend/scripts/demo_pilot_observability.sh
+bash backend/scripts/demo_pilot_validation_pack.sh
+```
+
+In the Flutter backend build (Settings):
+
+- Corridor efficiency
+- API reliability
+- Validation notes
+- Mock push deliveries
+- Workplace invitation
+- Sync / flush offline outbox
