@@ -1622,6 +1622,17 @@ class AppController extends Notifier<AppState> {
   int pendingOfflineWrites() =>
       ref.read(offlineOutboxServiceProvider).pendingCount();
 
+  List<OutboxEntry> pendingOfflineEntries() =>
+      ref.read(offlineOutboxServiceProvider).pending();
+
+  Future<void> discardOfflineEntry(String id) async {
+    await ref.read(offlineOutboxServiceProvider).remove(id);
+  }
+
+  Future<void> clearOfflineOutbox() async {
+    await ref.read(offlineOutboxServiceProvider).clear();
+  }
+
   Future<String?> openCircleThread(String circleId) async {
     final profileId = state.profile?.id;
     if (profileId == null) return null;
