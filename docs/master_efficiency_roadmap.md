@@ -255,7 +255,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 14. Pilot push client: mock deliveries UI, quiet hours, test push. **Done** (`docs/pilot_push_client_execution_report.md`).
 15. Pilot cost-share suggestion: optional colleague share, not a fare. **Done** (`docs/pilot_cost_share_execution_report.md`).
 16. Pilot OIDC client: Flutter mock workplace SSO on verification. **Done** (`docs/pilot_oidc_client_execution_report.md`).
-17. Real IdP SSO and FCM/APNs providers. **Next after validation.**
+17. Pilot invite client: redeem/rotate workplace invitation codes in Flutter. **Done** (`docs/pilot_invite_client_execution_report.md`).
+18. Real IdP SSO and FCM/APNs providers. **Next after validation.**
 
 ## Critique of earlier plans (keep / change / drop)
 

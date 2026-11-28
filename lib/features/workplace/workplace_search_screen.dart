@@ -16,6 +16,67 @@ class WorkplaceSearchScreen extends ConsumerStatefulWidget {
 
 class _WorkplaceSearchScreenState extends ConsumerState<WorkplaceSearchScreen> {
   String _query = '';
+  final _inviteCode = TextEditingController();
+  bool _resolvingInvite = false;
+
+  @override
+  void dispose() {
+    _inviteCode.dispose();
+    super.dispose();
+  }
+
+  Future<void> _redeemInvite() async {
+    final code = _inviteCode.text.trim();
+    if (code.length < 4) return;
+    setState(() => _resolvingInvite = true);
+    final workplace = await ref
+        .read(appControllerProvider.notifier)
+        .resolveInvitationCode(code);
+    if (!mounted) return;
+    setState(() => _resolvingInvite = false);
+    if (workplace == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Invitation code not found.')),
+      );
+      return;
+    }
+    final worksites = (workplace['worksites'] as List<dynamic>? ?? const [])
+        .cast<Map<String, dynamic>>();
+    if (worksites.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('That workplace has no worksites yet.')),
+      );
+      return;
+    }
+    String worksiteId = worksites.first['id'] as String;
+    if (worksites.length > 1 && mounted) {
+      final selected = await showModalBottomSheet<String>(
+        context: context,
+        builder: (context) => SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const ListTile(title: Text('Choose a worksite')),
+              for (final site in worksites)
+                ListTile(
+                  title: Text(site['name'] as String? ?? 'Worksite'),
+                  onTap: () => Navigator.pop(context, site['id'] as String),
+                ),
+            ],
+          ),
+        ),
+      );
+      if (selected == null) return;
+      worksiteId = selected;
+    }
+    await ref.read(appControllerProvider.notifier).selectWorkplaceFromInvite(
+          workplaceId: workplace['id'] as String,
+          worksiteId: worksiteId,
+          invitationCode: code,
+        );
+    if (!mounted) return;
+    context.go('/verify');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +85,7 @@ class _WorkplaceSearchScreenState extends ConsumerState<WorkplaceSearchScreen> {
         .getWorkplaces()
         .where((item) => item.name.toLowerCase().contains(_query.toLowerCase()))
         .toList();
+    final backendMode = ref.watch(backendModeEnabledProvider);
     return Scaffold(
       appBar: AppBar(title: const Text(AppConstants.appName)),
       body: SafeArea(
@@ -46,6 +108,25 @@ class _WorkplaceSearchScreenState extends ConsumerState<WorkplaceSearchScreen> {
                   'Choose a fictional organisation to explore the Coleggo prototype.',
                 ),
                 const SizedBox(height: 20),
+                if (backendMode) ...[
+                  TextField(
+                    controller: _inviteCode,
+                    textCapitalization: TextCapitalization.characters,
+                    decoration: const InputDecoration(
+                      prefixIcon: Icon(Icons.vpn_key_outlined),
+                      labelText: 'Employer invitation code',
+                      helperText: 'Optional. Resolves a workplace without searching.',
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton(
+                    onPressed: _resolvingInvite ? null : _redeemInvite,
+                    child: Text(
+                      _resolvingInvite ? 'Resolving…' : 'Use invitation code',
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                ],
                 TextField(
                   onChanged: (value) => setState(() => _query = value),
                   decoration: const InputDecoration(

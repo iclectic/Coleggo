@@ -63,6 +63,12 @@ describe('Phase 2 workplace operating system', () => {
       .send({ invitationCode: 'RIVER-PILOT' });
     expect(response.status).toBe(200);
     expect(response.body.workplace.worksites[0].id).toBe(worksiteId);
+
+    const viaWorkplaces = await request(app)
+      .post('/workplaces/invite/resolve')
+      .send({ invitationCode: 'RIVER-PILOT' });
+    expect(viaWorkplaces.status).toBe(200);
+    expect(viaWorkplaces.body.workplace.worksites[0].id).toBe(worksiteId);
   });
 
   it('registers with invitation and renews domain verification', async () => {
@@ -215,5 +221,19 @@ describe('Phase 2 workplace operating system', () => {
       .set('Authorization', `Bearer ${organiserToken}`);
     expect(metrics.status).toBe(200);
     expect(metrics.body.metrics.corridorDensity[0].corridor).toBe('Digbeth to quayside');
+  });
+
+  it('shows and rotates the workplace invitation for a member', async () => {
+    const current = await request(app)
+      .get('/workplaces/me/invitation')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(current.status).toBe(200);
+    expect(current.body.invitationCode).toBeTruthy();
+
+    const rotated = await request(app)
+      .post('/workplaces/me/invitation/rotate')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(rotated.status).toBe(200);
+    expect(rotated.body.invitationCode).not.toBe(current.body.invitationCode);
   });
 });

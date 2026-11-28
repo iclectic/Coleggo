@@ -96,4 +96,47 @@ router.post('/invite/resolve', async (req, res) => {
   });
 });
 
+/** Facilitator view of the current workplace invitation code. */
+router.get('/me/invitation', requireAuth, async (req: AuthRequest, res) => {
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile?.worksite?.workplace) {
+    res.status(404).json({ error: 'Workplace not found' });
+    return;
+  }
+  const workplace = profile.worksite.workplace;
+  res.json({
+    workplaceId: workplace.id,
+    workplaceName: workplace.name,
+    invitationCode: workplace.invitationCode,
+    domain: workplace.domain,
+  });
+});
+
+router.post('/me/invitation/rotate', requireAuth, async (req: AuthRequest, res) => {
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile?.worksite?.workplace) {
+    res.status(404).json({ error: 'Workplace not found' });
+    return;
+  }
+  const slug = profile.worksite.workplace.slug.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  const suffix = Math.random().toString(36).slice(2, 6).toUpperCase();
+  const invitationCode = `${slug || 'WORK'}-${suffix}`;
+  const workplace = await prisma.workplace.update({
+    where: { id: profile.worksite.workplace.id },
+    data: { invitationCode },
+  });
+  res.json({
+    workplaceId: workplace.id,
+    workplaceName: workplace.name,
+    invitationCode: workplace.invitationCode,
+    domain: workplace.domain,
+  });
+});
+
 export default router;
