@@ -115,6 +115,14 @@ describe('Pilot observability', () => {
     expect(traces.body.exporter).toBe('mock-otel-json');
     expect(traces.body.spans.length).toBeGreaterThan(0);
 
+    const attestation = await request(app)
+      .get('/telemetry/attestation')
+      .set('Authorization', `Bearer ${token}`);
+    expect(attestation.status).toBe(200);
+    expect(attestation.body.provider).toBe('mock');
+    expect(attestation.body.header).toBe('X-Coleggo-Attestation');
+    expect(Array.isArray(attestation.body.tokens)).toBe(true);
+
     const slo = await request(app)
       .get('/metrics/slo')
       .set('Authorization', `Bearer ${token}`);

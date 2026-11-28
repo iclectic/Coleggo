@@ -15,6 +15,7 @@ import '../../data/models/journey.dart';
 import '../../data/models/notification_record.dart';
 import '../../data/models/ride_request.dart';
 import '../../data/repositories/repository_interfaces.dart';
+import '../../data/services/client_telemetry_service.dart';
 import '../../data/services/offline_outbox_service.dart';
 import 'providers.dart';
 
@@ -169,10 +170,29 @@ class AppController extends Notifier<AppState> {
     }
   }
 
+  Future<Map<String, dynamic>?> loadAttestationPolicy() async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>('/telemetry/attestation');
+      return response.data;
+    } on Object {
+      return null;
+    }
+  }
+
+  MockAttestationMode currentMockAttestationMode() =>
+      ref.read(clientTelemetryServiceProvider).attestationMode;
+
+  Future<void> setMockAttestationMode(MockAttestationMode mode) async {
+    await ref.read(clientTelemetryServiceProvider).setAttestationMode(mode);
+  }
+
   Future<bool> sendDiagnosticReport({String? note}) async {
     if (!ref.read(backendModeEnabledProvider)) return false;
     try {
-      await ref.read(clientTelemetryServiceProvider).report(
+      return await ref.read(clientTelemetryServiceProvider).report(
             kind: 'diagnostic',
             message: note?.trim().isNotEmpty == true
                 ? note!.trim()
@@ -183,9 +203,10 @@ class AppController extends Notifier<AppState> {
               'onboardingComplete': state.onboardingComplete,
               'circleCount': state.circles.length,
               'journeyCount': state.journeys.length,
+              'mockAttestation':
+                  ref.read(clientTelemetryServiceProvider).attestationMode.name,
             },
           );
-      return true;
     } on Object {
       return false;
     }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../data/services/client_telemetry_service.dart';
 import '../state/providers.dart';
 
 class TelemetryDiagnosticsScreen extends ConsumerStatefulWidget {
@@ -18,6 +19,8 @@ class _TelemetryDiagnosticsScreenState
   bool _busy = false;
   List<Map<String, dynamic>> _events = const [];
   Map<String, dynamic>? _traces;
+  Map<String, dynamic>? _attestation;
+  MockAttestationMode _mode = MockAttestationMode.verified;
 
   @override
   void initState() {
@@ -29,12 +32,22 @@ class _TelemetryDiagnosticsScreenState
     final notifier = ref.read(appControllerProvider.notifier);
     final events = await notifier.loadTelemetryEvents();
     final traces = await notifier.loadTelemetryTraces();
+    final attestation = await notifier.loadAttestationPolicy();
+    final mode = notifier.currentMockAttestationMode();
     if (!mounted) return;
     setState(() {
       _events = events;
       _traces = traces;
+      _attestation = attestation;
+      _mode = mode;
       _loading = false;
     });
+  }
+
+  Future<void> _setMode(MockAttestationMode mode) async {
+    await ref.read(appControllerProvider.notifier).setMockAttestationMode(mode);
+    if (!mounted) return;
+    setState(() => _mode = mode);
   }
 
   Future<void> _sendDiagnostic() async {
@@ -49,7 +62,7 @@ class _TelemetryDiagnosticsScreenState
         content: Text(
           ok
               ? 'Diagnostic report uploaded.'
-              : 'Diagnostic report could not be sent.',
+              : 'Diagnostic report was rejected (check mock attestation).',
         ),
       ),
     );
@@ -98,6 +111,30 @@ class _TelemetryDiagnosticsScreenState
                       _traces?['note'] as String? ??
                           'Privacy-safe crash and diagnostic intake with a mock OpenTelemetry buffer for staging.',
                       style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Mock device attestation',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _attestation?['note'] as String? ??
+                          'Pilot builds use mock tokens only. Real Play Integrity stays deferred.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final mode in MockAttestationMode.values)
+                          ChoiceChip(
+                            label: Text(mode.label),
+                            selected: _mode == mode,
+                            onSelected: (_) => _setMode(mode),
+                          ),
+                      ],
                     ),
                     const SizedBox(height: 16),
                     FilledButton.icon(

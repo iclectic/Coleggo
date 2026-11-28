@@ -26,6 +26,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Organiser Circle backup nomination client with offline outbox and audit
 - Employer-safe efficiency markdown/JSON export for facilitator clipboard
 - Offline outbox for membership pause/leave with optimistic local updates
+- Mock attestation diagnostics client (mode switch + policy endpoint)
 
 ## Remaining (deferred)
 
