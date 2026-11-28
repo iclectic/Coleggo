@@ -135,6 +135,16 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   const Divider(height: 1),
                   ListTile(
+                    leading: const Icon(Icons.privacy_tip_outlined),
+                    title: const Text('Privacy and retention'),
+                    subtitle: const Text(
+                      'Export data, legal hold status and staging retention',
+                    ),
+                    trailing: const Icon(Icons.arrow_forward_rounded),
+                    onTap: () => context.push('/privacy-data'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
                     leading: const Icon(Icons.sync),
                     title: const Text('Sync from server'),
                     subtitle: const Text(
@@ -220,9 +230,9 @@ class SettingsScreen extends ConsumerWidget {
                     leading: const Icon(Icons.download_outlined),
                     title: const Text('Export my data'),
                     subtitle: const Text(
-                      'Download a copy of your account, membership and audit data',
+                      'Open privacy tools for export, legal hold and retention',
                     ),
-                    onTap: () => _exportAccountData(context, ref),
+                    onTap: () => context.push('/privacy-data'),
                   ),
                   const Divider(height: 1),
                   ListTile(
@@ -275,42 +285,6 @@ class SettingsScreen extends ConsumerWidget {
     if (!reset) return;
     await ref.read(appControllerProvider.notifier).reset();
     if (context.mounted) context.go('/onboarding');
-  }
-
-  Future<void> _exportAccountData(
-    BuildContext context,
-    WidgetRef ref,
-  ) async {
-    final exported = await ref
-        .read(appControllerProvider.notifier)
-        .exportAccountData();
-    if (!context.mounted) return;
-    if (exported == null) {
-      final error = ref.read(appControllerProvider).errorMessage;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error ?? 'Your data export could not be prepared.')),
-      );
-      return;
-    }
-    final membershipCount = (exported['memberships'] as List<dynamic>? ?? const []).length;
-    final eventCount = (exported['auditEvents'] as List<dynamic>? ?? const []).length;
-    await showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Data export ready'),
-        content: Text(
-          'Exported at ${exported['exportedAt'] ?? 'now'}. '
-          'Includes $membershipCount membership${membershipCount == 1 ? '' : 's'} '
-          'and $eventCount audit event${eventCount == 1 ? '' : 's'}.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
   }
 
   Future<void> _confirmAccountDeletion(

@@ -1488,6 +1488,30 @@ class AppController extends Notifier<AppState> {
     return result.value;
   }
 
+  Future<Map<String, dynamic>?> loadPrivacyStatus() async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>('/auth/privacy-status');
+      return response.data;
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<Map<String, dynamic>?> applyRetentionJob() async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .post<Map<String, dynamic>>('/jobs/apply-retention');
+      return response.data;
+    } on Object {
+      return null;
+    }
+  }
+
   Future<bool> deleteAccount() async {
     if (!ref.read(backendModeEnabledProvider)) return false;
     final result = await ref.read(authRepositoryProvider).deleteAccount();

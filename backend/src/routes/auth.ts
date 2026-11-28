@@ -424,6 +424,33 @@ router.patch('/preferences', requireAuth, async (req: AuthRequest, res) => {
   });
 });
 
+router.get('/privacy-status', requireAuth, async (req: AuthRequest, res) => {
+  const user = await prisma.user.findUnique({
+    where: { id: req.userId },
+    include: { profile: { include: { worksite: true } } },
+  });
+  if (!user) {
+    res.status(404).json({ error: 'User not found' });
+    return;
+  }
+  const legalHoldActive = await hasActiveLegalHold({
+    userId: user.id,
+    workplaceId: user.profile?.worksite.workplaceId,
+  });
+  res.json({
+    legalHoldActive,
+    retention: {
+      moderationReportsDays: 365,
+      idempotencyKeysDays: 7,
+      auditActorLinkageDays: 30,
+      removedMessagesDays: 90,
+    },
+    note: legalHoldActive
+      ? 'An active legal hold pauses account deletion and may skip retention purges.'
+      : 'Retention jobs purge aged moderation, idempotency and removed-message records. Audit rows remain with actor linkage removed after the security-log window.',
+  });
+});
+
 router.get('/export', requireAuth, async (req: AuthRequest, res) => {
   const user = await prisma.user.findUnique({
     where: { id: req.userId },
