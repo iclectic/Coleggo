@@ -260,8 +260,9 @@ Peer contributions may exist. Driver profit marketplaces should not.
 19. Pilot readiness gate doc for human validation. **Done** (`docs/pilot_readiness.md`).
 20. FCM/APNs provider seam (fail-closed HTTP stub). **Done** (`docs/pilot_fcm_seam_execution_report.md`).
 21. Real IdP OIDC token exchange seam. **Done** (`docs/pilot_oidc_seam_execution_report.md`).
-22. Verification renewal Flutter client. **Next.**
-23. Live IdP/FCM credentials after human validation. **Next after validation.**
+22. Verification renewal Flutter client. **Done** (`docs/pilot_renewal_client_execution_report.md`).
+23. Retention / export facilitator UX polish. **Next.**
+24. Live IdP/FCM credentials after human validation. **Next after validation.**
 
 ## Critique of earlier plans (keep / change / drop)
 

@@ -125,6 +125,16 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   const Divider(height: 1),
                   ListTile(
+                    leading: const Icon(Icons.mark_email_read_outlined),
+                    title: const Text('Verification renewal'),
+                    subtitle: const Text(
+                      'Check expiry and renew workplace domain verification',
+                    ),
+                    trailing: const Icon(Icons.arrow_forward_rounded),
+                    onTap: () => context.push('/verification-renewal'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
                     leading: const Icon(Icons.sync),
                     title: const Text('Sync from server'),
                     subtitle: const Text(
