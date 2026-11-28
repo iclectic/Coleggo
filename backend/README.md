@@ -118,8 +118,10 @@ See `.env.example` for required values.
 | `GET /reliability/me` | Behavioural reliability signals for the current user |
 | `GET /metrics/efficiency` | Worksite fill / confirmation / backup aggregates |
 | `GET /metrics/capacity-hints` | Organiser under-served corridor gaps |
+| `GET /jobs/catalog` | List manual facilitator jobs and whether they are allowed |
 | `POST /jobs/generate-journeys` | Generate upcoming journeys from active Circles |
 | `POST /jobs/advance-confirmation-windows` | Open confirmation windows / mark missed journeys |
+| `POST /jobs/expire-requests` | Expire stale pending commute requests |
 | `GET /circles` | List commute circles for the authenticated profile |
 | `GET /circles/:id` | Get a single circle with members |
 | `POST /circles/:id/join` | Request to join a circle |

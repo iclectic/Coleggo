@@ -180,6 +180,15 @@ describe('Phase 1 production seam', () => {
     expect(accept.status).toBe(200);
     expect(accept.body.request.status).toBe('accepted');
 
+    const catalog = await request(app)
+      .get('/jobs/catalog')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(catalog.status).toBe(200);
+    expect(catalog.body.allowed).toBe(true);
+    expect(catalog.body.jobs.some((job: { id: string }) => job.id === 'generate-journeys')).toBe(
+      true,
+    );
+
     const jobs = await request(app)
       .post('/jobs/generate-journeys')
       .set('Authorization', `Bearer ${organiserToken}`);

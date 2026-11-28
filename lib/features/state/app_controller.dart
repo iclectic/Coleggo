@@ -1524,6 +1524,30 @@ class AppController extends Notifier<AppState> {
     }
   }
 
+  Future<Map<String, dynamic>?> loadJobsCatalog() async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>('/jobs/catalog');
+      return response.data;
+    } on Object {
+      return null;
+    }
+  }
+
+  Future<Map<String, dynamic>?> runFacilitatorJob(String path) async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .post<Map<String, dynamic>>(path);
+      return response.data;
+    } on Object {
+      return null;
+    }
+  }
+
   Future<bool> deleteAccount() async {
     if (!ref.read(backendModeEnabledProvider)) return false;
     final result = await ref.read(authRepositoryProvider).deleteAccount();
