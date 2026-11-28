@@ -289,7 +289,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 48. Organiser Circle details offline outbox. **Done** (`docs/pilot_organiser_outbox_execution_report.md`).
 49. Overnight confirmation missed math. **Done** (`docs/pilot_overnight_confirm_execution_report.md`).
 50. Quiet hours overnight label. **Done** (`docs/pilot_quiet_overnight_execution_report.md`).
-51. Live IdP/FCM credentials after human validation. **Next after validation.**
+51. Meeting-point organiser polish + audit. **Done** (`docs/pilot_meeting_point_execution_report.md`).
+52. Live IdP/FCM credentials after human validation. **Next after validation.**
 
 ## Critique of earlier plans (keep / change / drop)
 

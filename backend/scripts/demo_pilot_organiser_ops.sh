@@ -40,6 +40,13 @@ echo "== generate journeys (honours overnight window end) =="
 curl -sS -X POST "$BASE_URL/jobs/generate-journeys" \
   -H "Authorization: Bearer $TOKEN"; echo
 
+echo "== public meeting point =="
+curl -sS -X PATCH "$BASE_URL/circles/$CIRCLE" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -H 'Idempotency-Key: demo-org-meeting-point' \
+  -d '{"meetingPointLabel":"Solihull station forecourt (public)"}'; echo
+
 echo "== cost-share suggestion (long band) =="
 curl -sS "$BASE_URL/circles/$CIRCLE/cost-share-suggestion?band=long" \
   -H "Authorization: Bearer $TOKEN"; echo
