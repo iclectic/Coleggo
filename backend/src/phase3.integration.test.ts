@@ -237,6 +237,13 @@ describe('Phase 3 hard reliability', () => {
       .set('Authorization', `Bearer ${passengerToken}`);
     expect(blocked.status).toBe(423);
 
+    const privacy = await request(app)
+      .get('/auth/privacy-status')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(privacy.status).toBe(200);
+    expect(privacy.body.legalHoldActive).toBe(true);
+    expect(privacy.body.retention.moderationReportsDays).toBe(365);
+
     const retention = await request(app)
       .post('/jobs/apply-retention')
       .set('Authorization', `Bearer ${organiserToken}`);

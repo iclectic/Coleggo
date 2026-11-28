@@ -99,6 +99,7 @@ See `.env.example` for required values.
 | `POST /auth/verify-workplace` | Verify workplace email domain (not driving fitness) |
 | `POST /auth/redeem-invite` | Resolve an employer invitation code |
 | `PATCH /auth/preferences` | Quiet hours preferences |
+| `GET /auth/privacy-status` | Legal hold flag and retention window summary |
 | `GET /auth/export` | Export account data for the signed-in user |
 | `GET /auth/oidc/status` | OIDC enabled / provider / exchangeReady |
 | `GET /auth/oidc/start` | Begin OIDC login (enabled via `OIDC_ENABLED`) |
