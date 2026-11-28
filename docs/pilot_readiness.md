@@ -20,6 +20,7 @@
 | Facilitator jobs client | Done | `docs/pilot_jobs_client_execution_report.md` |
 | Reliability signals client | Done | `docs/pilot_reliability_client_execution_report.md` |
 | Telemetry diagnostics client | Done | `docs/pilot_telemetry_client_execution_report.md` |
+| Moderation queue client | Done | `docs/pilot_moderation_client_execution_report.md` |
 | Hardening metrics, incidents, validation notes | Done | Hardening + validation pack |
 | Flutter facilitator surfaces | Done | Parity through SLO client |
 | Optional colleague cost-share suggestion | Done | Cost-share slice |

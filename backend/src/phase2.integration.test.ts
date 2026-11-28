@@ -209,6 +209,21 @@ describe('Phase 2 workplace operating system', () => {
       .send({ reason: 'Looks fine but testing report path' });
     expect(report.status).toBe(201);
 
+    const queue = await request(app)
+      .get('/moderation/reports')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(queue.status).toBe(200);
+    expect(queue.body.count).toBeGreaterThan(0);
+    expect(queue.body.reports[0].id).toBe(report.body.report.id);
+
+    const reviewed = await request(app)
+      .patch(`/moderation/reports/${report.body.report.id}`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'moderation-review-1')
+      .send({ status: 'reviewed' });
+    expect(reviewed.status).toBe(200);
+    expect(reviewed.body.report.status).toBe('reviewed');
+
     const prefs = await request(app)
       .patch('/auth/preferences')
       .set('Authorization', `Bearer ${passengerToken}`)
