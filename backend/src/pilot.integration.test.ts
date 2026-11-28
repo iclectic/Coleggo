@@ -19,6 +19,7 @@ describe('Pilot connectivity (SSO, push, journey notify)', () => {
     process.env.OIDC_ENABLED = 'true';
     process.env.OIDC_MOCK_CODE = 'pilot-code';
     process.env.OIDC_MOCK_EMAIL = 'sso.pilot@auditworks.example';
+    process.env.OIDC_PROVIDER = 'mock';
     resetRateLimits();
     resetRequestSamples();
     resetPushDeliveryProvider();
@@ -68,6 +69,11 @@ describe('Pilot connectivity (SSO, push, journey notify)', () => {
 
   it('exchanges mock OIDC code for JWT session', async () => {
     const app = createApp();
+    const status = await request(app).get('/auth/oidc/status');
+    expect(status.status).toBe(200);
+    expect(status.body.enabled).toBe(true);
+    expect(status.body.mock).toBe(true);
+
     const start = await request(app).get('/auth/oidc/start');
     expect(start.status).toBe(200);
     expect(start.body.provider).toBe('mock');

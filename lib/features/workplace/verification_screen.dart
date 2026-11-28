@@ -19,12 +19,46 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
   final _code = TextEditingController();
   bool _sent = false;
   bool _busy = false;
+  bool _ssoAvailable = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.microtask(_loadSsoStatus);
+  }
 
   @override
   void dispose() {
     _email.dispose();
     _code.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadSsoStatus() async {
+    final status =
+        await ref.read(appControllerProvider.notifier).loadOidcStatus();
+    if (!mounted) return;
+    setState(() => _ssoAvailable = status?['enabled'] == true);
+  }
+
+  Future<void> _signInWithSso() async {
+    setState(() => _busy = true);
+    final ok =
+        await ref.read(appControllerProvider.notifier).signInWithWorkplaceSso();
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (ok) {
+      context.go('/setup');
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ref.read(appControllerProvider).errorMessage ??
+              'Workplace SSO could not be completed.',
+        ),
+      ),
+    );
   }
 
   Future<void> _submit() async {
@@ -152,6 +186,20 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
                       _sent ? 'Verify and continue' : 'Send mock code',
                     ),
                   ),
+                  if (_ssoAvailable) ...[
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: _busy ? null : _signInWithSso,
+                      icon: const Icon(Icons.apartment_outlined),
+                      label: const Text('Continue with workplace SSO (mock)'),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Mock SSO signs you in with the staging workplace identity. Real company IdP redirects remain deferred.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ],
               ),
             ),

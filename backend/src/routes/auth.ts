@@ -207,6 +207,18 @@ router.post('/login', async (req, res) => {
   res.json(payload);
 });
 
+router.get('/oidc/status', async (_req, res) => {
+  const config = getRuntimeConfig();
+  res.json({
+    enabled: config.oidc.enabled,
+    provider: config.oidc.provider,
+    mock: config.oidc.provider === 'mock',
+    note: config.oidc.provider === 'mock'
+      ? 'Mock workplace SSO for pilot builds. Real IdP exchange remains deferred.'
+      : 'OIDC authorize URL is configured; token exchange may still be deferred.',
+  });
+});
+
 router.get('/oidc/start', async (req, res) => {
   const config = getRuntimeConfig();
   if (!config.oidc.enabled) {

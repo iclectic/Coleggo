@@ -315,6 +315,66 @@ class AppController extends Notifier<AppState> {
     return true;
   }
 
+  Future<Map<String, dynamic>?> loadOidcStatus() async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>('/auth/oidc/status');
+      return response.data;
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Completes mock workplace SSO without opening a browser.
+  /// Real IdP browser redirects remain deferred.
+  Future<bool> signInWithWorkplaceSso() async {
+    if (!ref.read(backendModeEnabledProvider)) {
+      state = state.copyWith(
+        errorMessage: 'Workplace SSO is available in backend mode.',
+      );
+      return false;
+    }
+    final auth = ref.read(authRepositoryProvider);
+    final start = await auth.beginOidcLogin();
+    if (start.hasError || start.value == null) {
+      state = state.copyWith(
+        errorMessage: start.errorMessage ?? 'Workplace SSO is not available.',
+      );
+      return false;
+    }
+    final authorizeUrl = start.value!;
+    final code = Uri.tryParse(
+          authorizeUrl.startsWith('http')
+              ? authorizeUrl
+              : 'http://localhost$authorizeUrl',
+        )?.queryParameters['code'] ??
+        'pilot-code';
+    final completed = await auth.completeOidcLogin(
+      code: code,
+      worksiteId: state.selectedWorksiteId,
+    );
+    if (completed.hasError || completed.value == null) {
+      state = state.copyWith(
+        errorMessage:
+            completed.errorMessage ?? 'Workplace SSO could not be completed.',
+      );
+      return false;
+    }
+    final user = completed.value!;
+    await _setAndPersist(
+      state.copyWith(
+        workEmail: user.email,
+        workplaceVerified: true,
+        onboardingComplete: true,
+      ),
+    );
+    await _registerMockPushDevice();
+    await syncFromServer();
+    return true;
+  }
+
   Future<void> saveProfileAndCommute(CommuterProfile profile) async {
     final commute = ref.read(commuteRepositoryProvider).createFor(profile);
     final backendMode = ref.read(backendModeEnabledProvider);
