@@ -59,7 +59,11 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
     try {
       final response = await _client.post<Map<String, dynamic>>(
         '/circles/$circleId/join',
-        data: {'message': 'I would like to join this circle for my regular work commute.'},
+        data: {
+          'message':
+              'I would like to join this circle for my regular work commute.',
+        },
+        idempotencyKey: 'join-$circleId-$requesterProfileId',
       );
       final request = _mapRequest(response.data!['request'] as Map<String, dynamic>);
       return RepositoryResult.data(request);

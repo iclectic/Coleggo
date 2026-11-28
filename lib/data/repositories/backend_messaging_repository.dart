@@ -46,12 +46,13 @@ class BackendMessagingRepository implements MessagingRepository {
     required MessageThread thread,
     required String senderProfileId,
     required String body,
+    String? idempotencyKey,
   }) async {
     try {
       final response = await _client.post<Map<String, dynamic>>(
         '/circles/${thread.contextId}/messages',
         data: {'body': body},
-        idempotencyKey:
+        idempotencyKey: idempotencyKey ??
             'msg-${thread.contextId}-${DateTime.now().millisecondsSinceEpoch}',
       );
       final message = _mapMessage(

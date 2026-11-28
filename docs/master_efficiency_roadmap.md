@@ -251,7 +251,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 10. Pilot client parity: Flutter sync, organiser/facilitator surfaces, requests API. **Done** (`docs/pilot_client_parity_execution_report.md`).
 11. Pilot observability: client crash intake, mock OTEL traces, error-budget SLO. **Done** (`docs/pilot_observability_execution_report.md`).
 12. Pilot validation pack: checklist, session patch, summary, markdown export. **Done** (`docs/pilot_validation_pack_execution_report.md`).
-13. Real IdP SSO and FCM/APNs providers. **Next after validation.**
+13. Pilot offline expand: outbox for join/message/organiser writes with conflict discard. **Done** (`docs/pilot_offline_expand_execution_report.md`).
+14. Real IdP SSO and FCM/APNs providers. **Next after validation.**
 
 ## Critique of earlier plans (keep / change / drop)
 

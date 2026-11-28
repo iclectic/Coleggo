@@ -20,6 +20,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot client parity | Flutter sync, organiser/facilitator UX, requests API | `docs/pilot_client_parity_execution_report.md` |
 | Pilot observability | Crash intake, mock OTEL traces, error-budget SLO | `docs/pilot_observability_execution_report.md` |
 | Pilot validation pack | Facilitator checklist, summary, markdown export | `docs/pilot_validation_pack_execution_report.md` |
+| Pilot offline expand | Outbox for join/message/organiser writes | `docs/pilot_offline_expand_execution_report.md` |
 | Company scale | Real IdP SSO, FCM/APNs | **`docs/master_efficiency_roadmap.md`** |
 
 **North star:** verified colleagues form recurring Commute Circles that survive real working weeks (confirmations, cancellations, backups) without exposing exact home addresses or pretending to verify licences, insurance or character.

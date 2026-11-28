@@ -452,6 +452,7 @@ class MockMessagingRepository implements MessagingRepository {
     required MessageThread thread,
     required String senderProfileId,
     required String body,
+    String? idempotencyKey,
   }) async {
     final trimmed = body.trim();
     if (!thread.canAccess(senderProfileId)) {
