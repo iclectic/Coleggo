@@ -26,6 +26,7 @@ import '../features/workplace/efficiency_metrics_screen.dart';
 import '../features/workplace/invitation_screen.dart';
 import '../features/workplace/slo_screen.dart';
 import '../features/workplace/capacity_hints_screen.dart';
+import '../features/workplace/incident_queue_screen.dart';
 import '../features/workplace/jobs_catalog_screen.dart';
 import '../features/workplace/moderation_queue_screen.dart';
 import '../features/workplace/privacy_data_screen.dart';
@@ -164,6 +165,10 @@ GoRouter createRouter(AppState state) {
       GoRoute(
         path: '/moderation-queue',
         builder: (context, state) => const ModerationQueueScreen(),
+      ),
+      GoRoute(
+        path: '/incident-queue',
+        builder: (context, state) => const IncidentQueueScreen(),
       ),
       GoRoute(
         path: '/validation-notes',

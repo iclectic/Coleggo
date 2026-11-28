@@ -233,6 +233,16 @@ class SettingsScreen extends ConsumerWidget {
                     trailing: const Icon(Icons.arrow_forward_rounded),
                     onTap: () => context.push('/moderation-queue'),
                   ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.report_outlined),
+                    title: const Text('Incident queue'),
+                    subtitle: const Text(
+                      'Acknowledge or escalate worksite commuting incidents',
+                    ),
+                    trailing: const Icon(Icons.arrow_forward_rounded),
+                    onTap: () => context.push('/incident-queue'),
+                  ),
                 ],
                 const Divider(height: 1),
                 ListTile(
