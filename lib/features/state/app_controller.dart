@@ -950,6 +950,18 @@ class AppController extends Notifier<AppState> {
     }
   }
 
+  Future<Map<String, dynamic>?> loadRateLimitSnapshot() async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>('/metrics/rate-limits');
+      return response.data;
+    } on Object {
+      return null;
+    }
+  }
+
   Future<List<Map<String, dynamic>>> loadAuditEvents() async {
     if (!ref.read(backendModeEnabledProvider)) return const [];
     try {

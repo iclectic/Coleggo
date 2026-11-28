@@ -33,6 +33,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Organiser Circle departure window edit with API string mapping
 - Organiser Circle commuting days edit with audit
 - Facilitator demo script for recent organiser / diagnostics APIs
+- Per-user rate-limit remaining snapshot for staging diagnosis
 
 ## Remaining (deferred)
 

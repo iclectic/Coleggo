@@ -23,6 +23,73 @@ export function checkRateLimit(
   return { allowed: true, retryAfterSeconds: 0 };
 }
 
+export type RateLimitPolicy = {
+  keyPrefix: string;
+  limit: number;
+  windowMs: number;
+  description: string;
+};
+
+/** Known per-user policies for facilitator diagnostics (not a security control surface). */
+export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
+  {
+    keyPrefix: 'join:',
+    limit: 10,
+    windowMs: 60_000,
+    description: 'Circle join attempts',
+  },
+  {
+    keyPrefix: 'confirm:',
+    limit: 30,
+    windowMs: 60_000,
+    description: 'Journey confirmations',
+  },
+  {
+    keyPrefix: 'message:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Secure messages',
+  },
+  {
+    keyPrefix: 'telemetry:',
+    limit: 30,
+    windowMs: 60_000,
+    description: 'Client telemetry posts',
+  },
+];
+
+export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{
+  key: string;
+  description: string;
+  limit: number;
+  windowMs: number;
+  used: number;
+  remaining: number;
+  resetsInSeconds: number;
+}> {
+  const now = Date.now();
+  return USER_RATE_LIMIT_POLICIES.map((policy) => {
+    const suffix = policy.keyPrefix === 'message:' && profileId
+      ? profileId
+      : userId;
+    const key = `${policy.keyPrefix}${suffix}`;
+    const bucket = buckets.get(key);
+    const active = bucket && bucket.resetAt > now ? bucket : null;
+    const used = active?.count ?? 0;
+    return {
+      key: policy.keyPrefix.replace(/:$/, ''),
+      description: policy.description,
+      limit: policy.limit,
+      windowMs: policy.windowMs,
+      used,
+      remaining: Math.max(0, policy.limit - used),
+      resetsInSeconds: active
+        ? Math.max(0, Math.ceil((active.resetAt - now) / 1000))
+        : 0,
+    };
+  });
+}
+
 /** Test helper to clear buckets between suites. */
 export function resetRateLimits() {
   buckets.clear();

@@ -13,6 +13,7 @@ class SloScreen extends ConsumerStatefulWidget {
 class _SloScreenState extends ConsumerState<SloScreen> {
   bool _loading = true;
   Map<String, dynamic>? _slo;
+  Map<String, dynamic>? _rateLimits;
   List<Map<String, dynamic>> _audit = const [];
 
   @override
@@ -24,10 +25,12 @@ class _SloScreenState extends ConsumerState<SloScreen> {
   Future<void> _load() async {
     final notifier = ref.read(appControllerProvider.notifier);
     final slo = await notifier.loadSloSnapshot();
+    final rateLimits = await notifier.loadRateLimitSnapshot();
     final audit = await notifier.loadAuditEvents();
     if (!mounted) return;
     setState(() {
       _slo = slo;
+      _rateLimits = rateLimits;
       _audit = audit;
       _loading = false;
     });
@@ -36,6 +39,8 @@ class _SloScreenState extends ConsumerState<SloScreen> {
   @override
   Widget build(BuildContext context) {
     final targets = _slo?['targets'] as Map<String, dynamic>?;
+    final limits = (_rateLimits?['limits'] as List<dynamic>? ?? const [])
+        .cast<Map<String, dynamic>>();
     return Scaffold(
       appBar: AppBar(
         title: const Text('API reliability'),
@@ -93,6 +98,39 @@ class _SloScreenState extends ConsumerState<SloScreen> {
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
+                    const SizedBox(height: 20),
+                    Text(
+                      'Your rate limits',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _rateLimits?['note'] as String? ??
+                          'In-process staging counters for this session.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    if (limits.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 8),
+                        child: Text('No rate-limit policies available.'),
+                      )
+                    else
+                      ...limits.map(
+                        (item) => ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(item['description'] as String? ?? 'limit'),
+                          subtitle: Text(
+                            '${item['used'] ?? 0} used · '
+                            '${item['remaining'] ?? 0} remaining of ${item['limit'] ?? 0}',
+                          ),
+                          trailing: Text(
+                            (item['resetsInSeconds'] as num?)?.toInt() == 0
+                                ? 'fresh'
+                                : '${item['resetsInSeconds']}s',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ),
+                      ),
                     const SizedBox(height: 20),
                     Text(
                       'Recent audit events',
