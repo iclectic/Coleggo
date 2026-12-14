@@ -159,6 +159,15 @@ describe('Phase 1 production seam', () => {
       });
     expect(migrated.status).toBe(200);
     expect(migrated.body.circlesCreated).toBe(1);
+    const createAudit = await request(app)
+      .get('/metrics/audit-events')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(createAudit.status).toBe(200);
+    expect(
+      (createAudit.body.events as Array<{ type: string; payload?: { via?: string } }>).some(
+        (event) => event.type === 'circle_created' && event.payload?.via === 'migrate',
+      ),
+    ).toBe(true);
 
     const circles = await request(app)
       .get('/circles')

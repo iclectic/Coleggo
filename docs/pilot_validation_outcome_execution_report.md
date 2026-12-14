@@ -18,7 +18,7 @@ Close free-string validation task outcomes to the published vocabulary (`complet
 
 ## Deferred
 
-Live IdP / FCM credentials after human validation (roadmap item 62). Circle message send audit remains optional follow-on.
+Live IdP / FCM credentials after human validation (roadmap item 62). Circle create audit shipped in `docs/pilot_circle_create_audit_execution_report.md`.
 
 ## Proof
 
