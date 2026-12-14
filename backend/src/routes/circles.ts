@@ -11,6 +11,7 @@ import { withIdempotency } from '../lib/idempotency';
 import { parseDepartureWindow } from '../lib/jobs/generateJourneys';
 import { prisma } from '../lib/prisma';
 import { checkRateLimit } from '../lib/rateLimit';
+import { assertRequestTransition } from '../lib/requestStates';
 import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
 
 const router = Router();
@@ -588,6 +589,20 @@ router.post('/:id/accept', requireAuth, withIdempotency, async (req: AuthRequest
     res.status(403).json({ error: 'Only organisers can accept requests' });
     return;
   }
+  const existingRequest = await prisma.commuteRequest.findUnique({
+    where: { id: parsed.data.requestId },
+  });
+  if (!existingRequest || existingRequest.circleId !== circle.id) {
+    res.status(404).json({ error: 'Request not found' });
+    return;
+  }
+  if (existingRequest.status !== RequestStatus.pending) {
+    res.status(409).json({
+      error: `Cannot accept a request that is ${existingRequest.status}.`,
+    });
+    return;
+  }
+  assertRequestTransition(existingRequest.status, RequestStatus.accepted);
   const request = await prisma.commuteRequest.update({
     where: { id: parsed.data.requestId },
     data: { status: RequestStatus.accepted },
@@ -628,6 +643,20 @@ router.post('/:id/decline', requireAuth, withIdempotency, async (req: AuthReques
     res.status(400).json({ error: 'Invalid request' });
     return;
   }
+  const existingRequest = await prisma.commuteRequest.findUnique({
+    where: { id: parsed.data.requestId },
+  });
+  if (!existingRequest || existingRequest.circleId !== id) {
+    res.status(404).json({ error: 'Request not found' });
+    return;
+  }
+  if (existingRequest.status !== RequestStatus.pending) {
+    res.status(409).json({
+      error: `Cannot decline a request that is ${existingRequest.status}.`,
+    });
+    return;
+  }
+  assertRequestTransition(existingRequest.status, RequestStatus.declined);
   const request = await prisma.commuteRequest.update({
     where: { id: parsed.data.requestId },
     data: { status: RequestStatus.declined },
