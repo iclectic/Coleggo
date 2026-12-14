@@ -291,6 +291,14 @@ describe('Phase 1 production seam', () => {
     expect(cancel.body.journey.state).toBe('cancelled');
     expect(cancel.body.backupCandidates.length).toBeGreaterThan(0);
 
+    const confirmAfterCancel = await request(app)
+      .post(`/journeys/${journeyId}/confirm`)
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .set('Idempotency-Key', 'confirm-after-cancel')
+      .send({ status: 'notTravelling' });
+    expect(confirmAfterCancel.status).toBe(409);
+    expect(confirmAfterCancel.body.error).toMatch(/Cannot update attendance/);
+
     const backupSelect = await request(app)
       .post(`/journeys/${journeyId}/backup`)
       .set('Authorization', `Bearer ${organiserToken}`)

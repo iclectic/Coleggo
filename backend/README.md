@@ -157,7 +157,7 @@ See `.env.example` for required values.
 | `POST /circles/:id/messages` | Send a secure circle message |
 | `POST /messages/:id/report` | Report a message for moderation |
 | `GET /journeys/next` | Get the next upcoming journey |
-| `POST /journeys/:id/confirm` | Confirm attendance for a journey |
+| `POST /journeys/:id/confirm` | Confirm attendance for a journey (409 if journey closed or illegal status move) |
 | `POST /journeys/:id/cancel` | Cancel a journey and list backup candidates |
 | `POST /journeys/:id/backup` | Create a replacement journey with a backup driver |
 | `GET /notifications` | List notifications for the authenticated user |
