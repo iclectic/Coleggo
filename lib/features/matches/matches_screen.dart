@@ -18,14 +18,64 @@ class MatchesScreen extends ConsumerStatefulWidget {
 
 class _MatchesScreenState extends ConsumerState<MatchesScreen> {
   CommuteRole? _filter;
+  bool _loading = false;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.microtask(_ensureMatchesLoaded);
+  }
+
+  Future<void> _ensureMatchesLoaded() async {
+    if (!ref.read(backendModeEnabledProvider)) return;
+    if (ref.read(matchesProvider).isNotEmpty) return;
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
+    final ok = await ref.read(appControllerProvider.notifier).loadMatches();
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      _failed = !ok;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final all = ref.watch(matchesProvider);
     final matches = _filter == null
         ? all
         : all.where((item) => item.profile.role == _filter).toList();
+    final backendMode = ref.watch(backendModeEnabledProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Matches')),
+      appBar: AppBar(
+        title: const Text('Matches'),
+        actions: [
+          if (backendMode)
+            IconButton(
+              tooltip: 'Refresh matches',
+              onPressed: _loading
+                  ? null
+                  : () async {
+                      setState(() {
+                        _loading = true;
+                        _failed = false;
+                      });
+                      final ok = await ref
+                          .read(appControllerProvider.notifier)
+                          .loadMatches();
+                      if (!mounted) return;
+                      setState(() {
+                        _loading = false;
+                        _failed = !ok;
+                      });
+                    },
+              icon: const Icon(Icons.refresh_rounded),
+            ),
+        ],
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(
@@ -39,8 +89,10 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Estimated compatibility uses broad areas, preferred times, worksite, days, and role. It is not a measured route.',
+                      Text(
+                        backendMode
+                            ? 'Server-side estimated compatibility uses broad areas, preferred times, worksite, days and role. It is not a measured route.'
+                            : 'Estimated compatibility uses broad areas, preferred times, worksite, days, and role. It is not a measured route.',
                       ),
                       const SizedBox(height: 14),
                       SingleChildScrollView(
@@ -71,7 +123,24 @@ class _MatchesScreenState extends ConsumerState<MatchesScreen> {
                   ),
                 ),
               ),
-              if (matches.isEmpty)
+              if (_loading)
+                const SliverFillRemaining(
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else if (_failed)
+                SliverFillRemaining(
+                  child: EmptyState(
+                    icon: Icons.cloud_off_rounded,
+                    title: 'Matches unavailable',
+                    message:
+                        'The server match list could not be loaded. Check connectivity and try again.',
+                    action: FilledButton.tonal(
+                      onPressed: _ensureMatchesLoaded,
+                      child: const Text('Retry'),
+                    ),
+                  ),
+                )
+              else if (matches.isEmpty)
                 const SliverFillRemaining(
                   child: EmptyState(
                     icon: Icons.person_search_rounded,
