@@ -175,6 +175,30 @@ describe('Phase 2 workplace operating system', () => {
     expect(backup.status).toBe(200);
     expect(backup.body.circle.backupDriverId).toBe(passengerProfileId);
 
+    const circleDetails = await request(app)
+      .get(`/circles/${circleId}`)
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(circleDetails.status).toBe(200);
+    const organiserProfileId = (
+      circleDetails.body.members as Array<{ id: string; role: string }>
+    ).find((member) => member.role === 'organiser' || member.role === 'driver')?.id;
+    expect(organiserProfileId).toBeTruthy();
+
+    const demoteLead = await request(app)
+      .post(`/circles/${circleId}/backup-driver`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'backup-demote-lead')
+      .send({ profileId: organiserProfileId });
+    expect(demoteLead.status).toBe(409);
+    expect(demoteLead.body.error).toMatch(/cannot be demoted/i);
+
+    const soleLeadLeave = await request(app)
+      .post(`/circles/${circleId}/leave`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'leave-sole-organiser');
+    expect(soleLeadLeave.status).toBe(409);
+    expect(soleLeadLeave.body.error).toMatch(/only organiser/i);
+
     const audit = await request(app)
       .get('/metrics/audit-events')
       .set('Authorization', `Bearer ${organiserToken}`);
