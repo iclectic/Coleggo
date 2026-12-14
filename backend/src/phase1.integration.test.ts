@@ -113,13 +113,13 @@ describe('Phase 1 production seam', () => {
       availableSeats: 3,
     });
     expect(duplicate.status).toBe(409);
-    const failEvents = await prisma.domainEvent.findMany({
+    const registerFailEvents = await prisma.domainEvent.findMany({
       where: { type: 'auth_register_failed' },
       orderBy: { createdAt: 'desc' },
       take: 5,
     });
     expect(
-      failEvents.some(
+      registerFailEvents.some(
         (event) =>
           event.payload &&
           (event.payload as { source?: string; reason?: string; emailDomain?: string }).source ===
@@ -128,10 +128,12 @@ describe('Phase 1 production seam', () => {
           (event.payload as { emailDomain?: string }).emailDomain === 'greencorridor.example',
       ),
     ).toBe(true);
-    expect(JSON.stringify(failEvents.map((event) => event.payload))).not.toContain(
+    expect(JSON.stringify(registerFailEvents.map((event) => event.payload))).not.toContain(
       'organiser@greencorridor.example',
     );
-    expect(JSON.stringify(failEvents.map((event) => event.payload))).not.toContain('Password123!');
+    expect(JSON.stringify(registerFailEvents.map((event) => event.payload))).not.toContain(
+      'Password123!',
+    );
     resetRateLimits();
 
     const passenger = await request(app).post('/auth/register').send({
