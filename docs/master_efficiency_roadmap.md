@@ -331,6 +331,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 90. Request expiry notifies the requester. **Done** (`docs/pilot_expiry_notify_execution_report.md`).
 91. Domain event subject type Prisma enum. **Done** (`docs/pilot_event_subject_execution_report.md`).
 92. Domain event type Prisma enum. **Done** (`docs/pilot_event_types_execution_report.md`).
+93. Legal hold scope Prisma enum. **Done** (`docs/pilot_legal_hold_scope_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

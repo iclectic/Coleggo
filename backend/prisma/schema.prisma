@@ -180,6 +180,12 @@ enum DomainEventType {
   metrics_capacity_hints_viewed
 }
 
+enum LegalHoldScope {
+  global
+  user
+  workplace
+}
+
 model User {
   id              String           @id @default(cuid())
   email           String           @unique
@@ -494,12 +500,12 @@ model DomainEvent {
 
 /// Pauses account deletion and retention purge for a scoped subject.
 model LegalHold {
-  id         String    @id @default(cuid())
-  scope      String
+  id         String         @id @default(cuid())
+  scope      LegalHoldScope
   subjectId  String?
   reason     String
-  active     Boolean   @default(true)
-  createdAt  DateTime  @default(now())
+  active     Boolean        @default(true)
+  createdAt  DateTime       @default(now())
   releasedAt DateTime?
 
   @@index([scope, subjectId, active])

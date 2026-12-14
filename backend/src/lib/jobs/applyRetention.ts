@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client';
+import { LegalHoldScope, type PrismaClient } from '@prisma/client';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -12,14 +12,14 @@ export async function applyRetention(
   const eventCutoff = new Date(now.getTime() - 30 * DAY_MS);
 
   const activeUserHolds = await prisma.legalHold.findMany({
-    where: { active: true, scope: 'user' },
+    where: { active: true, scope: LegalHoldScope.user },
     select: { subjectId: true },
   });
   const heldUserIds = new Set(
     activeUserHolds.map((hold) => hold.subjectId).filter(Boolean) as string[],
   );
   const globalHold = await prisma.legalHold.findFirst({
-    where: { active: true, scope: 'global' },
+    where: { active: true, scope: LegalHoldScope.global },
   });
 
   let reportsPurged = 0;
