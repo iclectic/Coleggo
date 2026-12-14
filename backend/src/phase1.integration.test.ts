@@ -83,6 +83,18 @@ describe('Phase 1 production seam', () => {
     expect(organiser.body.refreshToken).toBeTruthy();
     organiserToken = organiser.body.accessToken;
 
+    const registerAudit = await request(app)
+      .get('/metrics/audit-events')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(registerAudit.status).toBe(200);
+    expect(
+      (registerAudit.body.events as Array<{ type: string; payload?: { method?: string } }>).some(
+        (event) =>
+          event.type === 'auth_account_registered'
+          && event.payload?.method === 'email_full_profile',
+      ),
+    ).toBe(true);
+
     const passenger = await request(app).post('/auth/register').send({
       email: 'passenger@greencorridor.example',
       password: 'Password123!',

@@ -58,6 +58,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot circle create audit | Audit Circles created through migrate | `docs/pilot_circle_create_audit_execution_report.md` |
 | Pilot message send audit | Audit Circle message sends without body text | `docs/pilot_message_send_audit_execution_report.md` |
 | Pilot flagged message quiet | Skip peer notify when message body is auto-flagged | `docs/pilot_flagged_message_quiet_execution_report.md` |
+| Pilot register audit | Audit full-profile register and OIDC account create | `docs/pilot_register_audit_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |

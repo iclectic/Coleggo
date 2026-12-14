@@ -85,6 +85,17 @@ describe('Pilot connectivity (SSO, push, journey notify)', () => {
     expect(callback.status).toBe(200);
     expect(callback.body.accessToken).toBeTruthy();
     expect(callback.body.user.email).toBe('sso.pilot@auditworks.example');
+
+    const oidcAudit = await request(app)
+      .get('/metrics/audit-events')
+      .set('Authorization', `Bearer ${callback.body.accessToken}`);
+    expect(oidcAudit.status).toBe(200);
+    expect(
+      (oidcAudit.body.events as Array<{ type: string; payload?: { method?: string } }>).some(
+        (event) =>
+          event.type === 'auth_account_registered' && event.payload?.method === 'oidc',
+      ),
+    ).toBe(true);
   });
 
   it('registers push devices and notifies peers on confirm/cancel', async () => {
