@@ -225,24 +225,26 @@ class AppController extends Notifier<AppState> {
   Future<void> _restore() async {
     final restored = await ref.read(commuteRepositoryProvider).loadState();
     var next = restored.copyWith(isLoading: false);
-    if (ref.read(backendModeEnabledProvider) &&
-        next.profile != null &&
-        next.commute != null) {
-      final token = await ref.read(tokenStorageServiceProvider).readToken();
-      if (token != null && token.isNotEmpty) {
-        final result = await ref
-            .read(authRepositoryProvider)
-            .migrateLocalState(next);
-        if (result.hasError || result.value == null) {
-          next = next.copyWith(
-            errorMessage:
-                result.errorMessage ??
-                'Your local commute data could not be moved to the server.',
-          );
-        } else {
-          await flushOfflineOutbox();
-          await _registerMockPushDevice();
-          next = await _syncServerNotifications(next);
+    if (ref.read(backendModeEnabledProvider)) {
+      // Workplace directory is public; warm the cache before search screens open.
+      await loadWorkplaces();
+      if (next.profile != null && next.commute != null) {
+        final token = await ref.read(tokenStorageServiceProvider).readToken();
+        if (token != null && token.isNotEmpty) {
+          final result = await ref
+              .read(authRepositoryProvider)
+              .migrateLocalState(next);
+          if (result.hasError || result.value == null) {
+            next = next.copyWith(
+              errorMessage:
+                  result.errorMessage ??
+                  'Your local commute data could not be moved to the server.',
+            );
+          } else {
+            await flushOfflineOutbox();
+            await _registerMockPushDevice();
+            next = await _syncServerNotifications(next);
+          }
         }
       }
     }
@@ -458,6 +460,21 @@ class AppController extends Notifier<AppState> {
           workplaceVerified: false,
         ),
       );
+
+  /// Refresh the workplace directory cache used by search screens.
+  Future<bool> loadWorkplaces() async {
+    final repo = ref.read(workplaceRepositoryProvider);
+    if (repo is! BackendWorkplaceRepository) return true;
+    final result = await repo.load();
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'Workplaces could not be loaded from the server.',
+      );
+      return false;
+    }
+    return true;
+  }
 
   Future<Map<String, dynamic>?> resolveInvitationCode(String code) async {
     if (!ref.read(backendModeEnabledProvider)) return null;
@@ -968,6 +985,7 @@ class AppController extends Notifier<AppState> {
     if (profilesRepo is BackendProfileRepository) {
       await profilesRepo.load();
     }
+    await loadWorkplaces();
     var next = state;
     if (!circlesResult.hasError && circlesResult.value != null) {
       next = next.copyWith(circles: circlesResult.value);
