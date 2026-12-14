@@ -67,6 +67,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Request expiry job notifies the requester
 - Domain event subject type Prisma enum
 - Domain event type Prisma enum (underscore vocabulary)
+- Legal hold scope Prisma enum
 
 ## Remaining (deferred)
 
