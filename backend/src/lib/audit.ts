@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client';
+import { DomainEventSubjectType, type Prisma } from '@prisma/client';
 import { prisma } from './prisma';
 
 export type DomainEventType =
@@ -18,10 +18,12 @@ export type DomainEventType =
   | 'account.delete_blocked'
   | 'account.deleted';
 
+export { DomainEventSubjectType };
+
 export async function recordEvent(input: {
   type: DomainEventType | string;
   actorUserId?: string | null;
-  subjectType: string;
+  subjectType: DomainEventSubjectType;
   subjectId: string;
   payload?: Prisma.InputJsonObject;
 }) {

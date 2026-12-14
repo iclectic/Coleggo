@@ -1,4 +1,5 @@
 import {
+  DomainEventSubjectType,
   NotificationPriority,
   NotificationType,
   RequestStatus,
@@ -41,7 +42,7 @@ export async function expirePendingRequests(
       data: {
         type: 'request.expired',
         actorUserId: null,
-        subjectType: 'commuteRequest',
+        subjectType: DomainEventSubjectType.commuteRequest,
         subjectId: request.id,
         payload: { circleId: request.circleId, requesterId: request.requesterId },
       },

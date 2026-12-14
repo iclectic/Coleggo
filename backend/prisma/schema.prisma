@@ -133,6 +133,17 @@ enum TelemetryKind {
   breadcrumb
 }
 
+enum DomainEventSubjectType {
+  user
+  circle
+  journey
+  commuteRequest
+  message
+  message_moderation_report
+  incident
+  worksite
+}
+
 model User {
   id              String           @id @default(cuid())
   email           String           @unique
@@ -431,10 +442,10 @@ model MessageModerationReport {
 
 /// Append-only audit trail. Actor is optional so events survive account deletion.
 model DomainEvent {
-  id          String   @id @default(cuid())
+  id          String                 @id @default(cuid())
   type        String
   actorUserId String?
-  subjectType String
+  subjectType DomainEventSubjectType
   subjectId   String
   payload     Json
   createdAt   DateTime @default(now())
