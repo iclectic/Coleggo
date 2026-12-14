@@ -453,6 +453,10 @@ class AppController extends Notifier<AppState> {
     required CommuteNotificationPriority priority,
     String? contextRoute,
   }) async {
+    if (ref.read(backendModeEnabledProvider)) {
+      // Server owns notification creation (join, backup, cancel, reminders).
+      return _syncServerNotifications(base);
+    }
     final result = await ref
         .read(notificationRepositoryProvider)
         .create(
