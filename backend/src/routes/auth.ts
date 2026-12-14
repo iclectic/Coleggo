@@ -166,6 +166,13 @@ router.post('/register', async (req, res) => {
       },
     },
   });
+  await recordEvent({
+    type: 'auth_account_registered',
+    actorUserId: user.id,
+    subjectType: 'user',
+    subjectId: user.id,
+    payload: { method: 'email_full_profile' },
+  });
   const payload = await authPayload(user.id);
   res.status(201).json(payload);
 });
@@ -307,6 +314,13 @@ router.post('/oidc/callback', async (req, res) => {
         },
       },
       include: { profile: true },
+    });
+    await recordEvent({
+      type: 'auth_account_registered',
+      actorUserId: user.id,
+      subjectType: 'user',
+      subjectId: user.id,
+      payload: { method: 'oidc' },
     });
   } else if (!user.oidcSubject) {
     user = await prisma.user.update({

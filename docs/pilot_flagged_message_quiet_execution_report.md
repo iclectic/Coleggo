@@ -16,7 +16,7 @@ Stop peer notifications when Circle message body safety assessment auto-flags a 
 
 ## Deferred
 
-Live IdP / FCM credentials after human validation (roadmap item 62). Account-create audit parity for full-profile register / OIDC remains optional follow-on.
+Live IdP / FCM credentials after human validation (roadmap item 62). Account-create audit parity shipped in `docs/pilot_register_audit_execution_report.md`.
 
 ## Proof
 
