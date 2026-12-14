@@ -384,6 +384,14 @@ router.get('/oidc/status', async (_req, res) => {
 });
 
 router.get('/oidc/start', async (req, res) => {
+  const rate = checkRateLimit(`oidc-start:${req.ip ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many workplace SSO start attempts. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const config = getRuntimeConfig();
   if (!config.oidc.enabled) {
     res.status(404).json({ error: 'OIDC is not enabled' });
@@ -545,6 +553,14 @@ router.get('/oauth/:provider/status', async (req, res) => {
 });
 
 router.get('/oauth/:provider/start', async (req, res) => {
+  const rate = checkRateLimit(`social-oauth-start:${req.ip ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many social sign-in start attempts. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const provider = String(req.params.provider ?? '');
   if (!isSocialProvider(provider)) {
     res.status(404).json({ error: 'Unknown social provider' });

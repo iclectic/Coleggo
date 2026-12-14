@@ -79,6 +79,16 @@ describe('Pilot connectivity (SSO, push, journey notify)', () => {
     expect(start.status).toBe(200);
     expect(start.body.provider).toBe('mock');
 
+    resetRateLimits();
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const response = await request(app).get('/auth/oidc/start');
+      expect([200, 429]).toContain(response.status);
+    }
+    const startLimited = await request(app).get('/auth/oidc/start');
+    expect(startLimited.status).toBe(429);
+    expect(startLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
+
     const callback = await request(app)
       .post('/auth/oidc/callback')
       .send({ code: 'pilot-code', worksiteId });
