@@ -24,6 +24,7 @@ describe('rateLimit diagnostics', () => {
     checkRateLimit('logout-all:user-1', 10, 60_000);
     checkRateLimit('push-device:user-1', 20, 60_000);
     checkRateLimit('push-test:user-1', 10, 60_000);
+    checkRateLimit('manual-job:user-1', 10, 60_000);
 
     const snapshot = snapshotUserRateLimits('user-1', 'profile-1');
     const join = snapshot.find((item) => item.key === 'join');
@@ -40,6 +41,7 @@ describe('rateLimit diagnostics', () => {
     const logoutAll = snapshot.find((item) => item.key === 'logout-all');
     const pushDevice = snapshot.find((item) => item.key === 'push-device');
     const pushTest = snapshot.find((item) => item.key === 'push-test');
+    const manualJob = snapshot.find((item) => item.key === 'manual-job');
 
     expect(join?.used).toBe(2);
     expect(join?.remaining).toBe(8);
@@ -68,6 +70,8 @@ describe('rateLimit diagnostics', () => {
     expect(pushDevice?.remaining).toBe(19);
     expect(pushTest?.used).toBe(1);
     expect(pushTest?.remaining).toBe(9);
-    expect(snapshot).toHaveLength(15);
+    expect(manualJob?.used).toBe(1);
+    expect(manualJob?.remaining).toBe(9);
+    expect(snapshot).toHaveLength(16);
   });
 });
