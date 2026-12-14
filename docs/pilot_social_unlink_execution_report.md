@@ -20,7 +20,7 @@ Finish the consumer auth surface: unlink Google / Apple / Microsoft without drop
 
 ## Deferred
 
-Live provider credentials, system browser redirects, and set-password for social-only accounts.
+Live provider credentials and system browser redirects. Set-password for social-only accounts follows in `docs/pilot_set_password_execution_report.md`.
 
 ## Proof
 

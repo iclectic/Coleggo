@@ -775,6 +775,36 @@ class AppController extends Notifier<AppState> {
     return true;
   }
 
+  Future<Map<String, dynamic>?> loadSignInMethods() async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    final result = await ref.read(authRepositoryProvider).loadSignInMethods();
+    if (result.hasError) return null;
+    return result.value;
+  }
+
+  Future<bool> setAccountPassword({
+    required String password,
+    String? currentPassword,
+  }) async {
+    if (!ref.read(backendModeEnabledProvider)) {
+      state = state.copyWith(
+        errorMessage: 'Passwords are available in backend mode.',
+      );
+      return false;
+    }
+    final result = await ref
+        .read(authRepositoryProvider)
+        .setPassword(password: password, currentPassword: currentPassword);
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'Your password could not be saved.',
+      );
+      return false;
+    }
+    return true;
+  }
+
   Future<bool> registerEmailAccount({
     required String email,
     required String password,

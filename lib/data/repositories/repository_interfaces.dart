@@ -68,6 +68,11 @@ abstract interface class AuthRepository {
   Future<RepositoryResult<void>> unlinkSocialProvider({
     required String provider,
   });
+  Future<RepositoryResult<Map<String, dynamic>>> loadSignInMethods();
+  Future<RepositoryResult<void>> setPassword({
+    required String password,
+    String? currentPassword,
+  });
   Future<RepositoryResult<List<Map<String, dynamic>>>> listSocialIdentities();
   Future<RepositoryResult<AuthUser>> registerAccount({
     required String email,

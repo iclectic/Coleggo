@@ -207,6 +207,37 @@ class BackendAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<RepositoryResult<Map<String, dynamic>>> loadSignInMethods() async {
+    try {
+      final response = await _client.get<Map<String, dynamic>>(
+        '/auth/oauth/identities',
+      );
+      return RepositoryResult.data(response.data ?? const {});
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  @override
+  Future<RepositoryResult<void>> setPassword({
+    required String password,
+    String? currentPassword,
+  }) async {
+    try {
+      await _client.post<Map<String, dynamic>>(
+        '/auth/set-password',
+        data: {
+          'password': password,
+          if (currentPassword != null) 'currentPassword': currentPassword,
+        },
+      );
+      return const RepositoryResult.data(null);
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  @override
   Future<RepositoryResult<List<Map<String, dynamic>>>>
   listSocialIdentities() async {
     try {

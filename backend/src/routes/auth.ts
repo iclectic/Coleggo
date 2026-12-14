@@ -548,17 +548,67 @@ router.post('/oauth/:provider/link', requireAuth, async (req: AuthRequest, res) 
 });
 
 router.get('/oauth/identities', requireAuth, async (req: AuthRequest, res) => {
-  const identities = await prisma.authIdentity.findMany({
-    where: { userId: req.userId },
-    orderBy: { createdAt: 'asc' },
+  const user = await prisma.user.findUnique({
+    where: { id: req.userId },
+    include: { identities: { orderBy: { createdAt: 'asc' } } },
   });
+  if (!user) {
+    res.status(404).json({ error: 'User not found' });
+    return;
+  }
   res.json({
-    identities: identities.map((item) => ({
+    hasPassword: Boolean(user.passwordHash),
+    email: user.email,
+    identities: user.identities.map((item) => ({
       id: item.id,
       provider: item.provider,
       emailAtLink: item.emailAtLink,
       createdAt: item.createdAt,
     })),
+  });
+});
+
+router.post('/set-password', requireAuth, async (req: AuthRequest, res) => {
+  const schema = z.object({
+    password: z.string().min(8),
+    currentPassword: z.string().min(1).optional(),
+  });
+  const parsed = schema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Password must be at least 8 characters.' });
+    return;
+  }
+  const user = await prisma.user.findUnique({ where: { id: req.userId } });
+  if (!user) {
+    res.status(404).json({ error: 'User not found' });
+    return;
+  }
+  if (user.passwordHash) {
+    if (!parsed.data.currentPassword) {
+      res.status(400).json({ error: 'Enter your current password to change it.' });
+      return;
+    }
+    const ok = await bcrypt.compare(parsed.data.currentPassword, user.passwordHash);
+    if (!ok) {
+      res.status(401).json({ error: 'Current password is incorrect.' });
+      return;
+    }
+  }
+  const passwordHash = await bcrypt.hash(parsed.data.password, 10);
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { passwordHash },
+  });
+  await recordEvent({
+    type: user.passwordHash ? 'auth.password_changed' : 'auth.password_set',
+    actorUserId: user.id,
+    subjectType: 'user',
+    subjectId: user.id,
+    payload: {},
+  });
+  res.json({
+    hasPassword: true,
+    created: !user.passwordHash,
   });
 });
 
