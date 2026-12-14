@@ -44,7 +44,12 @@ class _ModerationQueueScreenState extends ConsumerState<ModerationQueueScreen> {
     setState(() => _busy = false);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(error ?? 'Report marked as $status.'),
+        content: Text(
+          error ??
+              (status == 'escalated'
+                  ? 'Report escalated and message removed from the thread.'
+                  : 'Report marked as $status.'),
+        ),
       ),
     );
     await _refresh();

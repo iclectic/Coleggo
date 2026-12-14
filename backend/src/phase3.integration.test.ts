@@ -184,6 +184,7 @@ describe('Phase 3 hard reliability', () => {
       .send({ status: 'escalated', note: 'Needs human review' });
     expect(escalated.status).toBe(200);
     expect(escalated.body.report.status).toBe('escalated');
+    expect(escalated.body.messageDeliveryState).toBe('removed');
 
     const events = await request(app)
       .get('/metrics/audit-events')
