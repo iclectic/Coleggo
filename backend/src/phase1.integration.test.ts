@@ -282,6 +282,17 @@ describe('Phase 1 production seam', () => {
     expect(next.status).toBe(200);
     expect(next.body.journey).toBeTruthy();
     journeyId = next.body.journey.id;
+
+    const openAudit = await request(app)
+      .get('/metrics/audit-events')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(openAudit.status).toBe(200);
+    expect(
+      (openAudit.body.events as Array<{ type: string; subjectId: string }>).some(
+        (event) =>
+          event.type === 'journey_confirmation_opened' && event.subjectId === journeyId,
+      ),
+    ).toBe(true);
   });
 
   it('confirms attendance, cancels, selects backup, and reports reliability + metrics', async () => {
