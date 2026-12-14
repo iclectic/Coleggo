@@ -209,6 +209,8 @@ enum DomainEventType {
   preferences_failed
   auth_migrated
   auth_migrate_failed
+  auth_signed_out
+  auth_logout_failed
   retention_applied
   account_exported
   account_delete_blocked

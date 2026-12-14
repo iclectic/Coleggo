@@ -22,6 +22,7 @@ import {
 import {
   issueRefreshToken,
   requireAuth,
+  revokeRefreshToken,
   rotateRefreshToken,
   signAccessToken,
   type AuthRequest,
@@ -1219,6 +1220,60 @@ router.post('/refresh', async (req, res) => {
     refreshToken: rotated.refreshToken,
     expiresIn: 15 * 60,
   });
+});
+
+router.post('/logout', async (req, res) => {
+  const rate = checkRateLimit(`logout:${req.ip ?? 'unknown'}`, 30, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many sign-out attempts. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
+  const schema = z.object({ refreshToken: z.string().min(1) });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    const attempted =
+      typeof req.body?.refreshToken === 'string' ? req.body.refreshToken : '';
+    await recordEvent({
+      type: 'auth_logout_failed',
+      actorUserId: null,
+      subjectType: 'user',
+      subjectId: 'logout-miss',
+      payload: {
+        reason: 'invalid_format',
+        // Length only — never store the refresh token.
+        tokenLength: attempted.length,
+      },
+    });
+    res.status(400).json({ error: 'Invalid refresh token' });
+    return;
+  }
+  const revoked = await revokeRefreshToken(parsed.data.refreshToken);
+  if (!revoked) {
+    await recordEvent({
+      type: 'auth_logout_failed',
+      actorUserId: null,
+      subjectType: 'user',
+      subjectId: 'logout-miss',
+      payload: {
+        reason: 'invalid_token',
+        // Length only — never store the refresh token.
+        tokenLength: parsed.data.refreshToken.length,
+      },
+    });
+    res.status(401).json({ error: 'Invalid refresh token' });
+    return;
+  }
+  await recordEvent({
+    type: 'auth_signed_out',
+    actorUserId: revoked.userId,
+    subjectType: 'user',
+    subjectId: revoked.userId,
+    payload: { method: 'refresh_token' },
+  });
+  res.json({ signedOut: true });
 });
 
 router.get('/me', requireAuth, async (req: AuthRequest, res) => {

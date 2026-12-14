@@ -42,9 +42,11 @@ describe('domain event types', () => {
     expect(Object.values(DomainEventType)).toContain('preferences_failed');
     expect(Object.values(DomainEventType)).toContain('auth_migrated');
     expect(Object.values(DomainEventType)).toContain('auth_migrate_failed');
+    expect(Object.values(DomainEventType)).toContain('auth_signed_out');
+    expect(Object.values(DomainEventType)).toContain('auth_logout_failed');
     expect(Object.values(DomainEventType)).toContain('circle_paused');
     expect(Object.values(DomainEventType)).toContain('circle_resumed');
     expect(Object.values(DomainEventType)).toContain('circle_archived');
-    expect(Object.values(DomainEventType)).toHaveLength(72);
+    expect(Object.values(DomainEventType)).toHaveLength(74);
   });
 });
