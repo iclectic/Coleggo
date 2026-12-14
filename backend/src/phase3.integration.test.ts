@@ -177,6 +177,24 @@ describe('Phase 3 hard reliability', () => {
     expect(report.status).toBe(201);
     reportId = report.body.report.id;
 
+    resetRateLimits();
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const response = await request(app)
+        .post(`/messages/${messageId}/report`)
+        .set('Authorization', `Bearer ${organiserToken}`)
+        .set('Idempotency-Key', `p3-report-probe-${attempt}`)
+        .send({ reason: 'x' });
+      expect([400, 409, 429]).toContain(response.status);
+    }
+    const reportLimited = await request(app)
+      .post(`/messages/${messageId}/report`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'p3-report-probe-overflow')
+      .send({ reason: 'x' });
+    expect(reportLimited.status).toBe(429);
+    expect(reportLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
+
     const escalated = await request(app)
       .patch(`/moderation/reports/${reportId}`)
       .set('Authorization', `Bearer ${organiserToken}`)

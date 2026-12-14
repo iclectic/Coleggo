@@ -164,6 +164,14 @@ router.post('/circles/:id/messages', requireAuth, withIdempotency, async (req: A
 });
 
 router.post('/messages/:id/report', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`message-report:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many message reports. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const messageId = paramId(req, 'id');
   if (!messageId) { res.status(400).json({ error: 'Invalid id' }); return; }
   const schema = z.object({ reason: z.string().min(3).max(500) });
