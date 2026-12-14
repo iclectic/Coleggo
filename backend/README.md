@@ -129,6 +129,8 @@ See `.env.example` for required values.
 | `GET /workplaces` | List workplaces and worksites |
 | `GET /workplaces/areas` | Public approximate home-area catalog |
 | `GET /workplaces/me/areas` | Worksite-aware area catalog (pilot + colleague areas) |
+| `GET /workplaces/me/invitation` | Current workplace invitation code (`canRotate` for organisers) |
+| `POST /workplaces/me/invitation/rotate` | Rotate invitation code (Circle organisers only; 403 otherwise) |
 | `GET /profiles` | Worksite colleague directory (no exact addresses) |
 | `GET /profiles/:id` | Single worksite-scoped colleague profile |
 | `GET /requests/mine` | Own and organised pending commute requests |

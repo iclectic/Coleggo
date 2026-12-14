@@ -1,7 +1,25 @@
+import { CircleState, MembershipRole } from '@prisma/client';
 import {
+  canRotateWorkplaceInvitation,
   emailMatchesWorkplace,
   isVerificationCurrent,
 } from './workplaceAccess';
+
+jest.mock('./prisma', () => ({
+  prisma: {
+    circleMembership: {
+      findFirst: jest.fn(),
+    },
+  },
+}));
+
+const { prisma } = jest.requireMock('./prisma') as {
+  prisma: {
+    circleMembership: {
+      findFirst: jest.Mock;
+    };
+  };
+};
 
 const workplace = {
   id: 'w1',
@@ -41,5 +59,32 @@ describe('workplaceAccess', () => {
         workplace,
       ),
     ).toBe(false);
+  });
+});
+
+describe('canRotateWorkplaceInvitation', () => {
+  beforeEach(() => {
+    prisma.circleMembership.findFirst.mockReset();
+  });
+
+  it('allows organisers or drivers on a non-archived Circle at the worksite', async () => {
+    prisma.circleMembership.findFirst.mockResolvedValue({ id: 'membership-1' });
+    await expect(canRotateWorkplaceInvitation('profile-1', 'worksite-1')).resolves.toBe(true);
+    expect(prisma.circleMembership.findFirst).toHaveBeenCalledWith({
+      where: {
+        profileId: 'profile-1',
+        role: { in: [MembershipRole.organiser, MembershipRole.driver] },
+        circle: {
+          worksiteId: 'worksite-1',
+          state: { not: CircleState.archived },
+        },
+      },
+      select: { id: true },
+    });
+  });
+
+  it('refuses passengers with no lead membership', async () => {
+    prisma.circleMembership.findFirst.mockResolvedValue(null);
+    await expect(canRotateWorkplaceInvitation('profile-2', 'worksite-1')).resolves.toBe(false);
   });
 });

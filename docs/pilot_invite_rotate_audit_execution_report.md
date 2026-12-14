@@ -18,7 +18,7 @@ Record a domain audit event when a workplace invitation code is rotated, without
 
 ## Deferred
 
-Live IdP / FCM credentials after human validation (roadmap item 62). Restricting rotate to organisers only remains optional follow-on.
+Live IdP / FCM credentials after human validation (roadmap item 62). Restricting rotate to organisers only shipped in `docs/pilot_invite_rotate_guard_execution_report.md`.
 
 ## Proof
 

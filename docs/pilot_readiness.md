@@ -96,6 +96,7 @@
 | Journey generation job audit | Done | `docs/pilot_generate_journeys_audit_execution_report.md` |
 | Workplace verification / preferences audit | Done | `docs/pilot_auth_profile_audit_execution_report.md` |
 | Retention job audit | Done | `docs/pilot_retention_job_audit_execution_report.md` |
+| Invitation rotate organiser guard | Done | `docs/pilot_invite_rotate_guard_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
