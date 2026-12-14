@@ -11,6 +11,10 @@ import { withIdempotency } from '../lib/idempotency';
 import { parseDepartureWindow } from '../lib/jobs/generateJourneys';
 import { prisma } from '../lib/prisma';
 import { checkRateLimit } from '../lib/rateLimit';
+import {
+  assertCanLeaveCircle,
+  assertCanNominateAsBackup,
+} from '../lib/membershipGuards';
 import { requestExpiresAt } from '../lib/requestExpiry';
 import { assertRequestTransition } from '../lib/requestStates';
 import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
@@ -401,6 +405,41 @@ router.post('/:id/backup-driver', requireAuth, withIdempotency, async (req: Auth
     res.status(400).json({ error: 'Backup driver must already be a circle member' });
     return;
   }
+  try {
+    assertCanNominateAsBackup(membership.role);
+  } catch (error) {
+    res.status(409).json({
+      error: error instanceof Error
+        ? error.message
+        : 'That member cannot be nominated as backup driver.',
+    });
+    return;
+  }
+
+  const previousBackup = await prisma.commuteCircle.findUnique({
+    where: { id },
+    select: { backupDriverId: true },
+  });
+  if (
+    previousBackup?.backupDriverId
+    && previousBackup.backupDriverId !== parsed.data.profileId
+  ) {
+    const previousMembership = await prisma.circleMembership.findUnique({
+      where: {
+        circleId_profileId: {
+          circleId: id,
+          profileId: previousBackup.backupDriverId,
+        },
+      },
+    });
+    if (previousMembership?.role === MembershipRole.backupDriver) {
+      await prisma.circleMembership.update({
+        where: { id: previousMembership.id },
+        data: { role: MembershipRole.passenger },
+      });
+    }
+  }
+
   await prisma.circleMembership.update({
     where: { id: membership.id },
     data: { role: MembershipRole.backupDriver },
@@ -492,9 +531,37 @@ router.post('/:id/leave', requireAuth, withIdempotency, async (req: AuthRequest,
     res.status(404).json({ error: 'Profile not found' });
     return;
   }
-  await prisma.circleMembership.delete({
+  const membership = await prisma.circleMembership.findUnique({
     where: { circleId_profileId: { circleId: id, profileId: profile.id } },
   });
+  if (!membership) {
+    res.status(404).json({ error: 'You are not a member of this circle' });
+    return;
+  }
+  const memberships = await prisma.circleMembership.findMany({
+    where: { circleId: id },
+  });
+  try {
+    assertCanLeaveCircle(membership, memberships);
+  } catch (error) {
+    res.status(409).json({
+      error: error instanceof Error
+        ? error.message
+        : 'You cannot leave this circle yet.',
+    });
+    return;
+  }
+
+  await prisma.circleMembership.delete({
+    where: { id: membership.id },
+  });
+  const circle = await prisma.commuteCircle.findUnique({ where: { id } });
+  if (circle?.backupDriverId === profile.id) {
+    await prisma.commuteCircle.update({
+      where: { id },
+      data: { backupDriverId: null },
+    });
+  }
   const remaining = await prisma.circleMembership.count({ where: { circleId: id } });
   if (remaining === 0) {
     const emptyCircle = await prisma.commuteCircle.findUnique({ where: { id } });
