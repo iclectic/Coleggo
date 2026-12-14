@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { PrismaClient } from '@prisma/client';
 import { createApp } from './app';
+import { resetRateLimits } from './lib/rateLimit';
 
 const prisma = new PrismaClient();
 const app = createApp();
@@ -14,6 +15,7 @@ describe('Phase 2 workplace operating system', () => {
   let messageId = '';
 
   beforeAll(async () => {
+    resetRateLimits();
     await prisma.$transaction([
       prisma.incidentReport.deleteMany(),
       prisma.validationSession.deleteMany(),
@@ -79,6 +81,20 @@ describe('Phase 2 workplace operating system', () => {
     expect(resolveEvents.some((event) => event.payload && (event.payload as { source?: string }).source === 'auth_redeem')).toBe(true);
     expect(resolveEvents.some((event) => event.payload && (event.payload as { source?: string }).source === 'workplace_resolve')).toBe(true);
     expect(JSON.stringify(resolveEvents.map((event) => event.payload))).not.toContain('RIVER-PILOT');
+
+    resetRateLimits();
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const ok = await request(app)
+        .post('/auth/redeem-invite')
+        .send({ invitationCode: 'MISSING-CODE' });
+      expect(ok.status).toBe(404);
+    }
+    const limited = await request(app)
+      .post('/workplaces/invite/resolve')
+      .send({ invitationCode: 'MISSING-CODE' });
+    expect(limited.status).toBe(429);
+    expect(limited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
 
     const areas = await request(app).get('/workplaces/areas');
     expect(areas.status).toBe(200);

@@ -17,7 +17,7 @@ Record a domain audit event when an invitation code successfully resolves to a w
 
 ## Deferred
 
-Live IdP / FCM credentials after human validation (roadmap item 62). Failed-resolve abuse telemetry remains optional.
+Live IdP / FCM credentials after human validation (roadmap item 62). Invitation resolve IP rate limit shipped in `docs/pilot_invite_resolve_limit_execution_report.md`. Failed-resolve domain audit remains optional.
 
 ## Proof
 
