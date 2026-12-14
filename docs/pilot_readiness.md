@@ -102,6 +102,7 @@
 | Manual job actor linkage | Done | `docs/pilot_job_actor_linkage_execution_report.md` |
 | Telemetry platform enum | Done | `docs/pilot_telemetry_platform_execution_report.md` |
 | Validation task outcome enum | Done | `docs/pilot_validation_outcome_execution_report.md` |
+| Circle create audit via migrate | Done | `docs/pilot_circle_create_audit_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

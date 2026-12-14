@@ -1081,6 +1081,18 @@ router.post('/migrate', requireAuth, async (req: AuthRequest, res) => {
       },
     });
     circlesCreated += 1;
+    await recordEvent({
+      type: 'circle_created',
+      actorUserId: req.userId,
+      subjectType: 'circle',
+      subjectId: circle.id,
+      payload: {
+        name: circle.name,
+        worksiteId: circle.worksiteId,
+        seats: circle.seats,
+        via: 'migrate',
+      },
+    });
     const alreadyMember = await prisma.circleMembership.findUnique({
       where: { circleId_profileId: { circleId: circle.id, profileId: profile.id } },
     });

@@ -349,6 +349,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 108. Manual job actor linkage for confirmation and expiry. **Done** (`docs/pilot_job_actor_linkage_execution_report.md`).
 109. Telemetry platform Prisma enum. **Done** (`docs/pilot_telemetry_platform_execution_report.md`).
 110. Validation task outcome Prisma enum. **Done** (`docs/pilot_validation_outcome_execution_report.md`).
+111. Circle create audit via migrate. **Done** (`docs/pilot_circle_create_audit_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

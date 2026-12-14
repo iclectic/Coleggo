@@ -85,6 +85,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Manual job actor linkage for confirmation and expiry
 - Telemetry platform Prisma enum
 - Validation task outcome Prisma enum
+- Circle create audit via migrate
 
 ## Remaining (deferred)
 

@@ -190,6 +190,7 @@ enum DomainEventType {
   circle_cost_share_cleared
   circle_cost_share_updated
   circle_backup_nominated
+  circle_created
   circle_paused
   circle_resumed
   circle_archived
