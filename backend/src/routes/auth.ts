@@ -1312,17 +1312,39 @@ router.get('/preferences', requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.patch('/preferences', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`preferences:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many preference updates. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const schema = z.object({
     quietHoursStart: z.number().int().min(0).max(1439).nullable().optional(),
     quietHoursEnd: z.number().int().min(0).max(1439).nullable().optional(),
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
+    await recordEvent({
+      type: 'preferences_failed',
+      actorUserId: req.userId,
+      subjectType: 'user',
+      subjectId: req.userId!,
+      payload: { reason: 'invalid_format' },
+    });
     res.status(400).json({ error: 'Invalid preferences' });
     return;
   }
   const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
   if (!profile) {
+    await recordEvent({
+      type: 'preferences_failed',
+      actorUserId: req.userId,
+      subjectType: 'user',
+      subjectId: req.userId!,
+      payload: { reason: 'profile_missing' },
+    });
     res.status(404).json({ error: 'Profile not found' });
     return;
   }
