@@ -86,6 +86,13 @@ enum ValidationSeverity {
   low
 }
 
+/// Closed vocabulary for prototype validation task outcomes (JSON map values).
+enum ValidationTaskOutcome {
+  completed
+  completed_with_help
+  not_completed
+}
+
 enum RequestType {
   join
 }

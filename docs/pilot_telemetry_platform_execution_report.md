@@ -18,7 +18,7 @@ Close free-string `ClientTelemetryEvent.platform` with a Prisma enum and normali
 
 ## Deferred
 
-Live IdP / FCM credentials and real OpenTelemetry collectors after human validation (roadmap item 62).
+Live IdP / FCM credentials and real OpenTelemetry collectors after human validation (roadmap item 62). Validation task outcome enum shipped in `docs/pilot_validation_outcome_execution_report.md`.
 
 ## Proof
 
