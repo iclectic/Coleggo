@@ -5,6 +5,7 @@ import { recordEvent } from '../lib/audit';
 import { assertDeliveryTransition } from '../lib/deliveryStates';
 import { withIdempotency } from '../lib/idempotency';
 import { assertModerationTransition } from '../lib/moderationStates';
+import { checkRateLimit } from '../lib/rateLimit';
 import { prisma } from '../lib/prisma';
 import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
 
@@ -67,6 +68,14 @@ router.get('/reports', requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.patch('/reports/:id', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`moderation-review:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many moderation review attempts. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const id = paramId(req, 'id');
   if (!id) {
     res.status(400).json({ error: 'Invalid id' });

@@ -28,6 +28,7 @@ describe('rateLimit diagnostics', () => {
     checkRateLimit('legal-hold:user-1', 10, 60_000);
     checkRateLimit('invite-rotate:user-1', 10, 60_000);
     checkRateLimit('message-report:user-1', 20, 60_000);
+    checkRateLimit('moderation-review:user-1', 20, 60_000);
 
     const snapshot = snapshotUserRateLimits('user-1', 'profile-1');
     const join = snapshot.find((item) => item.key === 'join');
@@ -48,6 +49,7 @@ describe('rateLimit diagnostics', () => {
     const legalHold = snapshot.find((item) => item.key === 'legal-hold');
     const inviteRotate = snapshot.find((item) => item.key === 'invite-rotate');
     const messageReport = snapshot.find((item) => item.key === 'message-report');
+    const moderationReview = snapshot.find((item) => item.key === 'moderation-review');
 
     expect(join?.used).toBe(2);
     expect(join?.remaining).toBe(8);
@@ -84,6 +86,8 @@ describe('rateLimit diagnostics', () => {
     expect(inviteRotate?.remaining).toBe(9);
     expect(messageReport?.used).toBe(1);
     expect(messageReport?.remaining).toBe(19);
-    expect(snapshot).toHaveLength(19);
+    expect(moderationReview?.used).toBe(1);
+    expect(moderationReview?.remaining).toBe(19);
+    expect(snapshot).toHaveLength(20);
   });
 });
