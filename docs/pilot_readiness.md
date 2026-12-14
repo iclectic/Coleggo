@@ -92,6 +92,7 @@
 | Join request decline audit event | Done | `docs/pilot_request_decline_audit_execution_report.md` |
 | Journey confirmation-window job audit | Done | `docs/pilot_journey_job_audit_execution_report.md` |
 | Workplace invitation rotate audit | Done | `docs/pilot_invite_rotate_audit_execution_report.md` |
+| Corridor band / HTTP method enums | Done | `docs/pilot_corridor_idempotency_enums_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

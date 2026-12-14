@@ -1,4 +1,5 @@
 import { NextFunction, Response } from 'express';
+import { toHttpMethod } from './httpMethod';
 import { prisma } from './prisma';
 import type { AuthRequest } from '../middleware/auth';
 
@@ -13,12 +14,13 @@ export async function withIdempotency(
     return;
   }
 
+  const method = toHttpMethod(req.method);
   const existing = await prisma.idempotencyKey.findUnique({
     where: {
       userId_key_method_path: {
         userId: req.userId,
         key: keyHeader,
-        method: req.method,
+        method,
         path: req.originalUrl,
       },
     },
@@ -37,7 +39,7 @@ export async function withIdempotency(
         data: {
           userId: req.userId!,
           key: keyHeader,
-          method: req.method,
+          method,
           path: req.originalUrl,
           statusCode,
           responseBody: body as object,
