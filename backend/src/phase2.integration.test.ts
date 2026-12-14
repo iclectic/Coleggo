@@ -370,12 +370,31 @@ describe('Phase 2 workplace operating system', () => {
       .send({ profileId: passengerProfileId });
     expect(transfer.status).toBe(200);
 
+    const transferNotes = await request(app)
+      .get('/notifications')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(transferNotes.status).toBe(200);
+    const transferTitles = (
+      transferNotes.body.notifications as Array<{ title: string }>
+    ).map((note) => note.title);
+    expect(transferTitles).toContain('You are now the organiser');
+
     const leaveAfterTransfer = await request(app)
       .post(`/circles/${circleId}/leave`)
       .set('Authorization', `Bearer ${organiserToken}`)
       .set('Idempotency-Key', 'leave-after-transfer');
     expect(leaveAfterTransfer.status).toBe(200);
     expect(leaveAfterTransfer.body.left).toBe(true);
+
+    const leaveNotes = await request(app)
+      .get('/notifications')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(leaveNotes.status).toBe(200);
+    expect(
+      (leaveNotes.body.notifications as Array<{ title: string }>).some(
+        (note) => note.title === 'Member left the Circle',
+      ),
+    ).toBe(true);
 
     const details = await request(app)
       .get(`/circles/${circleId}`)

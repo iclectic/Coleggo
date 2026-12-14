@@ -87,6 +87,7 @@
 | Legal hold scope Prisma enum | Done | `docs/pilot_legal_hold_scope_execution_report.md` |
 | Circle pause / resume audit + member notify | Done | `docs/pilot_circle_pause_audit_execution_report.md` |
 | Circle settings / cost-share member notify | Done | `docs/pilot_circle_settings_notify_execution_report.md` |
+| Membership lifecycle notify + archive audit | Done | `docs/pilot_membership_notify_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

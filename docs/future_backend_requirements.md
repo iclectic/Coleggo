@@ -70,6 +70,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Legal hold scope Prisma enum
 - Circle pause / resume audit events and member notify
 - Circle settings and cost-share member notify
+- Membership lifecycle notify and Circle archive audit
 
 ## Remaining (deferred)
 
