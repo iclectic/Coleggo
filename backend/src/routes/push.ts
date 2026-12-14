@@ -1,4 +1,8 @@
-import { NotificationPriority, NotificationType } from '@prisma/client';
+import {
+  NotificationPriority,
+  NotificationType,
+  PushPlatform,
+} from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
 import { notifyUser } from '../lib/notifyUser';
@@ -18,7 +22,7 @@ router.get('/provider', requireAuth, (_req: AuthRequest, res) => {
 router.post('/devices', requireAuth, async (req: AuthRequest, res) => {
   const schema = z.object({
     token: z.string().min(8).max(512),
-    platform: z.enum(['ios', 'android', 'web', 'mock']),
+    platform: z.nativeEnum(PushPlatform),
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {

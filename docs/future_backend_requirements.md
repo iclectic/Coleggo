@@ -57,6 +57,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Worksite approximate area catalog (`GET /workplaces/areas`, `/workplaces/me/areas`)
 - Notification type Prisma enum aligned with Flutter client vocabulary
 - Notification priority enum; join / accept / decline / backup server notify paths
+- Push platform and attestation state Prisma enums
 
 ## Remaining (deferred)
 
