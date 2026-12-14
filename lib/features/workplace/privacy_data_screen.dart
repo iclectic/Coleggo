@@ -21,6 +21,7 @@ class _PrivacyDataScreenState extends ConsumerState<PrivacyDataScreen> {
   Map<String, dynamic>? _lastExport;
   Map<String, dynamic>? _lastRetention;
   List<Map<String, dynamic>> _holds = const [];
+  bool _canManageHolds = false;
   String _placeScope = 'user';
   final _subjectId = TextEditingController();
   final _reason = TextEditingController();
@@ -41,11 +42,13 @@ class _PrivacyDataScreenState extends ConsumerState<PrivacyDataScreen> {
   Future<void> _refresh() async {
     final notifier = ref.read(appControllerProvider.notifier);
     final privacy = await notifier.loadPrivacyStatus();
-    final holds = await notifier.loadLegalHolds();
+    final holdsPack = await notifier.loadLegalHoldsPack();
     if (!mounted) return;
     setState(() {
       _privacy = privacy;
-      _holds = holds;
+      _canManageHolds = holdsPack?['canManage'] == true;
+      _holds = (holdsPack?['holds'] as List<dynamic>? ?? const [])
+          .cast<Map<String, dynamic>>();
       _loading = false;
     });
   }
@@ -275,84 +278,92 @@ class _PrivacyDataScreenState extends ConsumerState<PrivacyDataScreen> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Place or release holds that pause account deletion and retention. Keep reasons factual and short.',
+                        _canManageHolds
+                            ? 'Place or release holds that pause account deletion and retention. Keep reasons factual and short.'
+                            : 'Only Circle organisers at your worksite can list or change legal holds. Your own hold status is shown above.',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
-                      const SizedBox(height: 12),
-                      DropdownButtonFormField<String>(
-                        value: _placeScope,
-                        decoration: const InputDecoration(
-                          labelText: 'Scope',
-                          border: OutlineInputBorder(),
+                      if (_canManageHolds) ...[
+                        const SizedBox(height: 12),
+                        DropdownButtonFormField<String>(
+                          value: _placeScope,
+                          decoration: const InputDecoration(
+                            labelText: 'Scope',
+                            border: OutlineInputBorder(),
+                          ),
+                          items: const [
+                            DropdownMenuItem(
+                              value: 'global',
+                              child: Text('Global'),
+                            ),
+                            DropdownMenuItem(value: 'user', child: Text('User')),
+                            DropdownMenuItem(
+                              value: 'workplace',
+                              child: Text('Workplace'),
+                            ),
+                          ],
+                          onChanged: _busy
+                              ? null
+                              : (value) {
+                                  if (value == null) return;
+                                  setState(() => _placeScope = value);
+                                },
                         ),
-                        items: const [
-                          DropdownMenuItem(value: 'global', child: Text('Global')),
-                          DropdownMenuItem(value: 'user', child: Text('User')),
-                          DropdownMenuItem(
-                            value: 'workplace',
-                            child: Text('Workplace'),
+                        if (_placeScope != 'global') ...[
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: _subjectId,
+                            enabled: !_busy,
+                            decoration: InputDecoration(
+                              labelText: _placeScope == 'user'
+                                  ? 'User id'
+                                  : 'Workplace id',
+                              border: const OutlineInputBorder(),
+                            ),
                           ),
                         ],
-                        onChanged: _busy
-                            ? null
-                            : (value) {
-                                if (value == null) return;
-                                setState(() => _placeScope = value);
-                              },
-                      ),
-                      if (_placeScope != 'global') ...[
                         const SizedBox(height: 12),
                         TextField(
-                          controller: _subjectId,
+                          controller: _reason,
                           enabled: !_busy,
-                          decoration: InputDecoration(
-                            labelText: _placeScope == 'user'
-                                ? 'User id'
-                                : 'Workplace id',
-                            border: const OutlineInputBorder(),
+                          maxLines: 2,
+                          decoration: const InputDecoration(
+                            labelText: 'Reason',
+                            border: OutlineInputBorder(),
                           ),
                         ),
-                      ],
-                      const SizedBox(height: 12),
-                      TextField(
-                        controller: _reason,
-                        enabled: !_busy,
-                        maxLines: 2,
-                        decoration: const InputDecoration(
-                          labelText: 'Reason',
-                          border: OutlineInputBorder(),
+                        const SizedBox(height: 12),
+                        FilledButton.tonalIcon(
+                          onPressed: _busy ? null : _placeHold,
+                          icon: const Icon(Icons.gavel_outlined),
+                          label: const Text('Place legal hold'),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      FilledButton.tonalIcon(
-                        onPressed: _busy ? null : _placeHold,
-                        icon: const Icon(Icons.gavel_outlined),
-                        label: const Text('Place legal hold'),
-                      ),
-                      const SizedBox(height: 16),
-                      if (_holds.isEmpty)
-                        Text(
-                          'No active legal holds.',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        )
-                      else
-                        ..._holds.map((item) {
-                          final id = item['id'] as String? ?? '';
-                          final scope = item['scope'] as String? ?? 'unknown';
-                          final subject =
-                              item['subjectId'] as String? ?? 'none';
-                          final reason = item['reason'] as String? ?? '';
-                          return ListTile(
-                            contentPadding: EdgeInsets.zero,
-                            title: Text('$scope · $subject'),
-                            subtitle: Text(reason),
-                            trailing: TextButton(
-                              onPressed:
-                                  _busy || id.isEmpty ? null : () => _releaseHold(id),
-                              child: const Text('Release'),
-                            ),
-                          );
-                        }),
+                        const SizedBox(height: 16),
+                        if (_holds.isEmpty)
+                          Text(
+                            'No active legal holds.',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          )
+                        else
+                          ..._holds.map((item) {
+                            final id = item['id'] as String? ?? '';
+                            final scope = item['scope'] as String? ?? 'unknown';
+                            final subject =
+                                item['subjectId'] as String? ?? 'none';
+                            final reason = item['reason'] as String? ?? '';
+                            return ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text('$scope · $subject'),
+                              subtitle: Text(reason),
+                              trailing: TextButton(
+                                onPressed: _busy || id.isEmpty
+                                    ? null
+                                    : () => _releaseHold(id),
+                                child: const Text('Release'),
+                              ),
+                            );
+                          }),
+                      ],
                     ],
                   ],
                 ),

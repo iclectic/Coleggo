@@ -102,9 +102,9 @@ See `.env.example` for required values.
 | `POST /auth/redeem-invite` | Resolve an employer invitation code |
 | `PATCH /auth/preferences` | Quiet hours preferences |
 | `GET /auth/privacy-status` | Legal hold flag and retention window summary |
-| `GET /legal-holds` | List legal holds (active by default) |
-| `POST /legal-holds` | Place a global, user or workplace legal hold |
-| `POST /legal-holds/:id/release` | Release an active legal hold |
+| `GET /legal-holds` | List legal holds (worksite Circle leads only; returns `canManage`) |
+| `POST /legal-holds` | Place a global, user or workplace legal hold (leads only) |
+| `POST /legal-holds/:id/release` | Release an active legal hold (leads only) |
 | `GET /auth/export` | Export account data for the signed-in user |
 | `GET /auth/oidc/status` | OIDC enabled / provider / exchangeReady |
 | `GET /auth/oidc/start` | Begin OIDC login (enabled via `OIDC_ENABLED`) |
