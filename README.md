@@ -72,6 +72,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot login guard | IP rate limit and audit for email/password sign-in | `docs/pilot_login_guard_execution_report.md` |
 | Pilot refresh guard | IP rate limit and audit for refresh-token rotation | `docs/pilot_refresh_guard_execution_report.md` |
 | Pilot social guard | IP rate limit and audit for social OAuth callbacks | `docs/pilot_social_guard_execution_report.md` |
+| Pilot OIDC guard | IP rate limit and audit for workplace OIDC callbacks | `docs/pilot_oidc_guard_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |

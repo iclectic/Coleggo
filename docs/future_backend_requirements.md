@@ -102,6 +102,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Login IP rate limit and success/failure audit (email domain only)
 - Refresh token IP rate limit and success/failure audit (no raw token in payload)
 - Social OAuth callback IP rate limit and sign-in/failure audit (no raw code in payload)
+- Workplace OIDC callback IP rate limit and sign-in/failure audit (no raw code in payload)
 
 ## Remaining (deferred)
 
