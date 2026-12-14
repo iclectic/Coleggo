@@ -47,6 +47,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot organiser transfer | Hand off organiser before leave | `docs/pilot_organiser_transfer_execution_report.md` |
 | Pilot category enums | Request type and incident category enums | `docs/pilot_category_enums_execution_report.md` |
 | Pilot attendance states | Attendance status transition guards | `docs/pilot_attendance_states_execution_report.md` |
+| Pilot area catalog | Approximate home areas via workplace API | `docs/pilot_area_catalog_execution_report.md` |
 | Pilot invite client | Redeem/rotate workplace invitation codes | `docs/pilot_invite_client_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |

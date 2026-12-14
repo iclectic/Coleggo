@@ -127,6 +127,8 @@ See `.env.example` for required values.
 | `PATCH /incidents/:id` | Acknowledge, resolve or escalate an incident |
 | `POST /jobs/apply-retention` | Apply retention purge (manual/staging) |
 | `GET /workplaces` | List workplaces and worksites |
+| `GET /workplaces/areas` | Public approximate home-area catalog |
+| `GET /workplaces/me/areas` | Worksite-aware area catalog (pilot + colleague areas) |
 | `GET /profiles` | Worksite colleague directory (no exact addresses) |
 | `GET /profiles/:id` | Single worksite-scoped colleague profile |
 | `GET /requests/mine` | Own and organised pending commute requests |

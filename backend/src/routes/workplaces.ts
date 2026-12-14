@@ -1,5 +1,9 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import {
+  PILOT_AREA_CATALOG,
+  mergeAreaCatalog,
+} from '../lib/areaCatalog';
 import { prisma } from '../lib/prisma';
 import {
   isVerificationCurrent,
@@ -8,6 +12,36 @@ import {
 import { requireAuth, type AuthRequest } from '../middleware/auth';
 
 const router = Router();
+
+/** Public pilot home-area catalog (broad labels only; no exact addresses). */
+router.get('/areas', async (_req, res) => {
+  res.json({
+    note:
+      'Approximate home areas and corridors for commuting matches. Exact home addresses are not collected here.',
+    areas: PILOT_AREA_CATALOG,
+  });
+});
+
+/** Worksite-aware catalog: pilot areas plus colleague home areas at the caller's worksite. */
+router.get('/me/areas', requireAuth, async (req: AuthRequest, res) => {
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  const colleagues = await prisma.profile.findMany({
+    where: { worksiteId: profile.worksiteId },
+    select: { homeArea: true, corridor: true },
+    distinct: ['homeArea'],
+  });
+  res.json({
+    note:
+      'Approximate home areas and corridors for your worksite. Exact home addresses are not collected here.',
+    areas: mergeAreaCatalog(PILOT_AREA_CATALOG, colleagues),
+  });
+});
 
 router.get('/', async (_req, res) => {
   const workplaces = await prisma.workplace.findMany({

@@ -71,6 +71,7 @@
 | Organiser transfer before leave | Done | `docs/pilot_organiser_transfer_execution_report.md` |
 | Request type / incident category enums | Done | `docs/pilot_category_enums_execution_report.md` |
 | Attendance status transition guards | Done | `docs/pilot_attendance_states_execution_report.md` |
+| Worksite approximate area catalog | Done | `docs/pilot_area_catalog_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

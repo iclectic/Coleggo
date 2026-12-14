@@ -93,6 +93,8 @@ abstract interface class WorkplaceRepository {
   List<Workplace> getWorkplaces();
   Workplace? findWorkplace(String id);
   Worksite? findWorksite(String id);
+  List<String> getHomeAreas();
+  String corridorFor(String homeArea);
 }
 
 abstract interface class ProfileRepository {

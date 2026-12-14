@@ -23,6 +23,13 @@ class MockWorkplaceRepository implements WorkplaceRepository {
   List<Workplace> getWorkplaces() => MockData.workplaces;
 
   @override
+  List<String> getHomeAreas() => MockData.areas;
+
+  @override
+  String corridorFor(String homeArea) =>
+      MockData.areaCorridors[homeArea] ?? '$homeArea corridor';
+
+  @override
   Workplace? findWorkplace(String id) {
     for (final workplace in MockData.workplaces) {
       if (workplace.id == id) return workplace;

@@ -1548,9 +1548,12 @@ class AppController extends Notifier<AppState> {
 
   Future<void> updateCommute(Commute commute) {
     final profile = state.profile;
+    final corridor = ref
+        .read(workplaceRepositoryProvider)
+        .corridorFor(commute.homeArea);
     final updatedProfile = profile?.copyWith(
       homeArea: commute.homeArea,
-      corridor: MockData.areaCorridors[commute.homeArea],
+      corridor: corridor,
       worksiteId: commute.worksiteId,
       days: commute.days,
       arrivalMinutes: commute.arrivalMinutes,
