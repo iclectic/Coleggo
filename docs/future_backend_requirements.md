@@ -93,6 +93,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Push device register / remove audit (no raw token in payload)
 - Validation session create / update audit (no free-text notes in payload)
 - Legal hold place / release API with audit trail
+- Flutter legal hold place / release client on privacy screen
 
 ## Remaining (deferred)
 

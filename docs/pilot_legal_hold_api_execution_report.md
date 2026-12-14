@@ -18,7 +18,7 @@ Give facilitators an authenticated API to place and release legal holds, with a 
 
 ## Deferred
 
-Flutter client for placing/releasing holds (see `docs/pilot_retention_client_execution_report.md`). Live IdP / FCM after human validation (roadmap item 62).
+Flutter client for placing/releasing holds shipped in `docs/pilot_legal_hold_client_execution_report.md`. Live IdP / FCM after human validation (roadmap item 62).
 
 ## Proof
 

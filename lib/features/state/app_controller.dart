@@ -2371,6 +2371,64 @@ class AppController extends Notifier<AppState> {
     }
   }
 
+  Future<List<Map<String, dynamic>>> loadLegalHolds({
+    bool activeOnly = true,
+  }) async {
+    if (!ref.read(backendModeEnabledProvider)) return const [];
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>(
+            '/legal-holds?active=${activeOnly ? 'true' : 'false'}',
+          );
+      return (response.data?['holds'] as List<dynamic>? ?? const [])
+          .cast<Map<String, dynamic>>();
+    } on Object {
+      return const [];
+    }
+  }
+
+  Future<Map<String, dynamic>?> placeLegalHold({
+    required String scope,
+    String? subjectId,
+    required String reason,
+  }) async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .post<Map<String, dynamic>>(
+            '/legal-holds',
+            data: {
+              'scope': scope,
+              'reason': reason,
+              if (scope != 'global' && subjectId != null) 'subjectId': subjectId,
+            },
+          );
+      return response.data?['hold'] as Map<String, dynamic>?;
+    } on Object {
+      state = state.copyWith(
+        errorMessage: 'The legal hold could not be placed.',
+      );
+      return null;
+    }
+  }
+
+  Future<bool> releaseLegalHold(String holdId) async {
+    if (!ref.read(backendModeEnabledProvider)) return false;
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .post<Map<String, dynamic>>('/legal-holds/$holdId/release');
+      return response.data?['hold'] != null;
+    } on Object {
+      state = state.copyWith(
+        errorMessage: 'The legal hold could not be released.',
+      );
+      return false;
+    }
+  }
+
   Future<Map<String, dynamic>?> loadJobsCatalog() async {
     if (!ref.read(backendModeEnabledProvider)) return null;
     try {
