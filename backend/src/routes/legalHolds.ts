@@ -3,6 +3,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
 import { prisma } from '../lib/prisma';
+import { checkRateLimit } from '../lib/rateLimit';
 import { canManageLegalHolds } from '../lib/workplaceAccess';
 import { requireAuth, type AuthRequest } from '../middleware/auth';
 
@@ -83,6 +84,14 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.post('/', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`legal-hold:${req.userId ?? 'unknown'}`, 10, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many legal hold changes. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const profile = await requireLegalHoldManager(req, res);
   if (!profile) return;
 
@@ -139,6 +148,14 @@ router.post('/', requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.post('/:id/release', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`legal-hold:${req.userId ?? 'unknown'}`, 10, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many legal hold changes. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const profile = await requireLegalHoldManager(req, res);
   if (!profile) return;
 

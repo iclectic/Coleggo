@@ -128,6 +128,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Manual facilitator job runs',
   },
+  {
+    keyPrefix: 'legal-hold:',
+    limit: 10,
+    windowMs: 60_000,
+    description: 'Legal hold place or release',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{

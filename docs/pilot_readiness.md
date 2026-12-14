@@ -135,6 +135,7 @@
 | Sign-out-everywhere | Done | `docs/pilot_logout_all_execution_report.md` |
 | Push device and test-send rate limits | Done | `docs/pilot_push_device_guard_execution_report.md` |
 | Manual facilitator jobs rate limit | Done | `docs/pilot_jobs_guard_execution_report.md` |
+| Legal hold place and release rate limit | Done | `docs/pilot_legal_hold_limit_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
