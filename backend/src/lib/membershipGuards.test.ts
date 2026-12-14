@@ -2,8 +2,10 @@ import { MembershipRole } from '@prisma/client';
 import {
   assertCanLeaveCircle,
   assertCanNominateAsBackup,
+  assertCanReceiveOrganiserTransfer,
   canLeaveCircle,
   canNominateAsBackup,
+  canReceiveOrganiserTransfer,
   isLeadRole,
   leadRoleCount,
 } from './membershipGuards';
@@ -49,5 +51,26 @@ describe('membershipGuards', () => {
     expect(() => assertCanNominateAsBackup(MembershipRole.driver)).toThrow(
       /cannot be demoted/,
     );
+  });
+
+  it('allows transferring organiser responsibility to another member', () => {
+    expect(
+      canReceiveOrganiserTransfer('lead-1', {
+        profileId: 'member-2',
+        role: MembershipRole.passenger,
+      }),
+    ).toBe(true);
+    expect(
+      canReceiveOrganiserTransfer('lead-1', {
+        profileId: 'lead-1',
+        role: MembershipRole.organiser,
+      }),
+    ).toBe(false);
+    expect(() =>
+      assertCanReceiveOrganiserTransfer('lead-1', {
+        profileId: 'lead-1',
+        role: MembershipRole.organiser,
+      }),
+    ).toThrow(/Choose another member/);
   });
 });

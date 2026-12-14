@@ -318,4 +318,28 @@ describe('Phase 2 workplace operating system', () => {
     expect(rotated.status).toBe(200);
     expect(rotated.body.invitationCode).not.toBe(current.body.invitationCode);
   });
+
+  it('transfers organiser responsibility so the former lead can leave', async () => {
+    const transfer = await request(app)
+      .post(`/circles/${circleId}/transfer-organiser`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'transfer-organiser-1')
+      .send({ profileId: passengerProfileId });
+    expect(transfer.status).toBe(200);
+
+    const leaveAfterTransfer = await request(app)
+      .post(`/circles/${circleId}/leave`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'leave-after-transfer');
+    expect(leaveAfterTransfer.status).toBe(200);
+    expect(leaveAfterTransfer.body.left).toBe(true);
+
+    const details = await request(app)
+      .get(`/circles/${circleId}`)
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(details.status).toBe(200);
+    const roles = (details.body.members as Array<{ id: string; role: string }>)
+      .map((member) => `${member.id}:${member.role}`);
+    expect(roles.some((entry) => entry === `${passengerProfileId}:organiser`)).toBe(true);
+  });
 });

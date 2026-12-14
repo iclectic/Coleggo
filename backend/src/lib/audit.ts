@@ -6,6 +6,7 @@ export type DomainEventType =
   | 'membership.accepted'
   | 'membership.left'
   | 'membership.paused'
+  | 'membership.organiser_transferred'
   | 'request.expired'
   | 'attendance.confirmed'
   | 'journey.cancelled'

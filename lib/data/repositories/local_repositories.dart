@@ -333,6 +333,42 @@ class MockCommuteCircleRepository implements CommuteCircleRepository {
   );
 
   @override
+  Future<RepositoryResult<List<CommuteCircle>>> transferOrganiser({
+    required List<CommuteCircle> circles,
+    required String circleId,
+    required String profileId,
+  }) async => RepositoryResult.data(
+    circles.map((circle) {
+      if (circle.id != circleId) return circle;
+      final currentLeads = circle.members
+          .where((member) => member.role == CircleMemberRole.primaryDriver)
+          .map((member) => member.profileId)
+          .toList();
+      final currentLead = currentLeads.isEmpty ? null : currentLeads.first;
+      final members = circle.members
+          .map((member) {
+            if (member.profileId == profileId) {
+              return CircleMember(
+                profileId: member.profileId,
+                role: CircleMemberRole.primaryDriver,
+                status: member.status,
+              );
+            }
+            if (currentLead != null && member.profileId == currentLead) {
+              return CircleMember(
+                profileId: member.profileId,
+                role: CircleMemberRole.passenger,
+                status: member.status,
+              );
+            }
+            return member;
+          })
+          .toList();
+      return circle.copyWith(members: members);
+    }).toList(),
+  );
+
+  @override
   Future<RepositoryResult<List<CommuteCircle>>> applyCostShare({
     required List<CommuteCircle> circles,
     required String circleId,

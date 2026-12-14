@@ -44,6 +44,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot moderation states | Moderation report transition guards | `docs/pilot_moderation_states_execution_report.md` |
 | Pilot membership guards | Sole-organiser leave and backup demotion guards | `docs/pilot_membership_guards_execution_report.md` |
 | Pilot delivery states | Message delivery transitions on moderation | `docs/pilot_delivery_states_execution_report.md` |
+| Pilot organiser transfer | Hand off organiser before leave | `docs/pilot_organiser_transfer_execution_report.md` |
 | Pilot invite client | Redeem/rotate workplace invitation codes | `docs/pilot_invite_client_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
