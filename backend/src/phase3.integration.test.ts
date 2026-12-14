@@ -204,6 +204,24 @@ describe('Phase 3 hard reliability', () => {
     expect(escalated.body.report.status).toBe('escalated');
     expect(escalated.body.messageDeliveryState).toBe('removed');
 
+    resetRateLimits();
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const response = await request(app)
+        .patch(`/moderation/reports/${reportId}`)
+        .set('Authorization', `Bearer ${organiserToken}`)
+        .set('Idempotency-Key', `p3-review-probe-${attempt}`)
+        .send({ status: 'reviewed' });
+      expect([200, 409, 429]).toContain(response.status);
+    }
+    const reviewLimited = await request(app)
+      .patch(`/moderation/reports/${reportId}`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'p3-review-probe-overflow')
+      .send({ status: 'reviewed' });
+    expect(reviewLimited.status).toBe(429);
+    expect(reviewLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
+
     const events = await request(app)
       .get('/metrics/audit-events')
       .set('Authorization', `Bearer ${organiserToken}`);

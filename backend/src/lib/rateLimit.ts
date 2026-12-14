@@ -146,6 +146,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Message moderation reports',
   },
+  {
+    keyPrefix: 'moderation-review:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Moderation report review or escalate',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{
