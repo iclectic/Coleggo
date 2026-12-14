@@ -369,6 +369,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 128. Workplace OIDC callback IP rate limit and sign-in/failure audit. **Done** (`docs/pilot_oidc_guard_execution_report.md`).
 129. Register failure audit with rate-limit-first ordering. **Done** (`docs/pilot_register_fail_execution_report.md`).
 130. Social link rate limit and failure audit. **Done** (`docs/pilot_social_link_guard_execution_report.md`).
+131. Set-password rate limit and failure audit. **Done** (`docs/pilot_set_password_guard_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

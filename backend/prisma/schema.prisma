@@ -232,6 +232,7 @@ enum DomainEventType {
   auth_oidc_callback_failed
   auth_register_failed
   auth_social_link_failed
+  auth_password_failed
 }
 
 enum LegalHoldScope {
