@@ -181,6 +181,7 @@ enum DomainEventType {
   moderation_reported
   moderation_reviewed
   moderation_escalated
+  message_sent
   incident_reported
   incident_updated
   circle_seats_updated

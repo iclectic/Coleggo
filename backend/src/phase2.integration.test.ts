@@ -284,6 +284,22 @@ describe('Phase 2 workplace operating system', () => {
     expect(sent.body.message.deliveryState).toBe('stored');
     messageId = sent.body.message.id;
 
+    const messageAudit = await request(app)
+      .get('/metrics/audit-events')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(messageAudit.status).toBe(200);
+    expect(
+      (messageAudit.body.events as Array<{
+        type: string;
+        payload?: { circleId?: string; body?: string };
+      }>).some(
+        (event) =>
+          event.type === 'message_sent'
+          && event.payload?.circleId === circleId
+          && event.payload?.body === undefined,
+      ),
+    ).toBe(true);
+
     const listed = await request(app)
       .get(`/circles/${circleId}/messages`)
       .set('Authorization', `Bearer ${organiserToken}`);
