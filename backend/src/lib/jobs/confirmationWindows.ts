@@ -46,11 +46,14 @@ export async function advanceConfirmationWindows(
     now?: Date;
     /** Hours before departure when confirmation opens. */
     openHoursBefore?: number;
+    /** Facilitator who triggered a manual run; scheduled runs leave null. */
+    actorUserId?: string | null;
   } = {},
 ): Promise<{ opened: number; missed: number; reminded: number }> {
   const now = options.now ?? new Date();
   const openHoursBefore = options.openHoursBefore ?? 24;
   const openBeforeMs = openHoursBefore * 60 * 60 * 1000;
+  const actorUserId = options.actorUserId ?? null;
 
   const scheduled = await prisma.journeyOccurrence.findMany({
     where: {
@@ -84,7 +87,7 @@ export async function advanceConfirmationWindows(
     await prisma.domainEvent.create({
       data: {
         type: DomainEventType.journey_confirmation_opened,
-        actorUserId: null,
+        actorUserId,
         subjectType: DomainEventSubjectType.journey,
         subjectId: journey.id,
         payload: {
@@ -136,7 +139,7 @@ export async function advanceConfirmationWindows(
     await prisma.domainEvent.create({
       data: {
         type: DomainEventType.journey_missed,
-        actorUserId: null,
+        actorUserId,
         subjectType: DomainEventSubjectType.journey,
         subjectId: journey.id,
         payload: {

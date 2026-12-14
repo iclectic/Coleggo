@@ -12,10 +12,11 @@ import { assertRequestTransition } from '../requestStates';
 
 export async function expirePendingRequests(
   prisma: PrismaClient,
-  options?: { now?: Date; ttlMs?: number },
+  options?: { now?: Date; ttlMs?: number; actorUserId?: string | null },
 ) {
   const now = options?.now ?? new Date();
   const ttlMs = options?.ttlMs ?? REQUEST_TTL_MS;
+  const actorUserId = options?.actorUserId ?? null;
   const cutoff = new Date(now.getTime() - ttlMs);
 
   const pending = await prisma.commuteRequest.findMany({
@@ -42,7 +43,7 @@ export async function expirePendingRequests(
     await prisma.domainEvent.create({
       data: {
         type: DomainEventType.request_expired,
-        actorUserId: null,
+        actorUserId,
         subjectType: DomainEventSubjectType.commuteRequest,
         subjectId: request.id,
         payload: { circleId: request.circleId, requesterId: request.requesterId },

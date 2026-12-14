@@ -67,9 +67,11 @@ router.post('/generate-journeys', requireAuth, async (req: AuthRequest, res) => 
   res.json(result);
 });
 
-router.post('/advance-confirmation-windows', requireAuth, async (_req: AuthRequest, res) => {
+router.post('/advance-confirmation-windows', requireAuth, async (req: AuthRequest, res) => {
   if (!manualJobsAllowed(res)) return;
-  const result = await advanceConfirmationWindows(prisma);
+  const result = await advanceConfirmationWindows(prisma, {
+    actorUserId: req.userId ?? null,
+  });
   res.json(result);
 });
 
@@ -81,9 +83,11 @@ router.post('/apply-retention', requireAuth, async (req: AuthRequest, res) => {
   res.json(result);
 });
 
-router.post('/expire-requests', requireAuth, async (_req: AuthRequest, res) => {
+router.post('/expire-requests', requireAuth, async (req: AuthRequest, res) => {
   if (!manualJobsAllowed(res)) return;
-  const result = await expirePendingRequests(prisma);
+  const result = await expirePendingRequests(prisma, {
+    actorUserId: req.userId ?? null,
+  });
   res.json(result);
 });
 

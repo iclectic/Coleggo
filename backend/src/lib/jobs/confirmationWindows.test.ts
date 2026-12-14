@@ -48,7 +48,7 @@ describe('advanceConfirmationWindows audit events', () => {
         memberships: [{ profile: { userId: 'user-1' } }],
       },
     };
-    const events: Array<{ type: string; subjectId: string }> = [];
+    const events: Array<{ type: string; subjectId: string; actorUserId: string | null }> = [];
     const prisma = {
       journeyOccurrence: {
         findMany: jest
@@ -61,18 +61,31 @@ describe('advanceConfirmationWindows audit events', () => {
         })),
       },
       domainEvent: {
-        create: jest.fn(async ({ data }: { data: { type: string; subjectId: string } }) => {
-          events.push({ type: data.type, subjectId: data.subjectId });
+        create: jest.fn(async ({ data }: {
+          data: { type: string; subjectId: string; actorUserId: string | null };
+        }) => {
+          events.push({
+            type: data.type,
+            subjectId: data.subjectId,
+            actorUserId: data.actorUserId,
+          });
           return data;
         }),
       },
     };
 
-    const result = await advanceConfirmationWindows(prisma as never, { now });
+    const result = await advanceConfirmationWindows(prisma as never, {
+      now,
+      actorUserId: 'user-facilitator',
+    });
     expect(result.opened).toBe(1);
     expect(result.reminded).toBe(1);
     expect(events).toEqual([
-      { type: 'journey_confirmation_opened', subjectId: 'journey-open' },
+      {
+        type: 'journey_confirmation_opened',
+        subjectId: 'journey-open',
+        actorUserId: 'user-facilitator',
+      },
     ]);
   });
 
@@ -85,7 +98,7 @@ describe('advanceConfirmationWindows audit events', () => {
       scheduledFor: new Date('2026-11-28T07:00:00.000Z'),
       circle: { departureWindow: '07:00-07:20' },
     };
-    const events: Array<{ type: string; subjectId: string }> = [];
+    const events: Array<{ type: string; subjectId: string; actorUserId: string | null }> = [];
     const prisma = {
       journeyOccurrence: {
         findMany: jest
@@ -95,15 +108,30 @@ describe('advanceConfirmationWindows audit events', () => {
         update: jest.fn(async () => ({ ...past, state: JourneyState.missed })),
       },
       domainEvent: {
-        create: jest.fn(async ({ data }: { data: { type: string; subjectId: string } }) => {
-          events.push({ type: data.type, subjectId: data.subjectId });
+        create: jest.fn(async ({ data }: {
+          data: { type: string; subjectId: string; actorUserId: string | null };
+        }) => {
+          events.push({
+            type: data.type,
+            subjectId: data.subjectId,
+            actorUserId: data.actorUserId,
+          });
           return data;
         }),
       },
     };
 
-    const result = await advanceConfirmationWindows(prisma as never, { now });
+    const result = await advanceConfirmationWindows(prisma as never, {
+      now,
+      actorUserId: 'user-facilitator',
+    });
     expect(result.missed).toBe(1);
-    expect(events).toEqual([{ type: 'journey_missed', subjectId: 'journey-past' }]);
+    expect(events).toEqual([
+      {
+        type: 'journey_missed',
+        subjectId: 'journey-past',
+        actorUserId: 'user-facilitator',
+      },
+    ]);
   });
 });
