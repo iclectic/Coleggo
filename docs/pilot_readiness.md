@@ -68,6 +68,7 @@
 | Moderation report transition guards | Done | `docs/pilot_moderation_states_execution_report.md` |
 | Membership leave / backup nomination guards | Done | `docs/pilot_membership_guards_execution_report.md` |
 | Message delivery state transitions | Done | `docs/pilot_delivery_states_execution_report.md` |
+| Organiser transfer before leave | Done | `docs/pilot_organiser_transfer_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

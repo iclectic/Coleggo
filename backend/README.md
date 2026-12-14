@@ -149,6 +149,7 @@ See `.env.example` for required values.
 | `POST /circles/:id/resume` | Resume a paused circle (organiser) |
 | `PATCH /circles/:id` | Update seats or departure window (organiser) |
 | `POST /circles/:id/backup-driver` | Nominate a backup driver (organiser; 409 if demoting a lead) |
+| `POST /circles/:id/transfer-organiser` | Hand organiser responsibility to another member |
 | `GET /circles/:id/attendance-summary` | Privacy-safe attendance counts |
 | `POST /circles/:id/pause-participation` | Pause own membership |
 | `POST /circles/:id/leave` | Leave a circle (409 if sole organiser with other members) |

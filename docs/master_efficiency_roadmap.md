@@ -315,6 +315,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 74. Moderation report transition guards. **Done** (`docs/pilot_moderation_states_execution_report.md`).
 75. Membership leave and backup nomination guards. **Done** (`docs/pilot_membership_guards_execution_report.md`).
 76. Message delivery state transitions. **Done** (`docs/pilot_delivery_states_execution_report.md`).
+77. Organiser transfer before leave. **Done** (`docs/pilot_organiser_transfer_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

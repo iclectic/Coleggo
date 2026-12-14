@@ -607,6 +607,68 @@ class CircleDetailsScreen extends ConsumerWidget {
                       },
                       child: const Text('Nominate backup'),
                     ),
+                    OutlinedButton(
+                      onPressed: () async {
+                        final candidates = circle.members
+                            .where(
+                              (member) =>
+                                  member.profileId != profileId &&
+                                  member.status ==
+                                      CircleParticipationStatus.active,
+                            )
+                            .toList();
+                        if (candidates.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Add another active member before transferring organiser responsibility.',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+                        final selected = await showDialog<String>(
+                          context: context,
+                          builder: (context) => SimpleDialog(
+                            title: const Text('Transfer organiser'),
+                            children: [
+                              const Padding(
+                                padding: EdgeInsets.fromLTRB(24, 0, 24, 12),
+                                child: Text(
+                                  'Pass organiser responsibility to another Circle member before you leave. You become a passenger after the transfer.',
+                                ),
+                              ),
+                              for (final member in candidates)
+                                SimpleDialogOption(
+                                  onPressed: () => Navigator.pop(
+                                    context,
+                                    member.profileId,
+                                  ),
+                                  child: Text(
+                                    _memberDisplayName(
+                                      ref,
+                                      member.profileId,
+                                      profileId,
+                                    ),
+                                  ),
+                                ),
+                              SimpleDialogOption(
+                                onPressed: () => Navigator.pop(context),
+                                child: const Text('Cancel'),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (selected == null) return;
+                        await ref
+                            .read(appControllerProvider.notifier)
+                            .transferCircleOrganiser(
+                              circleId: circle.id,
+                              profileId: selected,
+                            );
+                      },
+                      child: const Text('Transfer organiser'),
+                    ),
                   ],
                 ),
               ],

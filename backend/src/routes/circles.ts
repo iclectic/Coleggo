@@ -14,6 +14,7 @@ import { checkRateLimit } from '../lib/rateLimit';
 import {
   assertCanLeaveCircle,
   assertCanNominateAsBackup,
+  assertCanReceiveOrganiserTransfer,
 } from '../lib/membershipGuards';
 import { requestExpiresAt } from '../lib/requestExpiry';
 import { assertRequestTransition } from '../lib/requestStates';
@@ -456,6 +457,72 @@ router.post('/:id/backup-driver', requireAuth, withIdempotency, async (req: Auth
     payload: { backupDriverId: parsed.data.profileId },
   });
   res.json({ circle });
+});
+
+router.post('/:id/transfer-organiser', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const schema = z.object({ profileId: z.string().min(1) });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid organiser transfer' });
+    return;
+  }
+  const access = await requireOrganiser(req.userId, id);
+  if (!access.ok) {
+    res.status(access.status).json({ error: access.error });
+    return;
+  }
+  const target = await prisma.circleMembership.findUnique({
+    where: {
+      circleId_profileId: { circleId: id, profileId: parsed.data.profileId },
+    },
+  });
+  if (!target) {
+    res.status(400).json({ error: 'Transfer target must already be a circle member' });
+    return;
+  }
+  try {
+    assertCanReceiveOrganiserTransfer(access.profile.id, target);
+  } catch (error) {
+    res.status(409).json({
+      error: error instanceof Error
+        ? error.message
+        : 'That member cannot receive organiser responsibility.',
+    });
+    return;
+  }
+
+  await prisma.circleMembership.update({
+    where: { id: target.id },
+    data: { role: MembershipRole.organiser },
+  });
+  await prisma.circleMembership.update({
+    where: { id: access.membership.id },
+    data: { role: MembershipRole.passenger },
+  });
+
+  const circle = await prisma.commuteCircle.findUnique({ where: { id } });
+  if (circle?.backupDriverId === parsed.data.profileId) {
+    await prisma.commuteCircle.update({
+      where: { id },
+      data: { backupDriverId: null },
+    });
+  }
+
+  await recordEvent({
+    type: 'membership.organiser_transferred',
+    actorUserId: req.userId,
+    subjectType: 'circle',
+    subjectId: id,
+    payload: {
+      fromProfileId: access.profile.id,
+      toProfileId: parsed.data.profileId,
+    },
+  });
+
+  const refreshed = await prisma.commuteCircle.findUnique({ where: { id } });
+  res.json({ circle: refreshed });
 });
 
 router.get('/:id/attendance-summary', requireAuth, async (req: AuthRequest, res) => {

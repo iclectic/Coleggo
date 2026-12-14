@@ -236,6 +236,24 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
     }
   }
 
+  @override
+  Future<RepositoryResult<List<CommuteCircle>>> transferOrganiser({
+    required List<CommuteCircle> circles,
+    required String circleId,
+    required String profileId,
+  }) async {
+    try {
+      await _client.post<Map<String, dynamic>>(
+        '/circles/$circleId/transfer-organiser',
+        data: {'profileId': profileId},
+        idempotencyKey: 'circle-transfer-$circleId-$profileId',
+      );
+      return await getCircles();
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
   Future<RepositoryResult<Map<String, dynamic>>> costShareSuggestion(
     String circleId, {
     String band = 'medium',

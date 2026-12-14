@@ -46,3 +46,24 @@ export function assertCanNominateAsBackup(role: MembershipRole): void {
     );
   }
 }
+
+/** Any other active member can receive organiser responsibility. */
+export function canReceiveOrganiserTransfer(
+  actorProfileId: string,
+  target: { profileId: string; role: MembershipRole },
+): boolean {
+  if (target.profileId === actorProfileId) return false;
+  return target.role !== MembershipRole.organiser;
+}
+
+export function assertCanReceiveOrganiserTransfer(
+  actorProfileId: string,
+  target: { profileId: string; role: MembershipRole },
+): void {
+  if (target.profileId === actorProfileId) {
+    throw new Error('Choose another member to transfer organiser responsibility to.');
+  }
+  if (target.role === MembershipRole.organiser) {
+    throw new Error('That member is already an organiser.');
+  }
+}

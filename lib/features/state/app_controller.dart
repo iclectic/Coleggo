@@ -1123,6 +1123,33 @@ class AppController extends Notifier<AppState> {
     await _setAndPersist(state.copyWith(circles: result.value));
   }
 
+  /// Transfers organiser responsibility to another Circle member.
+  Future<void> transferCircleOrganiser({
+    required String circleId,
+    required String profileId,
+  }) async {
+    final result = await ref
+        .read(commuteCircleRepositoryProvider)
+        .transferOrganiser(
+          circles: state.circles,
+          circleId: circleId,
+          profileId: profileId,
+        );
+    if (result.hasError || result.value == null) {
+      state = state.copyWith(
+        errorMessage: result.errorMessage ??
+            'Organiser responsibility could not be transferred.',
+      );
+      return;
+    }
+    await _setAndPersist(
+      state.copyWith(
+        circles: result.value,
+        errorMessage: null,
+      ),
+    );
+  }
+
   /// Nominates a Circle-level backup driver (organiser only). Distinct from
   /// journey-level [selectBackupDriver] used after a cancellation.
   Future<void> nominateCircleBackupDriver({
