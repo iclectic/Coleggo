@@ -70,6 +70,10 @@ describe('Phase 2 workplace operating system', () => {
       .send({ invitationCode: 'RIVER-PILOT' });
     expect(viaWorkplaces.status).toBe(200);
     expect(viaWorkplaces.body.workplace.worksites[0].id).toBe(worksiteId);
+
+    const areas = await request(app).get('/workplaces/areas');
+    expect(areas.status).toBe(200);
+    expect(areas.body.areas.some((entry: { name: string }) => entry.name === 'Moseley')).toBe(true);
   });
 
   it('registers with invitation and renews domain verification', async () => {

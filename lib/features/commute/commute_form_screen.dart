@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/utils/formatters.dart';
-import '../../data/mock/mock_data.dart';
 import '../state/providers.dart';
 
 class CommuteFormScreen extends ConsumerStatefulWidget {
@@ -55,7 +54,9 @@ class _CommuteFormScreenState extends ConsumerState<CommuteFormScreen> {
             decoration: const InputDecoration(
               labelText: 'Approximate home area',
             ),
-            items: MockData.areas
+            items: ref
+                .watch(workplaceRepositoryProvider)
+                .getHomeAreas()
                 .map((area) => DropdownMenuItem(value: area, child: Text(area)))
                 .toList(),
             onChanged: (value) => setState(() => _area = value!),

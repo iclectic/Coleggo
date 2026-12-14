@@ -54,6 +54,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Organiser transfer before leave (`POST /circles/:id/transfer-organiser`)
 - Request type and incident category Prisma enums
 - Attendance status transition guards on journey confirmation
+- Worksite approximate area catalog (`GET /workplaces/areas`, `/workplaces/me/areas`)
 
 ## Remaining (deferred)
 

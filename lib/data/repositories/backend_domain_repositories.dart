@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../mock/mock_data.dart';
 import '../models/commuter_profile.dart';
 import '../models/match_result.dart';
 import '../models/reliability_profile.dart';
@@ -90,9 +91,21 @@ class BackendWorkplaceRepository implements WorkplaceRepository {
   BackendWorkplaceRepository(this._client);
   final BackendApiClient _client;
   List<Workplace>? _cache;
+  List<String> _areas = const [];
+  Map<String, String> _corridors = const {};
 
   @override
   List<Workplace> getWorkplaces() => _cache ?? const [];
+
+  @override
+  List<String> getHomeAreas() =>
+      _areas.isEmpty ? MockData.areas : _areas;
+
+  @override
+  String corridorFor(String homeArea) =>
+      _corridors[homeArea] ??
+      MockData.areaCorridors[homeArea] ??
+      '$homeArea corridor';
 
   @override
   Workplace? findWorkplace(String id) {
@@ -120,9 +133,37 @@ class BackendWorkplaceRepository implements WorkplaceRepository {
           .map(_mapWorkplace)
           .toList();
       _cache = workplaces;
+      await loadAreas();
       return RepositoryResult.data(workplaces);
     } on DioException catch (e) {
       return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  Future<void> loadAreas() async {
+    try {
+      Map<String, dynamic>? data;
+      try {
+        final mine = await _client.get<Map<String, dynamic>>('/workplaces/me/areas');
+        data = mine.data;
+      } on DioException {
+        final public = await _client.get<Map<String, dynamic>>('/workplaces/areas');
+        data = public.data;
+      }
+      final areas = (data?['areas'] as List<dynamic>? ?? const [])
+          .cast<Map<String, dynamic>>();
+      _areas = areas
+          .map((entry) => entry['name'] as String? ?? '')
+          .where((name) => name.isNotEmpty)
+          .toList();
+      _corridors = {
+        for (final entry in areas)
+          if ((entry['name'] as String?)?.isNotEmpty == true)
+            entry['name'] as String: entry['corridor'] as String? ??
+                '${entry['name']} corridor',
+      };
+    } on DioException {
+      // Keep MockData fallback until the next successful sync.
     }
   }
 

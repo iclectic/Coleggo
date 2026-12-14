@@ -4,8 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/utils/formatters.dart';
-import '../../data/mock/mock_data.dart';
 import '../../data/models/commuter_profile.dart';
+import '../../data/models/workplace.dart';
 import '../state/providers.dart';
 
 class ProfileSetupScreen extends ConsumerStatefulWidget {
@@ -20,7 +20,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
   final _name = TextEditingController();
   final _vehicle = TextEditingController();
   CommuteRole _role = CommuteRole.passenger;
-  String _area = MockData.areas.first;
+  late String _area;
   final Set<int> _days = {1, 2, 3};
   int _arrival = 510;
   int _departure = 1050;
@@ -30,6 +30,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
   @override
   void initState() {
     super.initState();
+    final areas = ref.read(workplaceRepositoryProvider).getHomeAreas();
+    _area = areas.isEmpty ? 'Moseley' : areas.first;
     final existing = ref.read(appControllerProvider).profile;
     if (existing != null) {
       _name.text = existing.firstName;
@@ -81,7 +83,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       workplaceId: state.selectedWorkplaceId!,
       worksiteId: state.selectedWorksiteId!,
       homeArea: _area,
-      corridor: MockData.areaCorridors[_area]!,
+      corridor: ref.read(workplaceRepositoryProvider).corridorFor(_area),
       days: Set.of(_days),
       arrivalMinutes: _arrival,
       departureMinutes: _departure,
@@ -99,10 +101,19 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(appControllerProvider);
-    final worksite = ref
-            .watch(workplaceRepositoryProvider)
-            .findWorksite(state.selectedWorksiteId ?? '') ??
-        MockData.worksite('central_exchange');
+    final workplaces = ref.watch(workplaceRepositoryProvider);
+    final knownWorksites = workplaces
+        .getWorkplaces()
+        .expand((workplace) => workplace.worksites)
+        .toList();
+    final worksite = workplaces.findWorksite(state.selectedWorksiteId ?? '') ??
+        (knownWorksites.isEmpty
+            ? const Worksite(
+                id: 'unknown',
+                name: 'Your worksite',
+                area: 'Worksite',
+              )
+            : knownWorksites.first);
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -175,7 +186,9 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                     labelText: 'Approximate home area',
                     prefixIcon: Icon(Icons.near_me_outlined),
                   ),
-                  items: MockData.areas
+                  items: ref
+                      .watch(workplaceRepositoryProvider)
+                      .getHomeAreas()
                       .map(
                         (area) =>
                             DropdownMenuItem(value: area, child: Text(area)),
