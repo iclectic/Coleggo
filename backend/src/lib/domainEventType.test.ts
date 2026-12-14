@@ -6,6 +6,8 @@ describe('domain event types', () => {
     expect(Object.values(DomainEventType)).toContain('request_expired');
     expect(Object.values(DomainEventType)).toContain('auth_password_set');
     expect(Object.values(DomainEventType)).toContain('metrics_capacity_hints_viewed');
-    expect(Object.values(DomainEventType)).toHaveLength(33);
+    expect(Object.values(DomainEventType)).toContain('circle_paused');
+    expect(Object.values(DomainEventType)).toContain('circle_resumed');
+    expect(Object.values(DomainEventType)).toHaveLength(35);
   });
 });

@@ -166,6 +166,8 @@ enum DomainEventType {
   circle_cost_share_cleared
   circle_cost_share_updated
   circle_backup_nominated
+  circle_paused
+  circle_resumed
   auth_social_registered
   auth_social_linked
   auth_social_unlinked

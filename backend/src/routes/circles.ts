@@ -177,6 +177,27 @@ router.post('/:id/pause', requireAuth, withIdempotency, async (req: AuthRequest,
     where: { id },
     data: { state: 'paused' },
   });
+  await recordEvent({
+    type: 'circle_paused',
+    actorUserId: req.userId,
+    subjectType: 'circle',
+    subjectId: id,
+    payload: { previousState: existing.state },
+  });
+  const members = await prisma.circleMembership.findMany({
+    where: { circleId: id },
+    include: { profile: { select: { userId: true } } },
+  });
+  for (const member of members) {
+    if (member.profile.userId === req.userId) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: NotificationType.system,
+      title: 'Circle paused',
+      body: `${circle.name} has been paused by the organiser. Journeys will not run until it resumes.`,
+      priority: NotificationPriority.actionRequired,
+    });
+  }
   res.json({ circle });
 });
 
@@ -207,6 +228,27 @@ router.post('/:id/resume', requireAuth, withIdempotency, async (req: AuthRequest
     where: { id },
     data: { state: nextState },
   });
+  await recordEvent({
+    type: 'circle_resumed',
+    actorUserId: req.userId,
+    subjectType: 'circle',
+    subjectId: id,
+    payload: { state: nextState },
+  });
+  const members = await prisma.circleMembership.findMany({
+    where: { circleId: id },
+    include: { profile: { select: { userId: true } } },
+  });
+  for (const member of members) {
+    if (member.profile.userId === req.userId) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: NotificationType.system,
+      title: 'Circle resumed',
+      body: `${updated.name} is active again. Check upcoming journeys and confirm as usual.`,
+      priority: NotificationPriority.actionRequired,
+    });
+  }
   res.json({ circle: updated });
 });
 
