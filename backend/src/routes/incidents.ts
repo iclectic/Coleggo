@@ -1,7 +1,9 @@
+import { IncidentStatus } from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
 import { withIdempotency } from '../lib/idempotency';
+import { assertIncidentTransition } from '../lib/incidentStates';
 import { prisma } from '../lib/prisma';
 import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
 
@@ -14,10 +16,17 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
     res.status(404).json({ error: 'Profile not found' });
     return;
   }
-  const statusFilter = typeof req.query.status === 'string' ? req.query.status : 'submitted';
+  const rawStatus = typeof req.query.status === 'string' ? req.query.status : 'submitted';
+  const statusFilter =
+    rawStatus === 'all' ||
+    (Object.values(IncidentStatus) as string[]).includes(rawStatus)
+      ? rawStatus
+      : 'submitted';
   const incidents = await prisma.incidentReport.findMany({
     where: {
-      ...(statusFilter === 'all' ? {} : { status: statusFilter }),
+      ...(statusFilter === 'all'
+        ? {}
+        : { status: statusFilter as IncidentStatus }),
       circle: { worksiteId: profile.worksiteId },
     },
     orderBy: { createdAt: 'desc' },
@@ -95,7 +104,7 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
     return;
   }
   const schema = z.object({
-    status: z.enum(['submitted', 'acknowledged', 'resolved', 'escalated']),
+    status: z.nativeEnum(IncidentStatus),
     note: z.string().max(500).optional(),
   });
   const parsed = schema.safeParse(req.body);
@@ -116,6 +125,15 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
   const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
   if (!profile || existing.circle.worksiteId !== profile.worksiteId) {
     res.status(403).json({ error: 'Incident is outside your worksite' });
+    return;
+  }
+
+  try {
+    assertIncidentTransition(existing.status, parsed.data.status);
+  } catch {
+    res.status(409).json({
+      error: `Cannot move incident from ${existing.status} to ${parsed.data.status}.`,
+    });
     return;
   }
 

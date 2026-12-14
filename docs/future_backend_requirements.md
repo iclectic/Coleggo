@@ -35,6 +35,10 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Facilitator demo script for recent organiser / diagnostics APIs
 - Per-user rate-limit remaining snapshot for staging diagnosis
 
+## Done in recent pilot slices
+
+- Incident status Prisma enum with transition guards; Circle pause/resume/archive transitions
+
 ## Remaining (deferred)
 
 - Real company IdP SSO (OIDC/SAML against Entra/Okta/Auth0; mock client path shipped)

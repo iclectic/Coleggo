@@ -54,6 +54,7 @@
 | Settings sign out | Done | `docs/pilot_sign_out_execution_report.md` |
 | Auth invitation through account create | Done | `docs/pilot_auth_invite_execution_report.md` |
 | Auth validation pack (demo + tasks) | Done | `docs/pilot_auth_validation_execution_report.md` |
+| Incident / Circle domain transitions | Done | `docs/pilot_domain_enums_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

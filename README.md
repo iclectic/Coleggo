@@ -30,13 +30,14 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot sign out | Settings sign out back to account screen | `docs/pilot_sign_out_execution_report.md` |
 | Pilot auth invite | Keep invitation code through account create | `docs/pilot_auth_invite_execution_report.md` |
 | Pilot auth validation | Social auth demo + validation tasks | `docs/pilot_auth_validation_execution_report.md` |
+| Pilot domain enums | Incident status enum + Circle transitions | `docs/pilot_domain_enums_execution_report.md` |
 | Pilot invite client | Redeem/rotate workplace invitation codes | `docs/pilot_invite_client_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |
 | Pilot offline polish | Organiser detail patches, cost-share, optimistic pause/resume/backup | `docs/pilot_organiser_outbox_execution_report.md`, `docs/pilot_pause_optimistic_execution_report.md` |
 | Pilot readiness | Human validation gate and deferred company-scale items | `docs/pilot_readiness.md` |
-| Company scale | IdP/FCM seams shipped; live credentials after validation | **`docs/master_efficiency_roadmap.md`** (item 55) |
+| Company scale | IdP/FCM seams shipped; live credentials after validation | **`docs/master_efficiency_roadmap.md`** (item 62) |
 
 **North star:** verified colleagues form recurring Commute Circles that survive real working weeks (confirmations, cancellations, backups) without exposing exact home addresses or pretending to verify licences, insurance or character.
 
