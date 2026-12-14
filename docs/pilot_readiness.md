@@ -82,6 +82,7 @@
 | Confirmation-window reminder notifications | Done | `docs/pilot_confirm_remind_execution_report.md` |
 | Backend-mode notifications sync from server | Done | `docs/pilot_notif_sync_execution_report.md` |
 | Request expiry notifies the requester | Done | `docs/pilot_expiry_notify_execution_report.md` |
+| Domain event subject type Prisma enum | Done | `docs/pilot_event_subject_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

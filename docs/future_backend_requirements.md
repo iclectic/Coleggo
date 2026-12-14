@@ -65,6 +65,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Confirmation-window job emits confirmationReminder notifications
 - Backend-mode client no longer invents local notification rows
 - Request expiry job notifies the requester
+- Domain event subject type Prisma enum
 
 ## Remaining (deferred)
 
