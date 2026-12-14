@@ -17,7 +17,7 @@ Close free-string `ValidationSession.device` onto the existing `TelemetryPlatfor
 
 ## Deferred
 
-Live IdP / FCM credentials after human validation (roadmap item 62). Live prototype validation sessions remain the human gate.
+Live IdP / FCM credentials after human validation (roadmap item 62). Push device register/remove audit shipped in `docs/pilot_push_device_audit_execution_report.md`. Live prototype validation sessions remain the human gate.
 
 ## Proof
 

@@ -86,6 +86,42 @@ describe('Pilot push client APIs', () => {
     expect(devices.status).toBe(200);
     expect(devices.body.devices.length).toBeGreaterThan(0);
 
+    const audit = await request(app)
+      .get('/metrics/audit-events')
+      .set('Authorization', `Bearer ${token}`);
+    expect(audit.status).toBe(200);
+    const registered = (audit.body.events as Array<{ type: string; payload?: Record<string, unknown> }>).find(
+      (event) => event.type === 'push_device_registered',
+    );
+    expect(registered).toBeDefined();
+    expect(registered?.payload?.platform).toBe('mock');
+    expect(registered?.payload?.created).toBe(true);
+    expect(registered?.payload?.tokenSuffix).toBe('cdef');
+    expect(JSON.stringify(registered?.payload ?? {})).not.toContain(
+      'mock-stable-token-abcdef',
+    );
+
+    const removed = await request(app)
+      .delete('/push/devices/mock-stable-token-abcdef')
+      .set('Authorization', `Bearer ${token}`);
+    expect(removed.status).toBe(204);
+
+    const afterRemove = await request(app)
+      .get('/metrics/audit-events')
+      .set('Authorization', `Bearer ${token}`);
+    const removedEvent = (
+      afterRemove.body.events as Array<{ type: string; payload?: Record<string, unknown> }>
+    ).find((event) => event.type === 'push_device_removed');
+    expect(removedEvent).toBeDefined();
+    expect(removedEvent?.payload?.platform).toBe('mock');
+    expect(removedEvent?.payload?.tokenSuffix).toBe('cdef');
+
+    const reRegister = await request(app)
+      .post('/push/devices')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ token: 'mock-stable-token-abcdef', platform: 'mock' });
+    expect(reRegister.status).toBe(201);
+
     const prefs = await request(app)
       .patch('/auth/preferences')
       .set('Authorization', `Bearer ${token}`)
