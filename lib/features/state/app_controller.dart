@@ -476,6 +476,26 @@ class AppController extends Notifier<AppState> {
     return true;
   }
 
+  /// Refresh server-side match rankings for the signed-in profile.
+  Future<bool> loadMatches() async {
+    if (!ref.read(backendModeEnabledProvider)) return true;
+    final profile = state.profile;
+    if (profile == null) return true;
+    final repo = ref.read(matchRepositoryProvider);
+    if (repo is! BackendMatchRepository) return true;
+    final result = await repo.loadMatches(profile);
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'Matches could not be loaded from the server.',
+      );
+      return false;
+    }
+    // Bump state so matchesProvider watchers rebuild against the filled cache.
+    state = state.copyWith();
+    return true;
+  }
+
   Future<Map<String, dynamic>?> resolveInvitationCode(String code) async {
     if (!ref.read(backendModeEnabledProvider)) return null;
     try {
@@ -986,6 +1006,7 @@ class AppController extends Notifier<AppState> {
       await profilesRepo.load();
     }
     await loadWorkplaces();
+    await loadMatches();
     var next = state;
     if (!circlesResult.hasError && circlesResult.value != null) {
       next = next.copyWith(circles: circlesResult.value);
