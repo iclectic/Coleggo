@@ -234,6 +234,7 @@ enum DomainEventType {
   auth_social_link_failed
   auth_password_failed
   workplace_verify_failed
+  auth_social_unlink_failed
 }
 
 enum LegalHoldScope {

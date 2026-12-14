@@ -371,6 +371,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 130. Social link rate limit and failure audit. **Done** (`docs/pilot_social_link_guard_execution_report.md`).
 131. Set-password rate limit and failure audit. **Done** (`docs/pilot_set_password_guard_execution_report.md`).
 132. Workplace verification rate limit and failure audit. **Done** (`docs/pilot_verify_guard_execution_report.md`).
+133. Social unlink rate limit and failure audit. **Done** (`docs/pilot_social_unlink_guard_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
