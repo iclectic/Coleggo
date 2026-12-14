@@ -197,7 +197,7 @@ class MatchingService implements CommuteMatchingService {
     final userDirection = _corridorLabel(user.homeArea).split(' to ').first;
     final candidateDirection =
         _corridorLabel(candidate.homeArea).split(' to ').first;
-    if (userDirection != null && userDirection == candidateDirection) {
+    if (userDirection.isNotEmpty && userDirection == candidateDirection) {
       positives.add(
         const MatchReason(
           type: MatchReasonType.area,
