@@ -1,4 +1,4 @@
-import { MessageDeliveryState } from '@prisma/client';
+import { MessageDeliveryState, NotificationType } from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
@@ -122,7 +122,7 @@ router.post('/circles/:id/messages', requireAuth, withIdempotency, async (req: A
   for (const member of members) {
     await notifyUser({
       userId: member.profile.userId,
-      type: 'secureMessage',
+      type: NotificationType.message,
       title: 'New circle message',
       body: `${message.sender.firstName} sent a message in your Commute Circle.`,
     });

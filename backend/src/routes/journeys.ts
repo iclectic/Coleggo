@@ -1,4 +1,9 @@
-import { AttendanceStatus, JourneyState, MembershipRole } from '@prisma/client';
+import {
+  AttendanceStatus,
+  JourneyState,
+  MembershipRole,
+  NotificationType,
+} from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
@@ -139,7 +144,7 @@ router.post('/:id/confirm', requireAuth, withIdempotency, async (req: AuthReques
   for (const peer of peers) {
     await notifyUser({
       userId: peer.profile.userId,
-      type: 'journeyConfirmation',
+      type: NotificationType.journeyConfirmation,
       title: 'Circle attendance updated',
       body: `${profile.firstName} confirmed their journey response.`,
     });
@@ -203,7 +208,7 @@ router.post('/:id/cancel', requireAuth, withIdempotency, async (req: AuthRequest
     if (member.profileId === profile.id) continue;
     await notifyUser({
       userId: member.profile.userId,
-      type: 'cancellation',
+      type: NotificationType.cancellation,
       title: 'Journey cancelled',
       body: `${profile.firstName} cancelled the next commute. A backup may be needed.`,
     });

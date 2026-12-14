@@ -72,6 +72,7 @@
 | Request type / incident category enums | Done | `docs/pilot_category_enums_execution_report.md` |
 | Attendance status transition guards | Done | `docs/pilot_attendance_states_execution_report.md` |
 | Worksite approximate area catalog | Done | `docs/pilot_area_catalog_execution_report.md` |
+| Notification type Prisma enum | Done | `docs/pilot_notification_types_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

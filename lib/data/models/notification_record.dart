@@ -4,6 +4,8 @@ enum CommuteNotificationType {
   cancellation,
   backupDriver,
   message,
+  system,
+  confirmationReminder,
 }
 
 enum CommuteNotificationPriority { normal, actionRequired, urgent }
