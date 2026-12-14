@@ -355,17 +355,48 @@ router.get('/oidc/start', async (req, res) => {
 });
 
 router.post('/oidc/callback', async (req, res) => {
+  const rate = checkRateLimit(`oidc-callback:${req.ip ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many workplace SSO attempts. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const schema = z.object({
     code: z.string().min(1),
     worksiteId: z.string().min(1).optional(),
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
+    const attempted = typeof req.body?.code === 'string' ? req.body.code : '';
+    await recordEvent({
+      type: 'auth_oidc_callback_failed',
+      actorUserId: null,
+      subjectType: 'user',
+      subjectId: 'oidc-callback-miss',
+      payload: {
+        reason: 'invalid_format',
+        // Length only — never store the OIDC code.
+        codeLength: attempted.length,
+      },
+    });
     res.status(400).json({ error: 'Invalid OIDC callback' });
     return;
   }
   const identity = await exchangeOidcCode(parsed.data.code);
   if (!identity) {
+    await recordEvent({
+      type: 'auth_oidc_callback_failed',
+      actorUserId: null,
+      subjectType: 'user',
+      subjectId: 'oidc-callback-miss',
+      payload: {
+        reason: 'exchange_failed',
+        // Length only — never store the OIDC code.
+        codeLength: parsed.data.code.length,
+      },
+    });
     res.status(401).json({ error: 'OIDC code exchange failed' });
     return;
   }
@@ -380,10 +411,18 @@ router.post('/oidc/callback', async (req, res) => {
     include: { profile: true },
   });
 
+  let created = false;
   if (!user) {
     const worksiteId = parsed.data.worksiteId
       ?? (await prisma.worksite.findFirst({ orderBy: { createdAt: 'asc' } }))?.id;
     if (!worksiteId) {
+      await recordEvent({
+        type: 'auth_oidc_callback_failed',
+        actorUserId: null,
+        subjectType: 'user',
+        subjectId: 'oidc-callback-miss',
+        payload: { reason: 'no_worksite' },
+      });
       res.status(400).json({ error: 'No worksite available for OIDC registration' });
       return;
     }
@@ -409,6 +448,7 @@ router.post('/oidc/callback', async (req, res) => {
       },
       include: { profile: true },
     });
+    created = true;
     await recordEvent({
       type: 'auth_account_registered',
       actorUserId: user.id,
@@ -421,6 +461,16 @@ router.post('/oidc/callback', async (req, res) => {
       where: { id: user.id },
       data: { oidcSubject: identity.subject },
       include: { profile: true },
+    });
+  }
+
+  if (!created) {
+    await recordEvent({
+      type: 'auth_oidc_signed_in',
+      actorUserId: user.id,
+      subjectType: 'user',
+      subjectId: user.id,
+      payload: { method: 'oidc_callback' },
     });
   }
 

@@ -96,6 +96,58 @@ describe('Pilot connectivity (SSO, push, journey notify)', () => {
           event.type === 'auth_account_registered' && event.payload?.method === 'oidc',
       ),
     ).toBe(true);
+
+    const signedIn = await request(app)
+      .post('/auth/oidc/callback')
+      .send({ code: 'pilot-code', worksiteId });
+    expect(signedIn.status).toBe(200);
+    expect(signedIn.body.accessToken).toBeTruthy();
+    expect(
+      (await prisma.domainEvent.findMany({ where: { type: 'auth_oidc_signed_in' } })).some(
+        (event) =>
+          event.payload &&
+          (event.payload as { method?: string }).method === 'oidc_callback',
+      ),
+    ).toBe(true);
+    expect(
+      JSON.stringify(
+        (await prisma.domainEvent.findMany({ where: { type: 'auth_oidc_signed_in' } })).map(
+          (event) => event.payload,
+        ),
+      ),
+    ).not.toContain('pilot-code');
+
+    resetRateLimits();
+    const failed = await request(app)
+      .post('/auth/oidc/callback')
+      .send({ code: 'not-a-mock-code', worksiteId });
+    expect(failed.status).toBe(401);
+    const failEvents = await prisma.domainEvent.findMany({
+      where: { type: 'auth_oidc_callback_failed' },
+      orderBy: { createdAt: 'desc' },
+      take: 5,
+    });
+    expect(
+      failEvents.some(
+        (event) =>
+          event.payload &&
+          (event.payload as { reason?: string }).reason === 'exchange_failed',
+      ),
+    ).toBe(true);
+    expect(JSON.stringify(failEvents.map((event) => event.payload))).not.toContain('not-a-mock-code');
+
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const response = await request(app)
+        .post('/auth/oidc/callback')
+        .send({ code: 'probe-code', worksiteId });
+      expect([401, 429]).toContain(response.status);
+    }
+    const limited = await request(app)
+      .post('/auth/oidc/callback')
+      .send({ code: 'probe-code', worksiteId });
+    expect(limited.status).toBe(429);
+    expect(limited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
   });
 
   it('registers push devices and notifies peers on confirm/cancel', async () => {

@@ -32,9 +32,11 @@ describe('domain event types', () => {
     expect(Object.values(DomainEventType)).toContain('auth_token_refresh_failed');
     expect(Object.values(DomainEventType)).toContain('auth_social_signed_in');
     expect(Object.values(DomainEventType)).toContain('auth_social_callback_failed');
+    expect(Object.values(DomainEventType)).toContain('auth_oidc_signed_in');
+    expect(Object.values(DomainEventType)).toContain('auth_oidc_callback_failed');
     expect(Object.values(DomainEventType)).toContain('circle_paused');
     expect(Object.values(DomainEventType)).toContain('circle_resumed');
     expect(Object.values(DomainEventType)).toContain('circle_archived');
-    expect(Object.values(DomainEventType)).toHaveLength(62);
+    expect(Object.values(DomainEventType)).toHaveLength(64);
   });
 });
