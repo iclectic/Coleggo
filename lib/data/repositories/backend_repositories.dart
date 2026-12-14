@@ -446,16 +446,9 @@ class BackendNotificationRepository implements NotificationRepository {
     required CommuteNotificationPriority priority,
     String? contextRoute,
   }) async {
-    return RepositoryResult.data(
-      CommuteNotification(
-        id: 'notification-${DateTime.now().microsecondsSinceEpoch}',
-        type: type,
-        title: title,
-        body: body,
-        priority: priority,
-        contextRoute: contextRoute,
-        createdAt: DateTime.now(),
-      ),
+    // Backend mode reads notifications from GET /notifications after server writes.
+    return RepositoryResult.failure(
+      'Notifications are created by the server in backend mode.',
     );
   }
 

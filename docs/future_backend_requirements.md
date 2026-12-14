@@ -63,6 +63,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Verification screen no longer invents a MockData workplace
 - Matching corridors use workplace catalog lookup instead of hard-coded MockData
 - Confirmation-window job emits confirmationReminder notifications
+- Backend-mode client no longer invents local notification rows
 
 ## Remaining (deferred)
 
