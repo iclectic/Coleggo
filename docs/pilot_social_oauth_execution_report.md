@@ -1,7 +1,8 @@
 # Pilot social OAuth execution report
 
 **Date:** 14 December 2026  
-**Branch:** `cursor/pilot-social-oauth-1a1a`
+**Branch:** `cursor/pilot-social-oauth-1a1a`  
+**Roadmap item:** 56
 
 ## Goal
 
