@@ -13,7 +13,15 @@ abstract interface class CommuteMatchingService {
 typedef CommuteMatchResult = MatchResult;
 
 class MatchingService implements CommuteMatchingService {
-  const MatchingService();
+  const MatchingService({this.corridorFor});
+
+  /// Optional catalog lookup so backend mode does not invent MockData corridors.
+  final String Function(String homeArea)? corridorFor;
+
+  String _corridorLabel(String homeArea) =>
+      corridorFor?.call(homeArea) ??
+      MockData.areaCorridors[homeArea] ??
+      '$homeArea corridor';
 
   List<MatchResult> findMatches(
     CommuterProfile user,
@@ -186,13 +194,10 @@ class MatchingService implements CommuteMatchingService {
       );
       return 16;
     }
-    final userDirection = MockData.areaCorridors[user.homeArea]
-        ?.split(' to ')
-        .first;
-    final candidateDirection = MockData.areaCorridors[candidate.homeArea]
-        ?.split(' to ')
-        .first;
-    if (userDirection != null && userDirection == candidateDirection) {
+    final userDirection = _corridorLabel(user.homeArea).split(' to ').first;
+    final candidateDirection =
+        _corridorLabel(candidate.homeArea).split(' to ').first;
+    if (userDirection.isNotEmpty && userDirection == candidateDirection) {
       positives.add(
         const MatchReason(
           type: MatchReasonType.area,

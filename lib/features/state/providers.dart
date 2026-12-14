@@ -72,7 +72,10 @@ final profileRepositoryProvider = Provider<ProfileRepository>(
       : MockProfileRepository(),
 );
 
-final matchingServiceProvider = Provider((ref) => const MatchingService());
+final matchingServiceProvider = Provider((ref) {
+  final workplaces = ref.watch(workplaceRepositoryProvider);
+  return MatchingService(corridorFor: workplaces.corridorFor);
+});
 
 final commuteRepositoryProvider = Provider<CommuteRepository>(
   (ref) => LocalCommuteRepository(ref.watch(storageServiceProvider)),
@@ -80,7 +83,10 @@ final commuteRepositoryProvider = Provider<CommuteRepository>(
 
 final matchRepositoryProvider = Provider<MatchRepository>(
   (ref) => _useBackend
-      ? BackendMatchRepository(ref.watch(backendApiClientProvider))
+      ? BackendMatchRepository(
+          ref.watch(backendApiClientProvider),
+          fallback: ref.watch(matchingServiceProvider),
+        )
       : MockMatchRepository(ref.watch(matchingServiceProvider)),
 );
 
