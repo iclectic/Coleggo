@@ -32,6 +32,7 @@ describe('rateLimit diagnostics', () => {
     checkRateLimit('incident-report:user-1', 10, 60_000);
     checkRateLimit('incident-update:user-1', 20, 60_000);
     checkRateLimit('validation-session:user-1', 10, 60_000);
+    checkRateLimit('validation-session-update:user-1', 20, 60_000);
 
     const snapshot = snapshotUserRateLimits('user-1', 'profile-1');
     const join = snapshot.find((item) => item.key === 'join');
@@ -56,6 +57,7 @@ describe('rateLimit diagnostics', () => {
     const incidentReport = snapshot.find((item) => item.key === 'incident-report');
     const incidentUpdate = snapshot.find((item) => item.key === 'incident-update');
     const validationSession = snapshot.find((item) => item.key === 'validation-session');
+    const validationSessionUpdate = snapshot.find((item) => item.key === 'validation-session-update');
 
     expect(join?.used).toBe(2);
     expect(join?.remaining).toBe(8);
@@ -100,6 +102,8 @@ describe('rateLimit diagnostics', () => {
     expect(incidentUpdate?.remaining).toBe(19);
     expect(validationSession?.used).toBe(1);
     expect(validationSession?.remaining).toBe(9);
-    expect(snapshot).toHaveLength(23);
+    expect(validationSessionUpdate?.used).toBe(1);
+    expect(validationSessionUpdate?.remaining).toBe(19);
+    expect(snapshot).toHaveLength(24);
   });
 });
