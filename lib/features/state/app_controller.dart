@@ -496,6 +496,24 @@ class AppController extends Notifier<AppState> {
     return true;
   }
 
+  /// Refresh behavioural reliability signals for the signed-in profile.
+  Future<bool> loadReliability() async {
+    if (!ref.read(backendModeEnabledProvider)) return true;
+    final result =
+        await ref.read(reliabilityRepositoryProvider).getForProfile('');
+    if (result.hasError || result.value == null) {
+      state = state.copyWith(
+        errorMessage: result.errorMessage ??
+            'Reliability signals could not be loaded from the server.',
+      );
+      return false;
+    }
+    await _setAndPersist(
+      state.copyWith(reliabilityProfiles: [result.value!]),
+    );
+    return true;
+  }
+
   Future<Map<String, dynamic>?> resolveInvitationCode(String code) async {
     if (!ref.read(backendModeEnabledProvider)) return null;
     try {
@@ -1007,6 +1025,8 @@ class AppController extends Notifier<AppState> {
     }
     await loadWorkplaces();
     await loadMatches();
+    final reliabilityResult =
+        await ref.read(reliabilityRepositoryProvider).getForProfile('');
     var next = state;
     if (!circlesResult.hasError && circlesResult.value != null) {
       next = next.copyWith(circles: circlesResult.value);
@@ -1016,6 +1036,9 @@ class AppController extends Notifier<AppState> {
     }
     if (!requestsResult.hasError && requestsResult.value != null) {
       next = next.copyWith(commuteRequests: requestsResult.value);
+    }
+    if (!reliabilityResult.hasError && reliabilityResult.value != null) {
+      next = next.copyWith(reliabilityProfiles: [reliabilityResult.value!]);
     }
     next = await _syncServerNotifications(next);
     await flushOfflineOutbox();

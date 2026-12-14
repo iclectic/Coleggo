@@ -44,6 +44,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Worksite / workplace labels resolved through WorkplaceRepository instead of MockData on primary screens
 - Circle / message / request colleague names resolved through ProfileRepository
 - Commute request accept/decline transition guards (409 on illegal moves)
+- Reliability signals loaded into AppState during backend sync
 
 ## Remaining (deferred)
 
