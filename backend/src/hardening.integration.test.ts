@@ -255,6 +255,22 @@ describe('Pilot hardening steps', () => {
     expect(sessionLimited.body.retryAfterSeconds).toBeGreaterThan(0);
     resetRateLimits();
 
+    const sessionId = session.body.session.id as string;
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const response = await request(app)
+        .patch(`/validation/sessions/${sessionId}`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({ participantAlias: 'x' });
+      expect([400, 429]).toContain(response.status);
+    }
+    const sessionUpdateLimited = await request(app)
+      .patch(`/validation/sessions/${sessionId}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ participantAlias: 'x' });
+    expect(sessionUpdateLimited.status).toBe(429);
+    expect(sessionUpdateLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
+
     const listed = await request(app)
       .get('/validation/sessions')
       .set('Authorization', `Bearer ${token}`);

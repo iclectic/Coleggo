@@ -170,6 +170,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Validation session recordings',
   },
+  {
+    keyPrefix: 'validation-session-update:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Validation session updates',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{

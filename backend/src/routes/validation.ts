@@ -99,6 +99,14 @@ router.post('/sessions', requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.patch('/sessions/:id', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`validation-session-update:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many validation session updates. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const parsed = sessionBodySchema.partial().safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Invalid validation session update' });
