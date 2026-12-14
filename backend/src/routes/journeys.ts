@@ -244,6 +244,14 @@ router.post('/:id/cancel', requireAuth, withIdempotency, async (req: AuthRequest
 });
 
 router.post('/:id/backup', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`journey-backup:${req.userId ?? 'unknown'}`, 10, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many journey backup nominations. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const id = paramId(req, 'id');
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
   const schema = z.object({ driverProfileId: z.string() });

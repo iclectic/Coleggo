@@ -188,6 +188,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Journey cancellations',
   },
+  {
+    keyPrefix: 'journey-backup:',
+    limit: 10,
+    windowMs: 60_000,
+    description: 'Journey backup nominations',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{
