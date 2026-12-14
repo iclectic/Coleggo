@@ -17,7 +17,7 @@ Pass the authenticated facilitator as `actorUserId` on confirmation-window and r
 
 ## Deferred
 
-Live IdP / FCM credentials after human validation (roadmap item 62). Circle message send audit remains optional follow-on.
+Live IdP / FCM credentials after human validation (roadmap item 62). Telemetry platform enum shipped in `docs/pilot_telemetry_platform_execution_report.md`.
 
 ## Proof
 

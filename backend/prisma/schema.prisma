@@ -133,6 +133,18 @@ enum TelemetryKind {
   breadcrumb
 }
 
+/// Client runtime platform for telemetry intake (closed set; Flutter names are normalised).
+enum TelemetryPlatform {
+  android
+  ios
+  web
+  mock
+  linux
+  macos
+  windows
+  other
+}
+
 enum DomainEventSubjectType {
   user
   circle
@@ -578,17 +590,17 @@ model ValidationSession {
 
 /// Client crash / diagnostic reports for pilot on-call (no exact home locations).
 model ClientTelemetryEvent {
-  id               String           @id @default(cuid())
+  id               String             @id @default(cuid())
   userId           String?
   kind             TelemetryKind
   message          String
   stack            String?
-  platform         String?
+  platform         TelemetryPlatform?
   appVersion       String?
-  attestationState AttestationState @default(unverified)
+  attestationState AttestationState   @default(unverified)
   metadata         Json?
-  createdAt        DateTime         @default(now())
-  user             User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt        DateTime           @default(now())
+  user             User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([createdAt])
   @@index([kind, createdAt])

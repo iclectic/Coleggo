@@ -83,6 +83,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Persist cost-share corridor band on Commute Circles
 - Cost-share PATCH audit events
 - Manual job actor linkage for confirmation and expiry
+- Telemetry platform Prisma enum
 
 ## Remaining (deferred)
 
