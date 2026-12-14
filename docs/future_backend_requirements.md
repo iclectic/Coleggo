@@ -109,6 +109,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Workplace verification rate limit and failure audit (email domain only)
 - Social unlink rate limit and failure audit
 - Auth rate-limit policies in facilitator diagnostics snapshot
+- Persist idempotency keys before sending responses (race-safe replays)
 
 ## Remaining (deferred)
 
