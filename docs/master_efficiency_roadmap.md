@@ -316,6 +316,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 75. Membership leave and backup nomination guards. **Done** (`docs/pilot_membership_guards_execution_report.md`).
 76. Message delivery state transitions. **Done** (`docs/pilot_delivery_states_execution_report.md`).
 77. Organiser transfer before leave. **Done** (`docs/pilot_organiser_transfer_execution_report.md`).
+78. Request type and incident category Prisma enums. **Done** (`docs/pilot_category_enums_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

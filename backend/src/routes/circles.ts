@@ -1,4 +1,4 @@
-import { MembershipRole, RequestStatus } from '@prisma/client';
+import { MembershipRole, RequestStatus, RequestType } from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
@@ -686,7 +686,7 @@ router.post('/:id/join', requireAuth, withIdempotency, async (req: AuthRequest, 
     data: {
       circleId: circle.id,
       requesterId: req.userId!,
-      type: 'join',
+      type: RequestType.join,
       message: req.body.message ?? '',
     },
   });

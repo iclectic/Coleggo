@@ -1,4 +1,4 @@
-import { IncidentStatus } from '@prisma/client';
+import { IncidentCategory, IncidentStatus } from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
@@ -57,7 +57,7 @@ router.post('/', requireAuth, withIdempotency, async (req: AuthRequest, res) => 
   const schema = z.object({
     circleId: z.string().min(1),
     journeyId: z.string().optional(),
-    category: z.enum(['safety', 'conduct', 'reliability', 'other']),
+    category: z.nativeEnum(IncidentCategory),
     summary: z.string().min(10).max(2000),
   });
   const parsed = schema.safeParse(req.body);

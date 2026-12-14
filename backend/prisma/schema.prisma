@@ -86,6 +86,17 @@ enum ValidationSeverity {
   low
 }
 
+enum RequestType {
+  join
+}
+
+enum IncidentCategory {
+  safety
+  conduct
+  reliability
+  other
+}
+
 model User {
   id              String           @id @default(cuid())
   email           String           @unique
@@ -259,7 +270,7 @@ model CommuteRequest {
   id          String        @id @default(cuid())
   circleId    String
   requesterId String
-  type        String
+  type        RequestType   @default(join)
   status      RequestStatus @default(pending)
   message     String?
   createdAt   DateTime      @default(now())
@@ -417,7 +428,7 @@ model IncidentReport {
   circleId    String
   reporterId  String
   journeyId   String?
-  category    String
+  category    IncidentCategory
   summary     String
   status      IncidentStatus @default(submitted)
   createdAt   DateTime       @default(now())
