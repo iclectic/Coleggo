@@ -41,7 +41,11 @@ class CircleDetailsScreen extends ConsumerWidget {
         .firstOrNull;
     final worksiteName = circle.worksiteId.isEmpty
         ? 'Worksite'
-        : MockData.worksite(circle.worksiteId).name;
+        : ref
+                .watch(workplaceRepositoryProvider)
+                .findWorksite(circle.worksiteId)
+                ?.name ??
+            'Worksite';
     final isOrganiser = membership?.role == CircleMemberRole.primaryDriver;
     return Scaffold(
       appBar: AppBar(

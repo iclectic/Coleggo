@@ -7,7 +7,6 @@ import '../../core/widgets/compatibility_indicator.dart';
 import '../../core/widgets/privacy_notice.dart';
 import '../../core/widgets/profile_avatar.dart';
 import '../../core/widgets/workplace_badge.dart';
-import '../../data/mock/mock_data.dart';
 import '../../data/models/match_result.dart';
 import '../../data/models/ride_request.dart';
 import '../../data/repositories/backend_domain_repositories.dart';
@@ -59,7 +58,11 @@ class _MatchDetailsScreenState extends ConsumerState<MatchDetailsScreen> {
     final requestKind = user.role.canRide && profile.role.canDrive
         ? RequestKind.seat
         : RequestKind.lift;
-    final worksite = MockData.worksite(profile.worksiteId);
+    final worksite = ref
+            .watch(workplaceRepositoryProvider)
+            .findWorksite(profile.worksiteId)
+            ?.name ??
+        'Worksite';
     return Scaffold(
       appBar: AppBar(title: const Text('Match profile')),
       bottomNavigationBar: SafeArea(
@@ -216,7 +219,7 @@ class _MatchDetailsScreenState extends ConsumerState<MatchDetailsScreen> {
                   _Detail(
                     icon: Icons.apartment_rounded,
                     label: 'Worksite',
-                    value: worksite.name,
+                    value: worksite,
                   ),
                   _Detail(
                     icon: Icons.calendar_month_outlined,

@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/utils/formatters.dart';
-import '../../data/mock/mock_data.dart';
 import '../../data/models/commute_circle.dart';
 import '../state/providers.dart';
 
@@ -45,6 +44,13 @@ class CirclesScreen extends ConsumerWidget {
                         _CircleCard(
                           circle: circle,
                           currentProfileId: state.profile?.id,
+                          worksiteLabel: circle.worksiteId.isEmpty
+                              ? 'Worksite'
+                              : ref
+                                      .watch(workplaceRepositoryProvider)
+                                      .findWorksite(circle.worksiteId)
+                                      ?.name ??
+                                  'Worksite',
                         ),
                     ],
                   ),
@@ -56,16 +62,18 @@ class CirclesScreen extends ConsumerWidget {
 }
 
 class _CircleCard extends StatelessWidget {
-  const _CircleCard({required this.circle, required this.currentProfileId});
+  const _CircleCard({
+    required this.circle,
+    required this.currentProfileId,
+    required this.worksiteLabel,
+  });
 
   final CommuteCircle circle;
   final String? currentProfileId;
+  final String worksiteLabel;
 
   @override
   Widget build(BuildContext context) {
-    final worksiteLabel = circle.worksiteId.isEmpty
-        ? 'Worksite'
-        : MockData.worksite(circle.worksiteId).name;
     final isMember = circle.members.any(
       (member) => member.profileId == currentProfileId,
     );

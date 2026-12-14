@@ -6,7 +6,6 @@ import '../../core/constants/app_constants.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/compatibility_indicator.dart';
 import '../../core/widgets/profile_avatar.dart';
-import '../../data/mock/mock_data.dart';
 import '../../data/models/commute_circle.dart';
 import '../../data/models/commute_request.dart';
 import '../../data/models/journey.dart';
@@ -21,7 +20,11 @@ class HomeScreen extends ConsumerWidget {
     final state = ref.watch(appControllerProvider);
     final profile = state.profile!;
     final commute = state.commute!;
-    final worksite = MockData.worksite(commute.worksiteId);
+    final worksite = ref
+            .watch(workplaceRepositoryProvider)
+            .findWorksite(commute.worksiteId)
+            ?.name ??
+        'Worksite';
     final matches = ref.watch(matchesProvider);
     final activeCircle = state.circles
         .where((circle) => circle.id == state.activeCircleId)
@@ -105,9 +108,9 @@ class HomeScreen extends ConsumerWidget {
               _NextJourneyCard(
                 circle: activeCircle,
                 journey: nextJourney,
-                worksiteName: worksite.name,
+                worksiteName: worksite,
                 fallback:
-                    '${profile.homeArea} to ${worksite.name} · ${formatDays(commute.days)}',
+                    '${profile.homeArea} to $worksite · ${formatDays(commute.days)}',
               ),
               const SizedBox(height: 16),
               _ActionCentre(

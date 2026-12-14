@@ -91,6 +91,8 @@ abstract interface class AuthRepository {
 
 abstract interface class WorkplaceRepository {
   List<Workplace> getWorkplaces();
+  Workplace? findWorkplace(String id);
+  Worksite? findWorksite(String id);
 }
 
 abstract interface class ProfileRepository {
