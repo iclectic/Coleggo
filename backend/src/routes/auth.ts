@@ -880,12 +880,27 @@ router.get('/oauth/identities', requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.post('/set-password', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`set-password:${req.userId ?? 'unknown'}`, 10, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many password updates. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const schema = z.object({
     password: z.string().min(8),
     currentPassword: z.string().min(1).optional(),
   });
   const parsed = schema.safeParse(req.body ?? {});
   if (!parsed.success) {
+    await recordEvent({
+      type: 'auth_password_failed',
+      actorUserId: req.userId!,
+      subjectType: 'user',
+      subjectId: req.userId!,
+      payload: { reason: 'invalid_format' },
+    });
     res.status(400).json({ error: 'Password must be at least 8 characters.' });
     return;
   }
@@ -896,11 +911,25 @@ router.post('/set-password', requireAuth, async (req: AuthRequest, res) => {
   }
   if (user.passwordHash) {
     if (!parsed.data.currentPassword) {
+      await recordEvent({
+        type: 'auth_password_failed',
+        actorUserId: user.id,
+        subjectType: 'user',
+        subjectId: user.id,
+        payload: { reason: 'missing_current' },
+      });
       res.status(400).json({ error: 'Enter your current password to change it.' });
       return;
     }
     const ok = await bcrypt.compare(parsed.data.currentPassword, user.passwordHash);
     if (!ok) {
+      await recordEvent({
+        type: 'auth_password_failed',
+        actorUserId: user.id,
+        subjectType: 'user',
+        subjectId: user.id,
+        payload: { reason: 'invalid_current' },
+      });
       res.status(401).json({ error: 'Current password is incorrect.' });
       return;
     }

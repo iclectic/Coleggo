@@ -306,6 +306,44 @@ describe('Pilot social OAuth', () => {
     expect(setPassword.body.hasPassword).toBe(true);
     expect(setPassword.body.created).toBe(true);
 
+    resetRateLimits();
+    const missingCurrent = await request(app)
+      .post('/auth/set-password')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ password: 'Password456!' });
+    expect(missingCurrent.status).toBe(400);
+    const wrongCurrent = await request(app)
+      .post('/auth/set-password')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ password: 'Password456!', currentPassword: 'wrong-password' });
+    expect(wrongCurrent.status).toBe(401);
+    const passwordFailEvents = await prisma.domainEvent.findMany({
+      where: { type: 'auth_password_failed' },
+      orderBy: { createdAt: 'desc' },
+      take: 5,
+    });
+    expect(
+      passwordFailEvents.some(
+        (event) =>
+          event.payload &&
+          (event.payload as { reason?: string }).reason === 'missing_current',
+      ),
+    ).toBe(true);
+    expect(
+      passwordFailEvents.some(
+        (event) =>
+          event.payload &&
+          (event.payload as { reason?: string }).reason === 'invalid_current',
+      ),
+    ).toBe(true);
+    expect(JSON.stringify(passwordFailEvents.map((event) => event.payload))).not.toContain(
+      'Password456!',
+    );
+    expect(JSON.stringify(passwordFailEvents.map((event) => event.payload))).not.toContain(
+      'wrong-password',
+    );
+    resetRateLimits();
+
     const methods = await request(app)
       .get('/auth/oauth/identities')
       .set('Authorization', `Bearer ${token}`);
