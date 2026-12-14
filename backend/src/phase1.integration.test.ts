@@ -181,6 +181,16 @@ describe('Phase 1 production seam', () => {
     expect(cancelOwn.status).toBe(200);
     expect(cancelOwn.body.request.status).toBe('cancelled');
 
+    const cancelNotes = await request(app)
+      .get('/notifications')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(cancelNotes.status).toBe(200);
+    expect(
+      (cancelNotes.body.notifications as Array<{ title: string; type: string }>).some(
+        (note) => note.title === 'Join request cancelled' && note.type === 'joinRequest',
+      ),
+    ).toBe(true);
+
     const cancelAgain = await request(app)
       .post(`/requests/${requestId}/cancel`)
       .set('Authorization', `Bearer ${passengerToken}`)
@@ -306,6 +316,16 @@ describe('Phase 1 production seam', () => {
       .send({ driverProfileId: backupDriverProfileId });
     expect(backupSelect.status).toBe(200);
     expect(backupSelect.body.replacement.driverId).toBe(backupDriverProfileId);
+
+    const backupNotes = await request(app)
+      .get('/notifications')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(backupNotes.status).toBe(200);
+    expect(
+      (backupNotes.body.notifications as Array<{ title: string }>).some(
+        (note) => note.title === 'Backup journey arranged',
+      ),
+    ).toBe(true);
 
     const reliability = await request(app)
       .get('/reliability/me')

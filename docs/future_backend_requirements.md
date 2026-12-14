@@ -71,6 +71,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Circle pause / resume audit events and member notify
 - Circle settings and cost-share member notify
 - Membership lifecycle notify and Circle archive audit
+- Journey backup notify and request-cancel audit/notify
 
 ## Remaining (deferred)
 

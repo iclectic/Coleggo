@@ -246,7 +246,13 @@ router.post('/:id/backup', requireAuth, withIdempotency, async (req: AuthRequest
   }
   const cancelled = await prisma.journeyOccurrence.findUnique({
     where: { id },
-    include: { circle: { include: { memberships: true } } },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: { select: { userId: true, firstName: true } } } },
+        },
+      },
+    },
   });
   if (!cancelled || cancelled.state !== JourneyState.cancelled) {
     res.status(400).json({ error: 'Journey is not cancelled' });
@@ -278,6 +284,23 @@ router.post('/:id/backup', requireAuth, withIdempotency, async (req: AuthRequest
       driverProfileId: parsed.data.driverProfileId,
     },
   });
+  const backupDriver = cancelled.circle.memberships.find(
+    (member) => member.profileId === parsed.data.driverProfileId,
+  );
+  const circleName = cancelled.circle.name;
+  for (const member of cancelled.circle.memberships) {
+    if (member.profile.userId === req.userId) continue;
+    const isBackupDriver = member.profileId === parsed.data.driverProfileId;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: isBackupDriver ? NotificationType.backupDriver : NotificationType.system,
+      title: isBackupDriver ? 'You are covering this journey' : 'Backup journey arranged',
+      body: isBackupDriver
+        ? `You are the backup driver for the replacement journey on ${circleName}. Confirm attendance when ready.`
+        : `A backup journey is now scheduled for ${circleName}${backupDriver ? ` with ${backupDriver.profile.firstName}` : ''}. Confirm attendance when ready.`,
+      priority: NotificationPriority.actionRequired,
+    });
+  }
   res.json({ replacement });
 });
 
