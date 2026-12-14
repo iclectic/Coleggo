@@ -82,6 +82,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot idempotency persist | Persist idempotency keys before JSON responses | `docs/pilot_idempotency_persist_execution_report.md` |
 | Pilot account guard | Per-user rate limits for account export and delete | `docs/pilot_account_guard_execution_report.md` |
 | Pilot preferences guard | Per-user rate limit and audit for quiet hours preferences | `docs/pilot_preferences_guard_execution_report.md` |
+| Pilot migrate guard | Per-user rate limit and audit for local profile migration | `docs/pilot_migrate_guard_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |

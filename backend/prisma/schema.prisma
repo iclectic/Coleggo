@@ -207,6 +207,8 @@ enum DomainEventType {
   workplace_verified
   preferences_updated
   preferences_failed
+  auth_migrated
+  auth_migrate_failed
   retention_applied
   account_exported
   account_delete_blocked

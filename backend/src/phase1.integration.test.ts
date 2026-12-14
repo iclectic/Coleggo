@@ -276,6 +276,14 @@ describe('Phase 1 production seam', () => {
   });
 
   it('creates a circle via migrate then joins, accepts, generates journeys', async () => {
+    const migrateInvalid = await request(app)
+      .post('/auth/migrate')
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .send({
+        circles: [{ name: '', days: [1], seats: 3 }],
+      });
+    expect(migrateInvalid.status).toBe(400);
+
     const migrated = await request(app)
       .post('/auth/migrate')
       .set('Authorization', `Bearer ${organiserToken}`)
@@ -295,8 +303,18 @@ describe('Phase 1 production seam', () => {
       .set('Authorization', `Bearer ${organiserToken}`);
     expect(createAudit.status).toBe(200);
     expect(
+      (createAudit.body.events as Array<{ type: string; payload?: { reason?: string; via?: string; circlesCreated?: number } }>).some(
+        (event) => event.type === 'auth_migrate_failed' && event.payload?.reason === 'invalid_format',
+      ),
+    ).toBe(true);
+    expect(
       (createAudit.body.events as Array<{ type: string; payload?: { via?: string } }>).some(
         (event) => event.type === 'circle_created' && event.payload?.via === 'migrate',
+      ),
+    ).toBe(true);
+    expect(
+      (createAudit.body.events as Array<{ type: string; payload?: { circlesCreated?: number } }>).some(
+        (event) => event.type === 'auth_migrated' && event.payload?.circlesCreated === 1,
       ),
     ).toBe(true);
 

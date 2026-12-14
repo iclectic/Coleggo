@@ -129,6 +129,7 @@
 | Persist idempotency keys before sending responses | Done | `docs/pilot_idempotency_persist_execution_report.md` |
 | Account export and delete rate limits | Done | `docs/pilot_account_guard_execution_report.md` |
 | Preferences rate limit and failure audit | Done | `docs/pilot_preferences_guard_execution_report.md` |
+| Profile migrate rate limit and audit | Done | `docs/pilot_migrate_guard_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

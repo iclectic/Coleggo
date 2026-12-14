@@ -98,6 +98,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Quiet hours preference updates',
   },
+  {
+    keyPrefix: 'migrate:',
+    limit: 10,
+    windowMs: 60_000,
+    description: 'Local profile migration attempts',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{
