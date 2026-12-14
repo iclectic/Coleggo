@@ -63,6 +63,7 @@
 | Commute request transition guards | Done | `docs/pilot_request_states_execution_report.md` |
 | Reliability sync (backend mode) | Done | `docs/pilot_reliability_sync_execution_report.md` |
 | Validation severity enum + checklist | Done | `docs/pilot_validation_severity_execution_report.md` |
+| Requester cancel pending join requests | Done | `docs/pilot_request_cancel_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

@@ -310,6 +310,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 69. Commute request transition guards. **Done** (`docs/pilot_request_states_execution_report.md`).
 70. Reliability sync for backend home/settings. **Done** (`docs/pilot_reliability_sync_execution_report.md`).
 71. Validation severity enum + auth checklist tasks. **Done** (`docs/pilot_validation_severity_execution_report.md`).
+72. Requester cancel for pending join requests. **Done** (`docs/pilot_request_cancel_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

@@ -80,8 +80,16 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
     required CommuteRequestStatus status,
   }) async {
     if (request.circleId == null) return RepositoryResult.data(circles);
-    final endpoint = status == CommuteRequestStatus.accepted ? 'accept' : 'decline';
     try {
+      if (status == CommuteRequestStatus.cancelled) {
+        await _client.post<Map<String, dynamic>>(
+          '/requests/${request.id}/cancel',
+          idempotencyKey: 'request-cancel-${request.id}',
+        );
+        return RepositoryResult.data(circles);
+      }
+      final endpoint =
+          status == CommuteRequestStatus.accepted ? 'accept' : 'decline';
       await _client.post<Map<String, dynamic>>(
         '/circles/${request.circleId}/$endpoint',
         data: {'requestId': request.id},

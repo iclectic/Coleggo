@@ -208,7 +208,11 @@ class _CommuteRequestCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final requester = request.requesterProfileId == 'local-user'
+    final currentProfileId = ref.watch(appControllerProvider).profile?.id;
+    final isOwnRequest = request.requesterProfileId == 'local-user' ||
+        (currentProfileId != null &&
+            request.requesterProfileId == currentProfileId);
+    final requester = isOwnRequest
         ? ref.watch(appControllerProvider).profile
         : ref
             .watch(profileRepositoryProvider)
@@ -272,18 +276,14 @@ class _CommuteRequestCard extends ConsumerWidget {
                           .read(appControllerProvider.notifier)
                           .updateCommuteRequest(
                             request.id,
-                            request.requesterProfileId == 'local-user'
+                            isOwnRequest
                                 ? CommuteRequestStatus.cancelled
                                 : CommuteRequestStatus.rejected,
                           ),
-                      child: Text(
-                        request.requesterProfileId == 'local-user'
-                            ? 'Cancel'
-                            : 'Reject',
-                      ),
+                      child: Text(isOwnRequest ? 'Cancel' : 'Reject'),
                     ),
                   ),
-                  if (request.requesterProfileId != 'local-user') ...[
+                  if (!isOwnRequest) ...[
                     const SizedBox(width: 10),
                     Expanded(
                       child: FilledButton(
