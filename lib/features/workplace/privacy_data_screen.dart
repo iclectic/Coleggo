@@ -20,6 +20,10 @@ class _PrivacyDataScreenState extends ConsumerState<PrivacyDataScreen> {
   Map<String, dynamic>? _privacy;
   Map<String, dynamic>? _lastExport;
   Map<String, dynamic>? _lastRetention;
+  List<Map<String, dynamic>> _holds = const [];
+  String _placeScope = 'user';
+  final _subjectId = TextEditingController();
+  final _reason = TextEditingController();
 
   @override
   void initState() {
@@ -27,12 +31,21 @@ class _PrivacyDataScreenState extends ConsumerState<PrivacyDataScreen> {
     Future<void>.microtask(_refresh);
   }
 
+  @override
+  void dispose() {
+    _subjectId.dispose();
+    _reason.dispose();
+    super.dispose();
+  }
+
   Future<void> _refresh() async {
-    final privacy =
-        await ref.read(appControllerProvider.notifier).loadPrivacyStatus();
+    final notifier = ref.read(appControllerProvider.notifier);
+    final privacy = await notifier.loadPrivacyStatus();
+    final holds = await notifier.loadLegalHolds();
     if (!mounted) return;
     setState(() {
       _privacy = privacy;
+      _holds = holds;
       _loading = false;
     });
   }
@@ -91,10 +104,71 @@ class _PrivacyDataScreenState extends ConsumerState<PrivacyDataScreen> {
     );
   }
 
+  Future<void> _placeHold() async {
+    final reason = _reason.text.trim();
+    if (reason.length < 3) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter a short reason for the legal hold.')),
+      );
+      return;
+    }
+    if (_placeScope != 'global' && _subjectId.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('User and workplace holds need a subject id.'),
+        ),
+      );
+      return;
+    }
+    setState(() => _busy = true);
+    final hold = await ref.read(appControllerProvider.notifier).placeLegalHold(
+          scope: _placeScope,
+          subjectId:
+              _placeScope == 'global' ? null : _subjectId.text.trim(),
+          reason: reason,
+        );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          hold == null
+              ? (ref.read(appControllerProvider).errorMessage ??
+                  'The legal hold could not be placed.')
+              : 'Legal hold placed (${hold['scope']}).',
+        ),
+      ),
+    );
+    if (hold != null) {
+      _reason.clear();
+      await _refresh();
+    }
+  }
+
+  Future<void> _releaseHold(String holdId) async {
+    setState(() => _busy = true);
+    final ok =
+        await ref.read(appControllerProvider.notifier).releaseLegalHold(holdId);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? 'Legal hold released.'
+              : (ref.read(appControllerProvider).errorMessage ??
+                  'The legal hold could not be released.'),
+        ),
+      ),
+    );
+    if (ok) await _refresh();
+  }
+
   @override
   Widget build(BuildContext context) {
     final hold = _privacy?['legalHoldActive'] == true;
     final retention = _privacy?['retention'] as Map<String, dynamic>?;
+    final backend = ref.watch(backendModeEnabledProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Privacy and retention')),
       body: _loading
@@ -192,6 +266,93 @@ class _PrivacyDataScreenState extends ConsumerState<PrivacyDataScreen> {
                         'Messages purged: ${_lastRetention!['messagesPurged'] ?? 0}.',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
+                    ],
+                    if (backend) ...[
+                      const SizedBox(height: 24),
+                      Text(
+                        'Legal holds',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Place or release holds that pause account deletion and retention. Keep reasons factual and short.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 12),
+                      DropdownButtonFormField<String>(
+                        value: _placeScope,
+                        decoration: const InputDecoration(
+                          labelText: 'Scope',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: const [
+                          DropdownMenuItem(value: 'global', child: Text('Global')),
+                          DropdownMenuItem(value: 'user', child: Text('User')),
+                          DropdownMenuItem(
+                            value: 'workplace',
+                            child: Text('Workplace'),
+                          ),
+                        ],
+                        onChanged: _busy
+                            ? null
+                            : (value) {
+                                if (value == null) return;
+                                setState(() => _placeScope = value);
+                              },
+                      ),
+                      if (_placeScope != 'global') ...[
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: _subjectId,
+                          enabled: !_busy,
+                          decoration: InputDecoration(
+                            labelText: _placeScope == 'user'
+                                ? 'User id'
+                                : 'Workplace id',
+                            border: const OutlineInputBorder(),
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _reason,
+                        enabled: !_busy,
+                        maxLines: 2,
+                        decoration: const InputDecoration(
+                          labelText: 'Reason',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton.tonalIcon(
+                        onPressed: _busy ? null : _placeHold,
+                        icon: const Icon(Icons.gavel_outlined),
+                        label: const Text('Place legal hold'),
+                      ),
+                      const SizedBox(height: 16),
+                      if (_holds.isEmpty)
+                        Text(
+                          'No active legal holds.',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        )
+                      else
+                        ..._holds.map((item) {
+                          final id = item['id'] as String? ?? '';
+                          final scope = item['scope'] as String? ?? 'unknown';
+                          final subject =
+                              item['subjectId'] as String? ?? 'none';
+                          final reason = item['reason'] as String? ?? '';
+                          return ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text('$scope · $subject'),
+                            subtitle: Text(reason),
+                            trailing: TextButton(
+                              onPressed:
+                                  _busy || id.isEmpty ? null : () => _releaseHold(id),
+                              child: const Text('Release'),
+                            ),
+                          );
+                        }),
                     ],
                   ],
                 ),
