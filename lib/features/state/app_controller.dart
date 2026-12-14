@@ -483,7 +483,9 @@ class AppController extends Notifier<AppState> {
   }) async {
     await selectWorkplace(workplaceId, worksiteId);
     if (invitationCode != null && invitationCode.isNotEmpty) {
-      await _setAndPersist(state.copyWith(workEmail: state.workEmail));
+      await _setAndPersist(
+        state.copyWith(pendingInvitationCode: invitationCode.trim()),
+      );
     }
     return true;
   }
@@ -711,6 +713,7 @@ class AppController extends Notifier<AppState> {
         workEmail: user.email,
         workplaceVerified: verified,
         onboardingComplete: true,
+        clearPendingInvitation: true,
       ),
     );
     await _registerMockPushDevice();
@@ -830,6 +833,7 @@ class AppController extends Notifier<AppState> {
           password: password,
           firstName: firstName,
           worksiteId: worksiteId,
+          invitationCode: state.pendingInvitationCode,
         );
     if (result.hasError || result.value == null) {
       state = state.copyWith(
@@ -845,6 +849,7 @@ class AppController extends Notifier<AppState> {
         workEmail: user.email,
         workplaceVerified: user.profile?.verifiedWorkplace == true,
         onboardingComplete: true,
+        clearPendingInvitation: true,
       ),
     );
     await _registerMockPushDevice();
@@ -2204,6 +2209,7 @@ class AppController extends Notifier<AppState> {
         onboardingComplete: state.onboardingComplete,
         selectedWorkplaceId: state.selectedWorkplaceId,
         selectedWorksiteId: state.selectedWorksiteId,
+        pendingInvitationCode: state.pendingInvitationCode,
         themePreference: state.themePreference,
       ),
     );
