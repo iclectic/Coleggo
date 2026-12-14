@@ -107,9 +107,10 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(appControllerProvider);
-    final workplace = MockData.workplace(
-      state.selectedWorkplaceId ?? 'northstar',
-    );
+    final workplace = ref
+            .watch(workplaceRepositoryProvider)
+            .findWorkplace(state.selectedWorkplaceId ?? '') ??
+        MockData.workplace('northstar');
     return Scaffold(
       appBar: AppBar(title: const Text('Verify workplace')),
       body: Center(

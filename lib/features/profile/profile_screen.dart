@@ -7,7 +7,6 @@ import '../../core/utils/formatters.dart';
 import '../../core/widgets/privacy_notice.dart';
 import '../../core/widgets/profile_avatar.dart';
 import '../../core/widgets/workplace_badge.dart';
-import '../../data/mock/mock_data.dart';
 import '../state/providers.dart';
 
 class ProfileScreen extends ConsumerWidget {
@@ -16,8 +15,9 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(appControllerProvider);
     final profile = state.profile!;
-    final workplace = MockData.workplace(profile.workplaceId);
-    final worksite = MockData.worksite(profile.worksiteId);
+    final workplaces = ref.watch(workplaceRepositoryProvider);
+    final workplace = workplaces.findWorkplace(profile.workplaceId);
+    final worksite = workplaces.findWorksite(profile.worksiteId);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Profile'),
@@ -61,7 +61,7 @@ class ProfileScreen extends ConsumerWidget {
                       _Item(
                         Icons.apartment_rounded,
                         'Workplace',
-                        '${workplace.name} · ${worksite.name}',
+                        '${workplace?.name ?? 'Workplace'} · ${worksite?.name ?? 'Worksite'}',
                       ),
                       _Item(
                         Icons.near_me_outlined,

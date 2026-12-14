@@ -94,6 +94,24 @@ class BackendWorkplaceRepository implements WorkplaceRepository {
   @override
   List<Workplace> getWorkplaces() => _cache ?? const [];
 
+  @override
+  Workplace? findWorkplace(String id) {
+    for (final workplace in getWorkplaces()) {
+      if (workplace.id == id) return workplace;
+    }
+    return null;
+  }
+
+  @override
+  Worksite? findWorksite(String id) {
+    for (final workplace in getWorkplaces()) {
+      for (final worksite in workplace.worksites) {
+        if (worksite.id == id) return worksite;
+      }
+    }
+    return null;
+  }
+
   Future<RepositoryResult<List<Workplace>>> load() async {
     try {
       final response = await _client.get<Map<String, dynamic>>('/workplaces');

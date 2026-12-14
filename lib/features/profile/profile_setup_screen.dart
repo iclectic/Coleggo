@@ -99,9 +99,10 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(appControllerProvider);
-    final worksite = MockData.worksite(
-      state.selectedWorksiteId ?? 'central_exchange',
-    );
+    final worksite = ref
+            .watch(workplaceRepositoryProvider)
+            .findWorksite(state.selectedWorksiteId ?? '') ??
+        MockData.worksite('central_exchange');
     return Scaffold(
       appBar: AppBar(
         title: Text(

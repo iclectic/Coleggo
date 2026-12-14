@@ -21,6 +21,24 @@ import 'repository_interfaces.dart';
 class MockWorkplaceRepository implements WorkplaceRepository {
   @override
   List<Workplace> getWorkplaces() => MockData.workplaces;
+
+  @override
+  Workplace? findWorkplace(String id) {
+    for (final workplace in MockData.workplaces) {
+      if (workplace.id == id) return workplace;
+    }
+    return null;
+  }
+
+  @override
+  Worksite? findWorksite(String id) {
+    for (final workplace in MockData.workplaces) {
+      for (final worksite in workplace.worksites) {
+        if (worksite.id == id) return worksite;
+      }
+    }
+    return null;
+  }
 }
 
 class MockProfileRepository implements ProfileRepository {
