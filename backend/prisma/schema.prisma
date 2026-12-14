@@ -173,6 +173,7 @@ enum DomainEventType {
   circle_paused
   circle_resumed
   circle_archived
+  workplace_invitation_rotated
   auth_social_registered
   auth_social_linked
   auth_social_unlinked
