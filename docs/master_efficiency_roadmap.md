@@ -351,6 +351,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 110. Validation task outcome Prisma enum. **Done** (`docs/pilot_validation_outcome_execution_report.md`).
 111. Circle create audit via migrate. **Done** (`docs/pilot_circle_create_audit_execution_report.md`).
 112. Circle message send audit. **Done** (`docs/pilot_message_send_audit_execution_report.md`).
+113. Quiet peer notify for auto-flagged Circle messages. **Done** (`docs/pilot_flagged_message_quiet_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

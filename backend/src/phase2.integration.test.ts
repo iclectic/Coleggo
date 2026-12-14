@@ -306,12 +306,29 @@ describe('Phase 2 workplace operating system', () => {
     expect(listed.status).toBe(200);
     expect(listed.body.messages.length).toBe(1);
 
+    const notesBeforeRisky = await request(app)
+      .get('/notifications')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(notesBeforeRisky.status).toBe(200);
+    const messageNotesBefore = (
+      notesBeforeRisky.body.notifications as Array<{ title: string }>
+    ).filter((note) => note.title === 'New circle message').length;
+
     const risky = await request(app)
       .post(`/circles/${circleId}/messages`)
       .set('Authorization', `Bearer ${organiserToken}`)
       .send({ body: 'Come to my house address tonight' });
     expect(risky.status).toBe(201);
     expect(risky.body.message.deliveryState).toBe('flagged');
+
+    const notesAfterRisky = await request(app)
+      .get('/notifications')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(notesAfterRisky.status).toBe(200);
+    const messageNotesAfter = (
+      notesAfterRisky.body.notifications as Array<{ title: string }>
+    ).filter((note) => note.title === 'New circle message').length;
+    expect(messageNotesAfter).toBe(messageNotesBefore);
 
     const report = await request(app)
       .post(`/messages/${messageId}/report`)

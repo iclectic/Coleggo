@@ -18,7 +18,7 @@ Record a domain audit event when a Circle member sends a message, without storin
 
 ## Deferred
 
-Live IdP / FCM credentials after human validation (roadmap item 62).
+Live IdP / FCM credentials after human validation (roadmap item 62). Quiet peer notify for auto-flagged sends shipped in `docs/pilot_flagged_message_quiet_execution_report.md`.
 
 ## Proof
 
