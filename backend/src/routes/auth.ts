@@ -189,6 +189,20 @@ router.post('/redeem-invite', async (req, res) => {
   const schema = z.object({ invitationCode: z.string().min(4) });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
+    const attempted =
+      typeof req.body?.invitationCode === 'string' ? req.body.invitationCode : '';
+    await recordEvent({
+      type: 'workplace_invitation_resolve_failed',
+      actorUserId: null,
+      subjectType: 'worksite',
+      subjectId: 'invite-resolve-miss',
+      payload: {
+        source: 'auth_redeem',
+        reason: 'invalid_format',
+        // Length only — never store the attempted code.
+        codeLength: attempted.length,
+      },
+    });
     res.status(400).json({ error: 'Invalid invitation code' });
     return;
   }
@@ -197,6 +211,18 @@ router.post('/redeem-invite', async (req, res) => {
     include: { worksites: true },
   });
   if (!workplace) {
+    await recordEvent({
+      type: 'workplace_invitation_resolve_failed',
+      actorUserId: null,
+      subjectType: 'worksite',
+      subjectId: 'invite-resolve-miss',
+      payload: {
+        source: 'auth_redeem',
+        reason: 'not_found',
+        // Length only — never store the attempted code.
+        codeLength: parsed.data.invitationCode.length,
+      },
+    });
     res.status(404).json({ error: 'Invitation code not found' });
     return;
   }

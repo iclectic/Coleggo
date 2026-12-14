@@ -98,6 +98,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Workplace invitation resolve audit (no raw code in payload)
 - Workplace invitation resolve IP rate limit (shared bucket)
 - Push test send audit (no title/body in payload)
+- Workplace invitation resolve failure audit (no raw code in payload)
 
 ## Remaining (deferred)
 

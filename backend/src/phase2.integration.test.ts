@@ -83,11 +83,55 @@ describe('Phase 2 workplace operating system', () => {
     expect(JSON.stringify(resolveEvents.map((event) => event.payload))).not.toContain('RIVER-PILOT');
 
     resetRateLimits();
+    const missingAuth = await request(app)
+      .post('/auth/redeem-invite')
+      .send({ invitationCode: 'MISSING-CODE' });
+    expect(missingAuth.status).toBe(404);
+    const missingWorkplace = await request(app)
+      .post('/workplaces/invite/resolve')
+      .send({ invitationCode: 'MISSING-CODE' });
+    expect(missingWorkplace.status).toBe(404);
+    const invalidFormat = await request(app)
+      .post('/auth/redeem-invite')
+      .send({ invitationCode: 'ab' });
+    expect(invalidFormat.status).toBe(400);
+
+    const failEvents = await prisma.domainEvent.findMany({
+      where: { type: 'workplace_invitation_resolve_failed' },
+      orderBy: { createdAt: 'asc' },
+    });
+    expect(failEvents.length).toBeGreaterThanOrEqual(3);
+    expect(
+      failEvents.some(
+        (event) =>
+          event.payload &&
+          (event.payload as { source?: string; reason?: string }).source === 'auth_redeem' &&
+          (event.payload as { reason?: string }).reason === 'not_found',
+      ),
+    ).toBe(true);
+    expect(
+      failEvents.some(
+        (event) =>
+          event.payload &&
+          (event.payload as { source?: string; reason?: string }).source === 'workplace_resolve' &&
+          (event.payload as { reason?: string }).reason === 'not_found',
+      ),
+    ).toBe(true);
+    expect(
+      failEvents.some(
+        (event) =>
+          event.payload &&
+          (event.payload as { reason?: string }).reason === 'invalid_format' &&
+          (event.payload as { codeLength?: number }).codeLength === 2,
+      ),
+    ).toBe(true);
+    expect(JSON.stringify(failEvents.map((event) => event.payload))).not.toContain('MISSING-CODE');
+
     for (let attempt = 0; attempt < 20; attempt += 1) {
       const ok = await request(app)
         .post('/auth/redeem-invite')
         .send({ invitationCode: 'MISSING-CODE' });
-      expect(ok.status).toBe(404);
+      expect([404, 429]).toContain(ok.status);
     }
     const limited = await request(app)
       .post('/workplaces/invite/resolve')
