@@ -1,5 +1,6 @@
 import {
   DomainEventSubjectType,
+  DomainEventType,
   NotificationPriority,
   NotificationType,
   RequestStatus,
@@ -40,7 +41,7 @@ export async function expirePendingRequests(
     });
     await prisma.domainEvent.create({
       data: {
-        type: 'request.expired',
+        type: DomainEventType.request_expired,
         actorUserId: null,
         subjectType: DomainEventSubjectType.commuteRequest,
         subjectId: request.id,

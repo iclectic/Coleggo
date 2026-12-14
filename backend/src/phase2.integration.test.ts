@@ -211,7 +211,7 @@ describe('Phase 2 workplace operating system', () => {
     expect(
       events.some(
         (event) =>
-          event.type === 'circle.backup_nominated' && event.subjectId === circleId,
+          event.type === 'circle_backup_nominated' && event.subjectId === circleId,
       ),
     ).toBe(true);
 

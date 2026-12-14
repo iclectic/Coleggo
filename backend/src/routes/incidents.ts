@@ -85,7 +85,7 @@ router.post('/', requireAuth, withIdempotency, async (req: AuthRequest, res) => 
     },
   });
   await recordEvent({
-    type: 'incident.reported',
+    type: 'incident_reported',
     actorUserId: req.userId,
     subjectType: 'circle',
     subjectId: parsed.data.circleId,
@@ -143,7 +143,7 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
   });
 
   await recordEvent({
-    type: 'incident.updated',
+    type: 'incident_updated',
     actorUserId: req.userId,
     subjectType: 'incident',
     subjectId: incident.id,

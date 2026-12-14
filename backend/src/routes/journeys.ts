@@ -127,7 +127,7 @@ router.post('/:id/confirm', requireAuth, withIdempotency, async (req: AuthReques
   }
 
   await recordEvent({
-    type: 'attendance.confirmed',
+    type: 'attendance_confirmed',
     actorUserId: req.userId,
     subjectType: 'journey',
     subjectId: id,
@@ -199,7 +199,7 @@ router.post('/:id/cancel', requireAuth, withIdempotency, async (req: AuthRequest
     },
   });
   await recordEvent({
-    type: 'journey.cancelled',
+    type: 'journey_cancelled',
     actorUserId: req.userId,
     subjectType: 'journey',
     subjectId: journey.id,
@@ -269,7 +269,7 @@ router.post('/:id/backup', requireAuth, withIdempotency, async (req: AuthRequest
     include: { circle: true },
   });
   await recordEvent({
-    type: 'journey.backup_selected',
+    type: 'journey_backup_selected',
     actorUserId: req.userId,
     subjectType: 'journey',
     subjectId: cancelled.id,

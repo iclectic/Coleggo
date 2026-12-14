@@ -144,6 +144,42 @@ enum DomainEventSubjectType {
   worksite
 }
 
+enum DomainEventType {
+  membership_join_requested
+  membership_accepted
+  membership_left
+  membership_paused
+  membership_organiser_transferred
+  request_expired
+  attendance_confirmed
+  journey_cancelled
+  journey_backup_selected
+  moderation_reported
+  moderation_reviewed
+  moderation_escalated
+  incident_reported
+  incident_updated
+  circle_seats_updated
+  circle_departure_window_updated
+  circle_days_updated
+  circle_meeting_point_updated
+  circle_cost_share_cleared
+  circle_cost_share_updated
+  circle_backup_nominated
+  auth_social_registered
+  auth_social_linked
+  auth_social_unlinked
+  auth_account_registered
+  auth_password_set
+  auth_password_changed
+  account_exported
+  account_delete_blocked
+  account_deleted
+  metrics_efficiency_viewed
+  metrics_efficiency_exported
+  metrics_capacity_hints_viewed
+}
+
 model User {
   id              String           @id @default(cuid())
   email           String           @unique
@@ -443,7 +479,7 @@ model MessageModerationReport {
 /// Append-only audit trail. Actor is optional so events survive account deletion.
 model DomainEvent {
   id          String                 @id @default(cuid())
-  type        String
+  type        DomainEventType
   actorUserId String?
   subjectType DomainEventSubjectType
   subjectId   String

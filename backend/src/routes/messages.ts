@@ -200,7 +200,7 @@ router.post('/messages/:id/report', requireAuth, withIdempotency, async (req: Au
     data: { deliveryState: MessageDeliveryState.flagged },
   });
   await recordEvent({
-    type: 'moderation.reported',
+    type: 'moderation_reported',
     actorUserId: req.userId,
     subjectType: 'message',
     subjectId: messageId,

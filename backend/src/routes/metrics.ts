@@ -21,7 +21,7 @@ router.get('/efficiency', requireAuth, async (req: AuthRequest, res) => {
   }
 
   await recordEvent({
-    type: 'metrics.efficiency_viewed',
+    type: 'metrics_efficiency_viewed',
     actorUserId: req.userId,
     subjectType: 'worksite',
     subjectId: payload.worksiteId,
@@ -40,7 +40,7 @@ router.get('/efficiency/export', requireAuth, async (req: AuthRequest, res) => {
   }
 
   await recordEvent({
-    type: 'metrics.efficiency_exported',
+    type: 'metrics_efficiency_exported',
     actorUserId: req.userId,
     subjectType: 'worksite',
     subjectId: payload.worksiteId,
@@ -96,7 +96,7 @@ router.get('/capacity-hints', requireAuth, async (req: AuthRequest, res) => {
   });
 
   await recordEvent({
-    type: 'metrics.capacity_hints_viewed',
+    type: 'metrics_capacity_hints_viewed',
     actorUserId: req.userId,
     subjectType: 'worksite',
     subjectId: profile.worksiteId,

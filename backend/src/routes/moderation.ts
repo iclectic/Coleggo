@@ -144,8 +144,8 @@ router.patch('/reports/:id', requireAuth, withIdempotency, async (req: AuthReque
 
   await recordEvent({
     type: parsed.data.status === ModerationReportStatus.escalated
-      ? 'moderation.escalated'
-      : 'moderation.reviewed',
+      ? 'moderation_escalated'
+      : 'moderation_reviewed',
     actorUserId: req.userId,
     subjectType: 'message_moderation_report',
     subjectId: report.id,
