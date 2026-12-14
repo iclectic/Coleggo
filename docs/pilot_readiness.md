@@ -52,6 +52,7 @@
 | Social unlink + email account bootstrap | Done | `docs/pilot_social_unlink_execution_report.md` |
 | Set password for social-only accounts | Done | `docs/pilot_set_password_execution_report.md` |
 | Settings sign out | Done | `docs/pilot_sign_out_execution_report.md` |
+| Auth invitation through account create | Done | `docs/pilot_auth_invite_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

@@ -148,6 +148,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     final backendMode = ref.watch(backendModeEnabledProvider);
+    final inviteCode = ref.watch(appControllerProvider).pendingInvitationCode;
     return Scaffold(
       appBar: AppBar(title: const Text('Sign in')),
       body: Center(
@@ -178,6 +179,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   'Google, Apple and Microsoft sign-in create your account. Workplace verification stays a separate step so only verified colleagues share Circles.',
                   textAlign: TextAlign.center,
                 ),
+                if (inviteCode != null && inviteCode.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    'Workplace invitation $inviteCode will be attached when you create an email account.',
+                    style: Theme.of(context).textTheme.bodySmall,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
                 const SizedBox(height: 28),
                 if (!backendMode) ...[
                   FilledButton.icon(

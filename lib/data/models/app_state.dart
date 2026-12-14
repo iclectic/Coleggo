@@ -17,6 +17,7 @@ class AppState {
     this.onboardingComplete = false,
     this.selectedWorkplaceId,
     this.selectedWorksiteId,
+    this.pendingInvitationCode,
     this.accountSignedIn = false,
     this.workEmail,
     this.workplaceVerified = false,
@@ -41,6 +42,7 @@ class AppState {
   final bool onboardingComplete;
   final String? selectedWorkplaceId;
   final String? selectedWorksiteId;
+  final String? pendingInvitationCode;
   final bool accountSignedIn;
   final String? workEmail;
   final bool workplaceVerified;
@@ -67,6 +69,8 @@ class AppState {
     bool? onboardingComplete,
     String? selectedWorkplaceId,
     String? selectedWorksiteId,
+    String? pendingInvitationCode,
+    bool clearPendingInvitation = false,
     bool? accountSignedIn,
     String? workEmail,
     bool? workplaceVerified,
@@ -91,6 +95,9 @@ class AppState {
     onboardingComplete: onboardingComplete ?? this.onboardingComplete,
     selectedWorkplaceId: selectedWorkplaceId ?? this.selectedWorkplaceId,
     selectedWorksiteId: selectedWorksiteId ?? this.selectedWorksiteId,
+    pendingInvitationCode: clearPendingInvitation
+        ? null
+        : pendingInvitationCode ?? this.pendingInvitationCode,
     accountSignedIn: accountSignedIn ?? this.accountSignedIn,
     workEmail: workEmail ?? this.workEmail,
     workplaceVerified: workplaceVerified ?? this.workplaceVerified,
@@ -112,10 +119,11 @@ class AppState {
   );
 
   Map<String, dynamic> toJson() => {
-    'schemaVersion': 5,
+    'schemaVersion': 6,
     'onboardingComplete': onboardingComplete,
     'selectedWorkplaceId': selectedWorkplaceId,
     'selectedWorksiteId': selectedWorksiteId,
+    'pendingInvitationCode': pendingInvitationCode,
     'accountSignedIn': accountSignedIn,
     'workEmail': workEmail,
     'workplaceVerified': workplaceVerified,
@@ -149,13 +157,15 @@ class AppState {
         version != 2 &&
         version != 3 &&
         version != 4 &&
-        version != 5) {
+        version != 5 &&
+        version != 6) {
       return const AppState();
     }
     return AppState(
       onboardingComplete: json['onboardingComplete'] as bool? ?? false,
       selectedWorkplaceId: json['selectedWorkplaceId'] as String?,
       selectedWorksiteId: json['selectedWorksiteId'] as String?,
+      pendingInvitationCode: json['pendingInvitationCode'] as String?,
       accountSignedIn:
           json['accountSignedIn'] as bool? ??
           (json['workEmail'] != null || json['workplaceVerified'] == true),

@@ -298,7 +298,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 57. Social unlink + lightweight email account bootstrap. **Done** (`docs/pilot_social_unlink_execution_report.md`).
 58. Set password for social-only accounts. **Done** (`docs/pilot_set_password_execution_report.md`).
 59. Settings sign out back to account screen. **Done** (`docs/pilot_sign_out_execution_report.md`).
-60. Live IdP/FCM credentials after human validation. **Next after validation.**
+60. Keep workplace invitation through account create. **Done** (`docs/pilot_auth_invite_execution_report.md`).
+61. Live IdP/FCM credentials after human validation. **Next after validation.**
 
 ## Critique of earlier plans (keep / change / drop)
 
