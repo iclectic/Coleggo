@@ -152,6 +152,7 @@ enum DomainEventType {
   membership_organiser_transferred
   request_expired
   request_cancelled
+  request_declined
   attendance_confirmed
   journey_cancelled
   journey_backup_selected

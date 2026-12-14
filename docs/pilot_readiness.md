@@ -89,6 +89,7 @@
 | Circle settings / cost-share member notify | Done | `docs/pilot_circle_settings_notify_execution_report.md` |
 | Membership lifecycle notify + archive audit | Done | `docs/pilot_membership_notify_execution_report.md` |
 | Journey backup notify + request-cancel audit | Done | `docs/pilot_backup_cancel_notify_execution_report.md` |
+| Join request decline audit event | Done | `docs/pilot_request_decline_audit_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

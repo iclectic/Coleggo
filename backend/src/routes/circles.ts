@@ -973,6 +973,13 @@ router.post('/:id/decline', requireAuth, withIdempotency, async (req: AuthReques
     where: { id: parsed.data.requestId },
     data: { status: RequestStatus.declined },
   });
+  await recordEvent({
+    type: 'request_declined',
+    actorUserId: req.userId,
+    subjectType: 'commuteRequest',
+    subjectId: request.id,
+    payload: { circleId: id, requesterId: request.requesterId },
+  });
   const circle = await prisma.commuteCircle.findUnique({
     where: { id },
     select: { name: true },
