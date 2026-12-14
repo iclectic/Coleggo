@@ -267,5 +267,15 @@ describe('Phase 3 hard reliability', () => {
     expect(retention.status).toBe(200);
     expect(retention.body).toHaveProperty('reportsPurged');
     expect(retention.body).toHaveProperty('idempotencyPurged');
+
+    const retentionAudit = await request(app)
+      .get('/metrics/audit-events')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(retentionAudit.status).toBe(200);
+    expect(
+      (retentionAudit.body.events as Array<{ type: string }>).some(
+        (event) => event.type === 'retention_applied',
+      ),
+    ).toBe(true);
   });
 });
