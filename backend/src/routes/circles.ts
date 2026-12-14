@@ -66,6 +66,27 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
   });
 });
 
+async function notifyCircleMembersExcept(
+  circleId: string,
+  actorUserId: string | undefined,
+  input: { title: string; body: string; priority?: NotificationPriority },
+) {
+  const members = await prisma.circleMembership.findMany({
+    where: { circleId },
+    include: { profile: { select: { userId: true } } },
+  });
+  for (const member of members) {
+    if (member.profile.userId === actorUserId) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: NotificationType.system,
+      title: input.title,
+      body: input.body,
+      priority: input.priority ?? NotificationPriority.actionRequired,
+    });
+  }
+}
+
 async function requireOrganiser(userId: string | undefined, circleId: string) {
   const profile = await prisma.profile.findUnique({ where: { userId } });
   if (!profile) {
@@ -184,20 +205,10 @@ router.post('/:id/pause', requireAuth, withIdempotency, async (req: AuthRequest,
     subjectId: id,
     payload: { previousState: existing.state },
   });
-  const members = await prisma.circleMembership.findMany({
-    where: { circleId: id },
-    include: { profile: { select: { userId: true } } },
+  await notifyCircleMembersExcept(id, req.userId, {
+    title: 'Circle paused',
+    body: `${circle.name} has been paused by the organiser. Journeys will not run until it resumes.`,
   });
-  for (const member of members) {
-    if (member.profile.userId === req.userId) continue;
-    await notifyUser({
-      userId: member.profile.userId,
-      type: NotificationType.system,
-      title: 'Circle paused',
-      body: `${circle.name} has been paused by the organiser. Journeys will not run until it resumes.`,
-      priority: NotificationPriority.actionRequired,
-    });
-  }
   res.json({ circle });
 });
 
@@ -235,20 +246,10 @@ router.post('/:id/resume', requireAuth, withIdempotency, async (req: AuthRequest
     subjectId: id,
     payload: { state: nextState },
   });
-  const members = await prisma.circleMembership.findMany({
-    where: { circleId: id },
-    include: { profile: { select: { userId: true } } },
+  await notifyCircleMembersExcept(id, req.userId, {
+    title: 'Circle resumed',
+    body: `${updated.name} is active again. Check upcoming journeys and confirm as usual.`,
   });
-  for (const member of members) {
-    if (member.profile.userId === req.userId) continue;
-    await notifyUser({
-      userId: member.profile.userId,
-      type: NotificationType.system,
-      title: 'Circle resumed',
-      body: `${updated.name} is active again. Check upcoming journeys and confirm as usual.`,
-      priority: NotificationPriority.actionRequired,
-    });
-  }
   res.json({ circle: updated });
 });
 
@@ -341,6 +342,23 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
       payload: { meetingPointLabel: parsed.data.meetingPointLabel },
     });
   }
+  const settingChanges: string[] = [];
+  if (parsed.data.seats != null) settingChanges.push('seats');
+  if (uniqueDays != null) settingChanges.push('commuting days');
+  if (parsed.data.departureWindow != null) settingChanges.push('departure window');
+  if (parsed.data.meetingPointLabel !== undefined) settingChanges.push('meeting point');
+  if (
+    parsed.data.costShareAgreement !== undefined ||
+    parsed.data.costShareAmountPence !== undefined
+  ) {
+    settingChanges.push('cost-share');
+  }
+  if (settingChanges.length > 0) {
+    await notifyCircleMembersExcept(id, req.userId, {
+      title: 'Circle settings updated',
+      body: `${circle.name} settings changed (${settingChanges.join(', ')}). Check the Circle details before your next journey.`,
+    });
+  }
   res.json({ circle });
 });
 
@@ -397,6 +415,10 @@ router.post('/:id/cost-share/apply', requireAuth, withIdempotency, async (req: A
       subjectId: id,
       payload: {},
     });
+    await notifyCircleMembersExcept(id, req.userId, {
+      title: 'Cost-share cleared',
+      body: `${cleared.name} no longer has an optional cost-share agreement.`,
+    });
     res.json({ circle: cleared, suggestion: null });
     return;
   }
@@ -428,6 +450,10 @@ router.post('/:id/cost-share/apply', requireAuth, withIdempotency, async (req: A
     subjectType: 'circle',
     subjectId: id,
     payload: { amountPence, corridorBand: suggestion.assumptions.corridorBand },
+  });
+  await notifyCircleMembersExcept(id, req.userId, {
+    title: 'Cost-share updated',
+    body: `${updated.name} now has an optional colleague cost-share. Review the Circle details.`,
   });
   res.json({ circle: updated, suggestion: { ...suggestion, amountPence } });
 });
