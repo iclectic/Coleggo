@@ -309,6 +309,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 68. Colleague display names via profile repository. **Done** (`docs/pilot_member_names_execution_report.md`).
 69. Commute request transition guards. **Done** (`docs/pilot_request_states_execution_report.md`).
 70. Reliability sync for backend home/settings. **Done** (`docs/pilot_reliability_sync_execution_report.md`).
+71. Validation severity enum + auth checklist tasks. **Done** (`docs/pilot_validation_severity_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

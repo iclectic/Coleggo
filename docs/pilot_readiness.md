@@ -62,6 +62,7 @@
 | Colleague display names via profile repository | Done | `docs/pilot_member_names_execution_report.md` |
 | Commute request transition guards | Done | `docs/pilot_request_states_execution_report.md` |
 | Reliability sync (backend mode) | Done | `docs/pilot_reliability_sync_execution_report.md` |
+| Validation severity enum + checklist | Done | `docs/pilot_validation_severity_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
