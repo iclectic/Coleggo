@@ -192,10 +192,10 @@ describe('Phase 3 hard reliability', () => {
     expect(events.status).toBe(200);
     const types = events.body.events.map((event: { type: string }) => event.type);
     expect(types).toEqual(expect.arrayContaining([
-      'journey.cancelled',
-      'moderation.reported',
-      'moderation.escalated',
-      'membership.accepted',
+      'journey_cancelled',
+      'moderation_reported',
+      'moderation_escalated',
+      'membership_accepted',
     ]));
   });
 

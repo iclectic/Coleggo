@@ -106,7 +106,7 @@ describe('Pilot hardening steps', () => {
     expect(patched.status).toBe(200);
     expect(patched.body.circle.meetingPointLabel).toContain('Dock gate');
     const meetingPointEvents = await prisma.domainEvent.findMany({
-      where: { type: 'circle.meeting_point_updated', subjectId: circleId },
+      where: { type: 'circle_meeting_point_updated', subjectId: circleId },
     });
     expect(meetingPointEvents.length).toBeGreaterThan(0);
 

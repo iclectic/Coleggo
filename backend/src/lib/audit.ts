@@ -1,27 +1,14 @@
-import { DomainEventSubjectType, type Prisma } from '@prisma/client';
+import {
+  DomainEventSubjectType,
+  DomainEventType,
+  type Prisma,
+} from '@prisma/client';
 import { prisma } from './prisma';
 
-export type DomainEventType =
-  | 'membership.join_requested'
-  | 'membership.accepted'
-  | 'membership.left'
-  | 'membership.paused'
-  | 'membership.organiser_transferred'
-  | 'request.expired'
-  | 'attendance.confirmed'
-  | 'journey.cancelled'
-  | 'journey.backup_selected'
-  | 'moderation.reported'
-  | 'moderation.reviewed'
-  | 'moderation.escalated'
-  | 'account.exported'
-  | 'account.delete_blocked'
-  | 'account.deleted';
-
-export { DomainEventSubjectType };
+export { DomainEventSubjectType, DomainEventType };
 
 export async function recordEvent(input: {
-  type: DomainEventType | string;
+  type: DomainEventType;
   actorUserId?: string | null;
   subjectType: DomainEventSubjectType;
   subjectId: string;

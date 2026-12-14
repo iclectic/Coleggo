@@ -56,7 +56,7 @@ describe('expirePendingRequests', () => {
     expect(result.expired).toBe(1);
     expect(result.notified).toBe(1);
     expect(updates).toEqual([{ id: 'req-stale', status: RequestStatus.expired }]);
-    expect(events).toEqual([{ type: 'request.expired', subjectId: 'req-stale' }]);
+    expect(events).toEqual([{ type: 'request_expired', subjectId: 'req-stale' }]);
     expect(notifyUser).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: 'user-1',

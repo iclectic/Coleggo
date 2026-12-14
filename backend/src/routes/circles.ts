@@ -265,7 +265,7 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
   });
   if (parsed.data.seats != null) {
     await recordEvent({
-      type: 'circle.seats_updated',
+      type: 'circle_seats_updated',
       actorUserId: req.userId,
       subjectType: 'circle',
       subjectId: id,
@@ -274,7 +274,7 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
   }
   if (parsed.data.departureWindow != null) {
     await recordEvent({
-      type: 'circle.departure_window_updated',
+      type: 'circle_departure_window_updated',
       actorUserId: req.userId,
       subjectType: 'circle',
       subjectId: id,
@@ -283,7 +283,7 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
   }
   if (uniqueDays != null) {
     await recordEvent({
-      type: 'circle.days_updated',
+      type: 'circle_days_updated',
       actorUserId: req.userId,
       subjectType: 'circle',
       subjectId: id,
@@ -292,7 +292,7 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
   }
   if (parsed.data.meetingPointLabel !== undefined) {
     await recordEvent({
-      type: 'circle.meeting_point_updated',
+      type: 'circle_meeting_point_updated',
       actorUserId: req.userId,
       subjectType: 'circle',
       subjectId: id,
@@ -350,7 +350,7 @@ router.post('/:id/cost-share/apply', requireAuth, withIdempotency, async (req: A
     });
     await recordEvent({
       actorUserId: req.userId,
-      type: 'circle.cost_share_cleared',
+      type: 'circle_cost_share_cleared',
       subjectType: 'circle',
       subjectId: id,
       payload: {},
@@ -382,7 +382,7 @@ router.post('/:id/cost-share/apply', requireAuth, withIdempotency, async (req: A
   });
   await recordEvent({
     actorUserId: req.userId,
-    type: 'circle.cost_share_updated',
+    type: 'circle_cost_share_updated',
     subjectType: 'circle',
     subjectId: id,
     payload: { amountPence, corridorBand: suggestion.assumptions.corridorBand },
@@ -457,7 +457,7 @@ router.post('/:id/backup-driver', requireAuth, withIdempotency, async (req: Auth
     data: { backupDriverId: parsed.data.profileId },
   });
   await recordEvent({
-    type: 'circle.backup_nominated',
+    type: 'circle_backup_nominated',
     actorUserId: req.userId,
     subjectType: 'circle',
     subjectId: id,
@@ -531,7 +531,7 @@ router.post('/:id/transfer-organiser', requireAuth, withIdempotency, async (req:
   }
 
   await recordEvent({
-    type: 'membership.organiser_transferred',
+    type: 'membership_organiser_transferred',
     actorUserId: req.userId,
     subjectType: 'circle',
     subjectId: id,
@@ -601,7 +601,7 @@ router.post('/:id/pause-participation', requireAuth, withIdempotency, async (req
     data: { paused: parsed.data.paused },
   });
   await recordEvent({
-    type: 'membership.paused',
+    type: 'membership_paused',
     actorUserId: req.userId,
     subjectType: 'circle',
     subjectId: id,
@@ -660,7 +660,7 @@ router.post('/:id/leave', requireAuth, withIdempotency, async (req: AuthRequest,
     }
   }
   await recordEvent({
-    type: 'membership.left',
+    type: 'membership_left',
     actorUserId: req.userId,
     subjectType: 'circle',
     subjectId: id,
@@ -711,7 +711,7 @@ router.post('/:id/join', requireAuth, withIdempotency, async (req: AuthRequest, 
     },
   });
   await recordEvent({
-    type: 'membership.join_requested',
+    type: 'membership_join_requested',
     actorUserId: req.userId,
     subjectType: 'circle',
     subjectId: circle.id,
@@ -807,7 +807,7 @@ router.post('/:id/accept', requireAuth, withIdempotency, async (req: AuthRequest
     });
   }
   await recordEvent({
-    type: 'membership.accepted',
+    type: 'membership_accepted',
     actorUserId: req.userId,
     subjectType: 'circle',
     subjectId: circle.id,

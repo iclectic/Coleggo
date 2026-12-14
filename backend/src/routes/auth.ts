@@ -451,7 +451,7 @@ router.post('/oauth/:provider/callback', async (req, res) => {
   });
 
   await recordEvent({
-    type: 'auth.social_registered',
+    type: 'auth_social_registered',
     actorUserId: user.id,
     subjectType: 'user',
     subjectId: user.id,
@@ -538,7 +538,7 @@ router.post('/oauth/:provider/link', requireAuth, async (req: AuthRequest, res) 
     },
   });
   await recordEvent({
-    type: 'auth.social_linked',
+    type: 'auth_social_linked',
     actorUserId: user.id,
     subjectType: 'user',
     subjectId: user.id,
@@ -600,7 +600,7 @@ router.post('/set-password', requireAuth, async (req: AuthRequest, res) => {
     data: { passwordHash },
   });
   await recordEvent({
-    type: user.passwordHash ? 'auth.password_changed' : 'auth.password_set',
+    type: user.passwordHash ? 'auth_password_changed' : 'auth_password_set',
     actorUserId: user.id,
     subjectType: 'user',
     subjectId: user.id,
@@ -642,7 +642,7 @@ router.delete('/oauth/:provider/link', requireAuth, async (req: AuthRequest, res
   }
   await prisma.authIdentity.delete({ where: { id: identity.id } });
   await recordEvent({
-    type: 'auth.social_unlinked',
+    type: 'auth_social_unlinked',
     actorUserId: user.id,
     subjectType: 'user',
     subjectId: user.id,
@@ -718,7 +718,7 @@ router.post('/register-account', async (req, res) => {
     },
   });
   await recordEvent({
-    type: 'auth.account_registered',
+    type: 'auth_account_registered',
     actorUserId: user.id,
     subjectType: 'user',
     subjectId: user.id,
@@ -899,7 +899,7 @@ router.get('/export', requireAuth, async (req: AuthRequest, res) => {
     take: 500,
   });
   await recordEvent({
-    type: 'account.exported',
+    type: 'account_exported',
     actorUserId: user.id,
     subjectType: 'user',
     subjectId: user.id,
@@ -969,7 +969,7 @@ router.delete('/account', requireAuth, async (req: AuthRequest, res) => {
   });
   if (held) {
     await recordEvent({
-      type: 'account.delete_blocked',
+      type: 'account_delete_blocked',
       actorUserId: user.id,
       subjectType: 'user',
       subjectId: user.id,
@@ -993,7 +993,7 @@ router.delete('/account', requireAuth, async (req: AuthRequest, res) => {
     }
   });
   await recordEvent({
-    type: 'account.deleted',
+    type: 'account_deleted',
     actorUserId: null,
     subjectType: 'user',
     subjectId: user.id,

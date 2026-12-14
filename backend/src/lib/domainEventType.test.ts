@@ -1,0 +1,11 @@
+import { DomainEventType } from '@prisma/client';
+
+describe('domain event types', () => {
+  it('exposes the closed DomainEventType set', () => {
+    expect(Object.values(DomainEventType)).toContain('membership_join_requested');
+    expect(Object.values(DomainEventType)).toContain('request_expired');
+    expect(Object.values(DomainEventType)).toContain('auth_password_set');
+    expect(Object.values(DomainEventType)).toContain('metrics_capacity_hints_viewed');
+    expect(Object.values(DomainEventType)).toHaveLength(33);
+  });
+});
