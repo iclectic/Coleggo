@@ -222,6 +222,7 @@ describe('Pilot hardening steps', () => {
       .send({ corridorBand: 'medium' });
     expect(applied.status).toBe(200);
     expect(applied.body.circle.costShareAmountPence).toBeGreaterThan(0);
+    expect(applied.body.circle.corridorBand).toBe('medium');
     expect(applied.body.suggestion.disclaimer.toLowerCase()).toContain('payments');
 
     const longBand = await request(app)
@@ -230,9 +231,25 @@ describe('Pilot hardening steps', () => {
       .set('Idempotency-Key', 'harden-cost-share-long')
       .send({ corridorBand: 'long' });
     expect(longBand.status).toBe(200);
+    expect(longBand.body.circle.corridorBand).toBe('long');
     expect(longBand.body.circle.costShareAmountPence).toBeGreaterThan(
       applied.body.circle.costShareAmountPence,
     );
+
+    const detail = await request(app)
+      .get(`/circles/${circleId}`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(detail.status).toBe(200);
+    expect(detail.body.corridorBand).toBe('long');
+    expect(detail.body.costShareAmountPence).toBe(
+      longBand.body.circle.costShareAmountPence,
+    );
+
+    const remembered = await request(app)
+      .get(`/circles/${circleId}/cost-share-suggestion`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(remembered.status).toBe(200);
+    expect(remembered.body.suggestion.assumptions.corridorBand).toBe('long');
 
     const cleared = await request(app)
       .post(`/circles/${circleId}/cost-share/apply`)
@@ -242,5 +259,6 @@ describe('Pilot hardening steps', () => {
     expect(cleared.status).toBe(200);
     expect(cleared.body.circle.costShareAgreement).toBeNull();
     expect(cleared.body.circle.costShareAmountPence).toBeNull();
+    expect(cleared.body.circle.corridorBand).toBeNull();
   });
 });

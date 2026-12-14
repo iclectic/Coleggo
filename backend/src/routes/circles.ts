@@ -61,6 +61,7 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
       meetingPointLabel: circle.meetingPointLabel,
       costShareAgreement: circle.costShareAgreement,
       costShareAmountPence: circle.costShareAmountPence,
+      corridorBand: circle.corridorBand,
       memberCount: circle._count.memberships,
       pendingRequestCount: circle._count.requests,
     })),
@@ -169,6 +170,10 @@ router.get('/:id', requireAuth, async (req: AuthRequest, res) => {
             expiresAt: requestExpiresAt(r.createdAt),
           }))
       : [],
+    meetingPointLabel: circle.meetingPointLabel,
+    costShareAgreement: circle.costShareAgreement,
+    costShareAmountPence: circle.costShareAmountPence,
+    corridorBand: circle.corridorBand,
     nextJourney: circle.journeys[0]
       ? { id: circle.journeys[0].id, scheduledFor: circle.journeys[0].scheduledFor, state: circle.journeys[0].state }
       : null,
@@ -297,6 +302,9 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
   const uniqueDays = parsed.data.days
     ? [...new Set(parsed.data.days)].sort((a, b) => a - b)
     : undefined;
+  const clearsCostShare =
+    parsed.data.costShareAgreement === null
+    && (parsed.data.costShareAmountPence === null || parsed.data.costShareAmountPence === undefined);
   const circle = await prisma.commuteCircle.update({
     where: { id },
     data: {
@@ -306,6 +314,7 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
       meetingPointLabel: parsed.data.meetingPointLabel,
       costShareAgreement: parsed.data.costShareAgreement,
       costShareAmountPence: parsed.data.costShareAmountPence,
+      ...(clearsCostShare ? { corridorBand: null } : {}),
     },
   });
   if (parsed.data.seats != null) {
@@ -375,11 +384,13 @@ router.get('/:id/cost-share-suggestion', requireAuth, async (req: AuthRequest, r
     res.status(404).json({ error: 'Circle not found' });
     return;
   }
-  const band = String(req.query.band ?? CorridorBand.medium);
+  const queryBand = String(req.query.band ?? '');
   const corridorBand =
-    band === CorridorBand.short || band === CorridorBand.long
-      ? band
-      : CorridorBand.medium;
+    queryBand === CorridorBand.short ||
+    queryBand === CorridorBand.medium ||
+    queryBand === CorridorBand.long
+      ? queryBand
+      : circle.corridorBand ?? CorridorBand.medium;
   const suggestion = suggestCostShare({
     dayCount: circle.days.length,
     seatCount: circle.seats,
@@ -410,7 +421,11 @@ router.post('/:id/cost-share/apply', requireAuth, withIdempotency, async (req: A
   if (parsed.data.clear) {
     const cleared = await prisma.commuteCircle.update({
       where: { id },
-      data: { costShareAgreement: null, costShareAmountPence: null },
+      data: {
+        costShareAgreement: null,
+        costShareAmountPence: null,
+        corridorBand: null,
+      },
     });
     await recordEvent({
       actorUserId: req.userId,
@@ -438,7 +453,7 @@ router.post('/:id/cost-share/apply', requireAuth, withIdempotency, async (req: A
     dayCount: circle.days.length,
     seatCount: circle.seats,
     memberCount: circle._count.memberships,
-    corridorBand: parsed.data.corridorBand ?? CorridorBand.medium,
+    corridorBand: parsed.data.corridorBand ?? circle.corridorBand ?? CorridorBand.medium,
   });
   const amountPence = parsed.data.amountPence ?? suggestion.amountPence;
   const updated = await prisma.commuteCircle.update({
@@ -446,6 +461,7 @@ router.post('/:id/cost-share/apply', requireAuth, withIdempotency, async (req: A
     data: {
       costShareAgreement: suggestion.agreement,
       costShareAmountPence: amountPence,
+      corridorBand: suggestion.assumptions.corridorBand,
     },
   });
   await recordEvent({

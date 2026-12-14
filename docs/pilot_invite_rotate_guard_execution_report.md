@@ -18,7 +18,7 @@ Restrict workplace invitation-code rotation to Circle organisers (and drivers tr
 
 ## Deferred
 
-Live IdP / FCM credentials after human validation (roadmap item 62). Persisting `corridorBand` on `CommuteCircle` remains optional follow-on.
+Live IdP / FCM credentials after human validation (roadmap item 62). Persisting `corridorBand` on `CommuteCircle` shipped in `docs/pilot_corridor_band_persist_execution_report.md`.
 
 ## Proof
 

@@ -87,6 +87,7 @@ class CommuteCircle {
     this.reliabilitySummaries = const [],
     this.costShareAgreement,
     this.costShareAmountPence,
+    this.corridorBand,
   });
 
   final String id;
@@ -107,6 +108,7 @@ class CommuteCircle {
   final List<CommuteReliabilityProfile> reliabilitySummaries;
   final String? costShareAgreement;
   final int? costShareAmountPence;
+  final String? corridorBand;
 
   bool get hasBackupDriver =>
       members.any((member) => member.role == CircleMemberRole.backupDriver);
@@ -122,6 +124,7 @@ class CommuteCircle {
     int? departureWindowEndMinutes,
     String? costShareAgreement,
     int? costShareAmountPence,
+    String? corridorBand,
     bool clearCostShare = false,
   }) => CommuteCircle(
     id: id,
@@ -147,6 +150,8 @@ class CommuteCircle {
     costShareAmountPence: clearCostShare
         ? null
         : (costShareAmountPence ?? this.costShareAmountPence),
+    corridorBand:
+        clearCostShare ? null : (corridorBand ?? this.corridorBand),
   );
 
   Map<String, dynamic> toJson() => {
@@ -170,6 +175,7 @@ class CommuteCircle {
         .toList(),
     'costShareAgreement': costShareAgreement,
     'costShareAmountPence': costShareAmountPence,
+    'corridorBand': corridorBand,
   };
 
   factory CommuteCircle.fromJson(Map<String, dynamic> json) => CommuteCircle(
@@ -206,5 +212,6 @@ class CommuteCircle {
             .toList(),
     costShareAgreement: json['costShareAgreement'] as String?,
     costShareAmountPence: json['costShareAmountPence'] as int?,
+    corridorBand: json['corridorBand'] as String?,
   );
 }

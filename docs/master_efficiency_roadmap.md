@@ -344,6 +344,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 103. Workplace verification and preferences audit. **Done** (`docs/pilot_auth_profile_audit_execution_report.md`).
 104. Retention job audit events. **Done** (`docs/pilot_retention_job_audit_execution_report.md`).
 105. Workplace invitation rotate organiser guard. **Done** (`docs/pilot_invite_rotate_guard_execution_report.md`).
+106. Persist cost-share corridor band on Commute Circles. **Done** (`docs/pilot_corridor_band_persist_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
