@@ -92,6 +92,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Validation session device closed onto TelemetryPlatform
 - Push device register / remove audit (no raw token in payload)
 - Validation session create / update audit (no free-text notes in payload)
+- Legal hold place / release API with audit trail
 
 ## Remaining (deferred)
 

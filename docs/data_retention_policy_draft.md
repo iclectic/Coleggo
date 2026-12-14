@@ -39,7 +39,7 @@ Deletion is immediate from the primary application database. Copies in encrypted
 | Control | Behaviour |
 | --- | --- |
 | Account export | `GET /auth/export` returns profile, memberships, attendance, reports and actor audit events |
-| Legal hold | Active `LegalHold` rows (`user`, `workplace` or `global`) return HTTP 423 on `DELETE /auth/account` and skip global retention purge |
+| Legal hold | Active `LegalHold` rows (`user`, `workplace` or `global`) return HTTP 423 on `DELETE /auth/account` and skip global retention purge; place/release via `POST /legal-holds` and `POST /legal-holds/:id/release` with audit events |
 | Retention job | `POST /jobs/apply-retention` deletes resolved abuse reports older than 12 months, idempotency keys older than 7 days, and anonymises audit actor ids older than 30 days |
 | Audit retention | Domain events are append-only; actor linkage is cleared after the security-log window rather than deleting the event story |
 

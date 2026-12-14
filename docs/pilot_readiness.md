@@ -109,6 +109,7 @@
 | Validation session device enum | Done | `docs/pilot_validation_device_execution_report.md` |
 | Push device register / remove audit | Done | `docs/pilot_push_device_audit_execution_report.md` |
 | Validation session create / update audit | Done | `docs/pilot_validation_session_audit_execution_report.md` |
+| Legal hold place / release API | Done | `docs/pilot_legal_hold_api_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

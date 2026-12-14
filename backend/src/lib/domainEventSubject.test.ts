@@ -7,6 +7,7 @@ describe('domain event subject types', () => {
       'commuteRequest',
       'incident',
       'journey',
+      'legal_hold',
       'message',
       'message_moderation_report',
       'user',
