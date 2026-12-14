@@ -25,6 +25,7 @@ describe('rateLimit diagnostics', () => {
     checkRateLimit('push-device:user-1', 20, 60_000);
     checkRateLimit('push-test:user-1', 10, 60_000);
     checkRateLimit('manual-job:user-1', 10, 60_000);
+    checkRateLimit('legal-hold:user-1', 10, 60_000);
 
     const snapshot = snapshotUserRateLimits('user-1', 'profile-1');
     const join = snapshot.find((item) => item.key === 'join');
@@ -42,6 +43,7 @@ describe('rateLimit diagnostics', () => {
     const pushDevice = snapshot.find((item) => item.key === 'push-device');
     const pushTest = snapshot.find((item) => item.key === 'push-test');
     const manualJob = snapshot.find((item) => item.key === 'manual-job');
+    const legalHold = snapshot.find((item) => item.key === 'legal-hold');
 
     expect(join?.used).toBe(2);
     expect(join?.remaining).toBe(8);
@@ -72,6 +74,8 @@ describe('rateLimit diagnostics', () => {
     expect(pushTest?.remaining).toBe(9);
     expect(manualJob?.used).toBe(1);
     expect(manualJob?.remaining).toBe(9);
-    expect(snapshot).toHaveLength(16);
+    expect(legalHold?.used).toBe(1);
+    expect(legalHold?.remaining).toBe(9);
+    expect(snapshot).toHaveLength(17);
   });
 });

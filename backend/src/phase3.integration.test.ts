@@ -356,5 +356,29 @@ describe('Phase 3 hard reliability', () => {
         reason: 'Must not carry a subject',
       });
     expect(invalidGlobal.status).toBe(400);
+
+    resetRateLimits();
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const response = await request(app)
+        .post('/legal-holds')
+        .set('Authorization', `Bearer ${organiserToken}`)
+        .send({
+          scope: 'user',
+          subjectId: passengerUserId,
+          reason: `Rate probe hold ${attempt}`,
+        });
+      expect([201, 429]).toContain(response.status);
+    }
+    const holdLimited = await request(app)
+      .post('/legal-holds')
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .send({
+        scope: 'user',
+        subjectId: passengerUserId,
+        reason: 'Rate probe overflow',
+      });
+    expect(holdLimited.status).toBe(429);
+    expect(holdLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
   });
 });
