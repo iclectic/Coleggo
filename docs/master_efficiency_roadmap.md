@@ -297,7 +297,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 56. Consumer social OAuth (Google / Apple / Microsoft) with optional email link. **Done** (`docs/pilot_social_oauth_execution_report.md`).
 57. Social unlink + lightweight email account bootstrap. **Done** (`docs/pilot_social_unlink_execution_report.md`).
 58. Set password for social-only accounts. **Done** (`docs/pilot_set_password_execution_report.md`).
-59. Live IdP/FCM credentials after human validation. **Next after validation.**
+59. Settings sign out back to account screen. **Done** (`docs/pilot_sign_out_execution_report.md`).
+60. Live IdP/FCM credentials after human validation. **Next after validation.**
 
 ## Critique of earlier plans (keep / change / drop)
 

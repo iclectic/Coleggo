@@ -2194,6 +2194,21 @@ class AppController extends Notifier<AppState> {
     state = const AppState();
   }
 
+  /// Clears the session and returns to account sign-in for the selected workplace.
+  Future<void> signOut() async {
+    if (ref.read(backendModeEnabledProvider)) {
+      await ref.read(authRepositoryProvider).logout();
+    }
+    await _setAndPersist(
+      AppState(
+        onboardingComplete: state.onboardingComplete,
+        selectedWorkplaceId: state.selectedWorkplaceId,
+        selectedWorksiteId: state.selectedWorksiteId,
+        themePreference: state.themePreference,
+      ),
+    );
+  }
+
   Future<Map<String, dynamic>?> exportAccountData() async {
     if (!ref.read(backendModeEnabledProvider)) return null;
     final result = await ref.read(authRepositoryProvider).exportAccountData();
