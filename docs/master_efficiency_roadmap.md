@@ -361,6 +361,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 120. Legal hold worksite-lead guard. **Done** (`docs/pilot_legal_hold_guard_execution_report.md`).
 121. Workplace invitation resolve audit. **Done** (`docs/pilot_invite_resolve_audit_execution_report.md`).
 122. Workplace invitation resolve IP rate limit. **Done** (`docs/pilot_invite_resolve_limit_execution_report.md`).
+123. Push test send audit. **Done** (`docs/pilot_push_test_audit_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
