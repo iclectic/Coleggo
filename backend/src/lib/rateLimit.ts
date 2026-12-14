@@ -110,6 +110,18 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Sign-out-everywhere attempts',
   },
+  {
+    keyPrefix: 'push-device:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Push device register or remove',
+  },
+  {
+    keyPrefix: 'push-test:',
+    limit: 10,
+    windowMs: 60_000,
+    description: 'Facilitator test push sends',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{
