@@ -388,6 +388,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 147. Moderation review and escalate per-user rate limit. **Done** (`docs/pilot_moderation_review_limit_execution_report.md`).
 148. Incident report per-user rate limit. **Done** (`docs/pilot_incident_report_limit_execution_report.md`).
 149. Incident status update per-user rate limit. **Done** (`docs/pilot_incident_update_limit_execution_report.md`).
+150. Validation session create per-user rate limit. **Done** (`docs/pilot_validation_session_limit_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

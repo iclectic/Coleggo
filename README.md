@@ -94,6 +94,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot moderation review limit | Per-user rate limit for moderation review and escalate | `docs/pilot_moderation_review_limit_execution_report.md` |
 | Pilot incident report limit | Per-user rate limit for incident report submissions | `docs/pilot_incident_report_limit_execution_report.md` |
 | Pilot incident update limit | Per-user rate limit for incident status updates | `docs/pilot_incident_update_limit_execution_report.md` |
+| Pilot validation session limit | Per-user rate limit for validation session recordings | `docs/pilot_validation_session_limit_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |

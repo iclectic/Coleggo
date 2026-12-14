@@ -233,6 +233,28 @@ describe('Pilot hardening steps', () => {
     expect(session.status).toBe(201);
     expect(session.body.session.device).toBe('android');
 
+    resetRateLimits();
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const response = await request(app)
+        .post('/validation/sessions')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          participantAlias: 'x',
+          taskOutcomes: { privacy: 'completed' },
+        });
+      expect([400, 429]).toContain(response.status);
+    }
+    const sessionLimited = await request(app)
+      .post('/validation/sessions')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        participantAlias: 'x',
+        taskOutcomes: { privacy: 'completed' },
+      });
+    expect(sessionLimited.status).toBe(429);
+    expect(sessionLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
+
     const listed = await request(app)
       .get('/validation/sessions')
       .set('Authorization', `Bearer ${token}`);
