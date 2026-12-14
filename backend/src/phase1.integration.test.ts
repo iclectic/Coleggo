@@ -611,6 +611,24 @@ describe('Phase 1 production seam', () => {
     expect(backupSelect.status).toBe(200);
     expect(backupSelect.body.replacement.driverId).toBe(backupDriverProfileId);
 
+    resetRateLimits();
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const response = await request(app)
+        .post(`/journeys/${journeyId}/backup`)
+        .set('Authorization', `Bearer ${organiserToken}`)
+        .set('Idempotency-Key', `backup-probe-${attempt}`)
+        .send({});
+      expect([400, 429]).toContain(response.status);
+    }
+    const backupLimited = await request(app)
+      .post(`/journeys/${journeyId}/backup`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'backup-probe-overflow')
+      .send({});
+    expect(backupLimited.status).toBe(429);
+    expect(backupLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
+
     const backupNotes = await request(app)
       .get('/notifications')
       .set('Authorization', `Bearer ${passengerToken}`);

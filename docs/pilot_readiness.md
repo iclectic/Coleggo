@@ -145,6 +145,7 @@
 | Validation session update rate limit | Done | `docs/pilot_validation_update_limit_execution_report.md` |
 | Validation pack export rate limit | Done | `docs/pilot_validation_export_limit_execution_report.md` |
 | Journey cancel rate limit | Done | `docs/pilot_journey_cancel_limit_execution_report.md` |
+| Journey backup nomination rate limit | Done | `docs/pilot_journey_backup_limit_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
