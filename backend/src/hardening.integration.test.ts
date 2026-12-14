@@ -186,6 +186,7 @@ describe('Pilot hardening steps', () => {
         severity: 'low',
       });
     expect(session.status).toBe(201);
+    expect(session.body.session.device).toBe('android');
 
     const listed = await request(app)
       .get('/validation/sessions')

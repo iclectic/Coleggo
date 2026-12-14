@@ -89,6 +89,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Circle message send audit
 - Quiet peer notify for auto-flagged Circle messages
 - Full-profile register and OIDC create audit
+- Validation session device closed onto TelemetryPlatform
 
 ## Remaining (deferred)
 

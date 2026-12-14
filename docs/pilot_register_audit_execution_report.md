@@ -16,7 +16,7 @@ Close the account-create audit gap so full-profile email register and first-time
 
 ## Deferred
 
-Live IdP / FCM credentials after human validation (roadmap item 62). Validation session device enum remains optional follow-on.
+Live IdP / FCM credentials after human validation (roadmap item 62). Validation session device enum shipped in `docs/pilot_validation_device_execution_report.md`.
 
 ## Proof
 
