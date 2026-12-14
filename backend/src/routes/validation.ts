@@ -7,6 +7,7 @@ import {
 import { Router } from 'express';
 import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
+import { checkRateLimit } from '../lib/rateLimit';
 import { prisma } from '../lib/prisma';
 import { toTelemetryPlatform } from '../lib/telemetryPlatform';
 import {
@@ -55,6 +56,14 @@ router.get('/checklist', requireAuth, async (_req: AuthRequest, res) => {
 });
 
 router.post('/sessions', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`validation-session:${req.userId ?? 'unknown'}`, 10, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many validation session writes. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const parsed = sessionBodySchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Invalid validation session' });
