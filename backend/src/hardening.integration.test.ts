@@ -136,6 +136,21 @@ describe('Pilot hardening steps', () => {
     expect(acknowledged.status).toBe(200);
     expect(acknowledged.body.incident.status).toBe('acknowledged');
 
+    const resolved = await request(app)
+      .patch(`/incidents/${incident.body.incident.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .set('Idempotency-Key', 'harden-incident-resolve-1')
+      .send({ status: 'resolved' });
+    expect(resolved.status).toBe(200);
+    expect(resolved.body.incident.status).toBe('resolved');
+
+    const reopen = await request(app)
+      .patch(`/incidents/${incident.body.incident.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .set('Idempotency-Key', 'harden-incident-reopen-1')
+      .send({ status: 'submitted' });
+    expect(reopen.status).toBe(409);
+
     const session = await request(app)
       .post('/validation/sessions')
       .set('Authorization', `Bearer ${token}`)

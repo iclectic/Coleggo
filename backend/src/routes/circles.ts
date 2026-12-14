@@ -2,6 +2,10 @@ import { MembershipRole, RequestStatus } from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
+import {
+  assertCircleTransition,
+  canTransitionCircle,
+} from '../lib/circleStates';
 import { suggestCostShare } from '../lib/costShareSuggestion';
 import { withIdempotency } from '../lib/idempotency';
 import { parseDepartureWindow } from '../lib/jobs/generateJourneys';
@@ -139,6 +143,19 @@ router.post('/:id/pause', requireAuth, withIdempotency, async (req: AuthRequest,
     res.status(access.status).json({ error: access.error });
     return;
   }
+  const existing = await prisma.commuteCircle.findUnique({ where: { id } });
+  if (!existing) {
+    res.status(404).json({ error: 'Circle not found' });
+    return;
+  }
+  try {
+    assertCircleTransition(existing.state, 'paused');
+  } catch {
+    res.status(409).json({
+      error: `Cannot pause a circle that is ${existing.state}.`,
+    });
+    return;
+  }
   const circle = await prisma.commuteCircle.update({
     where: { id },
     data: { state: 'paused' },
@@ -161,6 +178,14 @@ router.post('/:id/resume', requireAuth, withIdempotency, async (req: AuthRequest
     return;
   }
   const nextState = memberCount >= circle.seats ? 'full' : 'active';
+  try {
+    assertCircleTransition(circle.state, nextState);
+  } catch {
+    res.status(409).json({
+      error: `Cannot resume a circle that is ${circle.state}.`,
+    });
+    return;
+  }
   const updated = await prisma.commuteCircle.update({
     where: { id },
     data: { state: nextState },
@@ -467,10 +492,13 @@ router.post('/:id/leave', requireAuth, withIdempotency, async (req: AuthRequest,
   });
   const remaining = await prisma.circleMembership.count({ where: { circleId: id } });
   if (remaining === 0) {
-    await prisma.commuteCircle.update({
-      where: { id },
-      data: { state: 'archived' },
-    });
+    const emptyCircle = await prisma.commuteCircle.findUnique({ where: { id } });
+    if (emptyCircle && canTransitionCircle(emptyCircle.state, 'archived')) {
+      await prisma.commuteCircle.update({
+        where: { id },
+        data: { state: 'archived' },
+      });
+    }
   }
   await recordEvent({
     type: 'membership.left',

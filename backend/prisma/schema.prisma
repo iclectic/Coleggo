@@ -72,6 +72,13 @@ enum AuthProvider {
   workplace_oidc
 }
 
+enum IncidentStatus {
+  submitted
+  acknowledged
+  resolved
+  escalated
+}
+
 model User {
   id              String           @id @default(cuid())
   email           String           @unique
@@ -405,7 +412,7 @@ model IncidentReport {
   journeyId   String?
   category    String
   summary     String
-  status      String         @default("submitted")
+  status      IncidentStatus @default(submitted)
   createdAt   DateTime       @default(now())
   circle      CommuteCircle  @relation(fields: [circleId], references: [id], onDelete: Cascade)
   reporter    User           @relation(fields: [reporterId], references: [id], onDelete: Cascade)

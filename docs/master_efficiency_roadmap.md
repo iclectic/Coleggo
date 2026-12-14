@@ -301,6 +301,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 60. Keep workplace invitation through account create. **Done** (`docs/pilot_auth_invite_execution_report.md`).
 61. Auth validation pack (demo + validation tasks). **Done** (`docs/pilot_auth_validation_execution_report.md`).
 62. Live IdP/FCM credentials after human validation. **Next after validation.**
+63. Incident status enum + Circle/incident transition guards. **Done** (`docs/pilot_domain_enums_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
