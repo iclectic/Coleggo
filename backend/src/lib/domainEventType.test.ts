@@ -23,9 +23,10 @@ describe('domain event types', () => {
     expect(Object.values(DomainEventType)).toContain('validation_session_updated');
     expect(Object.values(DomainEventType)).toContain('legal_hold_placed');
     expect(Object.values(DomainEventType)).toContain('legal_hold_released');
+    expect(Object.values(DomainEventType)).toContain('workplace_invitation_resolved');
     expect(Object.values(DomainEventType)).toContain('circle_paused');
     expect(Object.values(DomainEventType)).toContain('circle_resumed');
     expect(Object.values(DomainEventType)).toContain('circle_archived');
-    expect(Object.values(DomainEventType)).toHaveLength(53);
+    expect(Object.values(DomainEventType)).toHaveLength(54);
   });
 });
