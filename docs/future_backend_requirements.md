@@ -59,6 +59,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Notification priority enum; join / accept / decline / backup server notify paths
 - Push platform and attestation state Prisma enums
 - Backend-mode area pickers no longer invent MockData catalogs
+- Telemetry event kind Prisma enum
 
 ## Remaining (deferred)
 
