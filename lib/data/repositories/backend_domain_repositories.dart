@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
 
-import '../mock/mock_data.dart';
 import '../models/commuter_profile.dart';
 import '../models/match_result.dart';
 import '../models/reliability_profile.dart';
@@ -98,14 +97,11 @@ class BackendWorkplaceRepository implements WorkplaceRepository {
   List<Workplace> getWorkplaces() => _cache ?? const [];
 
   @override
-  List<String> getHomeAreas() =>
-      _areas.isEmpty ? MockData.areas : _areas;
+  List<String> getHomeAreas() => _areas;
 
   @override
   String corridorFor(String homeArea) =>
-      _corridors[homeArea] ??
-      MockData.areaCorridors[homeArea] ??
-      '$homeArea corridor';
+      _corridors[homeArea] ?? '$homeArea corridor';
 
   @override
   Workplace? findWorkplace(String id) {
@@ -163,7 +159,7 @@ class BackendWorkplaceRepository implements WorkplaceRepository {
                 '${entry['name']} corridor',
       };
     } on DioException {
-      // Keep MockData fallback until the next successful sync.
+      // Leave the catalog empty until the next successful sync.
     }
   }
 

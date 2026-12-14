@@ -322,6 +322,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 81. Notification type Prisma enum. **Done** (`docs/pilot_notification_types_execution_report.md`).
 82. Notification priority enum + join/backup server notify. **Done** (`docs/pilot_notification_priority_execution_report.md`).
 83. Push platform and attestation state Prisma enums. **Done** (`docs/pilot_device_enums_execution_report.md`).
+84. Remove MockData area fallback in backend mode. **Done** (`docs/pilot_area_fallback_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
