@@ -17,6 +17,8 @@ describe('rateLimit diagnostics', () => {
     checkRateLimit('verify-workplace:user-1', 10, 60_000);
     checkRateLimit('social-link:user-1', 20, 60_000);
     checkRateLimit('social-unlink:user-1', 20, 60_000);
+    checkRateLimit('account-export:user-1', 5, 60_000);
+    checkRateLimit('account-delete:user-1', 5, 60_000);
 
     const snapshot = snapshotUserRateLimits('user-1', 'profile-1');
     const join = snapshot.find((item) => item.key === 'join');
@@ -26,6 +28,8 @@ describe('rateLimit diagnostics', () => {
     const verifyWorkplace = snapshot.find((item) => item.key === 'verify-workplace');
     const socialLink = snapshot.find((item) => item.key === 'social-link');
     const socialUnlink = snapshot.find((item) => item.key === 'social-unlink');
+    const accountExport = snapshot.find((item) => item.key === 'account-export');
+    const accountDelete = snapshot.find((item) => item.key === 'account-delete');
 
     expect(join?.used).toBe(2);
     expect(join?.remaining).toBe(8);
@@ -40,6 +44,10 @@ describe('rateLimit diagnostics', () => {
     expect(socialLink?.remaining).toBe(19);
     expect(socialUnlink?.used).toBe(1);
     expect(socialUnlink?.remaining).toBe(19);
-    expect(snapshot).toHaveLength(8);
+    expect(accountExport?.used).toBe(1);
+    expect(accountExport?.remaining).toBe(4);
+    expect(accountDelete?.used).toBe(1);
+    expect(accountDelete?.remaining).toBe(4);
+    expect(snapshot).toHaveLength(10);
   });
 });

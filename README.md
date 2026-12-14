@@ -80,6 +80,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot social unlink guard | Per-user rate limit and audit for social provider unlink | `docs/pilot_social_unlink_guard_execution_report.md` |
 | Pilot auth rate diagnostics | Facilitator snapshot includes auth rate-limit policies | `docs/pilot_auth_rate_diag_execution_report.md` |
 | Pilot idempotency persist | Persist idempotency keys before JSON responses | `docs/pilot_idempotency_persist_execution_report.md` |
+| Pilot account guard | Per-user rate limits for account export and delete | `docs/pilot_account_guard_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |

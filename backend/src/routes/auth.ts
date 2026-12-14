@@ -1383,6 +1383,14 @@ router.get('/privacy-status', requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.get('/export', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`account-export:${req.userId ?? 'unknown'}`, 5, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many account exports. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const user = await prisma.user.findUnique({
     where: { id: req.userId },
     include: {
@@ -1458,6 +1466,14 @@ router.get('/export', requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.delete('/account', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`account-delete:${req.userId ?? 'unknown'}`, 5, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many account deletion attempts. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const user = await prisma.user.findUnique({
     where: { id: req.userId },
     include: {
