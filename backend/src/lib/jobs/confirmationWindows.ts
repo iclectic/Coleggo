@@ -1,4 +1,6 @@
 import {
+  DomainEventSubjectType,
+  DomainEventType,
   JourneyState,
   NotificationPriority,
   NotificationType,
@@ -79,6 +81,18 @@ export async function advanceConfirmationWindows(
       where: { id: journey.id },
       data: { state: JourneyState.awaitingConfirmation },
     });
+    await prisma.domainEvent.create({
+      data: {
+        type: DomainEventType.journey_confirmation_opened,
+        actorUserId: null,
+        subjectType: DomainEventSubjectType.journey,
+        subjectId: journey.id,
+        payload: {
+          circleId: journey.circleId,
+          scheduledFor: journey.scheduledFor.toISOString(),
+        },
+      },
+    });
     opened += 1;
 
     for (const member of journey.circle.memberships) {
@@ -118,6 +132,19 @@ export async function advanceConfirmationWindows(
     await prisma.journeyOccurrence.update({
       where: { id: journey.id },
       data: { state: JourneyState.missed },
+    });
+    await prisma.domainEvent.create({
+      data: {
+        type: DomainEventType.journey_missed,
+        actorUserId: null,
+        subjectType: DomainEventSubjectType.journey,
+        subjectId: journey.id,
+        payload: {
+          circleId: journey.circleId,
+          previousState: journey.state,
+          scheduledFor: journey.scheduledFor.toISOString(),
+        },
+      },
     });
     missed += 1;
   }

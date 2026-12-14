@@ -272,9 +272,10 @@ describe('Phase 1 production seam', () => {
     expect(jobs.status).toBe(200);
     expect(jobs.body.created).toBeGreaterThan(0);
 
-    await request(app)
+    const advanced = await request(app)
       .post('/jobs/advance-confirmation-windows')
       .set('Authorization', `Bearer ${organiserToken}`);
+    expect(advanced.status).toBe(200);
 
     const next = await request(app)
       .get('/journeys/next')
@@ -282,6 +283,17 @@ describe('Phase 1 production seam', () => {
     expect(next.status).toBe(200);
     expect(next.body.journey).toBeTruthy();
     journeyId = next.body.journey.id;
+
+    // System jobs record null actorUserId, so they are not in /metrics/audit-events.
+    const openedEvents = await prisma.domainEvent.findMany({
+      where: { type: 'journey_confirmation_opened' },
+    });
+    expect(openedEvents.length).toBe(advanced.body.opened);
+    if (next.body.journey.state === 'awaitingConfirmation') {
+      expect(
+        openedEvents.some((event) => event.subjectId === journeyId),
+      ).toBe(true);
+    }
   });
 
   it('confirms attendance, cancels, selects backup, and reports reliability + metrics', async () => {

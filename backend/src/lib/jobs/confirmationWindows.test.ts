@@ -1,4 +1,12 @@
-import { shouldMarkJourneyMissed } from './confirmationWindows';
+import { JourneyState } from '@prisma/client';
+import {
+  advanceConfirmationWindows,
+  shouldMarkJourneyMissed,
+} from './confirmationWindows';
+
+jest.mock('../notifyUser', () => ({
+  notifyUser: jest.fn(async () => ({ id: 'notif-1' })),
+}));
 
 describe('confirmationWindows overnight missed math', () => {
   it('marks same-day windows missed after scheduledFor', () => {
@@ -24,5 +32,78 @@ describe('confirmationWindows overnight missed math', () => {
     const scheduledFor = new Date('2026-11-28T22:00:00.000Z');
     const now = new Date('2026-11-28T10:00:00.000Z');
     expect(shouldMarkJourneyMissed(scheduledFor, '22:00-06:00', now)).toBe(false);
+  });
+});
+
+describe('advanceConfirmationWindows audit events', () => {
+  it('records journey_confirmation_opened when the window opens', async () => {
+    const now = new Date('2026-11-27T12:00:00.000Z');
+    const upcoming = {
+      id: 'journey-open',
+      circleId: 'circle-1',
+      state: JourneyState.scheduled,
+      scheduledFor: new Date('2026-11-28T07:00:00.000Z'),
+      circle: {
+        name: 'Quayside Morning',
+        memberships: [{ profile: { userId: 'user-1' } }],
+      },
+    };
+    const events: Array<{ type: string; subjectId: string }> = [];
+    const prisma = {
+      journeyOccurrence: {
+        findMany: jest
+          .fn()
+          .mockResolvedValueOnce([upcoming])
+          .mockResolvedValueOnce([]),
+        update: jest.fn(async () => ({
+          ...upcoming,
+          state: JourneyState.awaitingConfirmation,
+        })),
+      },
+      domainEvent: {
+        create: jest.fn(async ({ data }: { data: { type: string; subjectId: string } }) => {
+          events.push({ type: data.type, subjectId: data.subjectId });
+          return data;
+        }),
+      },
+    };
+
+    const result = await advanceConfirmationWindows(prisma as never, { now });
+    expect(result.opened).toBe(1);
+    expect(result.reminded).toBe(1);
+    expect(events).toEqual([
+      { type: 'journey_confirmation_opened', subjectId: 'journey-open' },
+    ]);
+  });
+
+  it('records journey_missed when unresolved past journeys expire', async () => {
+    const now = new Date('2026-11-28T08:00:00.000Z');
+    const past = {
+      id: 'journey-past',
+      circleId: 'circle-1',
+      state: JourneyState.awaitingConfirmation,
+      scheduledFor: new Date('2026-11-28T07:00:00.000Z'),
+      circle: { departureWindow: '07:00-07:20' },
+    };
+    const events: Array<{ type: string; subjectId: string }> = [];
+    const prisma = {
+      journeyOccurrence: {
+        findMany: jest
+          .fn()
+          .mockResolvedValueOnce([])
+          .mockResolvedValueOnce([past]),
+        update: jest.fn(async () => ({ ...past, state: JourneyState.missed })),
+      },
+      domainEvent: {
+        create: jest.fn(async ({ data }: { data: { type: string; subjectId: string } }) => {
+          events.push({ type: data.type, subjectId: data.subjectId });
+          return data;
+        }),
+      },
+    };
+
+    const result = await advanceConfirmationWindows(prisma as never, { now });
+    expect(result.missed).toBe(1);
+    expect(events).toEqual([{ type: 'journey_missed', subjectId: 'journey-past' }]);
   });
 });
