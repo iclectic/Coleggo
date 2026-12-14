@@ -182,6 +182,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Validation pack exports',
   },
+  {
+    keyPrefix: 'journey-cancel:',
+    limit: 10,
+    windowMs: 60_000,
+    description: 'Journey cancellations',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{
