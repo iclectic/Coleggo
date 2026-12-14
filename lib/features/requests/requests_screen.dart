@@ -9,7 +9,6 @@ import '../../core/widgets/profile_avatar.dart';
 import '../../core/widgets/status_chip.dart';
 import '../../data/models/commute_request.dart';
 import '../../data/models/ride_request.dart';
-import '../../data/mock/mock_data.dart';
 import '../state/providers.dart';
 
 class RequestsScreen extends ConsumerWidget {
@@ -211,7 +210,9 @@ class _CommuteRequestCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final requester = request.requesterProfileId == 'local-user'
         ? ref.watch(appControllerProvider).profile
-        : MockData.commuter(request.requesterProfileId);
+        : ref
+            .watch(profileRepositoryProvider)
+            .getById(request.requesterProfileId);
     final circle = request.circleId == null
         ? null
         : ref

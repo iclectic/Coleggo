@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants/app_constants.dart';
-import '../../data/mock/mock_data.dart';
 import '../../data/models/message_thread.dart';
 import '../state/providers.dart';
 
@@ -121,7 +120,7 @@ class _MessageThreadScreenState extends ConsumerState<MessageThreadScreen> {
   }
 }
 
-class _MessageBubble extends StatelessWidget {
+class _MessageBubble extends ConsumerWidget {
   const _MessageBubble({
     required this.message,
     required this.mine,
@@ -133,12 +132,15 @@ class _MessageBubble extends StatelessWidget {
   final VoidCallback? onReport;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final sender = message.senderProfileId == 'system'
         ? 'Coleggo'
         : mine
         ? 'You'
-        : MockData.commuter(message.senderProfileId).firstName;
+        : ref
+            .watch(profileRepositoryProvider)
+            .getById(message.senderProfileId)
+            .firstName;
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
       child: ConstrainedBox(

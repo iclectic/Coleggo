@@ -306,6 +306,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 65. Workplace directory sync for backend search. **Done** (`docs/pilot_workplace_sync_execution_report.md`).
 66. Match list sync for backend mode. **Done** (`docs/pilot_match_sync_execution_report.md`).
 67. Worksite labels via workplace repository. **Done** (`docs/pilot_worksite_lookup_execution_report.md`).
+68. Colleague display names via profile repository. **Done** (`docs/pilot_member_names_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

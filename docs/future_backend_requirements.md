@@ -42,6 +42,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Workplace directory cache warmed on restore / sync so backend search is not empty
 - Match list cache filled from GET /matches during sync and Matches screen open
 - Worksite / workplace labels resolved through WorkplaceRepository instead of MockData on primary screens
+- Circle / message / request colleague names resolved through ProfileRepository
 
 ## Remaining (deferred)
 
