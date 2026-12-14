@@ -1,4 +1,10 @@
-import { MembershipRole, RequestStatus, RequestType } from '@prisma/client';
+import {
+  MembershipRole,
+  NotificationPriority,
+  NotificationType,
+  RequestStatus,
+  RequestType,
+} from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
@@ -9,6 +15,7 @@ import {
 import { suggestCostShare } from '../lib/costShareSuggestion';
 import { withIdempotency } from '../lib/idempotency';
 import { parseDepartureWindow } from '../lib/jobs/generateJourneys';
+import { notifyUser } from '../lib/notifyUser';
 import { prisma } from '../lib/prisma';
 import { checkRateLimit } from '../lib/rateLimit';
 import {
@@ -456,6 +463,19 @@ router.post('/:id/backup-driver', requireAuth, withIdempotency, async (req: Auth
     subjectId: id,
     payload: { backupDriverId: parsed.data.profileId },
   });
+  const nominee = await prisma.profile.findUnique({
+    where: { id: parsed.data.profileId },
+    select: { userId: true, firstName: true },
+  });
+  if (nominee && nominee.userId !== req.userId) {
+    await notifyUser({
+      userId: nominee.userId,
+      type: NotificationType.backupDriver,
+      title: 'Backup driver nomination',
+      body: `You have been nominated as backup driver for ${circle.name}.`,
+      priority: NotificationPriority.actionRequired,
+    });
+  }
   res.json({ circle });
 });
 
@@ -697,6 +717,24 @@ router.post('/:id/join', requireAuth, withIdempotency, async (req: AuthRequest, 
     subjectId: circle.id,
     payload: { requestId: request.id },
   });
+  const organisers = await prisma.circleMembership.findMany({
+    where: {
+      circleId: circle.id,
+      role: { in: [MembershipRole.organiser, MembershipRole.driver] },
+      paused: false,
+    },
+    include: { profile: true },
+  });
+  for (const organiser of organisers) {
+    if (organiser.profile.userId === req.userId) continue;
+    await notifyUser({
+      userId: organiser.profile.userId,
+      type: NotificationType.joinRequest,
+      title: 'New Circle join request',
+      body: `${profile.firstName} asked to join ${circle.name}.`,
+      priority: NotificationPriority.actionRequired,
+    });
+  }
   res.status(201).json({
     request: {
       ...request,
@@ -775,6 +813,15 @@ router.post('/:id/accept', requireAuth, withIdempotency, async (req: AuthRequest
     subjectId: circle.id,
     payload: { requestId: request.id, requesterId: request.requesterId },
   });
+  if (request.requesterId !== req.userId) {
+    await notifyUser({
+      userId: request.requesterId,
+      type: NotificationType.joinRequest,
+      title: 'Circle request accepted',
+      body: `You have been added to ${circle.name}.`,
+      priority: NotificationPriority.actionRequired,
+    });
+  }
   res.json({ request });
 });
 
@@ -805,6 +852,21 @@ router.post('/:id/decline', requireAuth, withIdempotency, async (req: AuthReques
     where: { id: parsed.data.requestId },
     data: { status: RequestStatus.declined },
   });
+  const circle = await prisma.commuteCircle.findUnique({
+    where: { id },
+    select: { name: true },
+  });
+  if (request.requesterId !== req.userId) {
+    await notifyUser({
+      userId: request.requesterId,
+      type: NotificationType.joinRequest,
+      title: 'Circle request declined',
+      body: circle
+        ? `Your request to join ${circle.name} was declined.`
+        : 'Your Circle join request was declined.',
+      priority: NotificationPriority.normal,
+    });
+  }
   res.json({ request });
 });
 

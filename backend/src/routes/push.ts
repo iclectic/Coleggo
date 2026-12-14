@@ -1,4 +1,4 @@
-import { NotificationType } from '@prisma/client';
+import { NotificationPriority, NotificationType } from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
 import { notifyUser } from '../lib/notifyUser';
@@ -101,6 +101,7 @@ router.post('/test', requireAuth, async (req: AuthRequest, res) => {
     type: NotificationType.system,
     title: parsed.data.title,
     body: parsed.data.body,
+    priority: NotificationPriority.normal,
   });
   const latest = getPushDeliveryProvider()
     .listDeliveries()

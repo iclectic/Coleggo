@@ -107,6 +107,12 @@ enum NotificationType {
   confirmationReminder
 }
 
+enum NotificationPriority {
+  normal
+  actionRequired
+  urgent
+}
+
 model User {
   id              String           @id @default(cuid())
   email           String           @unique
@@ -333,14 +339,15 @@ model CancellationRecord {
 }
 
 model Notification {
-  id        String           @id @default(cuid())
+  id        String               @id @default(cuid())
   userId    String
   type      NotificationType
   title     String
   body      String
-  read      Boolean          @default(false)
-  createdAt DateTime         @default(now())
-  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  priority  NotificationPriority @default(normal)
+  read      Boolean              @default(false)
+  createdAt DateTime             @default(now())
+  user      User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("notifications")
 }

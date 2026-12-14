@@ -1,4 +1,8 @@
-import { MessageDeliveryState, NotificationType } from '@prisma/client';
+import {
+  MessageDeliveryState,
+  NotificationPriority,
+  NotificationType,
+} from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
@@ -125,6 +129,7 @@ router.post('/circles/:id/messages', requireAuth, withIdempotency, async (req: A
       type: NotificationType.message,
       title: 'New circle message',
       body: `${message.sender.firstName} sent a message in your Commute Circle.`,
+      priority: NotificationPriority.normal,
     });
   }
 

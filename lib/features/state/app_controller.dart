@@ -394,6 +394,11 @@ class AppController extends Notifier<AppState> {
           (value) => value.name == typeName,
           orElse: () => CommuteNotificationType.message,
         );
+        final priorityName = row['priority'] as String? ?? 'normal';
+        final priority = CommuteNotificationPriority.values.firstWhere(
+          (value) => value.name == priorityName,
+          orElse: () => CommuteNotificationPriority.normal,
+        );
         return CommuteNotification(
           id: row['id'] as String,
           type: type,
@@ -403,7 +408,7 @@ class AppController extends Notifier<AppState> {
               DateTime.tryParse(row['createdAt'] as String? ?? '') ??
               DateTime.now(),
           read: row['read'] as bool? ?? false,
-          priority: CommuteNotificationPriority.normal,
+          priority: priority,
         );
       }).toList();
       return base.copyWith(notifications: mapped);
