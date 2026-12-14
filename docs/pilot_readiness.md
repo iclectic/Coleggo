@@ -101,6 +101,7 @@
 | Cost-share PATCH audit | Done | `docs/pilot_cost_share_patch_audit_execution_report.md` |
 | Manual job actor linkage | Done | `docs/pilot_job_actor_linkage_execution_report.md` |
 | Telemetry platform enum | Done | `docs/pilot_telemetry_platform_execution_report.md` |
+| Validation task outcome enum | Done | `docs/pilot_validation_outcome_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

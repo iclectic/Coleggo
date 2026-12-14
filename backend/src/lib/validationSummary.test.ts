@@ -1,9 +1,19 @@
+import { ValidationTaskOutcome } from '@prisma/client';
 import {
   renderValidationMarkdown,
   summariseValidationSessions,
+  VALIDATION_TASK_OUTCOMES,
 } from './validationSummary';
 
 describe('validationSummary', () => {
+  it('exposes the closed ValidationTaskOutcome set', () => {
+    expect(VALIDATION_TASK_OUTCOMES.sort()).toEqual([
+      ValidationTaskOutcome.completed,
+      ValidationTaskOutcome.completed_with_help,
+      ValidationTaskOutcome.not_completed,
+    ].sort());
+  });
+
   const sessions = [
     {
       participantAlias: 'P-001',

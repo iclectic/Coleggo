@@ -84,6 +84,20 @@ describe('Pilot validation pack', () => {
     expect(checklist.body.tasks.map((task: { key: string }) => task.key)).toEqual(
       expect.arrayContaining(['accountEntry', 'linkedAccounts']),
     );
+    expect(checklist.body.outcomes).toEqual([
+      'completed',
+      'completed_with_help',
+      'not_completed',
+    ]);
+
+    const rejected = await request(app)
+      .post('/validation/sessions')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        participantAlias: 'P-bad',
+        taskOutcomes: { privacy: 'skipped' },
+      });
+    expect(rejected.status).toBe(400);
 
     const created = await request(app)
       .post('/validation/sessions')

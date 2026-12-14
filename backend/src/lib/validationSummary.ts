@@ -1,5 +1,7 @@
 /** Employer-safe / facilitator-safe aggregates from prototype validation sessions. */
 
+import { ValidationTaskOutcome } from '@prisma/client';
+
 export const VALIDATION_TASK_KEYS = [
   'privacy',
   'setup',
@@ -13,6 +15,8 @@ export const VALIDATION_TASK_KEYS = [
 ] as const;
 
 export type ValidationTaskKey = (typeof VALIDATION_TASK_KEYS)[number];
+
+export const VALIDATION_TASK_OUTCOMES = Object.values(ValidationTaskOutcome);
 
 export interface ValidationSessionLike {
   participantAlias: string;
@@ -44,9 +48,12 @@ export function summariseValidationSessions(sessions: ValidationSessionLike[]) {
       const outcome = outcomes[key];
       if (!outcome) continue;
       taskTotals[key].total += 1;
-      if (outcome === 'completed') taskTotals[key].completed += 1;
-      else if (outcome === 'completed_with_help') taskTotals[key].helped += 1;
-      else taskTotals[key].failed += 1;
+      if (outcome === ValidationTaskOutcome.completed) taskTotals[key].completed += 1;
+      else if (outcome === ValidationTaskOutcome.completed_with_help) {
+        taskTotals[key].helped += 1;
+      } else if (outcome === ValidationTaskOutcome.not_completed) {
+        taskTotals[key].failed += 1;
+      }
     }
   }
 
