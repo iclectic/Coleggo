@@ -1,3 +1,4 @@
+import { NotificationType } from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
 import { notifyUser } from '../lib/notifyUser';
@@ -97,7 +98,7 @@ router.post('/test', requireAuth, async (req: AuthRequest, res) => {
   }
   const notification = await notifyUser({
     userId: req.userId!,
-    type: 'system',
+    type: NotificationType.system,
     title: parsed.data.title,
     body: parsed.data.body,
   });

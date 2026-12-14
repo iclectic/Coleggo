@@ -319,6 +319,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 78. Request type and incident category Prisma enums. **Done** (`docs/pilot_category_enums_execution_report.md`).
 79. Attendance status transition guards. **Done** (`docs/pilot_attendance_states_execution_report.md`).
 80. Worksite approximate area catalog client. **Done** (`docs/pilot_area_catalog_execution_report.md`).
+81. Notification type Prisma enum. **Done** (`docs/pilot_notification_types_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

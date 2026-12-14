@@ -1,10 +1,11 @@
+import type { NotificationType } from '@prisma/client';
 import { getRuntimeConfig } from './runtimeConfig';
 
 export interface PushPayload {
   userId: string;
   title: string;
   body: string;
-  type: string;
+  type: NotificationType | string;
   quietHoursDeferred?: boolean;
 }
 

@@ -55,6 +55,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Request type and incident category Prisma enums
 - Attendance status transition guards on journey confirmation
 - Worksite approximate area catalog (`GET /workplaces/areas`, `/workplaces/me/areas`)
+- Notification type Prisma enum aligned with Flutter client vocabulary
 
 ## Remaining (deferred)
 

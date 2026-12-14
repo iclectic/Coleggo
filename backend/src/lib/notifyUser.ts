@@ -1,10 +1,11 @@
+import { NotificationType } from '@prisma/client';
 import { prisma } from './prisma';
 import { isInQuietHours } from './quietHours';
 import { getPushDeliveryProvider } from './pushDelivery';
 
 export async function notifyUser(input: {
   userId: string;
-  type: string;
+  type: NotificationType;
   title: string;
   body: string;
 }) {

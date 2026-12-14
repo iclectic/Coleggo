@@ -107,6 +107,8 @@ extension on CommuteNotificationType {
     CommuteNotificationType.cancellation => Icons.cancel_outlined,
     CommuteNotificationType.backupDriver => Icons.alt_route_rounded,
     CommuteNotificationType.message => Icons.lock_outline_rounded,
+    CommuteNotificationType.system => Icons.info_outline_rounded,
+    CommuteNotificationType.confirmationReminder => Icons.alarm_outlined,
   };
 }
 
