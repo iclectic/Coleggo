@@ -79,6 +79,7 @@
 | Telemetry kind Prisma enum | Done | `docs/pilot_telemetry_kind_execution_report.md` |
 | Verification without MockData workplace fallback | Done | `docs/pilot_verify_workplace_execution_report.md` |
 | Matching corridors via workplace catalog | Done | `docs/pilot_match_corridors_execution_report.md` |
+| Confirmation-window reminder notifications | Done | `docs/pilot_confirm_remind_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

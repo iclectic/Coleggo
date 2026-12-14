@@ -1,5 +1,11 @@
-import { JourneyState, PrismaClient } from '@prisma/client';
+import {
+  JourneyState,
+  NotificationPriority,
+  NotificationType,
+  PrismaClient,
+} from '@prisma/client';
 import { canTransition } from '../journeyStates';
+import { notifyUser } from '../notifyUser';
 import {
   isOvernightDepartureWindow,
   parseDepartureWindow,
@@ -30,7 +36,7 @@ export function shouldMarkJourneyMissed(
 
 /**
  * Move scheduled journeys into awaitingConfirmation inside the confirmation window,
- * and mark unresolved past journeys as missed.
+ * notify circle members, and mark unresolved past journeys as missed.
  */
 export async function advanceConfirmationWindows(
   prisma: PrismaClient,
@@ -39,7 +45,7 @@ export async function advanceConfirmationWindows(
     /** Hours before departure when confirmation opens. */
     openHoursBefore?: number;
   } = {},
-): Promise<{ opened: number; missed: number }> {
+): Promise<{ opened: number; missed: number; reminded: number }> {
   const now = options.now ?? new Date();
   const openHoursBefore = options.openHoursBefore ?? 24;
   const openBeforeMs = openHoursBefore * 60 * 60 * 1000;
@@ -52,9 +58,21 @@ export async function advanceConfirmationWindows(
         gt: now,
       },
     },
+    include: {
+      circle: {
+        select: {
+          name: true,
+          memberships: {
+            where: { paused: false },
+            include: { profile: { select: { userId: true } } },
+          },
+        },
+      },
+    },
   });
 
   let opened = 0;
+  let reminded = 0;
   for (const journey of scheduled) {
     if (!canTransition(journey.state, JourneyState.awaitingConfirmation)) continue;
     await prisma.journeyOccurrence.update({
@@ -62,6 +80,17 @@ export async function advanceConfirmationWindows(
       data: { state: JourneyState.awaitingConfirmation },
     });
     opened += 1;
+
+    for (const member of journey.circle.memberships) {
+      await notifyUser({
+        userId: member.profile.userId,
+        type: NotificationType.confirmationReminder,
+        title: 'Confirm tomorrow’s commute',
+        body: `Confirmation is open for ${journey.circle.name}. Tell colleagues if you are travelling.`,
+        priority: NotificationPriority.actionRequired,
+      });
+      reminded += 1;
+    }
   }
 
   const unresolved = await prisma.journeyOccurrence.findMany({
@@ -93,5 +122,5 @@ export async function advanceConfirmationWindows(
     missed += 1;
   }
 
-  return { opened, missed };
+  return { opened, missed, reminded };
 }
