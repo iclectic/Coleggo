@@ -17,7 +17,7 @@ Restrict legal hold list/place/release to Circle organisers (and drivers treated
 
 ## Deferred
 
-Live IdP / FCM credentials after human validation (roadmap item 62).
+Live IdP / FCM credentials after human validation (roadmap item 62). Invitation resolve audit shipped in `docs/pilot_invite_resolve_audit_execution_report.md`.
 
 ## Proof
 

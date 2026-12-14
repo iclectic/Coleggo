@@ -65,6 +65,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot legal hold API | Place/release legal holds with audit trail | `docs/pilot_legal_hold_api_execution_report.md` |
 | Pilot legal hold client | Flutter place/release legal holds on privacy screen | `docs/pilot_legal_hold_client_execution_report.md` |
 | Pilot legal hold guard | Only worksite Circle leads manage legal holds | `docs/pilot_legal_hold_guard_execution_report.md` |
+| Pilot invite resolve audit | Audit invitation code resolve without storing the code | `docs/pilot_invite_resolve_audit_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |

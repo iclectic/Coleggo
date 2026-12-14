@@ -71,6 +71,15 @@ describe('Phase 2 workplace operating system', () => {
     expect(viaWorkplaces.status).toBe(200);
     expect(viaWorkplaces.body.workplace.worksites[0].id).toBe(worksiteId);
 
+    const resolveEvents = await prisma.domainEvent.findMany({
+      where: { type: 'workplace_invitation_resolved' },
+      orderBy: { createdAt: 'asc' },
+    });
+    expect(resolveEvents.length).toBeGreaterThanOrEqual(2);
+    expect(resolveEvents.some((event) => event.payload && (event.payload as { source?: string }).source === 'auth_redeem')).toBe(true);
+    expect(resolveEvents.some((event) => event.payload && (event.payload as { source?: string }).source === 'workplace_resolve')).toBe(true);
+    expect(JSON.stringify(resolveEvents.map((event) => event.payload))).not.toContain('RIVER-PILOT');
+
     const areas = await request(app).get('/workplaces/areas');
     expect(areas.status).toBe(200);
     expect(areas.body.areas.some((entry: { name: string }) => entry.name === 'Moseley')).toBe(true);

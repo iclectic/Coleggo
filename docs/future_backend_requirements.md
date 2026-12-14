@@ -95,6 +95,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Legal hold place / release API with audit trail
 - Flutter legal hold place / release client on privacy screen
 - Legal hold worksite-lead guard (organisers / lead drivers only)
+- Workplace invitation resolve audit (no raw code in payload)
 
 ## Remaining (deferred)
 

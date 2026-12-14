@@ -117,6 +117,18 @@ router.post('/invite/resolve', async (req, res) => {
     res.status(404).json({ error: 'Invitation code not found' });
     return;
   }
+  await recordEvent({
+    type: 'workplace_invitation_resolved',
+    actorUserId: null,
+    subjectType: 'worksite',
+    subjectId: workplace.worksites[0]?.id ?? workplace.id,
+    payload: {
+      workplaceId: workplace.id,
+      source: 'workplace_resolve',
+      // Do not store the live invitation code in the audit trail.
+      worksiteCount: workplace.worksites.length,
+    },
+  });
   res.json({
     workplace: {
       id: workplace.id,
