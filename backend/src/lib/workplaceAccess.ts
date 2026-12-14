@@ -10,10 +10,10 @@ export function allowedEmailDomains(workplace: Workplace): string[] {
 }
 
 /**
- * Workplace invitation codes gate colleague onboarding. Only Circle organisers
- * (or drivers treated as lead) at the caller's worksite may rotate them.
+ * Circle organisers (or drivers treated as lead) at a worksite may rotate
+ * invitation codes and manage legal holds for that workplace corridor.
  */
-export async function canRotateWorkplaceInvitation(
+export async function isWorksiteCircleLead(
   profileId: string,
   worksiteId: string,
 ): Promise<boolean> {
@@ -29,6 +29,22 @@ export async function canRotateWorkplaceInvitation(
     select: { id: true },
   });
   return Boolean(lead);
+}
+
+/** Workplace invitation codes gate colleague onboarding. */
+export async function canRotateWorkplaceInvitation(
+  profileId: string,
+  worksiteId: string,
+): Promise<boolean> {
+  return isWorksiteCircleLead(profileId, worksiteId);
+}
+
+/** Legal holds pause deletion and retention; only worksite leads may place or release them. */
+export async function canManageLegalHolds(
+  profileId: string,
+  worksiteId: string,
+): Promise<boolean> {
+  return isWorksiteCircleLead(profileId, worksiteId);
 }
 
 export function emailMatchesWorkplace(email: string, workplace: Workplace): boolean {

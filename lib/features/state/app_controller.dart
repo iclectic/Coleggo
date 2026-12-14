@@ -2371,21 +2371,28 @@ class AppController extends Notifier<AppState> {
     }
   }
 
-  Future<List<Map<String, dynamic>>> loadLegalHolds({
+  Future<Map<String, dynamic>?> loadLegalHoldsPack({
     bool activeOnly = true,
   }) async {
-    if (!ref.read(backendModeEnabledProvider)) return const [];
+    if (!ref.read(backendModeEnabledProvider)) return null;
     try {
       final response = await ref
           .read(backendApiClientProvider)
           .get<Map<String, dynamic>>(
             '/legal-holds?active=${activeOnly ? 'true' : 'false'}',
           );
-      return (response.data?['holds'] as List<dynamic>? ?? const [])
-          .cast<Map<String, dynamic>>();
+      return response.data;
     } on Object {
-      return const [];
+      return null;
     }
+  }
+
+  Future<List<Map<String, dynamic>>> loadLegalHolds({
+    bool activeOnly = true,
+  }) async {
+    final pack = await loadLegalHoldsPack(activeOnly: activeOnly);
+    return (pack?['holds'] as List<dynamic>? ?? const [])
+        .cast<Map<String, dynamic>>();
   }
 
   Future<Map<String, dynamic>?> placeLegalHold({

@@ -256,12 +256,19 @@ describe('Phase 3 hard reliability', () => {
       .get('/legal-holds')
       .set('Authorization', `Bearer ${organiserToken}`);
     expect(listed.status).toBe(200);
+    expect(listed.body.canManage).toBe(true);
     expect(listed.body.scopes).toEqual(
       expect.arrayContaining(['global', 'user', 'workplace']),
     );
     expect(
       (listed.body.holds as Array<{ id: string }>).some((hold) => hold.id === holdId),
     ).toBe(true);
+
+    const passengerDenied = await request(app)
+      .get('/legal-holds')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(passengerDenied.status).toBe(403);
+    expect(passengerDenied.body.canManage).toBe(false);
 
     const blocked = await request(app)
       .delete('/auth/account')

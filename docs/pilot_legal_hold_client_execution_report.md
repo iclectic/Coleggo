@@ -17,7 +17,7 @@ Give facilitators a Flutter surface on Privacy and retention to list, place and 
 
 ## Deferred
 
-Live IdP / FCM credentials after human validation (roadmap item 62). Role-gated facilitator-only UI remains an ops policy for the pilot.
+Live IdP / FCM credentials after human validation (roadmap item 62). Worksite-lead guard shipped in `docs/pilot_legal_hold_guard_execution_report.md`.
 
 ## Proof
 

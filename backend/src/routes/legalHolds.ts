@@ -3,6 +3,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
 import { prisma } from '../lib/prisma';
+import { canManageLegalHolds } from '../lib/workplaceAccess';
 import { requireAuth, type AuthRequest } from '../middleware/auth';
 
 const router = Router();
@@ -33,7 +34,40 @@ const placeBodySchema = z
     }
   });
 
+async function requireLegalHoldManager(req: AuthRequest, res: import('express').Response) {
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return null;
+  }
+  const allowed = await canManageLegalHolds(profile.id, profile.worksiteId);
+  if (!allowed) {
+    res.status(403).json({
+      error: 'Only Circle organisers at your worksite can manage legal holds',
+    });
+    return null;
+  }
+  return profile;
+}
+
 router.get('/', requireAuth, async (req: AuthRequest, res) => {
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  const canManage = await canManageLegalHolds(profile.id, profile.worksiteId);
+  if (!canManage) {
+    res.status(403).json({
+      error: 'Only Circle organisers at your worksite can list legal holds',
+      canManage: false,
+    });
+    return;
+  }
   const activeOnly = String(req.query.active ?? 'true') !== 'false';
   const holds = await prisma.legalHold.findMany({
     where: activeOnly ? { active: true } : undefined,
@@ -41,6 +75,7 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
     take: 100,
   });
   res.json({
+    canManage: true,
     scopes: Object.values(LegalHoldScope),
     count: holds.length,
     holds,
@@ -48,6 +83,9 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.post('/', requireAuth, async (req: AuthRequest, res) => {
+  const profile = await requireLegalHoldManager(req, res);
+  if (!profile) return;
+
   const parsed = placeBodySchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Invalid legal hold' });
@@ -101,6 +139,9 @@ router.post('/', requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.post('/:id/release', requireAuth, async (req: AuthRequest, res) => {
+  const profile = await requireLegalHoldManager(req, res);
+  if (!profile) return;
+
   const holdId = String(req.params.id);
   const existing = await prisma.legalHold.findUnique({ where: { id: holdId } });
   if (!existing) {
