@@ -74,6 +74,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot social guard | IP rate limit and audit for social OAuth callbacks | `docs/pilot_social_guard_execution_report.md` |
 | Pilot OIDC guard | IP rate limit and audit for workplace OIDC callbacks | `docs/pilot_oidc_guard_execution_report.md` |
 | Pilot register fail audit | Audit failed email registration without credentials | `docs/pilot_register_fail_execution_report.md` |
+| Pilot social link guard | Per-user rate limit and audit for social provider link | `docs/pilot_social_link_guard_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |

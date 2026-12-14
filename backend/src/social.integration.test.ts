@@ -179,6 +179,45 @@ describe('Pilot social OAuth', () => {
     expect(login.status).toBe(200);
     const token = login.body.accessToken as string;
 
+    resetRateLimits();
+    const badPassword = await request(app)
+      .post('/auth/oauth/google/link')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ password: 'wrong-password' });
+    expect(badPassword.status).toBe(401);
+    const badCode = await request(app)
+      .post('/auth/oauth/google/link')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ code: 'not-a-mock-code' });
+    expect(badCode.status).toBe(401);
+    const linkFailEvents = await prisma.domainEvent.findMany({
+      where: { type: 'auth_social_link_failed' },
+      orderBy: { createdAt: 'desc' },
+      take: 5,
+    });
+    expect(
+      linkFailEvents.some(
+        (event) =>
+          event.payload &&
+          (event.payload as { reason?: string; provider?: string }).reason === 'invalid_password' &&
+          (event.payload as { provider?: string }).provider === 'google',
+      ),
+    ).toBe(true);
+    expect(
+      linkFailEvents.some(
+        (event) =>
+          event.payload &&
+          (event.payload as { reason?: string }).reason === 'exchange_failed',
+      ),
+    ).toBe(true);
+    expect(JSON.stringify(linkFailEvents.map((event) => event.payload))).not.toContain(
+      'wrong-password',
+    );
+    expect(JSON.stringify(linkFailEvents.map((event) => event.payload))).not.toContain(
+      'not-a-mock-code',
+    );
+    resetRateLimits();
+
     const linked = await request(app)
       .post('/auth/oauth/google/link')
       .set('Authorization', `Bearer ${token}`)

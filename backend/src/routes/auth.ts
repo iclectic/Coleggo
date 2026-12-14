@@ -719,8 +719,23 @@ router.post('/oauth/:provider/callback', async (req, res) => {
 });
 
 router.post('/oauth/:provider/link', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`social-link:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many social link attempts. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const provider = String(req.params.provider ?? '');
   if (!isSocialProvider(provider)) {
+    await recordEvent({
+      type: 'auth_social_link_failed',
+      actorUserId: req.userId!,
+      subjectType: 'user',
+      subjectId: req.userId!,
+      payload: { reason: 'unknown_provider', provider },
+    });
     res.status(404).json({ error: 'Unknown social provider' });
     return;
   }
@@ -730,6 +745,13 @@ router.post('/oauth/:provider/link', requireAuth, async (req: AuthRequest, res) 
   });
   const parsed = schema.safeParse(req.body ?? {});
   if (!parsed.success) {
+    await recordEvent({
+      type: 'auth_social_link_failed',
+      actorUserId: req.userId!,
+      subjectType: 'user',
+      subjectId: req.userId!,
+      payload: { reason: 'invalid_format', provider },
+    });
     res.status(400).json({ error: 'Invalid social link payload' });
     return;
   }
@@ -744,6 +766,13 @@ router.post('/oauth/:provider/link', requireAuth, async (req: AuthRequest, res) 
   // when the account already has a password and no code is supplied yet.
   if (!parsed.data.code) {
     if (!parsed.data.password || !user.passwordHash) {
+      await recordEvent({
+        type: 'auth_social_link_failed',
+        actorUserId: user.id,
+        subjectType: 'user',
+        subjectId: user.id,
+        payload: { reason: 'missing_proof', provider },
+      });
       res.status(400).json({
         error: 'Provide a provider authorization code, or your password to prepare linking.',
       });
@@ -751,6 +780,13 @@ router.post('/oauth/:provider/link', requireAuth, async (req: AuthRequest, res) 
     }
     const ok = await bcrypt.compare(parsed.data.password, user.passwordHash);
     if (!ok) {
+      await recordEvent({
+        type: 'auth_social_link_failed',
+        actorUserId: user.id,
+        subjectType: 'user',
+        subjectId: user.id,
+        payload: { reason: 'invalid_password', provider },
+      });
       res.status(401).json({ error: 'Invalid password' });
       return;
     }
@@ -764,6 +800,18 @@ router.post('/oauth/:provider/link', requireAuth, async (req: AuthRequest, res) 
 
   const identity = await exchangeSocialCode(provider, parsed.data.code);
   if (!identity) {
+    await recordEvent({
+      type: 'auth_social_link_failed',
+      actorUserId: user.id,
+      subjectType: 'user',
+      subjectId: user.id,
+      payload: {
+        reason: 'exchange_failed',
+        provider,
+        // Length only — never store the OAuth code.
+        codeLength: parsed.data.code.length,
+      },
+    });
     res.status(401).json({ error: 'Social OAuth code exchange failed' });
     return;
   }
@@ -777,6 +825,13 @@ router.post('/oauth/:provider/link', requireAuth, async (req: AuthRequest, res) 
     },
   });
   if (clash && clash.userId !== user.id) {
+    await recordEvent({
+      type: 'auth_social_link_failed',
+      actorUserId: user.id,
+      subjectType: 'user',
+      subjectId: user.id,
+      payload: { reason: 'already_linked_elsewhere', provider },
+    });
     res.status(409).json({ error: 'That provider account is already linked elsewhere.' });
     return;
   }
