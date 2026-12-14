@@ -1551,8 +1551,23 @@ router.delete('/account', requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.post('/migrate', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`migrate:${req.userId ?? 'unknown'}`, 10, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many migration attempts. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const parsed = migrateSchema.safeParse(req.body);
   if (!parsed.success) {
+    await recordEvent({
+      type: 'auth_migrate_failed',
+      actorUserId: req.userId,
+      subjectType: 'user',
+      subjectId: req.userId!,
+      payload: { reason: 'invalid_format' },
+    });
     res.status(400).json({ error: 'Invalid migration data', issues: parsed.error.flatten() });
     return;
   }
@@ -1562,6 +1577,13 @@ router.post('/migrate', requireAuth, async (req: AuthRequest, res) => {
     include: { profile: { include: { worksite: true } } },
   });
   if (!user?.profile) {
+    await recordEvent({
+      type: 'auth_migrate_failed',
+      actorUserId: req.userId,
+      subjectType: 'user',
+      subjectId: req.userId!,
+      payload: { reason: 'profile_missing' },
+    });
     res.status(404).json({ error: 'Profile not found' });
     return;
   }
@@ -1638,6 +1660,17 @@ router.post('/migrate', requireAuth, async (req: AuthRequest, res) => {
   const updated = await prisma.user.findUnique({
     where: { id: req.userId },
     include: { profile: { include: { worksite: { include: { workplace: true } } } } },
+  });
+  await recordEvent({
+    type: 'auth_migrated',
+    actorUserId: req.userId,
+    subjectType: 'user',
+    subjectId: req.userId!,
+    payload: {
+      circlesCreated,
+      membershipsCreated,
+      profileUpdated: Boolean(data.profile || data.commute),
+    },
   });
   res.json({
     migrated: true,
