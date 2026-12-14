@@ -379,6 +379,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 138. Profile migrate rate limit and success/failure audit. **Done** (`docs/pilot_migrate_guard_execution_report.md`).
 139. Social OAuth and workplace OIDC start IP rate limits. **Done** (`docs/pilot_oauth_start_guard_execution_report.md`).
 140. Sign-out revokes refresh tokens server-side. **Done** (`docs/pilot_logout_revoke_execution_report.md`).
+141. Sign-out-everywhere revokes all refresh sessions. **Done** (`docs/pilot_logout_all_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

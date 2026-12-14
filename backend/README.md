@@ -98,6 +98,7 @@ See `.env.example` for required values.
 | `POST /auth/login` | Authenticate and receive access + refresh tokens |
 | `POST /auth/refresh` | Rotate refresh token and issue a new access token |
 | `POST /auth/logout` | Revoke a refresh token and end the server session |
+| `POST /auth/logout-all` | Revoke every active refresh token for the signed-in user |
 | `GET /auth/me` | Fetch the authenticated user and profile |
 | `POST /auth/verify-workplace` | Verify workplace email domain (not driving fitness) |
 | `POST /auth/redeem-invite` | Resolve an employer invitation code |

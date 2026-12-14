@@ -2334,6 +2334,24 @@ class AppController extends Notifier<AppState> {
     );
   }
 
+  /// Revokes every server refresh session, then clears this device like [signOut].
+  Future<void> signOutEverywhere() async {
+    if (ref.read(backendModeEnabledProvider)) {
+      await ref.read(authRepositoryProvider).logoutEverywhere();
+    } else {
+      await ref.read(authRepositoryProvider).logout();
+    }
+    await _setAndPersist(
+      AppState(
+        onboardingComplete: state.onboardingComplete,
+        selectedWorkplaceId: state.selectedWorkplaceId,
+        selectedWorksiteId: state.selectedWorksiteId,
+        pendingInvitationCode: state.pendingInvitationCode,
+        themePreference: state.themePreference,
+      ),
+    );
+  }
+
   Future<Map<String, dynamic>?> exportAccountData() async {
     if (!ref.read(backendModeEnabledProvider)) return null;
     final result = await ref.read(authRepositoryProvider).exportAccountData();

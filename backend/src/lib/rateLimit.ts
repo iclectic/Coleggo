@@ -104,6 +104,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Local profile migration attempts',
   },
+  {
+    keyPrefix: 'logout-all:',
+    limit: 10,
+    windowMs: 60_000,
+    description: 'Sign-out-everywhere attempts',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{
