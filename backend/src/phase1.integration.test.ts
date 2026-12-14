@@ -181,6 +181,13 @@ describe('Phase 1 production seam', () => {
     expect(accept.status).toBe(200);
     expect(accept.body.request.status).toBe('accepted');
 
+    const acceptAgain = await request(app)
+      .post(`/circles/${circleId}/accept`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'accept-again-1')
+      .send({ requestId });
+    expect(acceptAgain.status).toBe(409);
+
     const catalog = await request(app)
       .get('/jobs/catalog')
       .set('Authorization', `Bearer ${organiserToken}`);

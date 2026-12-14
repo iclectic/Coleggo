@@ -60,6 +60,7 @@
 | Match list sync (backend mode) | Done | `docs/pilot_match_sync_execution_report.md` |
 | Worksite labels via workplace repository | Done | `docs/pilot_worksite_lookup_execution_report.md` |
 | Colleague display names via profile repository | Done | `docs/pilot_member_names_execution_report.md` |
+| Commute request transition guards | Done | `docs/pilot_request_states_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

@@ -36,6 +36,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot match sync | Load server match rankings in backend mode | `docs/pilot_match_sync_execution_report.md` |
 | Pilot worksite lookup | Resolve worksite labels from workplace repo | `docs/pilot_worksite_lookup_execution_report.md` |
 | Pilot member names | Resolve colleague names from profile repo | `docs/pilot_member_names_execution_report.md` |
+| Pilot request states | Commute request accept/decline transitions | `docs/pilot_request_states_execution_report.md` |
 | Pilot invite client | Redeem/rotate workplace invitation codes | `docs/pilot_invite_client_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
