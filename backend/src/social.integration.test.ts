@@ -230,5 +230,63 @@ describe('Pilot social OAuth', () => {
     });
     expect(login.status).toBe(200);
     expect(login.body.accessToken).toBeTruthy();
+
+    const successEvents = await prisma.domainEvent.findMany({
+      where: { type: 'auth_login_succeeded' },
+      orderBy: { createdAt: 'desc' },
+      take: 5,
+    });
+    expect(successEvents.length).toBeGreaterThanOrEqual(1);
+    expect(
+      successEvents.some(
+        (event) =>
+          event.payload &&
+          (event.payload as { method?: string; emailDomain?: string }).method === 'email_password' &&
+          (event.payload as { emailDomain?: string }).emailDomain === 'example.com',
+      ),
+    ).toBe(true);
+    expect(JSON.stringify(successEvents.map((event) => event.payload))).not.toContain('Password123!');
+    expect(JSON.stringify(successEvents.map((event) => event.payload))).not.toContain(
+      process.env.SOCIAL_GOOGLE_MOCK_EMAIL,
+    );
+
+    resetRateLimits();
+    const failed = await request(app).post('/auth/login').send({
+      email: 'missing@example.com',
+      password: 'wrong-password',
+    });
+    expect(failed.status).toBe(401);
+    const failEvents = await prisma.domainEvent.findMany({
+      where: { type: 'auth_login_failed' },
+      orderBy: { createdAt: 'desc' },
+      take: 5,
+    });
+    expect(
+      failEvents.some(
+        (event) =>
+          event.payload &&
+          (event.payload as { reason?: string; emailDomain?: string }).reason === 'invalid_credentials' &&
+          (event.payload as { emailDomain?: string }).emailDomain === 'example.com',
+      ),
+    ).toBe(true);
+    expect(JSON.stringify(failEvents.map((event) => event.payload))).not.toContain('wrong-password');
+    expect(JSON.stringify(failEvents.map((event) => event.payload))).not.toContain(
+      'missing@example.com',
+    );
+
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const response = await request(app).post('/auth/login').send({
+        email: 'probe@example.com',
+        password: 'x',
+      });
+      expect([401, 429]).toContain(response.status);
+    }
+    const limited = await request(app).post('/auth/login').send({
+      email: 'probe@example.com',
+      password: 'x',
+    });
+    expect(limited.status).toBe(429);
+    expect(limited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
   });
 });

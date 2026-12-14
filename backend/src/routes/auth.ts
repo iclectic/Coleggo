@@ -82,6 +82,14 @@ const migrateSchema = z.object({
   })).default([]),
 });
 
+/** Domain fragment only — never return a full email for audit payloads. */
+function emailDomainFromBody(body: unknown): string | null {
+  if (!body || typeof body !== 'object') return null;
+  const email = (body as { email?: unknown }).email;
+  if (typeof email !== 'string' || !email.includes('@')) return null;
+  return email.split('@')[1] || null;
+}
+
 async function authPayload(userId: string) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -254,18 +262,58 @@ router.post('/redeem-invite', async (req, res) => {
 });
 
 router.post('/login', async (req, res) => {
+  const rate = checkRateLimit(`login:${req.ip ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many sign-in attempts. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) {
+    await recordEvent({
+      type: 'auth_login_failed',
+      actorUserId: null,
+      subjectType: 'user',
+      subjectId: 'login-miss',
+      payload: {
+        reason: 'invalid_format',
+        // Domain only when the email field looks parseable — never store password.
+        emailDomain: emailDomainFromBody(req.body),
+      },
+    });
     res.status(400).json({ error: 'Invalid login data' });
     return;
   }
+  const emailDomain = parsed.data.email.split('@')[1] ?? null;
   const user = await prisma.user.findUnique({
     where: { email: parsed.data.email },
   });
   if (!user?.passwordHash || !(await bcrypt.compare(parsed.data.password, user.passwordHash))) {
+    await recordEvent({
+      type: 'auth_login_failed',
+      actorUserId: null,
+      subjectType: 'user',
+      subjectId: 'login-miss',
+      payload: {
+        reason: 'invalid_credentials',
+        emailDomain,
+      },
+    });
     res.status(401).json({ error: 'Invalid email or password' });
     return;
   }
+  await recordEvent({
+    type: 'auth_login_succeeded',
+    actorUserId: user.id,
+    subjectType: 'user',
+    subjectId: user.id,
+    payload: {
+      method: 'email_password',
+      emailDomain,
+    },
+  });
   const payload = await authPayload(user.id);
   res.json(payload);
 });
