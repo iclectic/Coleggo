@@ -110,7 +110,9 @@ See `.env.example` for required values.
 | `GET /auth/oauth/:provider/start` | Begin Google / Apple / Microsoft authorize |
 | `POST /auth/oauth/:provider/callback` | Exchange social code (register or sign-in; 409 needsLink) |
 | `POST /auth/oauth/:provider/link` | Link a provider to the signed-in email account |
+| `DELETE /auth/oauth/:provider/link` | Unlink a provider (keeps at least one sign-in method) |
 | `GET /auth/oauth/identities` | List linked consumer identities |
+| `POST /auth/register-account` | Lightweight email account create before workplace verification |
 | `POST /push/devices` | Register a device push token |
 | `GET /push/provider` | Active push provider status (`mock` / `fcm` / `apns`) |
 | `GET /push/deliveries` | Inspect push deliveries (non-production) |

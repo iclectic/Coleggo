@@ -118,5 +118,52 @@ describe('Pilot social OAuth', () => {
     expect(identities.body.identities.some((item: { provider: string }) => item.provider === 'google')).toBe(
       true,
     );
+
+    const unlinked = await request(app)
+      .delete('/auth/oauth/google/link')
+      .set('Authorization', `Bearer ${token}`);
+    expect(unlinked.status).toBe(200);
+    expect(unlinked.body.unlinked).toBe(true);
+
+    const afterUnlink = await request(app)
+      .get('/auth/oauth/identities')
+      .set('Authorization', `Bearer ${token}`);
+    expect(afterUnlink.status).toBe(200);
+    expect(
+      afterUnlink.body.identities.some((item: { provider: string }) => item.provider === 'google'),
+    ).toBe(false);
+  });
+
+  it('creates a lightweight email account without workplace verification', async () => {
+    const app = createApp();
+    const email = `bootstrap.${Date.now()}@example.com`;
+    const created = await request(app).post('/auth/register-account').send({
+      email,
+      password: 'Password123!',
+      firstName: 'Blake',
+      worksiteId,
+    });
+    expect(created.status).toBe(201);
+    expect(created.body.accessToken).toBeTruthy();
+    expect(created.body.user.profile.workplaceVerified).toBe(false);
+    expect(created.body.user.email).toBe(email);
+  });
+
+  it('refuses to unlink the last sign-in method', async () => {
+    const app = createApp();
+    process.env.SOCIAL_GOOGLE_MOCK_CODE = 'google-only';
+    process.env.SOCIAL_GOOGLE_MOCK_EMAIL = `only.${Date.now()}@example.com`;
+
+    const created = await request(app)
+      .post('/auth/oauth/google/callback')
+      .send({ code: 'google-only', worksiteId });
+    expect(created.status).toBe(201);
+    const token = created.body.accessToken as string;
+
+    const refused = await request(app)
+      .delete('/auth/oauth/google/link')
+      .set('Authorization', `Bearer ${token}`);
+    expect(refused.status).toBe(409);
+    expect(refused.body.error).toMatch(/at least one sign-in method/i);
   });
 });

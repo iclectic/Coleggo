@@ -195,6 +195,18 @@ class BackendAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<RepositoryResult<void>> unlinkSocialProvider({
+    required String provider,
+  }) async {
+    try {
+      await _client.delete<Map<String, dynamic>>('/auth/oauth/$provider/link');
+      return const RepositoryResult.data(null);
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  @override
   Future<RepositoryResult<List<Map<String, dynamic>>>>
   listSocialIdentities() async {
     try {
@@ -204,6 +216,35 @@ class BackendAuthRepository implements AuthRepository {
       final items = (response.data?['identities'] as List<dynamic>? ?? const [])
           .cast<Map<String, dynamic>>();
       return RepositoryResult.data(items);
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  @override
+  Future<RepositoryResult<AuthUser>> registerAccount({
+    required String email,
+    required String password,
+    required String firstName,
+    required String worksiteId,
+    String? invitationCode,
+  }) async {
+    try {
+      final response = await _client.post<Map<String, dynamic>>(
+        '/auth/register-account',
+        data: {
+          'email': email,
+          'password': password,
+          'firstName': firstName,
+          'worksiteId': worksiteId,
+          if (invitationCode != null) 'invitationCode': invitationCode,
+        },
+      );
+      final data = response.data!;
+      await _saveAuthTokens(data);
+      return RepositoryResult.data(
+        _mapAuthUser(data['user'] as Map<String, dynamic>),
+      );
     } on DioException catch (e) {
       return RepositoryResult.failure(handleDioError(e));
     }

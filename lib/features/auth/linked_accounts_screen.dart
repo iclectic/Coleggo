@@ -80,6 +80,53 @@ class _LinkedAccountsScreenState extends ConsumerState<LinkedAccountsScreen> {
     );
   }
 
+  Future<void> _unlink(String provider) async {
+    final confirmed =
+        await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text('Unlink ${_label(provider)}?'),
+            content: const Text(
+              'You can still sign in with another linked provider or your email password. Coleggo keeps at least one sign-in method.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Keep linked'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Unlink'),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+    if (!confirmed) return;
+    setState(() => _busy = true);
+    final ok = await ref
+        .read(appControllerProvider.notifier)
+        .unlinkSocialProvider(provider);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (ok) {
+      await _refresh();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${_label(provider)} has been unlinked.')),
+      );
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ref.read(appControllerProvider).errorMessage ??
+              '${_label(provider)} could not be unlinked.',
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -127,7 +174,14 @@ class _LinkedAccountsScreenState extends ConsumerState<LinkedAccountsScreen> {
                                 : 'Provider not ready in this environment',
                           ),
                           trailing: _isLinked(provider['provider'] as String)
-                              ? const Icon(Icons.check_circle_outline)
+                              ? TextButton(
+                                  onPressed: _busy
+                                      ? null
+                                      : () => _unlink(
+                                          provider['provider'] as String,
+                                        ),
+                                  child: const Text('Unlink'),
+                                )
                               : TextButton(
                                   onPressed:
                                       _busy || provider['exchangeReady'] != true

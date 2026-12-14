@@ -17,7 +17,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _firstName = TextEditingController();
   bool _busy = false;
+  bool _registerMode = false;
   bool _socialEnabled = false;
   bool _socialMock = true;
   List<Map<String, dynamic>> _providers = const [];
@@ -33,6 +35,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   void dispose() {
     _email.dispose();
     _password.dispose();
+    _firstName.dispose();
     super.dispose();
   }
 
@@ -57,15 +60,23 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     context.go('/verify');
   }
 
-  Future<void> _signInWithEmail() async {
+  Future<void> _submitEmail() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() {
       _busy = true;
       _linkHint = null;
     });
-    final ok = await ref
-        .read(appControllerProvider.notifier)
-        .signInWithEmail(_email.text.trim(), _password.text);
+    final ok = _registerMode
+        ? await ref
+              .read(appControllerProvider.notifier)
+              .registerEmailAccount(
+                email: _email.text.trim(),
+                password: _password.text,
+                firstName: _firstName.text.trim(),
+              )
+        : await ref
+              .read(appControllerProvider.notifier)
+              .signInWithEmail(_email.text.trim(), _password.text);
     if (!mounted) return;
     setState(() => _busy = false);
     if (ok) {
@@ -76,7 +87,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       SnackBar(
         content: Text(
           ref.read(appControllerProvider).errorMessage ??
-              'Email sign-in could not be completed.',
+              (_registerMode
+                  ? 'Your account could not be created.'
+                  : 'Email sign-in could not be completed.'),
         ),
       ),
     );
@@ -213,7 +226,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     const SizedBox(height: 12),
                   ],
                   Text(
-                    'Or sign in with email',
+                    _registerMode
+                        ? 'Create an email account'
+                        : 'Or sign in with email',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -223,6 +238,21 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     key: _formKey,
                     child: Column(
                       children: [
+                        if (_registerMode) ...[
+                          TextFormField(
+                            controller: _firstName,
+                            textCapitalization: TextCapitalization.words,
+                            decoration: const InputDecoration(
+                              labelText: 'First name',
+                              prefixIcon: Icon(Icons.badge_outlined),
+                            ),
+                            validator: (value) =>
+                                (value == null || value.trim().isEmpty)
+                                ? 'Enter your first name'
+                                : null,
+                          ),
+                          const SizedBox(height: 12),
+                        ],
                         TextFormField(
                           controller: _email,
                           keyboardType: TextInputType.emailAddress,
@@ -242,19 +272,49 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         TextFormField(
                           controller: _password,
                           obscureText: true,
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
                             labelText: 'Password',
-                            prefixIcon: Icon(Icons.password_outlined),
+                            prefixIcon: const Icon(Icons.password_outlined),
+                            helperText: _registerMode
+                                ? 'At least 8 characters'
+                                : null,
                           ),
-                          validator: (value) => (value == null || value.isEmpty)
-                              ? 'Enter your password'
-                              : null,
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Enter your password';
+                            }
+                            if (_registerMode && value.length < 8) {
+                              return 'Use at least 8 characters';
+                            }
+                            return null;
+                          },
                         ),
                         const SizedBox(height: 16),
                         FilledButton.icon(
-                          onPressed: _busy ? null : _signInWithEmail,
-                          icon: const Icon(Icons.login_rounded),
-                          label: const Text('Sign in with email'),
+                          onPressed: _busy ? null : _submitEmail,
+                          icon: Icon(
+                            _registerMode
+                                ? Icons.person_add_alt_1_rounded
+                                : Icons.login_rounded,
+                          ),
+                          label: Text(
+                            _registerMode
+                                ? 'Create account'
+                                : 'Sign in with email',
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: _busy
+                              ? null
+                              : () => setState(() {
+                                  _registerMode = !_registerMode;
+                                  _linkHint = null;
+                                }),
+                          child: Text(
+                            _registerMode
+                                ? 'Already have an account? Sign in'
+                                : 'Need an account? Register with email',
+                          ),
                         ),
                       ],
                     ),
