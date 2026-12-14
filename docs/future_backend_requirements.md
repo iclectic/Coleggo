@@ -48,6 +48,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Validation session severity Prisma enum; checklist includes social auth tasks
 - Requester cancel for pending commute join requests (`POST /requests/:id/cancel`)
 - Server-authoritative request expiry with truthful `expiresAt` on request payloads
+- Moderation report transition guards (`PATCH /moderation/reports/:id` 409 on illegal moves)
 
 ## Remaining (deferred)
 

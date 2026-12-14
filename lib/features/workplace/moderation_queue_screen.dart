@@ -36,7 +36,7 @@ class _ModerationQueueScreenState extends ConsumerState<ModerationQueueScreen> {
 
   Future<void> _review(String reportId, String status) async {
     setState(() => _busy = true);
-    final ok = await ref.read(appControllerProvider.notifier).reviewModerationReport(
+    final error = await ref.read(appControllerProvider.notifier).reviewModerationReport(
           reportId: reportId,
           status: status,
         );
@@ -44,9 +44,7 @@ class _ModerationQueueScreenState extends ConsumerState<ModerationQueueScreen> {
     setState(() => _busy = false);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          ok ? 'Report marked as $status.' : 'Report could not be updated.',
-        ),
+        content: Text(error ?? 'Report marked as $status.'),
       ),
     );
     await _refresh();

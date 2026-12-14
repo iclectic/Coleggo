@@ -1,7 +1,9 @@
+import { ModerationReportStatus } from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
 import { withIdempotency } from '../lib/idempotency';
+import { assertModerationTransition } from '../lib/moderationStates';
 import { prisma } from '../lib/prisma';
 import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
 
@@ -19,7 +21,9 @@ router.get('/reports', requireAuth, async (req: AuthRequest, res) => {
     where: {
       ...(statusFilter === 'all'
         ? {}
-        : { status: statusFilter as 'submitted' | 'reviewed' | 'dismissed' | 'escalated' }),
+        : {
+            status: statusFilter as ModerationReportStatus,
+          }),
       message: {
         thread: {
           circle: { worksiteId: profile.worksiteId },
@@ -68,7 +72,10 @@ router.patch('/reports/:id', requireAuth, withIdempotency, async (req: AuthReque
     return;
   }
   const schema = z.object({
-    status: z.enum(['reviewed', 'dismissed', 'escalated']),
+    status: z.nativeEnum(ModerationReportStatus).refine(
+      (status) => status !== ModerationReportStatus.submitted,
+      { message: 'Cannot set status back to submitted' },
+    ),
     note: z.string().max(500).optional(),
   });
   const parsed = schema.safeParse(req.body);
@@ -98,7 +105,18 @@ router.patch('/reports/:id', requireAuth, withIdempotency, async (req: AuthReque
     return;
   }
 
-  const resolvedAt = parsed.data.status === 'escalated' ? null : new Date();
+  try {
+    assertModerationTransition(existing.status, parsed.data.status);
+  } catch {
+    res.status(409).json({
+      error: `Cannot move moderation report from ${existing.status} to ${parsed.data.status}.`,
+    });
+    return;
+  }
+
+  const resolvedAt = parsed.data.status === ModerationReportStatus.escalated
+    ? null
+    : new Date();
   const report = await prisma.messageModerationReport.update({
     where: { id },
     data: {
@@ -107,7 +125,10 @@ router.patch('/reports/:id', requireAuth, withIdempotency, async (req: AuthReque
     },
   });
 
-  if (parsed.data.status === 'dismissed' || parsed.data.status === 'reviewed') {
+  if (
+    parsed.data.status === ModerationReportStatus.dismissed
+    || parsed.data.status === ModerationReportStatus.reviewed
+  ) {
     await prisma.message.update({
       where: { id: report.messageId },
       data: { deliveryState: 'stored' },
@@ -115,7 +136,9 @@ router.patch('/reports/:id', requireAuth, withIdempotency, async (req: AuthReque
   }
 
   await recordEvent({
-    type: parsed.data.status === 'escalated' ? 'moderation.escalated' : 'moderation.reviewed',
+    type: parsed.data.status === ModerationReportStatus.escalated
+      ? 'moderation.escalated'
+      : 'moderation.reviewed',
     actorUserId: req.userId,
     subjectType: 'message_moderation_report',
     subjectId: report.id,

@@ -121,7 +121,7 @@ See `.env.example` for required values.
 | `GET /metrics/slo` | Rolling API latency / error-budget snapshot |
 | `GET /metrics/audit-events` | Recent domain audit events for the signed-in actor |
 | `GET /moderation/reports` | Worksite moderation queue (default: submitted) |
-| `PATCH /moderation/reports/:id` | Review, dismiss or escalate a message report |
+| `PATCH /moderation/reports/:id` | Review, dismiss or escalate a message report (409 on illegal transitions) |
 | `GET /incidents` | Worksite incident queue (default: submitted) |
 | `POST /incidents` | Submit a commuting incident report |
 | `PATCH /incidents/:id` | Acknowledge, resolve or escalate an incident |
