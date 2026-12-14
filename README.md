@@ -22,13 +22,15 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot validation pack | Facilitator checklist, summary, markdown export | `docs/pilot_validation_pack_execution_report.md` |
 | Pilot offline expand | Outbox for join/message/organiser writes | `docs/pilot_offline_expand_execution_report.md` |
 | Pilot push client | Mock deliveries UI, quiet hours, test push | `docs/pilot_push_client_execution_report.md` |
-| Pilot cost-share | Optional colleague share suggestion (not a fare) | `docs/pilot_cost_share_execution_report.md` |
+| Pilot cost-share | Optional colleague share suggestion, bands, clear, offline outbox | `docs/pilot_cost_share_execution_report.md`, `docs/pilot_cost_share_bands_execution_report.md` |
 | Pilot OIDC client | Flutter mock workplace SSO on verification | `docs/pilot_oidc_client_execution_report.md` |
 | Pilot invite client | Redeem/rotate workplace invitation codes | `docs/pilot_invite_client_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
-| Pilot organiser ops | Attendance, backup, seats, days, windows, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
+| Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
+| Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |
+| Pilot offline polish | Organiser detail patches, cost-share, optimistic pause/resume/backup | `docs/pilot_organiser_outbox_execution_report.md`, `docs/pilot_pause_optimistic_execution_report.md` |
 | Pilot readiness | Human validation gate and deferred company-scale items | `docs/pilot_readiness.md` |
-| Company scale | IdP/FCM seams; live credentials after validation | **`docs/master_efficiency_roadmap.md`** |
+| Company scale | IdP/FCM seams shipped; live credentials after validation | **`docs/master_efficiency_roadmap.md`** (item 55) |
 
 **North star:** verified colleagues form recurring Commute Circles that survive real working weeks (confirmations, cancellations, backups) without exposing exact home addresses or pretending to verify licences, insurance or character.
 
