@@ -1,4 +1,5 @@
 import {
+  CorridorBand,
   MembershipRole,
   NotificationPriority,
   NotificationType,
@@ -374,9 +375,11 @@ router.get('/:id/cost-share-suggestion', requireAuth, async (req: AuthRequest, r
     res.status(404).json({ error: 'Circle not found' });
     return;
   }
-  const band = String(req.query.band ?? 'medium');
+  const band = String(req.query.band ?? CorridorBand.medium);
   const corridorBand =
-    band === 'short' || band === 'long' ? band : 'medium';
+    band === CorridorBand.short || band === CorridorBand.long
+      ? band
+      : CorridorBand.medium;
   const suggestion = suggestCostShare({
     dayCount: circle.days.length,
     seatCount: circle.seats,
@@ -390,7 +393,7 @@ router.post('/:id/cost-share/apply', requireAuth, withIdempotency, async (req: A
   const id = paramId(req, 'id');
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
   const schema = z.object({
-    corridorBand: z.enum(['short', 'medium', 'long']).optional(),
+    corridorBand: z.nativeEnum(CorridorBand).optional(),
     amountPence: z.number().int().min(0).max(5000).optional(),
     clear: z.boolean().optional(),
   });
@@ -435,7 +438,7 @@ router.post('/:id/cost-share/apply', requireAuth, withIdempotency, async (req: A
     dayCount: circle.days.length,
     seatCount: circle.seats,
     memberCount: circle._count.memberships,
-    corridorBand: parsed.data.corridorBand ?? 'medium',
+    corridorBand: parsed.data.corridorBand ?? CorridorBand.medium,
   });
   const amountPence = parsed.data.amountPence ?? suggestion.amountPence;
   const updated = await prisma.commuteCircle.update({

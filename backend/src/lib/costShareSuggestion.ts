@@ -3,12 +3,14 @@
  * This is not a fare, not driver earnings, and not a marketplace price.
  */
 
+import { CorridorBand } from '@prisma/client';
+
 export interface CostShareSuggestionInput {
   dayCount: number;
   seatCount: number;
   memberCount: number;
   /** Optional rough corridor band: short / medium / long. */
-  corridorBand?: 'short' | 'medium' | 'long';
+  corridorBand?: CorridorBand;
 }
 
 export interface CostShareSuggestion {
@@ -20,21 +22,21 @@ export interface CostShareSuggestion {
     baseFuelPencePerJourney: number;
     dayCount: number;
     contributingPassengers: number;
-    corridorBand: 'short' | 'medium' | 'long';
+    corridorBand: CorridorBand;
   };
 }
 
-const BAND_BASE_PENCE = {
-  short: 150,
-  medium: 250,
-  long: 400,
-} as const;
+const BAND_BASE_PENCE: Record<CorridorBand, number> = {
+  [CorridorBand.short]: 150,
+  [CorridorBand.medium]: 250,
+  [CorridorBand.long]: 400,
+};
 
 export function suggestCostShare(input: CostShareSuggestionInput): CostShareSuggestion {
   const dayCount = Math.max(1, Math.min(7, input.dayCount || 1));
   const seats = Math.max(1, input.seatCount || 1);
   const members = Math.max(1, input.memberCount || 1);
-  const corridorBand = input.corridorBand ?? 'medium';
+  const corridorBand = input.corridorBand ?? CorridorBand.medium;
   const base = BAND_BASE_PENCE[corridorBand];
   // Split running-cost estimate across passengers only (exclude one driver seat).
   const contributingPassengers = Math.max(1, Math.min(seats, members) - 1 || 1);

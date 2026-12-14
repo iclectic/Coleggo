@@ -194,6 +194,22 @@ enum LegalHoldScope {
   workplace
 }
 
+enum CorridorBand {
+  short
+  medium
+  long
+}
+
+enum HttpMethod {
+  GET
+  POST
+  PUT
+  PATCH
+  DELETE
+  HEAD
+  OPTIONS
+}
+
 model User {
   id              String           @id @default(cuid())
   email           String           @unique
@@ -434,14 +450,14 @@ model Notification {
 }
 
 model IdempotencyKey {
-  id           String   @id @default(cuid())
+  id           String     @id @default(cuid())
   userId       String
   key          String
-  method       String
+  method       HttpMethod
   path         String
   statusCode   Int
   responseBody Json
-  createdAt    DateTime @default(now())
+  createdAt    DateTime   @default(now())
 
   @@unique([userId, key, method, path])
   @@map("idempotency_keys")
