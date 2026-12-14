@@ -52,6 +52,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Membership leave and backup nomination guards (sole organiser / lead demotion)
 - Message delivery state transitions (flag / restore / remove on moderation)
 - Organiser transfer before leave (`POST /circles/:id/transfer-organiser`)
+- Request type and incident category Prisma enums
 
 ## Remaining (deferred)
 
