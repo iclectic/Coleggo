@@ -106,6 +106,7 @@
 | Circle message send audit | Done | `docs/pilot_message_send_audit_execution_report.md` |
 | Quiet notify for auto-flagged messages | Done | `docs/pilot_flagged_message_quiet_execution_report.md` |
 | Full-profile register / OIDC create audit | Done | `docs/pilot_register_audit_execution_report.md` |
+| Validation session device enum | Done | `docs/pilot_validation_device_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

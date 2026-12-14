@@ -17,7 +17,7 @@ describe('validationSummary', () => {
   const sessions = [
     {
       participantAlias: 'P-001',
-      device: 'Android',
+      device: 'android',
       taskOutcomes: {
         privacy: 'completed',
         setup: 'completed',
@@ -34,7 +34,7 @@ describe('validationSummary', () => {
     },
     {
       participantAlias: 'P-002',
-      device: 'iOS',
+      device: 'ios',
       taskOutcomes: {
         privacy: 'completed',
         setup: 'not_completed',

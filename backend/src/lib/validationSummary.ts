@@ -20,7 +20,7 @@ export const VALIDATION_TASK_OUTCOMES = Object.values(ValidationTaskOutcome);
 
 export interface ValidationSessionLike {
   participantAlias: string;
-  device: string | null;
+  device: string | null; // TelemetryPlatform enum value or legacy free string
   taskOutcomes: unknown;
   observations: string | null;
   severity: 'critical' | 'high' | 'medium' | 'low' | string | null;

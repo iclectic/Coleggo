@@ -582,16 +582,17 @@ model IncidentReport {
 
 /// Pseudonymous prototype validation session notes (no real PII).
 model ValidationSession {
-  id                 String   @id @default(cuid())
+  id                 String             @id @default(cuid())
   facilitatorUserId  String?
   participantAlias   String
-  device             String?
+  /// Closed device vocabulary shared with client telemetry platforms.
+  device             TelemetryPlatform?
   taskOutcomes       Json
   observations       String?
   severity           ValidationSeverity?
   recommendedAction  String?
-  createdAt          DateTime @default(now())
-  facilitator        User?    @relation(fields: [facilitatorUserId], references: [id], onDelete: SetNull)
+  createdAt          DateTime           @default(now())
+  facilitator        User?              @relation(fields: [facilitatorUserId], references: [id], onDelete: SetNull)
 
   @@index([createdAt])
   @@map("validation_sessions")

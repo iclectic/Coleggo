@@ -89,6 +89,9 @@ describe('Pilot validation pack', () => {
       'completed_with_help',
       'not_completed',
     ]);
+    expect(checklist.body.devices).toEqual(
+      expect.arrayContaining(['android', 'ios', 'web', 'mock', 'other']),
+    );
 
     const rejected = await request(app)
       .post('/validation/sessions')
@@ -118,6 +121,7 @@ describe('Pilot validation pack', () => {
         severity: 'low',
       });
     expect(created.status).toBe(201);
+    expect(created.body.session.device).toBe('android');
     sessionId = created.body.session.id as string;
 
     const patched = await request(app)

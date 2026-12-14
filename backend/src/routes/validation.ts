@@ -1,7 +1,13 @@
-import { Prisma, ValidationSeverity, ValidationTaskOutcome } from '@prisma/client';
+import {
+  Prisma,
+  TelemetryPlatform,
+  ValidationSeverity,
+  ValidationTaskOutcome,
+} from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
+import { toTelemetryPlatform } from '../lib/telemetryPlatform';
 import {
   renderValidationMarkdown,
   summariseValidationSessions,
@@ -37,6 +43,7 @@ router.get('/checklist', requireAuth, async (_req: AuthRequest, res) => {
     ],
     severities: Object.values(ValidationSeverity),
     outcomes: VALIDATION_TASK_OUTCOMES,
+    devices: Object.values(TelemetryPlatform),
     taskKeys: VALIDATION_TASK_KEYS,
   });
 });
@@ -51,7 +58,7 @@ router.post('/sessions', requireAuth, async (req: AuthRequest, res) => {
     data: {
       facilitatorUserId: req.userId,
       participantAlias: parsed.data.participantAlias,
-      device: parsed.data.device,
+      device: toTelemetryPlatform(parsed.data.device),
       taskOutcomes: parsed.data.taskOutcomes as Prisma.InputJsonValue,
       observations: parsed.data.observations,
       severity: parsed.data.severity,
@@ -85,7 +92,9 @@ router.patch('/sessions/:id', requireAuth, async (req: AuthRequest, res) => {
       ...(parsed.data.participantAlias
         ? { participantAlias: parsed.data.participantAlias }
         : {}),
-      ...(parsed.data.device !== undefined ? { device: parsed.data.device } : {}),
+      ...(parsed.data.device !== undefined
+        ? { device: toTelemetryPlatform(parsed.data.device) ?? null }
+        : {}),
       ...(parsed.data.taskOutcomes
         ? { taskOutcomes: parsed.data.taskOutcomes as Prisma.InputJsonValue }
         : {}),
