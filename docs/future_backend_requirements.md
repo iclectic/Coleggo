@@ -82,6 +82,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Workplace invitation rotate organiser guard
 - Persist cost-share corridor band on Commute Circles
 - Cost-share PATCH audit events
+- Manual job actor linkage for confirmation and expiry
 
 ## Remaining (deferred)
 

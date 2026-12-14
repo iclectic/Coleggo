@@ -16,7 +16,7 @@ Record domain audit events when organisers change or clear optional cost-share f
 
 ## Deferred
 
-Live IdP / FCM credentials after human validation (roadmap item 62). Circle message send audit remains optional follow-on.
+Live IdP / FCM credentials after human validation (roadmap item 62). Manual job actor linkage shipped in `docs/pilot_job_actor_linkage_execution_report.md`.
 
 ## Proof
 

@@ -31,7 +31,7 @@ describe('expirePendingRequests', () => {
     };
 
     const updates: Array<{ id: string; status: RequestStatus }> = [];
-    const events: Array<{ type: string; subjectId: string }> = [];
+    const events: Array<{ type: string; subjectId: string; actorUserId: string | null }> = [];
 
     const prisma = {
       commuteRequest: {
@@ -45,18 +45,33 @@ describe('expirePendingRequests', () => {
         }),
       },
       domainEvent: {
-        create: jest.fn(async ({ data }: { data: { type: string; subjectId: string } }) => {
-          events.push({ type: data.type, subjectId: data.subjectId });
+        create: jest.fn(async ({ data }: {
+          data: { type: string; subjectId: string; actorUserId: string | null };
+        }) => {
+          events.push({
+            type: data.type,
+            subjectId: data.subjectId,
+            actorUserId: data.actorUserId,
+          });
           return data;
         }),
       },
     };
 
-    const result = await expirePendingRequests(prisma as never, { now });
+    const result = await expirePendingRequests(prisma as never, {
+      now,
+      actorUserId: 'user-facilitator',
+    });
     expect(result.expired).toBe(1);
     expect(result.notified).toBe(1);
     expect(updates).toEqual([{ id: 'req-stale', status: RequestStatus.expired }]);
-    expect(events).toEqual([{ type: 'request_expired', subjectId: 'req-stale' }]);
+    expect(events).toEqual([
+      {
+        type: 'request_expired',
+        subjectId: 'req-stale',
+        actorUserId: 'user-facilitator',
+      },
+    ]);
     expect(notifyUser).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: 'user-1',
