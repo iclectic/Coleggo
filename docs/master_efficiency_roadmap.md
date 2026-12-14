@@ -391,6 +391,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 150. Validation session create per-user rate limit. **Done** (`docs/pilot_validation_session_limit_execution_report.md`).
 151. Validation session update per-user rate limit. **Done** (`docs/pilot_validation_update_limit_execution_report.md`).
 152. Validation pack export per-user rate limit. **Done** (`docs/pilot_validation_export_limit_execution_report.md`).
+153. Journey cancel per-user rate limit. **Done** (`docs/pilot_journey_cancel_limit_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

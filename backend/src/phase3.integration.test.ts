@@ -163,6 +163,25 @@ describe('Phase 3 hard reliability', () => {
       .send({ reason: 'Vehicle unavailable' });
     expect(cancel.status).toBe(200);
 
+    resetRateLimits();
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const response = await request(app)
+        .post(`/journeys/${journeyId}/cancel`)
+        .set('Authorization', `Bearer ${organiserToken}`)
+        .set('Idempotency-Key', `p3-cancel-probe-${attempt}`)
+        .send({ reason: 'x' });
+      // Already-cancelled journeys may return 200 because same-state transitions are allowed.
+      expect([200, 400, 429]).toContain(response.status);
+    }
+    const cancelLimited = await request(app)
+      .post(`/journeys/${journeyId}/cancel`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'p3-cancel-probe-overflow')
+      .send({ reason: 'x' });
+    expect(cancelLimited.status).toBe(429);
+    expect(cancelLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
+
     const sent = await request(app)
       .post(`/circles/${circleId}/messages`)
       .set('Authorization', `Bearer ${passengerToken}`)
