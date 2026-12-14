@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../data/models/workplace.dart';
+import '../../data/repositories/backend_domain_repositories.dart';
 import '../state/providers.dart';
 
 class WorkplaceSearchScreen extends ConsumerStatefulWidget {
@@ -18,11 +19,37 @@ class _WorkplaceSearchScreenState extends ConsumerState<WorkplaceSearchScreen> {
   String _query = '';
   final _inviteCode = TextEditingController();
   bool _resolvingInvite = false;
+  bool _loadingDirectory = false;
+  bool _directoryFailed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.microtask(_ensureDirectoryLoaded);
+  }
 
   @override
   void dispose() {
     _inviteCode.dispose();
     super.dispose();
+  }
+
+  Future<void> _ensureDirectoryLoaded() async {
+    if (!ref.read(backendModeEnabledProvider)) return;
+    final repo = ref.read(workplaceRepositoryProvider);
+    if (repo is BackendWorkplaceRepository && repo.getWorkplaces().isNotEmpty) {
+      return;
+    }
+    setState(() {
+      _loadingDirectory = true;
+      _directoryFailed = false;
+    });
+    final ok = await ref.read(appControllerProvider.notifier).loadWorkplaces();
+    if (!mounted) return;
+    setState(() {
+      _loadingDirectory = false;
+      _directoryFailed = !ok;
+    });
   }
 
   Future<void> _redeemInvite() async {
@@ -106,8 +133,10 @@ class _WorkplaceSearchScreenState extends ConsumerState<WorkplaceSearchScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Choose a fictional organisation to explore the Coleggo prototype.',
+                Text(
+                  backendMode
+                      ? 'Choose your organisation from the live workplace directory, or redeem an employer invitation.'
+                      : 'Choose a fictional organisation to explore the Coleggo prototype.',
                 ),
                 const SizedBox(height: 20),
                 if (backendMode) ...[
@@ -144,21 +173,49 @@ class _WorkplaceSearchScreenState extends ConsumerState<WorkplaceSearchScreen> {
                     color: Theme.of(context).colorScheme.tertiaryContainer,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
-                      Icon(Icons.science_outlined),
-                      SizedBox(width: 10),
+                      const Icon(Icons.science_outlined),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'All organisations, worksites and people shown here are fictional prototype data.',
+                          backendMode
+                              ? 'Workplaces come from the API. Exact home addresses are never shown here.'
+                              : 'All organisations, worksites and people shown here are fictional prototype data.',
                         ),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 20),
-                for (final workplace in workplaces)
-                  _WorkplaceCard(workplace: workplace),
+                if (_loadingDirectory)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 24),
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (_directoryFailed)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'The workplace directory could not be loaded.',
+                      ),
+                      const SizedBox(height: 8),
+                      OutlinedButton(
+                        onPressed: _ensureDirectoryLoaded,
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  )
+                else if (workplaces.isEmpty)
+                  Text(
+                    backendMode
+                        ? 'No workplaces match that search yet.'
+                        : 'No workplaces match that search.',
+                  )
+                else
+                  for (final workplace in workplaces)
+                    _WorkplaceCard(workplace: workplace),
               ],
             ),
           ),

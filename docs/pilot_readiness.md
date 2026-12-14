@@ -56,6 +56,7 @@
 | Auth validation pack (demo + tasks) | Done | `docs/pilot_auth_validation_execution_report.md` |
 | Incident / Circle domain transitions | Done | `docs/pilot_domain_enums_execution_report.md` |
 | Worksite colleague profile directory | Done | `docs/pilot_profile_client_execution_report.md` |
+| Workplace directory sync (backend search) | Done | `docs/pilot_workplace_sync_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

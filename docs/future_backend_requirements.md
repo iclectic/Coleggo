@@ -39,6 +39,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 
 - Incident status Prisma enum with transition guards; Circle pause/resume/archive transitions
 - Worksite colleague profile directory API and Flutter backend client (replaces mock getById in backend mode)
+- Workplace directory cache warmed on restore / sync so backend search is not empty
 
 ## Remaining (deferred)
 
