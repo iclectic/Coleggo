@@ -258,6 +258,15 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   onTap: () => _confirmReset(context, ref),
                 ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.logout_rounded),
+                  title: const Text('Sign out'),
+                  subtitle: const Text(
+                    'Leave this session and return to account sign-in',
+                  ),
+                  onTap: () => _confirmSignOut(context, ref),
+                ),
                 if (backendModeEnabled) ...[
                   const Divider(height: 1),
                   ListTile(
@@ -319,6 +328,33 @@ class SettingsScreen extends ConsumerWidget {
     if (!reset) return;
     await ref.read(appControllerProvider.notifier).reset();
     if (context.mounted) context.go('/onboarding');
+  }
+
+  Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
+    final signOut =
+        await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Sign out?'),
+            content: const Text(
+              'This ends your session on this device and returns you to account sign-in. Your workplace selection is kept. Account deletion is a separate action.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Stay signed in'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Sign out'),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+    if (!signOut) return;
+    await ref.read(appControllerProvider.notifier).signOut();
+    if (context.mounted) context.go('/auth');
   }
 
   Future<void> _confirmAccountDeletion(

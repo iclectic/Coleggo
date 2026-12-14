@@ -39,7 +39,7 @@ Do not ask participants to enter their real home address, personal telephone num
 3. **Evaluate a match**: Review a compatible commuter or circle and explain whether the information is enough to make a safe first contact decision.
 4. **Request to join**: Send a circle request and identify what happens next.
 5. **Manage a journey**: Confirm attendance, cancel a journey, or select a backup driver using the prototype flow.
-6. **Control data**: Find reset or account deletion in Settings and explain the result of each action.
+6. **Control data**: Find sign out, reset or account deletion in Settings and explain the result of each action.
 7. **Interpret safety limits**: Explain what workplace verification does and does not mean.
 
 ## Measures

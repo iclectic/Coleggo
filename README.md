@@ -27,6 +27,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot social OAuth | Google / Apple / Microsoft sign-in + optional link | `docs/pilot_social_oauth_execution_report.md` |
 | Pilot social unlink | Unlink providers + email account bootstrap | `docs/pilot_social_unlink_execution_report.md` |
 | Pilot set password | Social-only accounts can set email password | `docs/pilot_set_password_execution_report.md` |
+| Pilot sign out | Settings sign out back to account screen | `docs/pilot_sign_out_execution_report.md` |
 | Pilot invite client | Redeem/rotate workplace invitation codes | `docs/pilot_invite_client_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
