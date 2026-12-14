@@ -398,6 +398,7 @@ class MockCommuteCircleRepository implements CommuteCircleRepository {
                 'long' => 400,
                 _ => 250,
               },
+              corridorBand: corridorBand,
             );
           },
         )

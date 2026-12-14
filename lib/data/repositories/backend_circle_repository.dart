@@ -328,6 +328,7 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
       reliabilitySummaries: const [],
       costShareAgreement: json['costShareAgreement'] as String?,
       costShareAmountPence: json['costShareAmountPence'] as int?,
+      corridorBand: json['corridorBand'] as String?,
     );
   }
 

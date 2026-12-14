@@ -358,6 +358,8 @@ model CommuteCircle {
   /// Optional peer cost-share note (fuel/parking share), not a marketplace fare.
   costShareAgreement   String?
   costShareAmountPence Int?
+  /// Last applied corridor band for optional cost-share (cleared with the agreement).
+  corridorBand         CorridorBand?
   createdAt            DateTime           @default(now())
   worksite             Worksite           @relation(fields: [worksiteId], references: [id])
   memberships          CircleMembership[]

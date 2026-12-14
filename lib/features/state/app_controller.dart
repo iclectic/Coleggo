@@ -1275,6 +1275,7 @@ class AppController extends Notifier<AppState> {
                 agreement ??
                 'Optional fuel and running-cost share between colleagues. Not a taxi fare and not driver earnings.',
             costShareAmountPence: amountPence,
+            corridorBand: corridorBand,
           );
         }).toList();
         await _setAndPersist(

@@ -110,7 +110,7 @@ class CircleDetailsScreen extends ConsumerWidget {
                     ),
                     OutlinedButton(
                       onPressed: () async {
-                        var band = 'medium';
+                        var band = circle.corridorBand ?? 'medium';
                         Map<String, dynamic>? suggestion = await ref
                             .read(appControllerProvider.notifier)
                             .loadCostShareSuggestion(
