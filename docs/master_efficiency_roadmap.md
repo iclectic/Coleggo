@@ -324,6 +324,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 83. Push platform and attestation state Prisma enums. **Done** (`docs/pilot_device_enums_execution_report.md`).
 84. Remove MockData area fallback in backend mode. **Done** (`docs/pilot_area_fallback_execution_report.md`).
 85. Telemetry kind Prisma enum. **Done** (`docs/pilot_telemetry_kind_execution_report.md`).
+86. Verification screen without MockData workplace fallback. **Done** (`docs/pilot_verify_workplace_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
