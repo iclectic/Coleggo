@@ -341,6 +341,16 @@ describe('Phase 2 workplace operating system', () => {
     expect(prefs.status).toBe(200);
     expect(prefs.body.quietHoursStart).toBe(22 * 60);
 
+    const prefsAudit = await request(app)
+      .get('/metrics/audit-events')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(prefsAudit.status).toBe(200);
+    expect(
+      (prefsAudit.body.events as Array<{ type: string }>).some(
+        (event) => event.type === 'preferences_updated',
+      ),
+    ).toBe(true);
+
     const metrics = await request(app)
       .get('/metrics/efficiency')
       .set('Authorization', `Bearer ${organiserToken}`);
