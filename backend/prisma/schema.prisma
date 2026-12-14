@@ -158,6 +158,7 @@ enum DomainEventType {
   journey_backup_selected
   journey_confirmation_opened
   journey_missed
+  journeys_generated
   moderation_reported
   moderation_reviewed
   moderation_escalated

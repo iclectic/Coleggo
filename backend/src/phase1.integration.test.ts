@@ -272,6 +272,16 @@ describe('Phase 1 production seam', () => {
     expect(jobs.status).toBe(200);
     expect(jobs.body.created).toBeGreaterThan(0);
 
+    const generateAudit = await request(app)
+      .get('/metrics/audit-events')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(generateAudit.status).toBe(200);
+    expect(
+      (generateAudit.body.events as Array<{ type: string; subjectId: string }>).some(
+        (event) => event.type === 'journeys_generated' && event.subjectId === circleId,
+      ),
+    ).toBe(true);
+
     const advanced = await request(app)
       .post('/jobs/advance-confirmation-windows')
       .set('Authorization', `Bearer ${organiserToken}`);

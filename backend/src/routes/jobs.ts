@@ -59,9 +59,11 @@ router.get('/catalog', requireAuth, async (_req: AuthRequest, res) => {
   });
 });
 
-router.post('/generate-journeys', requireAuth, async (_req: AuthRequest, res) => {
+router.post('/generate-journeys', requireAuth, async (req: AuthRequest, res) => {
   if (!manualJobsAllowed(res)) return;
-  const result = await generateUpcomingJourneys(prisma);
+  const result = await generateUpcomingJourneys(prisma, {
+    actorUserId: req.userId ?? null,
+  });
   res.json(result);
 });
 
