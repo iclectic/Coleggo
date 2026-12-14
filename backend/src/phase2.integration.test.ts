@@ -360,6 +360,17 @@ describe('Phase 2 workplace operating system', () => {
       .set('Authorization', `Bearer ${organiserToken}`);
     expect(rotated.status).toBe(200);
     expect(rotated.body.invitationCode).not.toBe(current.body.invitationCode);
+
+    const rotateAudit = await request(app)
+      .get('/metrics/audit-events')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(rotateAudit.status).toBe(200);
+    expect(
+      (rotateAudit.body.events as Array<{ type: string; payload?: { rotated?: boolean } }>).some(
+        (event) =>
+          event.type === 'workplace_invitation_rotated' && event.payload?.rotated === true,
+      ),
+    ).toBe(true);
   });
 
   it('transfers organiser responsibility so the former lead can leave', async () => {

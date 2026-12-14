@@ -74,6 +74,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Journey backup notify and request-cancel audit/notify
 - Join request decline audit event
 - Journey confirmation-window job audit events
+- Workplace invitation rotate audit
 
 ## Remaining (deferred)
 

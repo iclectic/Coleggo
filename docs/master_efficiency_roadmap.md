@@ -338,6 +338,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 97. Journey backup notify and request-cancel audit/notify. **Done** (`docs/pilot_backup_cancel_notify_execution_report.md`).
 98. Join request decline audit event. **Done** (`docs/pilot_request_decline_audit_execution_report.md`).
 99. Journey confirmation-window job audit events. **Done** (`docs/pilot_journey_job_audit_execution_report.md`).
+100. Workplace invitation rotate audit. **Done** (`docs/pilot_invite_rotate_audit_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

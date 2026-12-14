@@ -8,11 +8,12 @@ describe('domain event types', () => {
     expect(Object.values(DomainEventType)).toContain('request_declined');
     expect(Object.values(DomainEventType)).toContain('journey_confirmation_opened');
     expect(Object.values(DomainEventType)).toContain('journey_missed');
+    expect(Object.values(DomainEventType)).toContain('workplace_invitation_rotated');
     expect(Object.values(DomainEventType)).toContain('auth_password_set');
     expect(Object.values(DomainEventType)).toContain('metrics_capacity_hints_viewed');
     expect(Object.values(DomainEventType)).toContain('circle_paused');
     expect(Object.values(DomainEventType)).toContain('circle_resumed');
     expect(Object.values(DomainEventType)).toContain('circle_archived');
-    expect(Object.values(DomainEventType)).toHaveLength(40);
+    expect(Object.values(DomainEventType)).toHaveLength(41);
   });
 });

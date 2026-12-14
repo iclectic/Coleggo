@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { recordEvent } from '../lib/audit';
 import {
   PILOT_AREA_CATALOG,
   mergeAreaCatalog,
@@ -164,6 +165,17 @@ router.post('/me/invitation/rotate', requireAuth, async (req: AuthRequest, res) 
   const workplace = await prisma.workplace.update({
     where: { id: profile.worksite.workplace.id },
     data: { invitationCode },
+  });
+  await recordEvent({
+    type: 'workplace_invitation_rotated',
+    actorUserId: req.userId,
+    subjectType: 'worksite',
+    subjectId: profile.worksiteId,
+    payload: {
+      workplaceId: workplace.id,
+      // Do not store the live invitation code in the audit trail.
+      rotated: true,
+    },
   });
   res.json({
     workplaceId: workplace.id,
