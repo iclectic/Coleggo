@@ -176,6 +176,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Validation session updates',
   },
+  {
+    keyPrefix: 'validation-export:',
+    limit: 5,
+    windowMs: 60_000,
+    description: 'Validation pack exports',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{

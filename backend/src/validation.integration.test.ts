@@ -166,5 +166,19 @@ describe('Pilot validation pack', () => {
     expect(exported.status).toBe(200);
     expect(exported.text).toContain('P-201');
     expect(exported.text).toContain('# Coleggo prototype validation export');
+
+    resetRateLimits();
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const response = await request(app)
+        .get('/validation/export?format=markdown')
+        .set('Authorization', `Bearer ${token}`);
+      expect([200, 429]).toContain(response.status);
+    }
+    const exportLimited = await request(app)
+      .get('/validation/export?format=markdown')
+      .set('Authorization', `Bearer ${token}`);
+    expect(exportLimited.status).toBe(429);
+    expect(exportLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
   });
 });

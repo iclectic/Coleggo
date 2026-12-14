@@ -184,6 +184,14 @@ router.get('/summary', requireAuth, async (_req: AuthRequest, res) => {
 });
 
 router.get('/export', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`validation-export:${req.userId ?? 'unknown'}`, 5, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many validation exports. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const format = String(req.query.format ?? 'markdown');
   const sessions = await prisma.validationSession.findMany({
     orderBy: { createdAt: 'asc' },
