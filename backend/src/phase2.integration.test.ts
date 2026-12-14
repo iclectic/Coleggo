@@ -227,6 +227,34 @@ describe('Phase 2 workplace operating system', () => {
     expect(resumed.status).toBe(200);
     expect(['active', 'full']).toContain(resumed.body.circle.state);
 
+    const pauseAudit = await request(app)
+      .get('/metrics/audit-events')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(pauseAudit.status).toBe(200);
+    const pauseEvents = pauseAudit.body.events as Array<{ type: string; subjectId: string }>;
+    expect(
+      pauseEvents.some(
+        (event) => event.type === 'circle_paused' && event.subjectId === circleId,
+      ),
+    ).toBe(true);
+    expect(
+      pauseEvents.some(
+        (event) => event.type === 'circle_resumed' && event.subjectId === circleId,
+      ),
+    ).toBe(true);
+
+    const passengerNotes = await request(app)
+      .get('/notifications')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(passengerNotes.status).toBe(200);
+    const notes = passengerNotes.body.notifications as Array<{ title: string; type: string }>;
+    expect(notes.some((note) => note.title === 'Circle paused' && note.type === 'system')).toBe(
+      true,
+    );
+    expect(notes.some((note) => note.title === 'Circle resumed' && note.type === 'system')).toBe(
+      true,
+    );
+
     const summary = await request(app)
       .get(`/circles/${circleId}/attendance-summary`)
       .set('Authorization', `Bearer ${organiserToken}`);

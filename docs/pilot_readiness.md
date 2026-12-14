@@ -85,6 +85,7 @@
 | Domain event subject type Prisma enum | Done | `docs/pilot_event_subject_execution_report.md` |
 | Domain event type Prisma enum | Done | `docs/pilot_event_types_execution_report.md` |
 | Legal hold scope Prisma enum | Done | `docs/pilot_legal_hold_scope_execution_report.md` |
+| Circle pause / resume audit + member notify | Done | `docs/pilot_circle_pause_audit_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
