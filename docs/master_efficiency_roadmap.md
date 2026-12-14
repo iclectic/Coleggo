@@ -355,6 +355,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 114. Full-profile register and OIDC create audit. **Done** (`docs/pilot_register_audit_execution_report.md`).
 115. Validation session device closed onto TelemetryPlatform. **Done** (`docs/pilot_validation_device_execution_report.md`).
 116. Push device register and remove audit. **Done** (`docs/pilot_push_device_audit_execution_report.md`).
+117. Validation session create/update audit. **Done** (`docs/pilot_validation_session_audit_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

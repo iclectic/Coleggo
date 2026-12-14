@@ -10,6 +10,7 @@ describe('domain event subject types', () => {
       'message',
       'message_moderation_report',
       'user',
+      'validation_session',
       'worksite',
     ]);
   });

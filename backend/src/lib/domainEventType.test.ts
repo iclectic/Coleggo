@@ -19,9 +19,11 @@ describe('domain event types', () => {
     expect(Object.values(DomainEventType)).toContain('message_sent');
     expect(Object.values(DomainEventType)).toContain('push_device_registered');
     expect(Object.values(DomainEventType)).toContain('push_device_removed');
+    expect(Object.values(DomainEventType)).toContain('validation_session_recorded');
+    expect(Object.values(DomainEventType)).toContain('validation_session_updated');
     expect(Object.values(DomainEventType)).toContain('circle_paused');
     expect(Object.values(DomainEventType)).toContain('circle_resumed');
     expect(Object.values(DomainEventType)).toContain('circle_archived');
-    expect(Object.values(DomainEventType)).toHaveLength(49);
+    expect(Object.values(DomainEventType)).toHaveLength(51);
   });
 });

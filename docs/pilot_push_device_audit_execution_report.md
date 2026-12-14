@@ -18,7 +18,7 @@ Record domain audit events when a user registers or removes a push device token,
 
 ## Deferred
 
-Live FCM / APNs credentials after human validation (roadmap item 62).
+Live FCM / APNs credentials after human validation (roadmap item 62). Validation session create/update audit shipped in `docs/pilot_validation_session_audit_execution_report.md`.
 
 ## Proof
 

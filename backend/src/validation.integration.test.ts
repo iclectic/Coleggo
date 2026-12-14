@@ -131,6 +131,29 @@ describe('Pilot validation pack', () => {
     expect(patched.status).toBe(200);
     expect(patched.body.session.recommendedAction).toContain('privacy');
 
+    const audit = await request(app)
+      .get('/metrics/audit-events')
+      .set('Authorization', `Bearer ${token}`);
+    expect(audit.status).toBe(200);
+    const recorded = (
+      audit.body.events as Array<{ type: string; payload?: Record<string, unknown> }>
+    ).find((event) => event.type === 'validation_session_recorded');
+    expect(recorded).toBeDefined();
+    expect(recorded?.payload?.participantAlias).toBe('P-201');
+    expect(recorded?.payload?.device).toBe('android');
+    expect(recorded?.payload?.hasObservations).toBe(true);
+    expect(JSON.stringify(recorded?.payload ?? {})).not.toContain(
+      'Clear on privacy limits',
+    );
+    const updated = (
+      audit.body.events as Array<{ type: string; payload?: Record<string, unknown> }>
+    ).find((event) => event.type === 'validation_session_updated');
+    expect(updated).toBeDefined();
+    expect(updated?.payload?.hasRecommendedAction).toBe(true);
+    expect(JSON.stringify(updated?.payload ?? {})).not.toContain(
+      'Keep privacy copy as-is',
+    );
+
     const summary = await request(app)
       .get('/validation/summary')
       .set('Authorization', `Bearer ${token}`);
