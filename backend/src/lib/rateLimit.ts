@@ -152,6 +152,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Moderation report review or escalate',
   },
+  {
+    keyPrefix: 'incident-report:',
+    limit: 10,
+    windowMs: 60_000,
+    description: 'Incident report submissions',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{

@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
 import { withIdempotency } from '../lib/idempotency';
 import { assertIncidentTransition } from '../lib/incidentStates';
+import { checkRateLimit } from '../lib/rateLimit';
 import { prisma } from '../lib/prisma';
 import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
 
@@ -54,6 +55,14 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.post('/', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`incident-report:${req.userId ?? 'unknown'}`, 10, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many incident reports. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const schema = z.object({
     circleId: z.string().min(1),
     journeyId: z.string().optional(),

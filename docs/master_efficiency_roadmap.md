@@ -386,6 +386,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 145. Workplace invitation rotate per-user rate limit. **Done** (`docs/pilot_invite_rotate_limit_execution_report.md`).
 146. Message moderation report per-user rate limit. **Done** (`docs/pilot_message_report_limit_execution_report.md`).
 147. Moderation review and escalate per-user rate limit. **Done** (`docs/pilot_moderation_review_limit_execution_report.md`).
+148. Incident report per-user rate limit. **Done** (`docs/pilot_incident_report_limit_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

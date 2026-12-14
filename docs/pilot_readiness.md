@@ -139,6 +139,7 @@
 | Workplace invitation rotate rate limit | Done | `docs/pilot_invite_rotate_limit_execution_report.md` |
 | Message moderation report rate limit | Done | `docs/pilot_message_report_limit_execution_report.md` |
 | Moderation review and escalate rate limit | Done | `docs/pilot_moderation_review_limit_execution_report.md` |
+| Incident report rate limit | Done | `docs/pilot_incident_report_limit_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
