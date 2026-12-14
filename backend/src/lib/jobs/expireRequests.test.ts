@@ -1,8 +1,18 @@
 import { RequestStatus } from '@prisma/client';
 import { expirePendingRequests } from './expireRequests';
 
+jest.mock('../notifyUser', () => ({
+  notifyUser: jest.fn(async () => ({ id: 'notif-1' })),
+}));
+
+import { notifyUser } from '../notifyUser';
+
 describe('expirePendingRequests', () => {
-  it('expires pending rows past TTL via transition and audit event', async () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('expires pending rows past TTL via transition, audit, and requester notify', async () => {
     const now = new Date('2026-12-14T12:00:00.000Z');
     const stale = {
       id: 'req-stale',
@@ -10,6 +20,7 @@ describe('expirePendingRequests', () => {
       requesterId: 'user-1',
       status: RequestStatus.pending,
       createdAt: new Date('2026-12-01T12:00:00.000Z'),
+      circle: { name: 'Sparkbrook Morning Circle' },
     };
     const fresh = {
       id: 'req-fresh',
@@ -43,8 +54,15 @@ describe('expirePendingRequests', () => {
 
     const result = await expirePendingRequests(prisma as never, { now });
     expect(result.expired).toBe(1);
+    expect(result.notified).toBe(1);
     expect(updates).toEqual([{ id: 'req-stale', status: RequestStatus.expired }]);
     expect(events).toEqual([{ type: 'request.expired', subjectId: 'req-stale' }]);
+    expect(notifyUser).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: 'user-1',
+        title: 'Circle request expired',
+      }),
+    );
     expect(prisma.commuteRequest.findMany).toHaveBeenCalled();
     expect(fresh.status).toBe(RequestStatus.pending);
   });

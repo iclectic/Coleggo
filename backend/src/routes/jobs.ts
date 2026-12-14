@@ -46,7 +46,8 @@ router.get('/catalog', requireAuth, async (_req: AuthRequest, res) => {
         id: 'expire-requests',
         path: '/jobs/expire-requests',
         title: 'Expire pending requests',
-        description: 'Mark stale pending commute requests as expired.',
+        description:
+          'Mark stale pending commute requests as expired and notify requesters.',
       },
       {
         id: 'apply-retention',

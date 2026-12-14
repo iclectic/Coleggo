@@ -81,6 +81,7 @@
 | Matching corridors via workplace catalog | Done | `docs/pilot_match_corridors_execution_report.md` |
 | Confirmation-window reminder notifications | Done | `docs/pilot_confirm_remind_execution_report.md` |
 | Backend-mode notifications sync from server | Done | `docs/pilot_notif_sync_execution_report.md` |
+| Request expiry notifies the requester | Done | `docs/pilot_expiry_notify_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
