@@ -97,6 +97,43 @@ describe('Phase 1 production seam', () => {
       ),
     ).toBe(true);
 
+    resetRateLimits();
+    const duplicate = await request(app).post('/auth/register').send({
+      email: 'organiser@greencorridor.example',
+      password: 'Password123!',
+      firstName: 'Owen',
+      initials: 'OL',
+      worksiteId,
+      homeArea: 'Sparkbrook',
+      corridor: 'Sparkbrook to riverside',
+      days: [1, 2, 3, 4, 5],
+      arrivalMinutes: 510,
+      departureMinutes: 1050,
+      role: 'driver',
+      availableSeats: 3,
+    });
+    expect(duplicate.status).toBe(409);
+    const failEvents = await prisma.domainEvent.findMany({
+      where: { type: 'auth_register_failed' },
+      orderBy: { createdAt: 'desc' },
+      take: 5,
+    });
+    expect(
+      failEvents.some(
+        (event) =>
+          event.payload &&
+          (event.payload as { source?: string; reason?: string; emailDomain?: string }).source ===
+            'register' &&
+          (event.payload as { reason?: string }).reason === 'email_taken' &&
+          (event.payload as { emailDomain?: string }).emailDomain === 'greencorridor.example',
+      ),
+    ).toBe(true);
+    expect(JSON.stringify(failEvents.map((event) => event.payload))).not.toContain(
+      'organiser@greencorridor.example',
+    );
+    expect(JSON.stringify(failEvents.map((event) => event.payload))).not.toContain('Password123!');
+    resetRateLimits();
+
     const passenger = await request(app).post('/auth/register').send({
       email: 'passenger@greencorridor.example',
       password: 'Password123!',

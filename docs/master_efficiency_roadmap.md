@@ -367,6 +367,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 126. Refresh token IP rate limit and success/failure audit. **Done** (`docs/pilot_refresh_guard_execution_report.md`).
 127. Social OAuth callback IP rate limit and sign-in/failure audit. **Done** (`docs/pilot_social_guard_execution_report.md`).
 128. Workplace OIDC callback IP rate limit and sign-in/failure audit. **Done** (`docs/pilot_oidc_guard_execution_report.md`).
+129. Register failure audit with rate-limit-first ordering. **Done** (`docs/pilot_register_fail_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

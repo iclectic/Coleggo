@@ -111,19 +111,45 @@ async function authPayload(userId: string) {
 }
 
 router.post('/register', async (req, res) => {
+  const rate = checkRateLimit(`register:${req.ip ?? 'unknown'}`, 10, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many registration attempts. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const parsed = registerSchema.safeParse(req.body);
   if (!parsed.success) {
+    await recordEvent({
+      type: 'auth_register_failed',
+      actorUserId: null,
+      subjectType: 'user',
+      subjectId: 'register-miss',
+      payload: {
+        source: 'register',
+        reason: 'invalid_format',
+        emailDomain: emailDomainFromBody(req.body),
+      },
+    });
     res.status(400).json({ error: 'Invalid registration data', issues: parsed.error.flatten() });
     return;
   }
   const data = parsed.data;
-  const rate = checkRateLimit(`register:${req.ip ?? 'unknown'}`, 10, 60_000);
-  if (!rate.allowed) {
-    res.status(429).json({ error: 'Too many registration attempts. Please wait a minute.' });
-    return;
-  }
+  const emailDomain = data.email.split('@')[1] ?? null;
   const existing = await prisma.user.findUnique({ where: { email: data.email } });
   if (existing) {
+    await recordEvent({
+      type: 'auth_register_failed',
+      actorUserId: null,
+      subjectType: 'user',
+      subjectId: 'register-miss',
+      payload: {
+        source: 'register',
+        reason: 'email_taken',
+        emailDomain,
+      },
+    });
     res.status(409).json({ error: 'Email already registered' });
     return;
   }
@@ -132,6 +158,17 @@ router.post('/register', async (req, res) => {
     include: { workplace: true },
   });
   if (!worksite) {
+    await recordEvent({
+      type: 'auth_register_failed',
+      actorUserId: null,
+      subjectType: 'user',
+      subjectId: 'register-miss',
+      payload: {
+        source: 'register',
+        reason: 'invalid_worksite',
+        emailDomain,
+      },
+    });
     res.status(400).json({ error: 'Invalid worksite' });
     return;
   }
@@ -140,6 +177,17 @@ router.post('/register', async (req, res) => {
       where: { invitationCode: data.invitationCode },
     });
     if (!inviteWorkplace || inviteWorkplace.id !== worksite.workplaceId) {
+      await recordEvent({
+        type: 'auth_register_failed',
+        actorUserId: null,
+        subjectType: 'user',
+        subjectId: 'register-miss',
+        payload: {
+          source: 'register',
+          reason: 'invite_mismatch',
+          emailDomain,
+        },
+      });
       res.status(400).json({ error: 'Invitation code does not match the selected workplace' });
       return;
     }
@@ -869,19 +917,45 @@ const registerAccountSchema = z.object({
 
 /** Lightweight account create for the Flutter auth screen (profile completed later). */
 router.post('/register-account', async (req, res) => {
+  const rate = checkRateLimit(`register-account:${req.ip ?? 'unknown'}`, 10, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many registration attempts. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const parsed = registerAccountSchema.safeParse(req.body);
   if (!parsed.success) {
+    await recordEvent({
+      type: 'auth_register_failed',
+      actorUserId: null,
+      subjectType: 'user',
+      subjectId: 'register-miss',
+      payload: {
+        source: 'register_account',
+        reason: 'invalid_format',
+        emailDomain: emailDomainFromBody(req.body),
+      },
+    });
     res.status(400).json({ error: 'Invalid account registration data' });
     return;
   }
   const data = parsed.data;
-  const rate = checkRateLimit(`register-account:${req.ip ?? 'unknown'}`, 10, 60_000);
-  if (!rate.allowed) {
-    res.status(429).json({ error: 'Too many registration attempts. Please wait a minute.' });
-    return;
-  }
+  const emailDomain = data.email.split('@')[1] ?? null;
   const existing = await prisma.user.findUnique({ where: { email: data.email.toLowerCase() } });
   if (existing) {
+    await recordEvent({
+      type: 'auth_register_failed',
+      actorUserId: null,
+      subjectType: 'user',
+      subjectId: 'register-miss',
+      payload: {
+        source: 'register_account',
+        reason: 'email_taken',
+        emailDomain,
+      },
+    });
     res.status(409).json({ error: 'Email already registered' });
     return;
   }
@@ -890,6 +964,17 @@ router.post('/register-account', async (req, res) => {
     include: { workplace: true },
   });
   if (!worksite) {
+    await recordEvent({
+      type: 'auth_register_failed',
+      actorUserId: null,
+      subjectType: 'user',
+      subjectId: 'register-miss',
+      payload: {
+        source: 'register_account',
+        reason: 'invalid_worksite',
+        emailDomain,
+      },
+    });
     res.status(400).json({ error: 'Invalid worksite' });
     return;
   }
@@ -898,6 +983,17 @@ router.post('/register-account', async (req, res) => {
       where: { invitationCode: data.invitationCode },
     });
     if (!inviteWorkplace || inviteWorkplace.id !== worksite.workplaceId) {
+      await recordEvent({
+        type: 'auth_register_failed',
+        actorUserId: null,
+        subjectType: 'user',
+        subjectId: 'register-miss',
+        payload: {
+          source: 'register_account',
+          reason: 'invite_mismatch',
+          emailDomain,
+        },
+      });
       res.status(400).json({ error: 'Invitation code does not match the selected workplace' });
       return;
     }
