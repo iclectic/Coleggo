@@ -72,6 +72,20 @@ export async function rotateRefreshToken(rawToken: string): Promise<{ userId: st
   return { userId: existing.userId, refreshToken };
 }
 
+/** Revoke a presented refresh token without issuing a replacement. */
+export async function revokeRefreshToken(rawToken: string): Promise<{ userId: string } | null> {
+  const tokenHash = hashRefreshToken(rawToken);
+  const existing = await prisma.refreshToken.findUnique({ where: { tokenHash } });
+  if (!existing || existing.revokedAt || existing.expiresAt.getTime() < Date.now()) {
+    return null;
+  }
+  await prisma.refreshToken.update({
+    where: { id: existing.id },
+    data: { revokedAt: new Date() },
+  });
+  return { userId: existing.userId };
+}
+
 export function paramId(req: AuthRequest, name: string): string | undefined {
   const value = req.params[name];
   return Array.isArray(value) ? value[0] : value;

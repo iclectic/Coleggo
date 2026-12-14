@@ -220,6 +220,31 @@ describe('Phase 1 production seam', () => {
       organiser.body.refreshToken,
     );
 
+    const logout = await request(app)
+      .post('/auth/logout')
+      .send({ refreshToken: refresh.body.refreshToken });
+    expect(logout.status).toBe(200);
+    expect(logout.body.signedOut).toBe(true);
+    const logoutEvents = await prisma.domainEvent.findMany({
+      where: { type: 'auth_signed_out' },
+      orderBy: { createdAt: 'desc' },
+      take: 5,
+    });
+    expect(
+      logoutEvents.some(
+        (event) =>
+          event.payload &&
+          (event.payload as { method?: string }).method === 'refresh_token',
+      ),
+    ).toBe(true);
+    expect(JSON.stringify(logoutEvents.map((event) => event.payload))).not.toContain(
+      refresh.body.refreshToken,
+    );
+    const reuseAfterLogout = await request(app)
+      .post('/auth/refresh')
+      .send({ refreshToken: refresh.body.refreshToken });
+    expect(reuseAfterLogout.status).toBe(401);
+
     resetRateLimits();
     const failed = await request(app)
       .post('/auth/refresh')

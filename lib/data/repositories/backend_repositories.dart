@@ -401,7 +401,20 @@ class BackendAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> logout() => _client.clearToken();
+  Future<void> logout() async {
+    try {
+      final refresh = await _client.getRefreshToken();
+      if (refresh != null && refresh.isNotEmpty) {
+        await _client.post<void>('/auth/logout', data: {
+          'refreshToken': refresh,
+        });
+      }
+    } catch (_) {
+      // Best-effort server revoke; always clear the local session.
+    } finally {
+      await _client.clearToken();
+    }
+  }
 
   AuthUser _mapAuthUser(Map<String, dynamic> json) {
     final profile = json['profile'] as Map<String, dynamic>?;
