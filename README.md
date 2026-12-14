@@ -56,6 +56,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot telemetry platform | Close telemetry platform strings to a Prisma enum | `docs/pilot_telemetry_platform_execution_report.md` |
 | Pilot validation outcome | Close validation task outcomes to a Prisma enum | `docs/pilot_validation_outcome_execution_report.md` |
 | Pilot circle create audit | Audit Circles created through migrate | `docs/pilot_circle_create_audit_execution_report.md` |
+| Pilot message send audit | Audit Circle message sends without body text | `docs/pilot_message_send_audit_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |

@@ -118,6 +118,18 @@ router.post('/circles/:id/messages', requireAuth, withIdempotency, async (req: A
     },
     include: { sender: true },
   });
+  await recordEvent({
+    type: 'message_sent',
+    actorUserId: req.userId,
+    subjectType: 'message',
+    subjectId: message.id,
+    payload: {
+      circleId,
+      threadId: thread.id,
+      deliveryState: message.deliveryState,
+      // Do not store message body text in the audit trail.
+    },
+  });
 
   const members = await prisma.circleMembership.findMany({
     where: { circleId, paused: false, profileId: { not: profile.id } },

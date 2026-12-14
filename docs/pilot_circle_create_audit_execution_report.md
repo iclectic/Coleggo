@@ -17,7 +17,7 @@ Record a domain audit event when a Commute Circle is created through `POST /auth
 
 ## Deferred
 
-Live IdP / FCM credentials after human validation (roadmap item 62). Circle message send audit remains optional follow-on.
+Live IdP / FCM credentials after human validation (roadmap item 62). Circle message send audit shipped in `docs/pilot_message_send_audit_execution_report.md`.
 
 ## Proof
 
