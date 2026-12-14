@@ -121,6 +121,7 @@
 | Social OAuth callback IP rate limit and audit | Done | `docs/pilot_social_guard_execution_report.md` |
 | Workplace OIDC callback IP rate limit and audit | Done | `docs/pilot_oidc_guard_execution_report.md` |
 | Register failure audit | Done | `docs/pilot_register_fail_execution_report.md` |
+| Social link rate limit and failure audit | Done | `docs/pilot_social_link_guard_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
