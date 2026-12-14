@@ -15,6 +15,7 @@ import '../../data/models/commuter_profile.dart';
 import '../../data/models/journey.dart';
 import '../../data/models/notification_record.dart';
 import '../../data/models/ride_request.dart';
+import '../../data/repositories/backend_domain_repositories.dart';
 import '../../data/repositories/repository_interfaces.dart';
 import '../../data/services/client_telemetry_service.dart';
 import '../../data/services/offline_outbox_service.dart';
@@ -963,6 +964,10 @@ class AppController extends Notifier<AppState> {
     final requestsResult = await ref
         .read(commuteRequestRepositoryProvider)
         .getRequests();
+    final profilesRepo = ref.read(profileRepositoryProvider);
+    if (profilesRepo is BackendProfileRepository) {
+      await profilesRepo.load();
+    }
     var next = state;
     if (!circlesResult.hasError && circlesResult.value != null) {
       next = next.copyWith(circles: circlesResult.value);
