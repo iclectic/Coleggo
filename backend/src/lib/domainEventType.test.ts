@@ -8,6 +8,7 @@ describe('domain event types', () => {
     expect(Object.values(DomainEventType)).toContain('metrics_capacity_hints_viewed');
     expect(Object.values(DomainEventType)).toContain('circle_paused');
     expect(Object.values(DomainEventType)).toContain('circle_resumed');
-    expect(Object.values(DomainEventType)).toHaveLength(35);
+    expect(Object.values(DomainEventType)).toContain('circle_archived');
+    expect(Object.values(DomainEventType)).toHaveLength(36);
   });
 });

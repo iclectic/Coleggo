@@ -334,6 +334,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 93. Legal hold scope Prisma enum. **Done** (`docs/pilot_legal_hold_scope_execution_report.md`).
 94. Circle pause / resume audit events and member notify. **Done** (`docs/pilot_circle_pause_audit_execution_report.md`).
 95. Circle settings and cost-share member notify. **Done** (`docs/pilot_circle_settings_notify_execution_report.md`).
+96. Membership lifecycle notify and Circle archive audit. **Done** (`docs/pilot_membership_notify_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

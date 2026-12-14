@@ -68,15 +68,16 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
 
 async function notifyCircleMembersExcept(
   circleId: string,
-  actorUserId: string | undefined,
+  exceptUserIds: Array<string | undefined>,
   input: { title: string; body: string; priority?: NotificationPriority },
 ) {
+  const skip = new Set(exceptUserIds.filter((id): id is string => Boolean(id)));
   const members = await prisma.circleMembership.findMany({
     where: { circleId },
     include: { profile: { select: { userId: true } } },
   });
   for (const member of members) {
-    if (member.profile.userId === actorUserId) continue;
+    if (skip.has(member.profile.userId)) continue;
     await notifyUser({
       userId: member.profile.userId,
       type: NotificationType.system,
@@ -205,7 +206,7 @@ router.post('/:id/pause', requireAuth, withIdempotency, async (req: AuthRequest,
     subjectId: id,
     payload: { previousState: existing.state },
   });
-  await notifyCircleMembersExcept(id, req.userId, {
+  await notifyCircleMembersExcept(id, [req.userId], {
     title: 'Circle paused',
     body: `${circle.name} has been paused by the organiser. Journeys will not run until it resumes.`,
   });
@@ -246,7 +247,7 @@ router.post('/:id/resume', requireAuth, withIdempotency, async (req: AuthRequest
     subjectId: id,
     payload: { state: nextState },
   });
-  await notifyCircleMembersExcept(id, req.userId, {
+  await notifyCircleMembersExcept(id, [req.userId], {
     title: 'Circle resumed',
     body: `${updated.name} is active again. Check upcoming journeys and confirm as usual.`,
   });
@@ -354,7 +355,7 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
     settingChanges.push('cost-share');
   }
   if (settingChanges.length > 0) {
-    await notifyCircleMembersExcept(id, req.userId, {
+    await notifyCircleMembersExcept(id, [req.userId], {
       title: 'Circle settings updated',
       body: `${circle.name} settings changed (${settingChanges.join(', ')}). Check the Circle details before your next journey.`,
     });
@@ -415,7 +416,7 @@ router.post('/:id/cost-share/apply', requireAuth, withIdempotency, async (req: A
       subjectId: id,
       payload: {},
     });
-    await notifyCircleMembersExcept(id, req.userId, {
+    await notifyCircleMembersExcept(id, [req.userId], {
       title: 'Cost-share cleared',
       body: `${cleared.name} no longer has an optional cost-share agreement.`,
     });
@@ -451,7 +452,7 @@ router.post('/:id/cost-share/apply', requireAuth, withIdempotency, async (req: A
     subjectId: id,
     payload: { amountPence, corridorBand: suggestion.assumptions.corridorBand },
   });
-  await notifyCircleMembersExcept(id, req.userId, {
+  await notifyCircleMembersExcept(id, [req.userId], {
     title: 'Cost-share updated',
     body: `${updated.name} now has an optional colleague cost-share. Review the Circle details.`,
   });
@@ -610,6 +611,24 @@ router.post('/:id/transfer-organiser', requireAuth, withIdempotency, async (req:
   });
 
   const refreshed = await prisma.commuteCircle.findUnique({ where: { id } });
+  const circleName = refreshed?.name ?? 'your Circle';
+  const newOrganiser = await prisma.profile.findUnique({
+    where: { id: parsed.data.profileId },
+    select: { userId: true, firstName: true },
+  });
+  if (newOrganiser && newOrganiser.userId !== req.userId) {
+    await notifyUser({
+      userId: newOrganiser.userId,
+      type: NotificationType.system,
+      title: 'You are now the organiser',
+      body: `Organiser responsibility for ${circleName} has been transferred to you.`,
+      priority: NotificationPriority.actionRequired,
+    });
+  }
+  await notifyCircleMembersExcept(id, [req.userId, newOrganiser?.userId], {
+    title: 'Organiser transferred',
+    body: `${circleName} has a new organiser${newOrganiser?.firstName ? ` (${newOrganiser.firstName})` : ''}.`,
+  });
   res.json({ circle: refreshed });
 });
 
@@ -675,6 +694,25 @@ router.post('/:id/pause-participation', requireAuth, withIdempotency, async (req
     subjectId: id,
     payload: { paused: parsed.data.paused, membershipId: membership.id },
   });
+  const circle = await prisma.commuteCircle.findUnique({ where: { id } });
+  const organisers = await prisma.circleMembership.findMany({
+    where: {
+      circleId: id,
+      role: { in: [MembershipRole.organiser, MembershipRole.driver] },
+    },
+    include: { profile: { select: { userId: true } } },
+  });
+  const pauseLabel = parsed.data.paused ? 'paused their participation' : 'resumed their participation';
+  for (const organiser of organisers) {
+    if (organiser.profile.userId === req.userId) continue;
+    await notifyUser({
+      userId: organiser.profile.userId,
+      type: NotificationType.system,
+      title: parsed.data.paused ? 'Member paused participation' : 'Member resumed participation',
+      body: `${profile.firstName} ${pauseLabel} in ${circle?.name ?? 'the Circle'}.`,
+      priority: NotificationPriority.actionRequired,
+    });
+  }
   res.json({ membership });
 });
 
@@ -718,12 +756,21 @@ router.post('/:id/leave', requireAuth, withIdempotency, async (req: AuthRequest,
     });
   }
   const remaining = await prisma.circleMembership.count({ where: { circleId: id } });
+  let archived = false;
   if (remaining === 0) {
     const emptyCircle = await prisma.commuteCircle.findUnique({ where: { id } });
     if (emptyCircle && canTransitionCircle(emptyCircle.state, 'archived')) {
       await prisma.commuteCircle.update({
         where: { id },
         data: { state: 'archived' },
+      });
+      archived = true;
+      await recordEvent({
+        type: 'circle_archived',
+        actorUserId: req.userId,
+        subjectType: 'circle',
+        subjectId: id,
+        payload: { reason: 'last_member_left', previousState: emptyCircle.state },
       });
     }
   }
@@ -732,9 +779,15 @@ router.post('/:id/leave', requireAuth, withIdempotency, async (req: AuthRequest,
     actorUserId: req.userId,
     subjectType: 'circle',
     subjectId: id,
-    payload: { remainingMembers: remaining },
+    payload: { remainingMembers: remaining, archived },
   });
-  res.json({ left: true, remainingMembers: remaining });
+  if (remaining > 0) {
+    await notifyCircleMembersExcept(id, [req.userId], {
+      title: 'Member left the Circle',
+      body: `${profile.firstName} left ${circle?.name ?? 'the Circle'}.`,
+    });
+  }
+  res.json({ left: true, remainingMembers: remaining, archived });
 });
 
 router.post('/:id/join', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
