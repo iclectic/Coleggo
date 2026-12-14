@@ -83,12 +83,15 @@ class AppController extends Notifier<AppState> {
     }
   }
 
-  Future<bool> reviewModerationReport({
+  /// Returns null on success, otherwise a short British English error for the snackbar.
+  Future<String?> reviewModerationReport({
     required String reportId,
     required String status,
     String? note,
   }) async {
-    if (!ref.read(backendModeEnabledProvider)) return false;
+    if (!ref.read(backendModeEnabledProvider)) {
+      return 'Backend mode is required for moderation review.';
+    }
     try {
       await ref
           .read(backendApiClientProvider)
@@ -98,9 +101,18 @@ class AppController extends Notifier<AppState> {
             idempotencyKey:
                 'moderation-$reportId-$status-${DateTime.now().millisecondsSinceEpoch}',
           );
-      return true;
+      return null;
+    } on DioException catch (error) {
+      final payload = error.response?.data;
+      if (payload is Map && payload['error'] is String) {
+        return payload['error'] as String;
+      }
+      if (error.response?.statusCode == 409) {
+        return 'That status change is not allowed for this report.';
+      }
+      return 'Report could not be updated.';
     } on Object {
-      return false;
+      return 'Report could not be updated.';
     }
   }
 

@@ -251,6 +251,22 @@ describe('Phase 2 workplace operating system', () => {
     expect(reviewed.status).toBe(200);
     expect(reviewed.body.report.status).toBe('reviewed');
 
+    const dismissedThenEscalate = await request(app)
+      .patch(`/moderation/reports/${report.body.report.id}`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'moderation-dismiss-1')
+      .send({ status: 'dismissed' });
+    expect(dismissedThenEscalate.status).toBe(200);
+    expect(dismissedThenEscalate.body.report.status).toBe('dismissed');
+
+    const illegal = await request(app)
+      .patch(`/moderation/reports/${report.body.report.id}`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'moderation-illegal-1')
+      .send({ status: 'escalated' });
+    expect(illegal.status).toBe(409);
+    expect(illegal.body.error).toMatch(/Cannot move moderation report/);
+
     const prefs = await request(app)
       .patch('/auth/preferences')
       .set('Authorization', `Bearer ${passengerToken}`)
