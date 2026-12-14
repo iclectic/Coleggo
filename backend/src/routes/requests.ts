@@ -1,6 +1,13 @@
-import { MembershipRole, RequestStatus } from '@prisma/client';
+import {
+  MembershipRole,
+  NotificationPriority,
+  NotificationType,
+  RequestStatus,
+} from '@prisma/client';
 import { Router } from 'express';
+import { recordEvent } from '../lib/audit';
 import { withIdempotency } from '../lib/idempotency';
+import { notifyUser } from '../lib/notifyUser';
 import { prisma } from '../lib/prisma';
 import { requestExpiresAt } from '../lib/requestExpiry';
 import { assertRequestTransition } from '../lib/requestStates';
@@ -66,7 +73,13 @@ router.post('/:id/cancel', requireAuth, withIdempotency, async (req: AuthRequest
     res.status(400).json({ error: 'Invalid id' });
     return;
   }
-  const existing = await prisma.commuteRequest.findUnique({ where: { id } });
+  const existing = await prisma.commuteRequest.findUnique({
+    where: { id },
+    include: {
+      circle: true,
+      requester: { include: { profile: { select: { firstName: true } } } },
+    },
+  });
   if (!existing) {
     res.status(404).json({ error: 'Request not found' });
     return;
@@ -86,6 +99,31 @@ router.post('/:id/cancel', requireAuth, withIdempotency, async (req: AuthRequest
     where: { id },
     data: { status: RequestStatus.cancelled },
   });
+  await recordEvent({
+    type: 'request_cancelled',
+    actorUserId: req.userId,
+    subjectType: 'commuteRequest',
+    subjectId: request.id,
+    payload: { circleId: existing.circleId },
+  });
+  const organisers = await prisma.circleMembership.findMany({
+    where: {
+      circleId: existing.circleId,
+      role: { in: [MembershipRole.organiser, MembershipRole.driver] },
+    },
+    include: { profile: { select: { userId: true } } },
+  });
+  const requesterName = existing.requester.profile?.firstName ?? 'A colleague';
+  for (const organiser of organisers) {
+    if (organiser.profile.userId === req.userId) continue;
+    await notifyUser({
+      userId: organiser.profile.userId,
+      type: NotificationType.joinRequest,
+      title: 'Join request cancelled',
+      body: `${requesterName} withdrew their request to join ${existing.circle.name}.`,
+      priority: NotificationPriority.normal,
+    });
+  }
   res.json({
     request: {
       ...request,
