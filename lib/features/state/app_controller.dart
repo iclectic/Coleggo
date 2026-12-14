@@ -755,6 +755,73 @@ class AppController extends Notifier<AppState> {
     return true;
   }
 
+  Future<bool> unlinkSocialProvider(String provider) async {
+    if (!ref.read(backendModeEnabledProvider)) {
+      state = state.copyWith(
+        errorMessage: 'Linked accounts are available in backend mode.',
+      );
+      return false;
+    }
+    final result = await ref
+        .read(authRepositoryProvider)
+        .unlinkSocialProvider(provider: provider);
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'That provider could not be unlinked.',
+      );
+      return false;
+    }
+    return true;
+  }
+
+  Future<bool> registerEmailAccount({
+    required String email,
+    required String password,
+    required String firstName,
+  }) async {
+    if (!ref.read(backendModeEnabledProvider)) {
+      state = state.copyWith(
+        errorMessage: 'Email registration is available in backend mode.',
+      );
+      return false;
+    }
+    final worksiteId = state.selectedWorksiteId;
+    if (worksiteId == null) {
+      state = state.copyWith(
+        errorMessage: 'Select a workplace before creating an account.',
+      );
+      return false;
+    }
+    final result = await ref
+        .read(authRepositoryProvider)
+        .registerAccount(
+          email: email,
+          password: password,
+          firstName: firstName,
+          worksiteId: worksiteId,
+        );
+    if (result.hasError || result.value == null) {
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'Your account could not be created.',
+      );
+      return false;
+    }
+    final user = result.value!;
+    await _setAndPersist(
+      state.copyWith(
+        accountSignedIn: true,
+        workEmail: user.email,
+        workplaceVerified: user.profile?.verifiedWorkplace == true,
+        onboardingComplete: true,
+      ),
+    );
+    await _registerMockPushDevice();
+    await syncFromServer();
+    return true;
+  }
+
   Future<List<Map<String, dynamic>>> listSocialIdentities() async {
     if (!ref.read(backendModeEnabledProvider)) return const [];
     final result = await ref

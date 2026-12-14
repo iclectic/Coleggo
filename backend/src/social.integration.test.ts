@@ -10,7 +10,12 @@ describe('Pilot social OAuth', () => {
   let worksiteId = '';
 
   beforeAll(async () => {
-    for (const key of ['SOCIAL_OAUTH_ENABLED', 'SOCIAL_OAUTH_MODE', 'SOCIAL_GOOGLE_MOCK_CODE']) {
+    for (const key of [
+      'SOCIAL_OAUTH_ENABLED',
+      'SOCIAL_OAUTH_MODE',
+      'SOCIAL_GOOGLE_MOCK_CODE',
+      'SOCIAL_GOOGLE_MOCK_EMAIL',
+    ]) {
       previous[key] = process.env[key];
     }
     process.env.SOCIAL_OAUTH_ENABLED = 'true';
@@ -19,9 +24,25 @@ describe('Pilot social OAuth', () => {
     resetRateLimits();
 
     await prisma.$transaction([
-      prisma.authIdentity.deleteMany(),
-      prisma.refreshToken.deleteMany(),
+      prisma.clientTelemetryEvent.deleteMany(),
+      prisma.incidentReport.deleteMany(),
+      prisma.validationSession.deleteMany(),
+      prisma.messageModerationReport.deleteMany(),
+      prisma.message.deleteMany(),
+      prisma.messageThread.deleteMany(),
       prisma.domainEvent.deleteMany(),
+      prisma.legalHold.deleteMany(),
+      prisma.devicePushToken.deleteMany(),
+      prisma.idempotencyKey.deleteMany(),
+      prisma.refreshToken.deleteMany(),
+      prisma.cancellationRecord.deleteMany(),
+      prisma.attendance.deleteMany(),
+      prisma.journeyOccurrence.deleteMany(),
+      prisma.circleMembership.deleteMany(),
+      prisma.commuteRequest.deleteMany(),
+      prisma.commuteCircle.deleteMany(),
+      prisma.notification.deleteMany(),
+      prisma.authIdentity.deleteMany(),
       prisma.profile.deleteMany(),
       prisma.user.deleteMany(),
       prisma.worksite.deleteMany(),
@@ -118,5 +139,52 @@ describe('Pilot social OAuth', () => {
     expect(identities.body.identities.some((item: { provider: string }) => item.provider === 'google')).toBe(
       true,
     );
+
+    const unlinked = await request(app)
+      .delete('/auth/oauth/google/link')
+      .set('Authorization', `Bearer ${token}`);
+    expect(unlinked.status).toBe(200);
+    expect(unlinked.body.unlinked).toBe(true);
+
+    const afterUnlink = await request(app)
+      .get('/auth/oauth/identities')
+      .set('Authorization', `Bearer ${token}`);
+    expect(afterUnlink.status).toBe(200);
+    expect(
+      afterUnlink.body.identities.some((item: { provider: string }) => item.provider === 'google'),
+    ).toBe(false);
+  });
+
+  it('creates a lightweight email account without workplace verification', async () => {
+    const app = createApp();
+    const email = `bootstrap.${Date.now()}@example.com`;
+    const created = await request(app).post('/auth/register-account').send({
+      email,
+      password: 'Password123!',
+      firstName: 'Blake',
+      worksiteId,
+    });
+    expect(created.status).toBe(201);
+    expect(created.body.accessToken).toBeTruthy();
+    expect(created.body.user.profile.workplaceVerified).toBe(false);
+    expect(created.body.user.email).toBe(email);
+  });
+
+  it('refuses to unlink the last sign-in method', async () => {
+    const app = createApp();
+    process.env.SOCIAL_GOOGLE_MOCK_CODE = 'google-only';
+    process.env.SOCIAL_GOOGLE_MOCK_EMAIL = `only.${Date.now()}@example.com`;
+
+    const created = await request(app)
+      .post('/auth/oauth/google/callback')
+      .send({ code: 'google-only', worksiteId });
+    expect(created.status).toBe(201);
+    const token = created.body.accessToken as string;
+
+    const refused = await request(app)
+      .delete('/auth/oauth/google/link')
+      .set('Authorization', `Bearer ${token}`);
+    expect(refused.status).toBe(409);
+    expect(refused.body.error).toMatch(/at least one sign-in method/i);
   });
 });

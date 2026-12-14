@@ -562,6 +562,122 @@ router.get('/oauth/identities', requireAuth, async (req: AuthRequest, res) => {
   });
 });
 
+router.delete('/oauth/:provider/link', requireAuth, async (req: AuthRequest, res) => {
+  const provider = String(req.params.provider ?? '');
+  if (!isSocialProvider(provider)) {
+    res.status(404).json({ error: 'Unknown social provider' });
+    return;
+  }
+  const user = await prisma.user.findUnique({
+    where: { id: req.userId },
+    include: { identities: true },
+  });
+  if (!user) {
+    res.status(404).json({ error: 'User not found' });
+    return;
+  }
+  const identity = user.identities.find((item) => item.provider === provider);
+  if (!identity) {
+    res.status(404).json({ error: 'That provider is not linked to this account.' });
+    return;
+  }
+  const remainingIdentities = user.identities.filter((item) => item.provider !== provider);
+  const hasPassword = Boolean(user.passwordHash);
+  if (!hasPassword && remainingIdentities.length === 0) {
+    res.status(409).json({
+      error:
+        'Keep at least one sign-in method. Set a password or link another provider before unlinking this one.',
+    });
+    return;
+  }
+  await prisma.authIdentity.delete({ where: { id: identity.id } });
+  await recordEvent({
+    type: 'auth.social_unlinked',
+    actorUserId: user.id,
+    subjectType: 'user',
+    subjectId: user.id,
+    payload: { provider },
+  });
+  res.json({ unlinked: true, provider });
+});
+
+const registerAccountSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(8),
+  firstName: z.string().min(1),
+  worksiteId: z.string().min(1),
+  invitationCode: z.string().min(4).optional(),
+});
+
+/** Lightweight account create for the Flutter auth screen (profile completed later). */
+router.post('/register-account', async (req, res) => {
+  const parsed = registerAccountSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid account registration data' });
+    return;
+  }
+  const data = parsed.data;
+  const rate = checkRateLimit(`register-account:${req.ip ?? 'unknown'}`, 10, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({ error: 'Too many registration attempts. Please wait a minute.' });
+    return;
+  }
+  const existing = await prisma.user.findUnique({ where: { email: data.email.toLowerCase() } });
+  if (existing) {
+    res.status(409).json({ error: 'Email already registered' });
+    return;
+  }
+  const worksite = await prisma.worksite.findUnique({
+    where: { id: data.worksiteId },
+    include: { workplace: true },
+  });
+  if (!worksite) {
+    res.status(400).json({ error: 'Invalid worksite' });
+    return;
+  }
+  if (data.invitationCode) {
+    const inviteWorkplace = await prisma.workplace.findUnique({
+      where: { invitationCode: data.invitationCode },
+    });
+    if (!inviteWorkplace || inviteWorkplace.id !== worksite.workplaceId) {
+      res.status(400).json({ error: 'Invitation code does not match the selected workplace' });
+      return;
+    }
+  }
+  const passwordHash = await bcrypt.hash(data.password, 10);
+  const firstName = data.firstName.trim();
+  const user = await prisma.user.create({
+    data: {
+      email: data.email.toLowerCase(),
+      passwordHash,
+      profile: {
+        create: {
+          worksiteId: data.worksiteId,
+          firstName,
+          initials: firstName.slice(0, 2).toUpperCase(),
+          role: 'passenger',
+          homeArea: 'Unspecified',
+          corridor: 'Unspecified',
+          days: [1, 2, 3, 4, 5],
+          arrivalMinutes: 540,
+          departureMinutes: 1020,
+          availableSeats: 0,
+          workplaceVerified: false,
+        },
+      },
+    },
+  });
+  await recordEvent({
+    type: 'auth.account_registered',
+    actorUserId: user.id,
+    subjectType: 'user',
+    subjectId: user.id,
+    payload: { method: 'email' },
+  });
+  const payload = await authPayload(user.id);
+  res.status(201).json(payload);
+});
+
 router.post('/refresh', async (req, res) => {
   const schema = z.object({ refreshToken: z.string().min(1) });
   const parsed = schema.safeParse(req.body);

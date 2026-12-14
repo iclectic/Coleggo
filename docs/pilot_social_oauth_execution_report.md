@@ -21,7 +21,7 @@ Add Google, Apple and Microsoft consumer OAuth for register and sign-in, with op
 
 ## Deferred
 
-Live Google / Apple / Microsoft credentials, system browser redirects, and unlink UI. Live IdP / FCM remain after human validation.
+Live Google / Apple / Microsoft credentials and system browser redirects. Unlink and email bootstrap follow in `docs/pilot_social_unlink_execution_report.md`. Live IdP / FCM remain after human validation.
 
 ## Proof
 

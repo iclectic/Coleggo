@@ -49,6 +49,7 @@
 | Cost-share apply/clear offline outbox | Done | `docs/pilot_cost_share_outbox_execution_report.md` |
 | Optimistic Circle pause/resume/backup offline | Done | `docs/pilot_pause_optimistic_execution_report.md` |
 | Consumer social OAuth (Google / Apple / Microsoft) | Done | `docs/pilot_social_oauth_execution_report.md` |
+| Social unlink + email account bootstrap | Done | `docs/pilot_social_unlink_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
@@ -75,6 +76,7 @@ bash backend/scripts/demo_pilot_observability.sh
 bash backend/scripts/demo_pilot_validation_pack.sh
 bash backend/scripts/demo_pilot_organiser_ops.sh
 bash backend/scripts/demo_pilot_overnight.sh
+bash backend/scripts/demo_pilot_social_oauth.sh
 ```
 
 In the Flutter backend build (Settings):
