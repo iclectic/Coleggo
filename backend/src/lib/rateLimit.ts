@@ -80,6 +80,18 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Social provider unlink attempts',
   },
+  {
+    keyPrefix: 'account-export:',
+    limit: 5,
+    windowMs: 60_000,
+    description: 'Account data exports',
+  },
+  {
+    keyPrefix: 'account-delete:',
+    limit: 5,
+    windowMs: 60_000,
+    description: 'Account deletion attempts',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{

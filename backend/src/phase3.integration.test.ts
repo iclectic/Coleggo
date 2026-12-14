@@ -231,6 +231,19 @@ describe('Phase 3 hard reliability', () => {
     expect(exported.body.user.profile.postcodeDistrict).toBe('B5');
     expect(Array.isArray(exported.body.auditEvents)).toBe(true);
 
+    for (let i = 0; i < 4; i += 1) {
+      const extraExport = await request(app)
+        .get('/auth/export')
+        .set('Authorization', `Bearer ${passengerToken}`);
+      expect(extraExport.status).toBe(200);
+    }
+    const exportLimited = await request(app)
+      .get('/auth/export')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(exportLimited.status).toBe(429);
+    expect(exportLimited.body.error).toMatch(/account exports/i);
+    expect(exportLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+
     const capacity = await request(app)
       .get('/metrics/capacity-hints')
       .set('Authorization', `Bearer ${organiserToken}`);
@@ -274,6 +287,19 @@ describe('Phase 3 hard reliability', () => {
       .delete('/auth/account')
       .set('Authorization', `Bearer ${passengerToken}`);
     expect(blocked.status).toBe(423);
+
+    for (let i = 0; i < 4; i += 1) {
+      const extraDelete = await request(app)
+        .delete('/auth/account')
+        .set('Authorization', `Bearer ${passengerToken}`);
+      expect(extraDelete.status).toBe(423);
+    }
+    const deleteLimited = await request(app)
+      .delete('/auth/account')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(deleteLimited.status).toBe(429);
+    expect(deleteLimited.body.error).toMatch(/account deletion/i);
+    expect(deleteLimited.body.retryAfterSeconds).toBeGreaterThan(0);
 
     const privacy = await request(app)
       .get('/auth/privacy-status')
