@@ -87,6 +87,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot logout revoke | Sign out revokes refresh tokens on the server | `docs/pilot_logout_revoke_execution_report.md` |
 | Pilot logout all | Sign out everywhere revokes every refresh session | `docs/pilot_logout_all_execution_report.md` |
 | Pilot push device guard | Per-user rate limits for push device and test send | `docs/pilot_push_device_guard_execution_report.md` |
+| Pilot jobs guard | Shared per-user rate limit for manual facilitator jobs | `docs/pilot_jobs_guard_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |

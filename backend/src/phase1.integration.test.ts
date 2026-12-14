@@ -509,6 +509,20 @@ describe('Phase 1 production seam', () => {
       .set('Authorization', `Bearer ${organiserToken}`);
     expect(advanced.status).toBe(200);
 
+    resetRateLimits();
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const response = await request(app)
+        .post('/jobs/generate-journeys')
+        .set('Authorization', `Bearer ${organiserToken}`);
+      expect([200, 429]).toContain(response.status);
+    }
+    const jobLimited = await request(app)
+      .post('/jobs/generate-journeys')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(jobLimited.status).toBe(429);
+    expect(jobLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
+
     const next = await request(app)
       .get('/journeys/next')
       .set('Authorization', `Bearer ${passengerToken}`);

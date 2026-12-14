@@ -122,6 +122,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Facilitator test push sends',
   },
+  {
+    keyPrefix: 'manual-job:',
+    limit: 10,
+    windowMs: 60_000,
+    description: 'Manual facilitator job runs',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{

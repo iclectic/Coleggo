@@ -381,6 +381,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 140. Sign-out revokes refresh tokens server-side. **Done** (`docs/pilot_logout_revoke_execution_report.md`).
 141. Sign-out-everywhere revokes all refresh sessions. **Done** (`docs/pilot_logout_all_execution_report.md`).
 142. Push device and test-send per-user rate limits. **Done** (`docs/pilot_push_device_guard_execution_report.md`).
+143. Manual facilitator jobs shared per-user rate limit. **Done** (`docs/pilot_jobs_guard_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
