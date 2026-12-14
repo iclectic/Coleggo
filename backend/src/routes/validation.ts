@@ -6,6 +6,7 @@ import {
 } from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
+import { recordEvent } from '../lib/audit';
 import { prisma } from '../lib/prisma';
 import { toTelemetryPlatform } from '../lib/telemetryPlatform';
 import {
@@ -26,6 +27,11 @@ const sessionBodySchema = z.object({
   severity: z.nativeEnum(ValidationSeverity).optional(),
   recommendedAction: z.string().max(1000).optional(),
 });
+
+function taskOutcomeCount(taskOutcomes: unknown): number {
+  if (!taskOutcomes || typeof taskOutcomes !== 'object') return 0;
+  return Object.keys(taskOutcomes as Record<string, unknown>).length;
+}
 
 router.get('/checklist', requireAuth, async (_req: AuthRequest, res) => {
   res.json({
@@ -63,6 +69,21 @@ router.post('/sessions', requireAuth, async (req: AuthRequest, res) => {
       observations: parsed.data.observations,
       severity: parsed.data.severity,
       recommendedAction: parsed.data.recommendedAction,
+    },
+  });
+  await recordEvent({
+    type: 'validation_session_recorded',
+    actorUserId: req.userId,
+    subjectType: 'validation_session',
+    subjectId: session.id,
+    payload: {
+      participantAlias: session.participantAlias,
+      device: session.device,
+      severity: session.severity,
+      taskOutcomeCount: taskOutcomeCount(session.taskOutcomes),
+      // Do not store free-text observations or recommended actions in the audit trail.
+      hasObservations: Boolean(session.observations),
+      hasRecommendedAction: Boolean(session.recommendedAction),
     },
   });
   res.status(201).json({ session });
@@ -108,6 +129,22 @@ router.patch('/sessions/:id', requireAuth, async (req: AuthRequest, res) => {
         ? { recommendedAction: parsed.data.recommendedAction }
         : {}),
       facilitatorUserId: existing.facilitatorUserId ?? req.userId,
+    },
+  });
+  await recordEvent({
+    type: 'validation_session_updated',
+    actorUserId: req.userId,
+    subjectType: 'validation_session',
+    subjectId: session.id,
+    payload: {
+      participantAlias: session.participantAlias,
+      device: session.device,
+      severity: session.severity,
+      taskOutcomeCount: taskOutcomeCount(session.taskOutcomes),
+      // Do not store free-text observations or recommended actions in the audit trail.
+      hasObservations: Boolean(session.observations),
+      hasRecommendedAction: Boolean(session.recommendedAction),
+      fields: Object.keys(parsed.data),
     },
   });
   res.json({ session });

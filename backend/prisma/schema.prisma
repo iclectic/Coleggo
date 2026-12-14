@@ -161,6 +161,7 @@ enum DomainEventSubjectType {
   message_moderation_report
   incident
   worksite
+  validation_session
 }
 
 enum DomainEventType {
@@ -213,6 +214,8 @@ enum DomainEventType {
   metrics_capacity_hints_viewed
   push_device_registered
   push_device_removed
+  validation_session_recorded
+  validation_session_updated
 }
 
 enum LegalHoldScope {
