@@ -36,6 +36,7 @@ describe('rateLimit diagnostics', () => {
     checkRateLimit('validation-export:user-1', 5, 60_000);
     checkRateLimit('journey-cancel:user-1', 10, 60_000);
     checkRateLimit('journey-backup:user-1', 10, 60_000);
+    checkRateLimit('request-cancel:user-1', 20, 60_000);
 
     const snapshot = snapshotUserRateLimits('user-1', 'profile-1');
     const join = snapshot.find((item) => item.key === 'join');
@@ -64,6 +65,7 @@ describe('rateLimit diagnostics', () => {
     const validationExport = snapshot.find((item) => item.key === 'validation-export');
     const journeyCancel = snapshot.find((item) => item.key === 'journey-cancel');
     const journeyBackup = snapshot.find((item) => item.key === 'journey-backup');
+    const requestCancel = snapshot.find((item) => item.key === 'request-cancel');
 
     expect(join?.used).toBe(2);
     expect(join?.remaining).toBe(8);
@@ -116,6 +118,8 @@ describe('rateLimit diagnostics', () => {
     expect(journeyCancel?.remaining).toBe(9);
     expect(journeyBackup?.used).toBe(1);
     expect(journeyBackup?.remaining).toBe(9);
-    expect(snapshot).toHaveLength(27);
+    expect(requestCancel?.used).toBe(1);
+    expect(requestCancel?.remaining).toBe(19);
+    expect(snapshot).toHaveLength(28);
   });
 });
