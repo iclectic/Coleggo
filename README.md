@@ -69,6 +69,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot invite resolve limit | IP rate limit shared by redeem-invite and invite/resolve | `docs/pilot_invite_resolve_limit_execution_report.md` |
 | Pilot push test audit | Audit facilitator mock push tests without body text | `docs/pilot_push_test_audit_execution_report.md` |
 | Pilot invite fail audit | Audit failed invitation resolve without storing the code | `docs/pilot_invite_fail_audit_execution_report.md` |
+| Pilot login guard | IP rate limit and audit for email/password sign-in | `docs/pilot_login_guard_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |
