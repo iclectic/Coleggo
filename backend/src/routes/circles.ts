@@ -596,14 +596,13 @@ router.post('/:id/accept', requireAuth, withIdempotency, async (req: AuthRequest
     res.status(404).json({ error: 'Request not found' });
     return;
   }
-  try {
-    assertRequestTransition(existingRequest.status, RequestStatus.accepted);
-  } catch {
+  if (existingRequest.status !== RequestStatus.pending) {
     res.status(409).json({
       error: `Cannot accept a request that is ${existingRequest.status}.`,
     });
     return;
   }
+  assertRequestTransition(existingRequest.status, RequestStatus.accepted);
   const request = await prisma.commuteRequest.update({
     where: { id: parsed.data.requestId },
     data: { status: RequestStatus.accepted },
@@ -651,14 +650,13 @@ router.post('/:id/decline', requireAuth, withIdempotency, async (req: AuthReques
     res.status(404).json({ error: 'Request not found' });
     return;
   }
-  try {
-    assertRequestTransition(existingRequest.status, RequestStatus.declined);
-  } catch {
+  if (existingRequest.status !== RequestStatus.pending) {
     res.status(409).json({
       error: `Cannot decline a request that is ${existingRequest.status}.`,
     });
     return;
   }
+  assertRequestTransition(existingRequest.status, RequestStatus.declined);
   const request = await prisma.commuteRequest.update({
     where: { id: parsed.data.requestId },
     data: { status: RequestStatus.declined },

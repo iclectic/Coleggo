@@ -21,4 +21,8 @@ describe('requestStates', () => {
       /Invalid request transition/,
     );
   });
+
+  it('treats same-status as a no-op at the table layer', () => {
+    expect(canTransitionRequest('accepted', 'accepted')).toBe(true);
+  });
 });
