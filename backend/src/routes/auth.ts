@@ -953,8 +953,23 @@ router.post('/set-password', requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.delete('/oauth/:provider/link', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`social-unlink:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many social unlink attempts. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const provider = String(req.params.provider ?? '');
   if (!isSocialProvider(provider)) {
+    await recordEvent({
+      type: 'auth_social_unlink_failed',
+      actorUserId: req.userId!,
+      subjectType: 'user',
+      subjectId: req.userId!,
+      payload: { reason: 'unknown_provider', provider },
+    });
     res.status(404).json({ error: 'Unknown social provider' });
     return;
   }
@@ -968,12 +983,26 @@ router.delete('/oauth/:provider/link', requireAuth, async (req: AuthRequest, res
   }
   const identity = user.identities.find((item) => item.provider === provider);
   if (!identity) {
+    await recordEvent({
+      type: 'auth_social_unlink_failed',
+      actorUserId: user.id,
+      subjectType: 'user',
+      subjectId: user.id,
+      payload: { reason: 'not_linked', provider },
+    });
     res.status(404).json({ error: 'That provider is not linked to this account.' });
     return;
   }
   const remainingIdentities = user.identities.filter((item) => item.provider !== provider);
   const hasPassword = Boolean(user.passwordHash);
   if (!hasPassword && remainingIdentities.length === 0) {
+    await recordEvent({
+      type: 'auth_social_unlink_failed',
+      actorUserId: user.id,
+      subjectType: 'user',
+      subjectId: user.id,
+      payload: { reason: 'last_method', provider },
+    });
     res.status(409).json({
       error:
         'Keep at least one sign-in method. Set a password or link another provider before unlinking this one.',

@@ -285,6 +285,19 @@ describe('Pilot social OAuth', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(refused.status).toBe(409);
     expect(refused.body.error).toMatch(/at least one sign-in method/i);
+    const unlinkFailEvents = await prisma.domainEvent.findMany({
+      where: { type: 'auth_social_unlink_failed' },
+      orderBy: { createdAt: 'desc' },
+      take: 5,
+    });
+    expect(
+      unlinkFailEvents.some(
+        (event) =>
+          event.payload &&
+          (event.payload as { reason?: string; provider?: string }).reason === 'last_method' &&
+          (event.payload as { provider?: string }).provider === 'google',
+      ),
+    ).toBe(true);
   });
 
   it('lets social-only accounts set a password then unlink', async () => {
