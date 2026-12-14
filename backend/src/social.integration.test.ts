@@ -181,10 +181,54 @@ describe('Pilot social OAuth', () => {
     expect(created.status).toBe(201);
     const token = created.body.accessToken as string;
 
+    const methods = await request(app)
+      .get('/auth/oauth/identities')
+      .set('Authorization', `Bearer ${token}`);
+    expect(methods.status).toBe(200);
+    expect(methods.body.hasPassword).toBe(false);
+
     const refused = await request(app)
       .delete('/auth/oauth/google/link')
       .set('Authorization', `Bearer ${token}`);
     expect(refused.status).toBe(409);
     expect(refused.body.error).toMatch(/at least one sign-in method/i);
+  });
+
+  it('lets social-only accounts set a password then unlink', async () => {
+    const app = createApp();
+    process.env.SOCIAL_GOOGLE_MOCK_CODE = 'google-set-password';
+    process.env.SOCIAL_GOOGLE_MOCK_EMAIL = `setpass.${Date.now()}@example.com`;
+
+    const created = await request(app)
+      .post('/auth/oauth/google/callback')
+      .send({ code: 'google-set-password', worksiteId });
+    expect(created.status).toBe(201);
+    const token = created.body.accessToken as string;
+
+    const setPassword = await request(app)
+      .post('/auth/set-password')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ password: 'Password123!' });
+    expect(setPassword.status).toBe(200);
+    expect(setPassword.body.hasPassword).toBe(true);
+    expect(setPassword.body.created).toBe(true);
+
+    const methods = await request(app)
+      .get('/auth/oauth/identities')
+      .set('Authorization', `Bearer ${token}`);
+    expect(methods.body.hasPassword).toBe(true);
+
+    const unlinked = await request(app)
+      .delete('/auth/oauth/google/link')
+      .set('Authorization', `Bearer ${token}`);
+    expect(unlinked.status).toBe(200);
+    expect(unlinked.body.unlinked).toBe(true);
+
+    const login = await request(app).post('/auth/login').send({
+      email: process.env.SOCIAL_GOOGLE_MOCK_EMAIL,
+      password: 'Password123!',
+    });
+    expect(login.status).toBe(200);
+    expect(login.body.accessToken).toBeTruthy();
   });
 });

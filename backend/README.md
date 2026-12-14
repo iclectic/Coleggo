@@ -113,6 +113,7 @@ See `.env.example` for required values.
 | `DELETE /auth/oauth/:provider/link` | Unlink a provider (keeps at least one sign-in method) |
 | `GET /auth/oauth/identities` | List linked consumer identities |
 | `POST /auth/register-account` | Lightweight email account create before workplace verification |
+| `POST /auth/set-password` | Set or change email password (social-only accounts included) |
 | `POST /push/devices` | Register a device push token |
 | `GET /push/provider` | Active push provider status (`mock` / `fcm` / `apns`) |
 | `GET /push/deliveries` | Inspect push deliveries (non-production) |
