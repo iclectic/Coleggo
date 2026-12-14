@@ -375,6 +375,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 134. Auth rate-limit policies in facilitator diagnostics. **Done** (`docs/pilot_auth_rate_diag_execution_report.md`).
 135. Persist idempotency keys before sending responses. **Done** (`docs/pilot_idempotency_persist_execution_report.md`).
 136. Account export and delete per-user rate limits. **Done** (`docs/pilot_account_guard_execution_report.md`).
+137. Preferences rate limit and failure audit. **Done** (`docs/pilot_preferences_guard_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

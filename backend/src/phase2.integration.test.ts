@@ -436,6 +436,12 @@ describe('Phase 2 workplace operating system', () => {
     expect(illegal.status).toBe(409);
     expect(illegal.body.error).toMatch(/Cannot move moderation report/);
 
+    const prefsInvalid = await request(app)
+      .patch('/auth/preferences')
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .send({ quietHoursStart: 99999 });
+    expect(prefsInvalid.status).toBe(400);
+
     const prefs = await request(app)
       .patch('/auth/preferences')
       .set('Authorization', `Bearer ${passengerToken}`)
@@ -447,6 +453,11 @@ describe('Phase 2 workplace operating system', () => {
       .get('/metrics/audit-events')
       .set('Authorization', `Bearer ${passengerToken}`);
     expect(prefsAudit.status).toBe(200);
+    expect(
+      (prefsAudit.body.events as Array<{ type: string; payload?: { reason?: string } }>).some(
+        (event) => event.type === 'preferences_failed' && event.payload?.reason === 'invalid_format',
+      ),
+    ).toBe(true);
     expect(
       (prefsAudit.body.events as Array<{ type: string }>).some(
         (event) => event.type === 'preferences_updated',

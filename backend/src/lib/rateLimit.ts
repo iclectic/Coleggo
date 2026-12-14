@@ -92,6 +92,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Account deletion attempts',
   },
+  {
+    keyPrefix: 'preferences:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Quiet hours preference updates',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{
