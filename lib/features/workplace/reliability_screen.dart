@@ -24,18 +24,19 @@ class _ReliabilityScreenState extends ConsumerState<ReliabilityScreen> {
   }
 
   Future<void> _load() async {
-    final result =
-        await ref.read(reliabilityRepositoryProvider).getForProfile('');
+    final ok = await ref.read(appControllerProvider.notifier).loadReliability();
     if (!mounted) return;
+    final cached =
+        ref.read(appControllerProvider).reliabilityProfiles.firstOrNull;
     setState(() {
       _loading = false;
-      if (result.hasError || result.value == null) {
-        _error = result.errorMessage ??
+      if (!ok || cached == null) {
+        _error = ref.read(appControllerProvider).errorMessage ??
             'Reliability signals could not be loaded.';
         _profile = null;
       } else {
         _error = null;
-        _profile = result.value;
+        _profile = cached;
       }
     });
   }
