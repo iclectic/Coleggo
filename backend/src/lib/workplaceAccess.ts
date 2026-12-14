@@ -1,4 +1,5 @@
-import { Profile, Workplace } from '@prisma/client';
+import { CircleState, MembershipRole, Profile, Workplace } from '@prisma/client';
+import { prisma } from './prisma';
 
 export function allowedEmailDomains(workplace: Workplace): string[] {
   const domains = new Set<string>([
@@ -6,6 +7,28 @@ export function allowedEmailDomains(workplace: Workplace): string[] {
     ...workplace.allowedDomains.map((domain) => domain.toLowerCase()),
   ]);
   return [...domains];
+}
+
+/**
+ * Workplace invitation codes gate colleague onboarding. Only Circle organisers
+ * (or drivers treated as lead) at the caller's worksite may rotate them.
+ */
+export async function canRotateWorkplaceInvitation(
+  profileId: string,
+  worksiteId: string,
+): Promise<boolean> {
+  const lead = await prisma.circleMembership.findFirst({
+    where: {
+      profileId,
+      role: { in: [MembershipRole.organiser, MembershipRole.driver] },
+      circle: {
+        worksiteId,
+        state: { not: CircleState.archived },
+      },
+    },
+    select: { id: true },
+  });
+  return Boolean(lead);
 }
 
 export function emailMatchesWorkplace(email: string, workplace: Workplace): boolean {

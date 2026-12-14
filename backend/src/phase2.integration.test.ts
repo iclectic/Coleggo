@@ -358,18 +358,33 @@ describe('Phase 2 workplace operating system', () => {
     expect(metrics.body.metrics.corridorDensity[0].corridor).toBe('Digbeth to quayside');
   });
 
-  it('shows and rotates the workplace invitation for a member', async () => {
+  it('shows invitation to members and only lets organisers rotate it', async () => {
+    const passengerView = await request(app)
+      .get('/workplaces/me/invitation')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(passengerView.status).toBe(200);
+    expect(passengerView.body.invitationCode).toBeTruthy();
+    expect(passengerView.body.canRotate).toBe(false);
+
+    const passengerRotate = await request(app)
+      .post('/workplaces/me/invitation/rotate')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(passengerRotate.status).toBe(403);
+    expect(passengerRotate.body.error).toMatch(/organisers/i);
+
     const current = await request(app)
       .get('/workplaces/me/invitation')
       .set('Authorization', `Bearer ${organiserToken}`);
     expect(current.status).toBe(200);
     expect(current.body.invitationCode).toBeTruthy();
+    expect(current.body.canRotate).toBe(true);
 
     const rotated = await request(app)
       .post('/workplaces/me/invitation/rotate')
       .set('Authorization', `Bearer ${organiserToken}`);
     expect(rotated.status).toBe(200);
     expect(rotated.body.invitationCode).not.toBe(current.body.invitationCode);
+    expect(rotated.body.canRotate).toBe(true);
 
     const rotateAudit = await request(app)
       .get('/metrics/audit-events')

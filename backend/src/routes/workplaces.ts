@@ -7,6 +7,7 @@ import {
 } from '../lib/areaCatalog';
 import { prisma } from '../lib/prisma';
 import {
+  canRotateWorkplaceInvitation,
   isVerificationCurrent,
   verificationExpiresAt,
 } from '../lib/workplaceAccess';
@@ -142,11 +143,13 @@ router.get('/me/invitation', requireAuth, async (req: AuthRequest, res) => {
     return;
   }
   const workplace = profile.worksite.workplace;
+  const canRotate = await canRotateWorkplaceInvitation(profile.id, profile.worksiteId);
   res.json({
     workplaceId: workplace.id,
     workplaceName: workplace.name,
     invitationCode: workplace.invitationCode,
     domain: workplace.domain,
+    canRotate,
   });
 });
 
@@ -157,6 +160,13 @@ router.post('/me/invitation/rotate', requireAuth, async (req: AuthRequest, res) 
   });
   if (!profile?.worksite?.workplace) {
     res.status(404).json({ error: 'Workplace not found' });
+    return;
+  }
+  const canRotate = await canRotateWorkplaceInvitation(profile.id, profile.worksiteId);
+  if (!canRotate) {
+    res.status(403).json({
+      error: 'Only Circle organisers can rotate the workplace invitation code',
+    });
     return;
   }
   const slug = profile.worksite.workplace.slug.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
@@ -182,6 +192,7 @@ router.post('/me/invitation/rotate', requireAuth, async (req: AuthRequest, res) 
     workplaceName: workplace.name,
     invitationCode: workplace.invitationCode,
     domain: workplace.domain,
+    canRotate: true,
   });
 });
 

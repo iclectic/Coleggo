@@ -48,6 +48,7 @@ class _InvitationScreenState extends ConsumerState<InvitationScreen> {
   @override
   Widget build(BuildContext context) {
     final code = _invite?['invitationCode'] as String?;
+    final canRotate = _invite?['canRotate'] == true;
     return Scaffold(
       appBar: AppBar(title: const Text('Workplace invitation')),
       body: _loading
@@ -79,10 +80,16 @@ class _InvitationScreenState extends ConsumerState<InvitationScreen> {
                         ),
                 ),
                 const SizedBox(height: 12),
-                OutlinedButton(
-                  onPressed: _rotate,
-                  child: const Text('Rotate invitation code'),
-                ),
+                if (canRotate)
+                  OutlinedButton(
+                    onPressed: _rotate,
+                    child: const Text('Rotate invitation code'),
+                  )
+                else
+                  Text(
+                    'Only Circle organisers can rotate this code. You can still copy and share it.',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
               ],
             ),
     );
