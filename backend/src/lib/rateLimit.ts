@@ -56,6 +56,30 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Client telemetry posts',
   },
+  {
+    keyPrefix: 'set-password:',
+    limit: 10,
+    windowMs: 60_000,
+    description: 'Password set or change',
+  },
+  {
+    keyPrefix: 'verify-workplace:',
+    limit: 10,
+    windowMs: 60_000,
+    description: 'Workplace verification attempts',
+  },
+  {
+    keyPrefix: 'social-link:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Social provider link attempts',
+  },
+  {
+    keyPrefix: 'social-unlink:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Social provider unlink attempts',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{
