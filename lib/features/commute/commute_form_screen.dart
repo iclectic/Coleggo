@@ -50,16 +50,30 @@ class _CommuteFormScreenState extends ConsumerState<CommuteFormScreen> {
         padding: const EdgeInsets.all(20),
         children: [
           DropdownButtonFormField<String>(
-            initialValue: _area,
+            value: () {
+              final areas =
+                  ref.watch(workplaceRepositoryProvider).getHomeAreas();
+              if (areas.contains(_area)) return _area;
+              return areas.isEmpty ? null : areas.first;
+            }(),
             decoration: const InputDecoration(
               labelText: 'Approximate home area',
             ),
-            items: ref
-                .watch(workplaceRepositoryProvider)
-                .getHomeAreas()
-                .map((area) => DropdownMenuItem(value: area, child: Text(area)))
-                .toList(),
-            onChanged: (value) => setState(() => _area = value!),
+            items: () {
+              final areas =
+                  ref.watch(workplaceRepositoryProvider).getHomeAreas();
+              final options = areas.contains(_area) || _area.isEmpty
+                  ? areas
+                  : [_area, ...areas];
+              return options
+                  .map(
+                    (area) => DropdownMenuItem(value: area, child: Text(area)),
+                  )
+                  .toList();
+            }(),
+            onChanged: (value) {
+              if (value != null) setState(() => _area = value);
+            },
           ),
           const SizedBox(height: 22),
           Text(
