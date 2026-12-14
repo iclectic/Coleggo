@@ -143,6 +143,7 @@
 | Incident status update rate limit | Done | `docs/pilot_incident_update_limit_execution_report.md` |
 | Validation session create rate limit | Done | `docs/pilot_validation_session_limit_execution_report.md` |
 | Validation session update rate limit | Done | `docs/pilot_validation_update_limit_execution_report.md` |
+| Validation pack export rate limit | Done | `docs/pilot_validation_export_limit_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
