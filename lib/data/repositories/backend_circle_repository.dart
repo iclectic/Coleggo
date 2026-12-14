@@ -7,6 +7,7 @@ import '../models/commute_request.dart';
 import '../models/commuter_profile.dart';
 import '../models/shift_pattern.dart';
 import '../services/backend_api_client.dart';
+import 'backend_request_repository.dart';
 import 'repository_interfaces.dart';
 
 class BackendCommuteCircleRepository implements CommuteCircleRepository {
@@ -324,33 +325,8 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
         _ => CircleMemberRole.passenger,
       };
 
-  CommuteRequestStatus _mapStatus(String statusName) => switch (statusName) {
-        'declined' => CommuteRequestStatus.rejected,
-        'accepted' => CommuteRequestStatus.accepted,
-        'cancelled' => CommuteRequestStatus.cancelled,
-        'expired' => CommuteRequestStatus.expired,
-        _ => CommuteRequestStatus.pending,
-      };
-
-  CommuteRequest _mapRequest(Map<String, dynamic> json) {
-    final statusName = json['status'] as String? ?? 'pending';
-    return CommuteRequest(
-      id: json['id'] as String,
-      requesterProfileId: json['requesterId'] as String? ?? '',
-      type: CommuteRequestType.joinCircle,
-      status: _mapStatus(statusName),
-      intendedDays: const {},
-      windowStartMinutes: 0,
-      windowEndMinutes: 0,
-      worksiteId: '',
-      seatsRequired: 1,
-      intent: CommuteArrangementIntent.recurring,
-      createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
-      expiresAt: DateTime.now().add(const Duration(days: 7)),
-      circleId: json['circleId'] as String?,
-      message: json['message'] as String?,
-    );
-  }
+  CommuteRequest _mapRequest(Map<String, dynamic> json) =>
+      mapBackendCommuteRequest(json);
 
   ShiftPattern _shiftFor(String label) => switch (label.toLowerCase()) {
         'early' => ShiftPattern.early,
