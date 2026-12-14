@@ -90,6 +90,60 @@ describe('Pilot social OAuth', () => {
     expect(created.body.accessToken).toBeTruthy();
     expect(created.body.user.profile.workplaceVerified).toBe(false);
     expect(created.body.user.identities[0].provider).toBe('google');
+
+    const signedIn = await request(app)
+      .post('/auth/oauth/google/callback')
+      .send({ code: 'google-pilot', worksiteId });
+    expect(signedIn.status).toBe(200);
+    expect(signedIn.body.accessToken).toBeTruthy();
+
+    const signInEvents = await prisma.domainEvent.findMany({
+      where: { type: 'auth_social_signed_in' },
+      orderBy: { createdAt: 'desc' },
+      take: 5,
+    });
+    expect(
+      signInEvents.some(
+        (event) =>
+          event.payload &&
+          (event.payload as { provider?: string; method?: string }).provider === 'google' &&
+          (event.payload as { method?: string }).method === 'social_callback',
+      ),
+    ).toBe(true);
+    expect(JSON.stringify(signInEvents.map((event) => event.payload))).not.toContain('google-pilot');
+
+    resetRateLimits();
+    const failed = await request(app)
+      .post('/auth/oauth/google/callback')
+      .send({ code: 'not-a-mock-code', worksiteId });
+    expect(failed.status).toBe(401);
+    const failEvents = await prisma.domainEvent.findMany({
+      where: { type: 'auth_social_callback_failed' },
+      orderBy: { createdAt: 'desc' },
+      take: 5,
+    });
+    expect(
+      failEvents.some(
+        (event) =>
+          event.payload &&
+          (event.payload as { reason?: string; provider?: string }).reason === 'exchange_failed' &&
+          (event.payload as { provider?: string }).provider === 'google',
+      ),
+    ).toBe(true);
+    expect(JSON.stringify(failEvents.map((event) => event.payload))).not.toContain('not-a-mock-code');
+
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const response = await request(app)
+        .post('/auth/oauth/google/callback')
+        .send({ code: 'probe-code', worksiteId });
+      expect([401, 429]).toContain(response.status);
+    }
+    const limited = await request(app)
+      .post('/auth/oauth/google/callback')
+      .send({ code: 'probe-code', worksiteId });
+    expect(limited.status).toBe(429);
+    expect(limited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
   });
 
   it('requires password link when email already exists', async () => {

@@ -118,6 +118,7 @@
 | Workplace invitation resolve failure audit | Done | `docs/pilot_invite_fail_audit_execution_report.md` |
 | Login IP rate limit and audit | Done | `docs/pilot_login_guard_execution_report.md` |
 | Refresh token IP rate limit and audit | Done | `docs/pilot_refresh_guard_execution_report.md` |
+| Social OAuth callback IP rate limit and audit | Done | `docs/pilot_social_guard_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
