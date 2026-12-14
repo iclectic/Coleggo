@@ -509,6 +509,20 @@ describe('Phase 2 workplace operating system', () => {
           event.type === 'workplace_invitation_rotated' && event.payload?.rotated === true,
       ),
     ).toBe(true);
+
+    resetRateLimits();
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const response = await request(app)
+        .post('/workplaces/me/invitation/rotate')
+        .set('Authorization', `Bearer ${organiserToken}`);
+      expect([200, 429]).toContain(response.status);
+    }
+    const rotateLimited = await request(app)
+      .post('/workplaces/me/invitation/rotate')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(rotateLimited.status).toBe(429);
+    expect(rotateLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
   });
 
   it('transfers organiser responsibility so the former lead can leave', async () => {

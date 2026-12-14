@@ -136,6 +136,7 @@
 | Push device and test-send rate limits | Done | `docs/pilot_push_device_guard_execution_report.md` |
 | Manual facilitator jobs rate limit | Done | `docs/pilot_jobs_guard_execution_report.md` |
 | Legal hold place and release rate limit | Done | `docs/pilot_legal_hold_limit_execution_report.md` |
+| Workplace invitation rotate rate limit | Done | `docs/pilot_invite_rotate_limit_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
