@@ -81,6 +81,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Retention job audit events
 - Workplace invitation rotate organiser guard
 - Persist cost-share corridor band on Commute Circles
+- Cost-share PATCH audit events
 
 ## Remaining (deferred)
 

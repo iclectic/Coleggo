@@ -109,6 +109,30 @@ describe('Pilot hardening steps', () => {
       where: { type: 'circle_meeting_point_updated', subjectId: circleId },
     });
     expect(meetingPointEvents.length).toBeGreaterThan(0);
+    const costSharePatchEvents = await prisma.domainEvent.findMany({
+      where: { type: 'circle_cost_share_updated', subjectId: circleId },
+    });
+    expect(
+      costSharePatchEvents.some(
+        (event) => (event.payload as { via?: string } | null)?.via === 'patch',
+      ),
+    ).toBe(true);
+
+    const clearedViaPatch = await request(app)
+      .patch(`/circles/${circleId}`)
+      .set('Authorization', `Bearer ${token}`)
+      .set('Idempotency-Key', 'harden-patch-clear-cost-share')
+      .send({
+        costShareAgreement: null,
+        costShareAmountPence: null,
+      });
+    expect(clearedViaPatch.status).toBe(200);
+    expect(clearedViaPatch.body.circle.costShareAgreement).toBeNull();
+    expect(clearedViaPatch.body.circle.corridorBand).toBeNull();
+    const costShareClearedEvents = await prisma.domainEvent.findMany({
+      where: { type: 'circle_cost_share_cleared', subjectId: circleId },
+    });
+    expect(costShareClearedEvents.length).toBeGreaterThan(0);
 
     const incident = await request(app)
       .post('/incidents')

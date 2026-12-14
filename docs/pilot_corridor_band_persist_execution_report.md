@@ -19,7 +19,7 @@ Persist the last applied optional cost-share corridor band on each Commute Circl
 
 ## Deferred
 
-Live IdP / FCM credentials after human validation (roadmap item 62). PATCH cost-share audit events remain optional follow-on.
+Live IdP / FCM credentials after human validation (roadmap item 62). PATCH cost-share audit events shipped in `docs/pilot_cost_share_patch_audit_execution_report.md`.
 
 ## Proof
 
