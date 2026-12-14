@@ -126,6 +126,13 @@ enum AttestationState {
   rejected
 }
 
+enum TelemetryKind {
+  crash
+  error
+  diagnostic
+  breadcrumb
+}
+
 model User {
   id              String           @id @default(cuid())
   email           String           @unique
@@ -490,7 +497,7 @@ model ValidationSession {
 model ClientTelemetryEvent {
   id               String           @id @default(cuid())
   userId           String?
-  kind             String
+  kind             TelemetryKind
   message          String
   stack            String?
   platform         String?

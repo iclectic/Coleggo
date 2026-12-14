@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client';
+import { Prisma, TelemetryKind } from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
 import { evaluateAttestationHeader } from '../lib/deviceAttestation';
@@ -10,7 +10,7 @@ import { requireAuth, type AuthRequest } from '../middleware/auth';
 const router = Router();
 
 const eventSchema = z.object({
-  kind: z.enum(['crash', 'error', 'diagnostic', 'breadcrumb']),
+  kind: z.nativeEnum(TelemetryKind),
   message: z.string().min(3).max(2000),
   stack: z.string().max(12000).optional(),
   platform: z.string().max(64).optional(),
