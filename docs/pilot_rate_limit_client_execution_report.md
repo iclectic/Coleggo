@@ -9,7 +9,7 @@ Show facilitators the in-process remaining capacity for known per-user rate limi
 
 ## Shipped
 
-1. `snapshotUserRateLimits` helper for join / confirm / message / telemetry policies.
+1. `snapshotUserRateLimits` helper for join / confirm / message / telemetry policies (auth policies added later in `docs/pilot_auth_rate_diag_execution_report.md`).
 2. `GET /metrics/rate-limits` with a clear staging-only note.
 3. API reliability Flutter screen section for remaining counts.
 4. Unit coverage for the snapshot helper.

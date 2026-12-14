@@ -13,16 +13,33 @@ describe('rateLimit diagnostics', () => {
     checkRateLimit('join:user-1', 10, 60_000);
     checkRateLimit('join:user-1', 10, 60_000);
     checkRateLimit('telemetry:user-1', 30, 60_000);
+    checkRateLimit('set-password:user-1', 10, 60_000);
+    checkRateLimit('verify-workplace:user-1', 10, 60_000);
+    checkRateLimit('social-link:user-1', 20, 60_000);
+    checkRateLimit('social-unlink:user-1', 20, 60_000);
 
     const snapshot = snapshotUserRateLimits('user-1', 'profile-1');
     const join = snapshot.find((item) => item.key === 'join');
     const telemetry = snapshot.find((item) => item.key === 'telemetry');
     const message = snapshot.find((item) => item.key === 'message');
+    const setPassword = snapshot.find((item) => item.key === 'set-password');
+    const verifyWorkplace = snapshot.find((item) => item.key === 'verify-workplace');
+    const socialLink = snapshot.find((item) => item.key === 'social-link');
+    const socialUnlink = snapshot.find((item) => item.key === 'social-unlink');
 
     expect(join?.used).toBe(2);
     expect(join?.remaining).toBe(8);
     expect(telemetry?.used).toBe(1);
     expect(message?.used).toBe(0);
     expect(message?.remaining).toBe(20);
+    expect(setPassword?.used).toBe(1);
+    expect(setPassword?.remaining).toBe(9);
+    expect(verifyWorkplace?.used).toBe(1);
+    expect(verifyWorkplace?.remaining).toBe(9);
+    expect(socialLink?.used).toBe(1);
+    expect(socialLink?.remaining).toBe(19);
+    expect(socialUnlink?.used).toBe(1);
+    expect(socialUnlink?.remaining).toBe(19);
+    expect(snapshot).toHaveLength(8);
   });
 });

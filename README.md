@@ -78,6 +78,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot set-password guard | Per-user rate limit and audit for password set/change | `docs/pilot_set_password_guard_execution_report.md` |
 | Pilot verify guard | Per-user rate limit and audit for workplace verification | `docs/pilot_verify_guard_execution_report.md` |
 | Pilot social unlink guard | Per-user rate limit and audit for social provider unlink | `docs/pilot_social_unlink_guard_execution_report.md` |
+| Pilot auth rate diagnostics | Facilitator snapshot includes auth rate-limit policies | `docs/pilot_auth_rate_diag_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |
