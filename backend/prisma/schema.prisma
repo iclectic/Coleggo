@@ -162,6 +162,7 @@ enum DomainEventSubjectType {
   incident
   worksite
   validation_session
+  legal_hold
 }
 
 enum DomainEventType {
@@ -216,6 +217,8 @@ enum DomainEventType {
   push_device_removed
   validation_session_recorded
   validation_session_updated
+  legal_hold_placed
+  legal_hold_released
 }
 
 enum LegalHoldScope {

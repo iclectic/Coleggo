@@ -18,7 +18,7 @@ Record domain audit events when facilitators create or update prototype validati
 
 ## Deferred
 
-Live IdP / FCM credentials after human validation (roadmap item 62). Live prototype validation sessions remain the human gate.
+Live IdP / FCM credentials after human validation (roadmap item 62). Legal hold place/release API shipped in `docs/pilot_legal_hold_api_execution_report.md`. Live prototype validation sessions remain the human gate.
 
 ## Proof
 

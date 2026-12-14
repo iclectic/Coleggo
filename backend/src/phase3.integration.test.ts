@@ -240,14 +240,28 @@ describe('Phase 3 hard reliability', () => {
   });
 
   it('blocks account deletion under legal hold and applies retention', async () => {
-    await prisma.legalHold.create({
-      data: {
+    const placed = await request(app)
+      .post('/legal-holds')
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .send({
         scope: 'user',
         subjectId: passengerUserId,
         reason: 'Safety investigation',
-        active: true,
-      },
-    });
+      });
+    expect(placed.status).toBe(201);
+    expect(placed.body.hold.active).toBe(true);
+    const holdId = placed.body.hold.id as string;
+
+    const listed = await request(app)
+      .get('/legal-holds')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(listed.status).toBe(200);
+    expect(listed.body.scopes).toEqual(
+      expect.arrayContaining(['global', 'user', 'workplace']),
+    );
+    expect(
+      (listed.body.holds as Array<{ id: string }>).some((hold) => hold.id === holdId),
+    ).toBe(true);
 
     const blocked = await request(app)
       .delete('/auth/account')
@@ -277,5 +291,37 @@ describe('Phase 3 hard reliability', () => {
         (event) => event.type === 'retention_applied',
       ),
     ).toBe(true);
+    expect(
+      (retentionAudit.body.events as Array<{ type: string; payload?: Record<string, unknown> }>).some(
+        (event) =>
+          event.type === 'legal_hold_placed' &&
+          event.payload?.reason === 'Safety investigation',
+      ),
+    ).toBe(true);
+
+    const released = await request(app)
+      .post(`/legal-holds/${holdId}/release`)
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(released.status).toBe(200);
+    expect(released.body.hold.active).toBe(false);
+
+    const afterRelease = await request(app)
+      .get('/metrics/audit-events')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(
+      (afterRelease.body.events as Array<{ type: string }>).some(
+        (event) => event.type === 'legal_hold_released',
+      ),
+    ).toBe(true);
+
+    const invalidGlobal = await request(app)
+      .post('/legal-holds')
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .send({
+        scope: 'global',
+        subjectId: passengerUserId,
+        reason: 'Must not carry a subject',
+      });
+    expect(invalidGlobal.status).toBe(400);
   });
 });

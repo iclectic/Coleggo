@@ -16,4 +16,4 @@ Give facilitators and colleagues a Flutter surface for account export, legal-hol
 ## Out of scope
 
 - Production scheduler for retention (still manual via `ALLOW_MANUAL_JOBS`).
-- Creating or lifting legal holds from the client.
+- Creating or lifting legal holds from the Flutter client (backend API shipped in `docs/pilot_legal_hold_api_execution_report.md`).
