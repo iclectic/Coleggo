@@ -1,7 +1,8 @@
-import { ModerationReportStatus } from '@prisma/client';
+import { MessageDeliveryState, ModerationReportStatus } from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
+import { assertDeliveryTransition } from '../lib/deliveryStates';
 import { withIdempotency } from '../lib/idempotency';
 import { assertModerationTransition } from '../lib/moderationStates';
 import { prisma } from '../lib/prisma';
@@ -125,15 +126,21 @@ router.patch('/reports/:id', requireAuth, withIdempotency, async (req: AuthReque
     },
   });
 
-  if (
-    parsed.data.status === ModerationReportStatus.dismissed
-    || parsed.data.status === ModerationReportStatus.reviewed
-  ) {
-    await prisma.message.update({
-      where: { id: report.messageId },
-      data: { deliveryState: 'stored' },
+  const nextDelivery = parsed.data.status === ModerationReportStatus.escalated
+    ? MessageDeliveryState.removed
+    : MessageDeliveryState.stored;
+  try {
+    assertDeliveryTransition(existing.message.deliveryState, nextDelivery);
+  } catch {
+    res.status(409).json({
+      error: `Cannot move message delivery from ${existing.message.deliveryState} to ${nextDelivery}.`,
     });
+    return;
   }
+  await prisma.message.update({
+    where: { id: report.messageId },
+    data: { deliveryState: nextDelivery },
+  });
 
   await recordEvent({
     type: parsed.data.status === ModerationReportStatus.escalated
@@ -145,11 +152,12 @@ router.patch('/reports/:id', requireAuth, withIdempotency, async (req: AuthReque
     payload: {
       status: report.status,
       messageId: report.messageId,
+      deliveryState: nextDelivery,
       note: parsed.data.note ?? null,
     },
   });
 
-  res.json({ report });
+  res.json({ report, messageDeliveryState: nextDelivery });
 });
 
 export default router;

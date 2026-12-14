@@ -1,6 +1,8 @@
+import { MessageDeliveryState } from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
+import { assertDeliveryTransition } from '../lib/deliveryStates';
 import { withIdempotency } from '../lib/idempotency';
 import { assessMessageBody } from '../lib/messageSafety';
 import { notifyUser } from '../lib/notifyUser';
@@ -162,6 +164,15 @@ router.post('/messages/:id/report', requireAuth, withIdempotency, async (req: Au
     res.status(access.status).json({ error: access.error });
     return;
   }
+  try {
+    assertDeliveryTransition(message.deliveryState, MessageDeliveryState.flagged);
+  } catch {
+    res.status(409).json({
+      error: `Cannot flag a message that is ${message.deliveryState}.`,
+    });
+    return;
+  }
+
   const report = await prisma.messageModerationReport.upsert({
     where: {
       messageId_reporterId: {
@@ -181,7 +192,7 @@ router.post('/messages/:id/report', requireAuth, withIdempotency, async (req: Au
   });
   await prisma.message.update({
     where: { id: messageId },
-    data: { deliveryState: 'flagged' },
+    data: { deliveryState: MessageDeliveryState.flagged },
   });
   await recordEvent({
     type: 'moderation.reported',

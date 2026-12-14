@@ -50,6 +50,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Server-authoritative request expiry with truthful `expiresAt` on request payloads
 - Moderation report transition guards (`PATCH /moderation/reports/:id` 409 on illegal moves)
 - Membership leave and backup nomination guards (sole organiser / lead demotion)
+- Message delivery state transitions (flag / restore / remove on moderation)
 
 ## Remaining (deferred)
 
