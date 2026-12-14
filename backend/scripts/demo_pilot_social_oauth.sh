@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Facilitator smoke for consumer social OAuth register, last-method unlink guard and email bootstrap.
+# Facilitator smoke for consumer social OAuth: register, last-method guard,
+# set-password, unlink, and lightweight email bootstrap.
 set -euo pipefail
 BASE_URL="${BASE_URL:-http://127.0.0.1:3000}"
 
@@ -19,19 +20,38 @@ CREATED=$(curl -sS -o /tmp/coleggo-social-created.json -w "%{http_code}" -X POST
   -H 'Content-Type: application/json' \
   -d "{\"code\":\"$CODE\",\"worksiteId\":\"$WORKSITE\"}")
 echo "$CREATED"
-python3 -c 'import json; b=json.load(open("/tmp/coleggo-social-created.json")); print({"verified":b["user"]["profile"]["workplaceVerified"],"provider":b["user"]["identities"][0]["provider"]})'
+python3 -c 'import json; b=json.load(open("/tmp/coleggo-social-created.json")); print({"verified":b["user"]["profile"]["workplaceVerified"],"provider":b["user"]["identities"][0]["provider"],"email":b["user"]["email"]})'
 TOKEN=$(python3 -c 'import json; print(json.load(open("/tmp/coleggo-social-created.json"))["accessToken"])')
+EMAIL=$(python3 -c 'import json; print(json.load(open("/tmp/coleggo-social-created.json"))["user"]["email"])')
 
 echo "== refuse unlinking the only sign-in method =="
 curl -sS -o /tmp/coleggo-social-unlink.json -w "%{http_code}" -X DELETE "$BASE_URL/auth/oauth/google/link" \
   -H "Authorization: Bearer $TOKEN"; echo
 python3 -c 'import json; print(json.load(open("/tmp/coleggo-social-unlink.json")))'
 
+echo "== set password for social-only account =="
+curl -sS -X POST "$BASE_URL/auth/set-password" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"password":"Password123!"}'; echo
+
+echo "== unlink Google after password is set =="
+curl -sS -X DELETE "$BASE_URL/auth/oauth/google/link" \
+  -H "Authorization: Bearer $TOKEN"; echo
+curl -sS "$BASE_URL/auth/oauth/identities" -H "Authorization: Bearer $TOKEN" \
+  | python3 -c 'import json,sys; print(json.load(sys.stdin))'
+
+echo "== sign in again with email password =="
+curl -sS -X POST "$BASE_URL/auth/login" \
+  -H 'Content-Type: application/json' \
+  -d "{\"email\":\"$EMAIL\",\"password\":\"Password123!\"}" \
+  | python3 -c 'import json,sys; b=json.load(sys.stdin); print({"email":b["user"]["email"],"hasToken":bool(b.get("accessToken"))})'
+
 echo "== lightweight email account =="
-EMAIL="demo.social.$(date +%s)@example.com"
+BOOT_EMAIL="demo.social.$(date +%s)@example.com"
 BOOTSTRAP=$(curl -sS -X POST "$BASE_URL/auth/register-account" \
   -H 'Content-Type: application/json' \
-  -d "{\"email\":\"$EMAIL\",\"password\":\"Password123!\",\"firstName\":\"Demo\",\"worksiteId\":\"$WORKSITE\"}")
+  -d "{\"email\":\"$BOOT_EMAIL\",\"password\":\"Password123!\",\"firstName\":\"Demo\",\"worksiteId\":\"$WORKSITE\"}")
 python3 -c 'import json,sys; b=json.load(sys.stdin); print({"email":b["user"]["email"],"verified":b["user"]["profile"]["workplaceVerified"]})' <<<"$BOOTSTRAP"
 
 echo "== pilot social OAuth demo complete =="

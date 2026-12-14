@@ -41,6 +41,8 @@ Do not ask participants to enter their real home address, personal telephone num
 5. **Manage a journey**: Confirm attendance, cancel a journey, or select a backup driver using the prototype flow.
 6. **Control data**: Find sign out, reset or account deletion in Settings and explain the result of each action.
 7. **Interpret safety limits**: Explain what workplace verification does and does not mean.
+8. **Account entry (backend sessions)**: Create or open an account with email or a mock social provider, then confirm workplace verification is still a separate step.
+9. **Linked accounts (backend sessions)**: Open Linked accounts, set or change a password if needed, and explain why Coleggo will not unlink the last sign-in method.
 
 ## Measures
 
@@ -61,7 +63,8 @@ Record for every task:
 - At least 90% accurately explain the core privacy boundary.
 - At least 90% accurately explain the limits of workplace verification.
 - No critical safety misunderstanding remains unresolved after the session.
-- Account deletion and reset are discoverable by at least 80% of participants.
+- Account deletion, sign out and reset are discoverable by at least 80% of participants.
+- For backend sessions, at least 80% recognise that social or email account creation does not by itself verify workplace membership.
 
 ## Feedback log
 
