@@ -123,6 +123,7 @@
 | Register failure audit | Done | `docs/pilot_register_fail_execution_report.md` |
 | Social link rate limit and failure audit | Done | `docs/pilot_social_link_guard_execution_report.md` |
 | Set-password rate limit and failure audit | Done | `docs/pilot_set_password_guard_execution_report.md` |
+| Workplace verification rate limit and failure audit | Done | `docs/pilot_verify_guard_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

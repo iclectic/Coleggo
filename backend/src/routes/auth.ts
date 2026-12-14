@@ -1192,9 +1192,27 @@ router.get('/me', requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.post('/verify-workplace', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`verify-workplace:${req.userId ?? 'unknown'}`, 10, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many workplace verification attempts. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const schema = z.object({ email: z.string().email() });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
+    await recordEvent({
+      type: 'workplace_verify_failed',
+      actorUserId: req.userId!,
+      subjectType: 'user',
+      subjectId: req.userId!,
+      payload: {
+        reason: 'invalid_format',
+        emailDomain: emailDomainFromBody(req.body),
+      },
+    });
     res.status(400).json({ error: 'Invalid email' });
     return;
   }
@@ -1207,6 +1225,7 @@ router.post('/verify-workplace', requireAuth, async (req: AuthRequest, res) => {
     return;
   }
   const workplace = user.profile.worksite.workplace;
+  const emailDomain = parsed.data.email.split('@')[1] ?? null;
   const matches = emailMatchesWorkplace(parsed.data.email, workplace);
   let expiresAt: Date | null = null;
   if (matches) {
@@ -1225,6 +1244,20 @@ router.post('/verify-workplace', requireAuth, async (req: AuthRequest, res) => {
         workplaceId: workplace.id,
         worksiteId: user.profile.worksiteId,
         expiresAt: expiresAt?.toISOString() ?? null,
+      },
+    });
+  } else {
+    await recordEvent({
+      type: 'workplace_verify_failed',
+      actorUserId: req.userId,
+      subjectType: 'user',
+      subjectId: user.id,
+      payload: {
+        reason: 'domain_mismatch',
+        workplaceId: workplace.id,
+        worksiteId: user.profile.worksiteId,
+        // Domain only — never store the full email.
+        emailDomain,
       },
     });
   }

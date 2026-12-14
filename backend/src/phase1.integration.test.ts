@@ -170,6 +170,32 @@ describe('Phase 1 production seam', () => {
       ),
     ).toBe(true);
 
+    resetRateLimits();
+    const mismatch = await request(app)
+      .post('/auth/verify-workplace')
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .send({ email: 'outsider@example.com' });
+    expect(mismatch.status).toBe(200);
+    expect(mismatch.body.verified).toBe(false);
+    const verifyFailEvents = await prisma.domainEvent.findMany({
+      where: { type: 'workplace_verify_failed' },
+      orderBy: { createdAt: 'desc' },
+      take: 5,
+    });
+    expect(
+      verifyFailEvents.some(
+        (event) =>
+          event.payload &&
+          (event.payload as { reason?: string; emailDomain?: string }).reason ===
+            'domain_mismatch' &&
+          (event.payload as { emailDomain?: string }).emailDomain === 'example.com',
+      ),
+    ).toBe(true);
+    expect(JSON.stringify(verifyFailEvents.map((event) => event.payload))).not.toContain(
+      'outsider@example.com',
+    );
+    resetRateLimits();
+
     const refresh = await request(app)
       .post('/auth/refresh')
       .send({ refreshToken: organiser.body.refreshToken });
