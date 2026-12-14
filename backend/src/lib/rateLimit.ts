@@ -140,6 +140,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Workplace invitation code rotations',
   },
+  {
+    keyPrefix: 'message-report:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Message moderation reports',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{

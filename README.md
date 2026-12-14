@@ -90,6 +90,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot jobs guard | Shared per-user rate limit for manual facilitator jobs | `docs/pilot_jobs_guard_execution_report.md` |
 | Pilot legal hold limit | Per-user rate limit for legal hold place and release | `docs/pilot_legal_hold_limit_execution_report.md` |
 | Pilot invite rotate limit | Per-user rate limit for workplace invitation rotation | `docs/pilot_invite_rotate_limit_execution_report.md` |
+| Pilot message report limit | Per-user rate limit for message moderation reports | `docs/pilot_message_report_limit_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |
