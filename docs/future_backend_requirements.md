@@ -69,6 +69,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Domain event type Prisma enum (underscore vocabulary)
 - Legal hold scope Prisma enum
 - Circle pause / resume audit events and member notify
+- Circle settings and cost-share member notify
 
 ## Remaining (deferred)
 

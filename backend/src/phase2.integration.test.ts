@@ -172,6 +172,17 @@ describe('Phase 2 workplace operating system', () => {
     expect(days.status).toBe(200);
     expect(days.body.circle.days).toEqual([1, 2, 4]);
 
+    const settingsNotes = await request(app)
+      .get('/notifications')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(settingsNotes.status).toBe(200);
+    const settingsTitles = (
+      settingsNotes.body.notifications as Array<{ title: string; type: string }>
+    ).map((note) => note.title);
+    expect(settingsTitles.filter((title) => title === 'Circle settings updated').length).toBeGreaterThanOrEqual(
+      2,
+    );
+
     const backup = await request(app)
       .post(`/circles/${circleId}/backup-driver`)
       .set('Authorization', `Bearer ${organiserToken}`)
