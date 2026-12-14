@@ -199,6 +199,15 @@ describe('Pilot hardening steps', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(mine.status).toBe(200);
     expect(Array.isArray(mine.body.requests)).toBe(true);
+    const expiredRow = mine.body.requests.find(
+      (row: { status: string }) => row.status === 'expired',
+    );
+    expect(expiredRow).toBeTruthy();
+    expect(expiredRow.expiresAt).toBeTruthy();
+    expect(new Date(expiredRow.expiresAt).getTime()).toBe(
+      new Date(expiredRow.createdAt).getTime() + 7 * 24 * 60 * 60 * 1000,
+    );
+    expect(expiredRow.requesterProfileId).toBeTruthy();
 
     const suggestion = await request(app)
       .get(`/circles/${circleId}/cost-share-suggestion?band=medium`)

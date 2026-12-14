@@ -11,6 +11,7 @@ import { withIdempotency } from '../lib/idempotency';
 import { parseDepartureWindow } from '../lib/jobs/generateJourneys';
 import { prisma } from '../lib/prisma';
 import { checkRateLimit } from '../lib/rateLimit';
+import { requestExpiresAt } from '../lib/requestExpiry';
 import { assertRequestTransition } from '../lib/requestStates';
 import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
 
@@ -122,12 +123,15 @@ router.get('/:id', requireAuth, async (req: AuthRequest, res) => {
           .map((r) => ({
             id: r.id,
             requesterId: r.requesterId,
+            requesterProfileId: r.requester.profile?.id ?? null,
             firstName: r.requester.profile?.firstName,
             initials: r.requester.profile?.initials,
             message: r.message,
             status: r.status,
+            type: r.type,
             circleId: r.circleId,
             createdAt: r.createdAt,
+            expiresAt: requestExpiresAt(r.createdAt),
           }))
       : [],
     nextJourney: circle.journeys[0]
@@ -559,7 +563,13 @@ router.post('/:id/join', requireAuth, withIdempotency, async (req: AuthRequest, 
     subjectId: circle.id,
     payload: { requestId: request.id },
   });
-  res.status(201).json({ request });
+  res.status(201).json({
+    request: {
+      ...request,
+      requesterProfileId: profile.id,
+      expiresAt: requestExpiresAt(request.createdAt),
+    },
+  });
 });
 
 router.post('/:id/accept', requireAuth, withIdempotency, async (req: AuthRequest, res) => {

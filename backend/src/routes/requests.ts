@@ -2,6 +2,7 @@ import { MembershipRole, RequestStatus } from '@prisma/client';
 import { Router } from 'express';
 import { withIdempotency } from '../lib/idempotency';
 import { prisma } from '../lib/prisma';
+import { requestExpiresAt } from '../lib/requestExpiry';
 import { assertRequestTransition } from '../lib/requestStates';
 import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
 
@@ -52,6 +53,7 @@ router.get('/mine', requireAuth, async (req: AuthRequest, res) => {
       status: request.status,
       message: request.message,
       createdAt: request.createdAt,
+      expiresAt: requestExpiresAt(request.createdAt),
       isOwnRequest: request.requesterId === req.userId,
     })),
   });
@@ -84,7 +86,12 @@ router.post('/:id/cancel', requireAuth, withIdempotency, async (req: AuthRequest
     where: { id },
     data: { status: RequestStatus.cancelled },
   });
-  res.json({ request });
+  res.json({
+    request: {
+      ...request,
+      expiresAt: requestExpiresAt(request.createdAt),
+    },
+  });
 });
 
 export default router;
