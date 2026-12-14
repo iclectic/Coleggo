@@ -53,6 +53,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Message delivery state transitions (flag / restore / remove on moderation)
 - Organiser transfer before leave (`POST /circles/:id/transfer-organiser`)
 - Request type and incident category Prisma enums
+- Attendance status transition guards on journey confirmation
 
 ## Remaining (deferred)
 

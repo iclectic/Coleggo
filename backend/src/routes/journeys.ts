@@ -2,6 +2,7 @@ import { AttendanceStatus, JourneyState, MembershipRole } from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
+import { assertAttendanceTransition } from '../lib/attendanceStates';
 import { withIdempotency } from '../lib/idempotency';
 import { assertTransition } from '../lib/journeyStates';
 import { notifyUser } from '../lib/notifyUser';
@@ -53,7 +54,7 @@ router.get('/next', requireAuth, async (req: AuthRequest, res) => {
 router.post('/:id/confirm', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const id = paramId(req, 'id');
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
-  const schema = z.object({ status: z.enum(['travelling', 'notTravelling', 'unsure']) });
+  const schema = z.object({ status: z.nativeEnum(AttendanceStatus) });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Invalid status' });
@@ -74,7 +75,9 @@ router.post('/:id/confirm', requireAuth, withIdempotency, async (req: AuthReques
     && journey.state !== JourneyState.awaitingConfirmation
     && journey.state !== JourneyState.confirmed
   ) {
-    res.status(400).json({ error: 'Journey cannot be confirmed in its current state' });
+    res.status(409).json({
+      error: `Cannot update attendance while the journey is ${journey.state}.`,
+    });
     return;
   }
 
@@ -82,6 +85,20 @@ router.post('/:id/confirm', requireAuth, withIdempotency, async (req: AuthReques
   if (!rate.allowed) {
     res.status(429).json({ error: 'Too many confirmation attempts. Please wait a minute.' });
     return;
+  }
+
+  const existingAttendance = await prisma.attendance.findUnique({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+  });
+  if (existingAttendance) {
+    try {
+      assertAttendanceTransition(existingAttendance.status, parsed.data.status);
+    } catch {
+      res.status(409).json({
+        error: `Cannot move attendance from ${existingAttendance.status} to ${parsed.data.status}.`,
+      });
+      return;
+    }
   }
 
   const attendance = await prisma.attendance.upsert({
