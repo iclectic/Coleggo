@@ -87,6 +87,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Validation task outcome Prisma enum
 - Circle create audit via migrate
 - Circle message send audit
+- Quiet peer notify for auto-flagged Circle messages
 
 ## Remaining (deferred)
 

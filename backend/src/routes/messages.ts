@@ -131,18 +131,22 @@ router.post('/circles/:id/messages', requireAuth, withIdempotency, async (req: A
     },
   });
 
-  const members = await prisma.circleMembership.findMany({
-    where: { circleId, paused: false, profileId: { not: profile.id } },
-    include: { profile: true },
-  });
-  for (const member of members) {
-    await notifyUser({
-      userId: member.profile.userId,
-      type: NotificationType.message,
-      title: 'New circle message',
-      body: `${message.sender.firstName} sent a message in your Commute Circle.`,
-      priority: NotificationPriority.normal,
+  // Auto-flagged bodies stay in the thread for organisers to review, but do not
+  // push a peer notification that would amplify potentially sensitive content.
+  if (message.deliveryState === MessageDeliveryState.stored) {
+    const members = await prisma.circleMembership.findMany({
+      where: { circleId, paused: false, profileId: { not: profile.id } },
+      include: { profile: true },
     });
+    for (const member of members) {
+      await notifyUser({
+        userId: member.profile.userId,
+        type: NotificationType.message,
+        title: 'New circle message',
+        body: `${message.sender.firstName} sent a message in your Commute Circle.`,
+        priority: NotificationPriority.normal,
+      });
+    }
   }
 
   res.status(201).json({
