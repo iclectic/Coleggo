@@ -10,7 +10,12 @@ describe('Pilot social OAuth', () => {
   let worksiteId = '';
 
   beforeAll(async () => {
-    for (const key of ['SOCIAL_OAUTH_ENABLED', 'SOCIAL_OAUTH_MODE', 'SOCIAL_GOOGLE_MOCK_CODE']) {
+    for (const key of [
+      'SOCIAL_OAUTH_ENABLED',
+      'SOCIAL_OAUTH_MODE',
+      'SOCIAL_GOOGLE_MOCK_CODE',
+      'SOCIAL_GOOGLE_MOCK_EMAIL',
+    ]) {
       previous[key] = process.env[key];
     }
     process.env.SOCIAL_OAUTH_ENABLED = 'true';
@@ -19,9 +24,25 @@ describe('Pilot social OAuth', () => {
     resetRateLimits();
 
     await prisma.$transaction([
-      prisma.authIdentity.deleteMany(),
-      prisma.refreshToken.deleteMany(),
+      prisma.clientTelemetryEvent.deleteMany(),
+      prisma.incidentReport.deleteMany(),
+      prisma.validationSession.deleteMany(),
+      prisma.messageModerationReport.deleteMany(),
+      prisma.message.deleteMany(),
+      prisma.messageThread.deleteMany(),
       prisma.domainEvent.deleteMany(),
+      prisma.legalHold.deleteMany(),
+      prisma.devicePushToken.deleteMany(),
+      prisma.idempotencyKey.deleteMany(),
+      prisma.refreshToken.deleteMany(),
+      prisma.cancellationRecord.deleteMany(),
+      prisma.attendance.deleteMany(),
+      prisma.journeyOccurrence.deleteMany(),
+      prisma.circleMembership.deleteMany(),
+      prisma.commuteRequest.deleteMany(),
+      prisma.commuteCircle.deleteMany(),
+      prisma.notification.deleteMany(),
+      prisma.authIdentity.deleteMany(),
       prisma.profile.deleteMany(),
       prisma.user.deleteMany(),
       prisma.worksite.deleteMany(),
