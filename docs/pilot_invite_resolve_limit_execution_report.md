@@ -16,7 +16,7 @@ Slow invitation-code probing by sharing an IP rate limit across `POST /auth/rede
 
 ## Deferred
 
-Live IdP / FCM credentials after human validation (roadmap item 62). Failed-resolve domain audit remains optional.
+Live IdP / FCM credentials after human validation (roadmap item 62). Push test send audit shipped in `docs/pilot_push_test_audit_execution_report.md`. Failed-resolve domain audit remains optional.
 
 ## Proof
 

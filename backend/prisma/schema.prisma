@@ -220,6 +220,7 @@ enum DomainEventType {
   legal_hold_placed
   legal_hold_released
   workplace_invitation_resolved
+  push_test_sent
 }
 
 enum LegalHoldScope {

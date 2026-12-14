@@ -140,6 +140,18 @@ describe('Pilot push client APIs', () => {
     expect(testPush.status).toBe(201);
     expect(testPush.body.delivery.quietHoursDeferred).toBe(true);
 
+    const afterTest = await request(app)
+      .get('/metrics/audit-events')
+      .set('Authorization', `Bearer ${token}`);
+    const testEvent = (
+      afterTest.body.events as Array<{ type: string; payload?: Record<string, unknown> }>
+    ).find((event) => event.type === 'push_test_sent');
+    expect(testEvent).toBeDefined();
+    expect(testEvent?.payload?.quietHoursDeferred).toBe(true);
+    expect(testEvent?.payload?.notificationId).toBe(testPush.body.notification.id);
+    expect(JSON.stringify(testEvent?.payload ?? {})).not.toContain('Should be deferred');
+    expect(JSON.stringify(testEvent?.payload ?? {})).not.toContain('Quiet hours check');
+
     const mine = await request(app)
       .get('/push/deliveries?mine=true')
       .set('Authorization', `Bearer ${token}`);

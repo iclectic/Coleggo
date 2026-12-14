@@ -157,6 +157,21 @@ router.post('/test', requireAuth, async (req: AuthRequest, res) => {
     .listDeliveries()
     .filter((item) => item.userId === req.userId)
     .at(-1);
+  await recordEvent({
+    type: 'push_test_sent',
+    actorUserId: req.userId,
+    subjectType: 'user',
+    subjectId: req.userId!,
+    payload: {
+      notificationId: notification.id,
+      notificationType: notification.type,
+      provider: getPushDeliveryProvider().name,
+      quietHoursDeferred: Boolean(latest?.quietHoursDeferred),
+      // Do not store test push title/body text in the audit trail.
+      titleLength: parsed.data.title.length,
+      bodyLength: parsed.data.body.length,
+    },
+  });
   res.status(201).json({
     notification: { id: notification.id, type: notification.type },
     delivery: latest ?? null,
