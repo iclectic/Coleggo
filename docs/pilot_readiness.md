@@ -126,6 +126,7 @@
 | Workplace verification rate limit and failure audit | Done | `docs/pilot_verify_guard_execution_report.md` |
 | Social unlink rate limit and failure audit | Done | `docs/pilot_social_unlink_guard_execution_report.md` |
 | Auth rate-limit policies in facilitator diagnostics | Done | `docs/pilot_auth_rate_diag_execution_report.md` |
+| Persist idempotency keys before sending responses | Done | `docs/pilot_idempotency_persist_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

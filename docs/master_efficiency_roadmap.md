@@ -373,6 +373,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 132. Workplace verification rate limit and failure audit. **Done** (`docs/pilot_verify_guard_execution_report.md`).
 133. Social unlink rate limit and failure audit. **Done** (`docs/pilot_social_unlink_guard_execution_report.md`).
 134. Auth rate-limit policies in facilitator diagnostics. **Done** (`docs/pilot_auth_rate_diag_execution_report.md`).
+135. Persist idempotency keys before sending responses. **Done** (`docs/pilot_idempotency_persist_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

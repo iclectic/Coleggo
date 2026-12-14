@@ -32,8 +32,15 @@ export async function withIdempotency(
   }
 
   const originalJson = res.json.bind(res);
+  let persisted = false;
   res.json = ((body: unknown) => {
     const statusCode = res.statusCode || 200;
+    if (persisted) {
+      return originalJson(body);
+    }
+    persisted = true;
+    // Persist before sending so a follow-up request with the same key cannot
+    // race past findUnique and hit business-logic 409s (e.g. join already pending).
     void prisma.idempotencyKey
       .create({
         data: {
@@ -45,8 +52,11 @@ export async function withIdempotency(
           responseBody: body as object,
         },
       })
-      .catch(() => undefined);
-    return originalJson(body);
+      .catch(() => undefined)
+      .then(() => {
+        originalJson(body);
+      });
+    return res;
   }) as typeof res.json;
 
   next();
