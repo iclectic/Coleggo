@@ -77,7 +77,13 @@ describe('Pilot validation pack', () => {
       .get('/validation/checklist')
       .set('Authorization', `Bearer ${token}`);
     expect(checklist.status).toBe(200);
-    expect(checklist.body.tasks.length).toBe(7);
+    expect(checklist.body.tasks.length).toBe(9);
+    expect(checklist.body.severities).toEqual(
+      expect.arrayContaining(['critical', 'high', 'medium', 'low']),
+    );
+    expect(checklist.body.tasks.map((task: { key: string }) => task.key)).toEqual(
+      expect.arrayContaining(['accountEntry', 'linkedAccounts']),
+    );
 
     const created = await request(app)
       .post('/validation/sessions')

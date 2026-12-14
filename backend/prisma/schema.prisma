@@ -79,6 +79,13 @@ enum IncidentStatus {
   escalated
 }
 
+enum ValidationSeverity {
+  critical
+  high
+  medium
+  low
+}
+
 model User {
   id              String           @id @default(cuid())
   email           String           @unique
@@ -429,7 +436,7 @@ model ValidationSession {
   device             String?
   taskOutcomes       Json
   observations       String?
-  severity           String?
+  severity           ValidationSeverity?
   recommendedAction  String?
   createdAt          DateTime @default(now())
   facilitator        User?    @relation(fields: [facilitatorUserId], references: [id], onDelete: SetNull)

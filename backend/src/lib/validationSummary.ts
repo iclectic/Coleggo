@@ -8,6 +8,8 @@ export const VALIDATION_TASK_KEYS = [
   'journey',
   'dataControl',
   'safetyLimits',
+  'accountEntry',
+  'linkedAccounts',
 ] as const;
 
 export type ValidationTaskKey = (typeof VALIDATION_TASK_KEYS)[number];
@@ -17,7 +19,7 @@ export interface ValidationSessionLike {
   device: string | null;
   taskOutcomes: unknown;
   observations: string | null;
-  severity: string | null;
+  severity: 'critical' | 'high' | 'medium' | 'low' | string | null;
   recommendedAction: string | null;
   createdAt: Date;
 }

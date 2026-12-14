@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client';
+import { Prisma, ValidationSeverity } from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
@@ -16,7 +16,7 @@ const sessionBodySchema = z.object({
   device: z.string().max(64).optional(),
   taskOutcomes: z.record(z.string()),
   observations: z.string().max(4000).optional(),
-  severity: z.enum(['critical', 'high', 'medium', 'low']).optional(),
+  severity: z.nativeEnum(ValidationSeverity).optional(),
   recommendedAction: z.string().max(1000).optional(),
 });
 
@@ -31,7 +31,10 @@ router.get('/checklist', requireAuth, async (_req: AuthRequest, res) => {
       { key: 'journey', label: 'Manage a journey' },
       { key: 'dataControl', label: 'Control data' },
       { key: 'safetyLimits', label: 'Interpret safety limits' },
+      { key: 'accountEntry', label: 'Account entry (backend sessions)' },
+      { key: 'linkedAccounts', label: 'Linked accounts (backend sessions)' },
     ],
+    severities: Object.values(ValidationSeverity),
     outcomes: ['completed', 'completed_with_help', 'not_completed'],
     taskKeys: VALIDATION_TASK_KEYS,
   });

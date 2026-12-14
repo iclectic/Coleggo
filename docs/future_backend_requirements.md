@@ -45,6 +45,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Circle / message / request colleague names resolved through ProfileRepository
 - Commute request accept/decline transition guards (409 on illegal moves)
 - Reliability signals loaded into AppState during backend sync
+- Validation session severity Prisma enum; checklist includes social auth tasks
 
 ## Remaining (deferred)
 
