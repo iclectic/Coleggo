@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/profile_avatar.dart';
-import '../../data/mock/mock_data.dart';
 import '../../data/models/commute_circle.dart';
 import '../../data/models/commute_request.dart';
 import '../../data/models/journey.dart';
@@ -585,6 +584,7 @@ class CircleDetailsScreen extends ConsumerWidget {
                                   ),
                                   child: Text(
                                     _memberDisplayName(
+                                      ref,
                                       member.profileId,
                                       profileId,
                                     ),
@@ -869,9 +869,10 @@ class _BackupPlan extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final primary = MockData.commuter(journey.backupPlan.primaryDriverId);
+    final profiles = ref.watch(profileRepositoryProvider);
+    final primary = profiles.getById(journey.backupPlan.primaryDriverId);
     final backupId = journey.backupPlan.backupDriverId;
-    final backup = backupId == null ? null : MockData.commuter(backupId);
+    final backup = backupId == null ? null : profiles.getById(backupId);
     final cancelled = journey.status == JourneyStatus.cancelled;
     return _Section(
       title: 'Backup plan',
@@ -919,9 +920,9 @@ class _BackupPlan extends ConsumerWidget {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: ProfileAvatar(
-                  initials: MockData.commuter(candidateId).initials,
+                  initials: profiles.getById(candidateId).initials,
                 ),
-                title: Text(MockData.commuter(candidateId).firstName),
+                title: Text(profiles.getById(candidateId).firstName),
                 trailing: FilledButton(
                   onPressed: () => ref
                       .read(appControllerProvider.notifier)
@@ -959,15 +960,17 @@ class _DriverLine extends StatelessWidget {
   );
 }
 
-class _MemberRow extends StatelessWidget {
+class _MemberRow extends ConsumerWidget {
   const _MemberRow({required this.member, required this.currentProfileId});
   final CircleMember member;
   final String? currentProfileId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final isCurrentUser = member.profileId == currentProfileId;
-    final profile = isCurrentUser ? null : MockData.commuter(member.profileId);
+    final profile = isCurrentUser
+        ? null
+        : ref.watch(profileRepositoryProvider).getById(member.profileId);
     final name = isCurrentUser ? 'You' : profile!.firstName;
     final initials = isCurrentUser ? 'YO' : profile!.initials;
     return ListTile(
@@ -1024,9 +1027,13 @@ class _Section extends StatelessWidget {
   );
 }
 
-String _memberDisplayName(String memberProfileId, String? currentProfileId) {
+String _memberDisplayName(
+  WidgetRef ref,
+  String memberProfileId,
+  String? currentProfileId,
+) {
   if (memberProfileId == currentProfileId) return 'You';
-  return MockData.commuter(memberProfileId).firstName;
+  return ref.read(profileRepositoryProvider).getById(memberProfileId).firstName;
 }
 
 String _costShareLabel(CommuteCircle circle) {
