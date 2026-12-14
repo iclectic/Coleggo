@@ -107,6 +107,14 @@ router.post('/', requireAuth, withIdempotency, async (req: AuthRequest, res) => 
 });
 
 router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`incident-update:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many incident update attempts. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const id = paramId(req, 'id');
   if (!id) {
     res.status(400).json({ error: 'Invalid id' });

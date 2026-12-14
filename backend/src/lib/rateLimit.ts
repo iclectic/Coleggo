@@ -158,6 +158,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Incident report submissions',
   },
+  {
+    keyPrefix: 'incident-update:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Incident status updates',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{
