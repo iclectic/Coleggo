@@ -132,6 +132,7 @@
 | Profile migrate rate limit and audit | Done | `docs/pilot_migrate_guard_execution_report.md` |
 | Social OAuth and OIDC start IP rate limits | Done | `docs/pilot_oauth_start_guard_execution_report.md` |
 | Sign-out refresh-token revoke | Done | `docs/pilot_logout_revoke_execution_report.md` |
+| Sign-out-everywhere | Done | `docs/pilot_logout_all_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

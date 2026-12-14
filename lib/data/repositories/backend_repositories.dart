@@ -416,6 +416,17 @@ class BackendAuthRepository implements AuthRepository {
     }
   }
 
+  @override
+  Future<void> logoutEverywhere() async {
+    try {
+      await _client.post<void>('/auth/logout-all');
+    } catch (_) {
+      // Best-effort server revoke; always clear the local session.
+    } finally {
+      await _client.clearToken();
+    }
+  }
+
   AuthUser _mapAuthUser(Map<String, dynamic> json) {
     final profile = json['profile'] as Map<String, dynamic>?;
     return AuthUser(

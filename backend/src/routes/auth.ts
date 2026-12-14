@@ -22,6 +22,7 @@ import {
 import {
   issueRefreshToken,
   requireAuth,
+  revokeAllRefreshTokens,
   revokeRefreshToken,
   rotateRefreshToken,
   signAccessToken,
@@ -1274,6 +1275,37 @@ router.post('/logout', async (req, res) => {
     payload: { method: 'refresh_token' },
   });
   res.json({ signedOut: true });
+});
+
+router.post('/logout-all', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`logout-all:${req.userId ?? 'unknown'}`, 10, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many sign-out-everywhere attempts. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
+  if (!req.userId) {
+    await recordEvent({
+      type: 'auth_logout_failed',
+      actorUserId: null,
+      subjectType: 'user',
+      subjectId: 'logout-all-miss',
+      payload: { reason: 'unauthenticated', method: 'all_sessions' },
+    });
+    res.status(401).json({ error: 'Unauthorized' });
+    return;
+  }
+  const revokedCount = await revokeAllRefreshTokens(req.userId);
+  await recordEvent({
+    type: 'auth_signed_out',
+    actorUserId: req.userId,
+    subjectType: 'user',
+    subjectId: req.userId,
+    payload: { method: 'all_sessions', revokedCount },
+  });
+  res.json({ signedOut: true, revokedCount });
 });
 
 router.get('/me', requireAuth, async (req: AuthRequest, res) => {

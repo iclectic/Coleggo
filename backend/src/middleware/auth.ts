@@ -86,6 +86,19 @@ export async function revokeRefreshToken(rawToken: string): Promise<{ userId: st
   return { userId: existing.userId };
 }
 
+/** Revoke every active refresh token for a user (sign out everywhere). */
+export async function revokeAllRefreshTokens(userId: string): Promise<number> {
+  const result = await prisma.refreshToken.updateMany({
+    where: {
+      userId,
+      revokedAt: null,
+      expiresAt: { gt: new Date() },
+    },
+    data: { revokedAt: new Date() },
+  });
+  return result.count;
+}
+
 export function paramId(req: AuthRequest, name: string): string | undefined {
   const value = req.params[name];
   return Array.isArray(value) ? value[0] : value;

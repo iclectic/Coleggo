@@ -87,6 +87,7 @@ abstract interface class AuthRepository {
   Future<RepositoryResult<Map<String, dynamic>>> exportAccountData();
   Future<RepositoryResult<void>> deleteAccount();
   Future<void> logout();
+  Future<void> logoutEverywhere();
 }
 
 abstract interface class WorkplaceRepository {

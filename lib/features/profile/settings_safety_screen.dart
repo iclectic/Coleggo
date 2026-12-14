@@ -270,6 +270,15 @@ class SettingsScreen extends ConsumerWidget {
                 if (backendModeEnabled) ...[
                   const Divider(height: 1),
                   ListTile(
+                    leading: const Icon(Icons.phonelink_erase_outlined),
+                    title: const Text('Sign out everywhere'),
+                    subtitle: const Text(
+                      'End all Coleggo sessions on every device, then return to sign-in',
+                    ),
+                    onTap: () => _confirmSignOutEverywhere(context, ref),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
                     leading: const Icon(Icons.download_outlined),
                     title: const Text('Export my data'),
                     subtitle: const Text(
@@ -354,6 +363,36 @@ class SettingsScreen extends ConsumerWidget {
         false;
     if (!signOut) return;
     await ref.read(appControllerProvider.notifier).signOut();
+    if (context.mounted) context.go('/auth');
+  }
+
+  Future<void> _confirmSignOutEverywhere(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final signOut =
+        await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Sign out everywhere?'),
+            content: const Text(
+              'This ends every Coleggo session for your account, including other phones or browsers. You will need to sign in again on each device. Your workplace selection on this device is kept.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Stay signed in'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Sign out everywhere'),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+    if (!signOut) return;
+    await ref.read(appControllerProvider.notifier).signOutEverywhere();
     if (context.mounted) context.go('/auth');
   }
 

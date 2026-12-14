@@ -220,9 +220,38 @@ describe('Phase 1 production seam', () => {
       organiser.body.refreshToken,
     );
 
+    const logoutAll = await request(app)
+      .post('/auth/logout-all')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(logoutAll.status).toBe(200);
+    expect(logoutAll.body.signedOut).toBe(true);
+    expect(logoutAll.body.revokedCount).toBeGreaterThanOrEqual(1);
+    const logoutAllEvents = await prisma.domainEvent.findMany({
+      where: { type: 'auth_signed_out' },
+      orderBy: { createdAt: 'desc' },
+      take: 5,
+    });
+    expect(
+      logoutAllEvents.some(
+        (event) =>
+          event.payload &&
+          (event.payload as { method?: string }).method === 'all_sessions',
+      ),
+    ).toBe(true);
+    const reuseAfterLogoutAll = await request(app)
+      .post('/auth/refresh')
+      .send({ refreshToken: refresh.body.refreshToken });
+    expect(reuseAfterLogoutAll.status).toBe(401);
+
+    resetRateLimits();
+    const reLogin = await request(app).post('/auth/login').send({
+      email: 'organiser@greencorridor.example',
+      password: 'Password123!',
+    });
+    expect(reLogin.status).toBe(200);
     const logout = await request(app)
       .post('/auth/logout')
-      .send({ refreshToken: refresh.body.refreshToken });
+      .send({ refreshToken: reLogin.body.refreshToken });
     expect(logout.status).toBe(200);
     expect(logout.body.signedOut).toBe(true);
     const logoutEvents = await prisma.domainEvent.findMany({
@@ -238,11 +267,11 @@ describe('Phase 1 production seam', () => {
       ),
     ).toBe(true);
     expect(JSON.stringify(logoutEvents.map((event) => event.payload))).not.toContain(
-      refresh.body.refreshToken,
+      reLogin.body.refreshToken,
     );
     const reuseAfterLogout = await request(app)
       .post('/auth/refresh')
-      .send({ refreshToken: refresh.body.refreshToken });
+      .send({ refreshToken: reLogin.body.refreshToken });
     expect(reuseAfterLogout.status).toBe(401);
 
     resetRateLimits();
