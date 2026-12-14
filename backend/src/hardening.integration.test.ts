@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { PrismaClient, RequestStatus } from '@prisma/client';
 import { createApp } from './app';
+import { resetRateLimits } from './lib/rateLimit';
 
 const prisma = new PrismaClient();
 const app = createApp();
@@ -144,6 +145,32 @@ describe('Pilot hardening steps', () => {
         summary: 'Driver cancelled repeatedly without nominating backup.',
       });
     expect(incident.status).toBe(201);
+
+    resetRateLimits();
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const response = await request(app)
+        .post('/incidents')
+        .set('Authorization', `Bearer ${token}`)
+        .set('Idempotency-Key', `harden-incident-probe-${attempt}`)
+        .send({
+          circleId,
+          category: 'reliability',
+          summary: 'x',
+        });
+      expect([400, 429]).toContain(response.status);
+    }
+    const incidentLimited = await request(app)
+      .post('/incidents')
+      .set('Authorization', `Bearer ${token}`)
+      .set('Idempotency-Key', 'harden-incident-probe-overflow')
+      .send({
+        circleId,
+        category: 'reliability',
+        summary: 'x',
+      });
+    expect(incidentLimited.status).toBe(429);
+    expect(incidentLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
 
     const queue = await request(app)
       .get('/incidents')
