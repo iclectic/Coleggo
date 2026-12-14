@@ -57,13 +57,14 @@ class ClientTelemetryService {
   }) async {
     try {
       final header = attestationMode.headerValue;
+      final normalisedPlatform = _normalisePlatform(platform);
       await _client.post<Map<String, dynamic>>(
         '/telemetry/events',
         data: {
           'kind': kind,
           'message': message,
           if (stack != null) 'stack': stack,
-          if (platform != null) 'platform': platform,
+          if (normalisedPlatform != null) 'platform': normalisedPlatform,
           if (appVersion != null) 'appVersion': appVersion,
           if (metadata != null) 'metadata': metadata,
         },
@@ -83,5 +84,21 @@ class ClientTelemetryService {
       }
       return false;
     }
+  }
+
+  /// Align Flutter TargetPlatform names with backend TelemetryPlatform.
+  static String? _normalisePlatform(String? raw) {
+    if (raw == null || raw.trim().isEmpty) return null;
+    final value = raw.trim().toLowerCase();
+    return switch (value) {
+      'android' => 'android',
+      'ios' || 'iphone' || 'ipad' => 'ios',
+      'web' => 'web',
+      'mock' || 'flutter-test' => 'mock',
+      'linux' => 'linux',
+      'macos' => 'macos',
+      'windows' => 'windows',
+      _ => 'other',
+    };
   }
 }

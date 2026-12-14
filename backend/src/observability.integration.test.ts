@@ -96,7 +96,7 @@ describe('Pilot observability', () => {
         kind: 'crash',
         message: 'Null check operator used on a null value during sync',
         stack: 'FakeStack\n  at Sync.fromServer',
-        platform: 'flutter-test',
+        platform: 'iOS',
         appVersion: '0.1.0+pilot',
         metadata: { screen: 'circles' },
       });
@@ -108,6 +108,7 @@ describe('Pilot observability', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(listed.status).toBe(200);
     expect(listed.body.events.length).toBeGreaterThan(0);
+    expect(listed.body.events[0].platform).toBe('ios');
 
     const traces = await request(app)
       .get('/telemetry/traces')

@@ -5,6 +5,7 @@ import { evaluateAttestationHeader } from '../lib/deviceAttestation';
 import { listMockSpans, recordMockSpan } from '../lib/mockOtel';
 import { prisma } from '../lib/prisma';
 import { checkRateLimit } from '../lib/rateLimit';
+import { toTelemetryPlatform } from '../lib/telemetryPlatform';
 import { requireAuth, type AuthRequest } from '../middleware/auth';
 
 const router = Router();
@@ -38,13 +39,14 @@ router.post('/events', requireAuth, async (req: AuthRequest, res) => {
   }
 
   const started = Date.now();
+  const platform = toTelemetryPlatform(parsed.data.platform);
   const event = await prisma.clientTelemetryEvent.create({
     data: {
       userId: req.userId,
       kind: parsed.data.kind,
       message: parsed.data.message,
       stack: parsed.data.stack,
-      platform: parsed.data.platform,
+      platform,
       appVersion: parsed.data.appVersion,
       attestationState: attestation,
       metadata: parsed.data.metadata
