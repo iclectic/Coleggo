@@ -211,6 +211,8 @@ enum DomainEventType {
   metrics_efficiency_viewed
   metrics_efficiency_exported
   metrics_capacity_hints_viewed
+  push_device_registered
+  push_device_removed
 }
 
 enum LegalHoldScope {

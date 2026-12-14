@@ -5,6 +5,7 @@ import {
 } from '@prisma/client';
 import { Router } from 'express';
 import { z } from 'zod';
+import { recordEvent } from '../lib/audit';
 import { notifyUser } from '../lib/notifyUser';
 import { prisma } from '../lib/prisma';
 import {
@@ -14,6 +15,11 @@ import {
 import { requireAuth, type AuthRequest } from '../middleware/auth';
 
 const router = Router();
+
+/** Last four characters only; never store the raw push token in audit payloads. */
+function tokenSuffix(token: string): string {
+  return token.slice(-4);
+}
 
 router.get('/provider', requireAuth, (_req: AuthRequest, res) => {
   res.json(getPushProviderStatus());
@@ -29,6 +35,15 @@ router.post('/devices', requireAuth, async (req: AuthRequest, res) => {
     res.status(400).json({ error: 'Invalid device token' });
     return;
   }
+  const existing = await prisma.devicePushToken.findUnique({
+    where: {
+      userId_token: {
+        userId: req.userId!,
+        token: parsed.data.token,
+      },
+    },
+    select: { id: true },
+  });
   const device = await prisma.devicePushToken.upsert({
     where: {
       userId_token: {
@@ -43,6 +58,19 @@ router.post('/devices', requireAuth, async (req: AuthRequest, res) => {
     },
     update: {
       platform: parsed.data.platform,
+    },
+  });
+  await recordEvent({
+    type: 'push_device_registered',
+    actorUserId: req.userId,
+    subjectType: 'user',
+    subjectId: req.userId!,
+    payload: {
+      deviceId: device.id,
+      platform: device.platform,
+      created: !existing,
+      // Do not store the raw push token in the audit trail.
+      tokenSuffix: tokenSuffix(parsed.data.token),
     },
   });
   res.status(201).json({ device });
@@ -65,9 +93,27 @@ router.get('/devices', requireAuth, async (req: AuthRequest, res) => {
 
 router.delete('/devices/:token', requireAuth, async (req: AuthRequest, res) => {
   const token = String(req.params.token);
+  const existing = await prisma.devicePushToken.findFirst({
+    where: { userId: req.userId, token },
+    select: { id: true, platform: true },
+  });
   await prisma.devicePushToken.deleteMany({
     where: { userId: req.userId, token },
   });
+  if (existing) {
+    await recordEvent({
+      type: 'push_device_removed',
+      actorUserId: req.userId,
+      subjectType: 'user',
+      subjectId: req.userId!,
+      payload: {
+        deviceId: existing.id,
+        platform: existing.platform,
+        // Do not store the raw push token in the audit trail.
+        tokenSuffix: tokenSuffix(token),
+      },
+    });
+  }
   res.status(204).send();
 });
 
