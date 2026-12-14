@@ -178,6 +178,14 @@ router.post('/register', async (req, res) => {
 });
 
 router.post('/redeem-invite', async (req, res) => {
+  const rate = checkRateLimit(`invite-resolve:${req.ip ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many invitation lookups. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const schema = z.object({ invitationCode: z.string().min(4) });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
