@@ -134,6 +134,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Legal hold place or release',
   },
+  {
+    keyPrefix: 'invite-rotate:',
+    limit: 10,
+    windowMs: 60_000,
+    description: 'Workplace invitation code rotations',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{

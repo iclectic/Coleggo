@@ -201,6 +201,14 @@ router.get('/me/invitation', requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.post('/me/invitation/rotate', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`invite-rotate:${req.userId ?? 'unknown'}`, 10, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many invitation rotations. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const profile = await prisma.profile.findUnique({
     where: { userId: req.userId },
     include: { worksite: { include: { workplace: true } } },

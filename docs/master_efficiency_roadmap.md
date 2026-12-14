@@ -383,6 +383,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 142. Push device and test-send per-user rate limits. **Done** (`docs/pilot_push_device_guard_execution_report.md`).
 143. Manual facilitator jobs shared per-user rate limit. **Done** (`docs/pilot_jobs_guard_execution_report.md`).
 144. Legal hold place and release per-user rate limit. **Done** (`docs/pilot_legal_hold_limit_execution_report.md`).
+145. Workplace invitation rotate per-user rate limit. **Done** (`docs/pilot_invite_rotate_limit_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
