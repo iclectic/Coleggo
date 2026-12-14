@@ -127,6 +127,8 @@ See `.env.example` for required values.
 | `PATCH /incidents/:id` | Acknowledge, resolve or escalate an incident |
 | `POST /jobs/apply-retention` | Apply retention purge (manual/staging) |
 | `GET /workplaces` | List workplaces and worksites |
+| `GET /profiles` | Worksite colleague directory (no exact addresses) |
+| `GET /profiles/:id` | Single worksite-scoped colleague profile |
 | `GET /matches` | Server-side explainable commute matches (includes weight caps) |
 | `GET /matches/:candidateProfileId` | Single match score breakdown |
 | `GET /reliability/me` | Behavioural reliability signals for the current user |

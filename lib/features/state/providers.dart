@@ -67,7 +67,9 @@ final workplaceRepositoryProvider = Provider<WorkplaceRepository>(
 );
 
 final profileRepositoryProvider = Provider<ProfileRepository>(
-  (ref) => MockProfileRepository(),
+  (ref) => _useBackend
+      ? BackendProfileRepository(ref.watch(backendApiClientProvider))
+      : MockProfileRepository(),
 );
 
 final matchingServiceProvider = Provider((ref) => const MatchingService());

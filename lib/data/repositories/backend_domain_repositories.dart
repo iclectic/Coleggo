@@ -9,6 +9,83 @@ import '../services/backend_api_client.dart';
 import '../services/matching_service.dart';
 import 'repository_interfaces.dart';
 
+class BackendProfileRepository implements ProfileRepository {
+  BackendProfileRepository(this._client);
+  final BackendApiClient _client;
+  final Map<String, CommuterProfile> _byId = {};
+  List<CommuterProfile> _all = const [];
+
+  @override
+  List<CommuterProfile> getCommuters() => _all;
+
+  @override
+  CommuterProfile getById(String id) {
+    final cached = _byId[id];
+    if (cached != null) return cached;
+    return CommuterProfile(
+      id: id,
+      firstName: 'Colleague',
+      initials: 'CO',
+      role: CommuteRole.passenger,
+      workplaceId: '',
+      worksiteId: '',
+      homeArea: 'Unspecified',
+      corridor: 'Unspecified',
+      days: const {},
+      arrivalMinutes: 540,
+      departureMinutes: 1020,
+      verifiedWorkplace: false,
+    );
+  }
+
+  Future<RepositoryResult<List<CommuterProfile>>> load() async {
+    try {
+      final response = await _client.get<Map<String, dynamic>>('/profiles');
+      final profiles = (response.data!['profiles'] as List<dynamic>)
+          .cast<Map<String, dynamic>>()
+          .map(_mapProfile)
+          .toList();
+      _all = profiles;
+      _byId
+        ..clear()
+        ..addEntries(profiles.map((profile) => MapEntry(profile.id, profile)));
+      return RepositoryResult.data(profiles);
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  Future<RepositoryResult<CommuterProfile>> loadById(String id) async {
+    try {
+      final response =
+          await _client.get<Map<String, dynamic>>('/profiles/$id');
+      final profile =
+          _mapProfile(response.data!['profile'] as Map<String, dynamic>);
+      _byId[profile.id] = profile;
+      return RepositoryResult.data(profile);
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  CommuterProfile _mapProfile(Map<String, dynamic> json) => CommuterProfile(
+        id: json['id'] as String,
+        firstName: json['firstName'] as String,
+        initials: json['initials'] as String,
+        role: CommuteRole.values.byName(json['role'] as String),
+        workplaceId: json['workplaceId'] as String? ?? '',
+        worksiteId: json['worksiteId'] as String? ?? '',
+        homeArea: json['homeArea'] as String,
+        corridor: json['corridor'] as String,
+        days: (json['days'] as List<dynamic>).cast<int>().toSet(),
+        arrivalMinutes: json['arrivalMinutes'] as int,
+        departureMinutes: json['departureMinutes'] as int,
+        availableSeats: json['availableSeats'] as int? ?? 0,
+        vehicleSummary: json['vehicleSummary'] as String?,
+        verifiedWorkplace: json['verifiedWorkplace'] as bool? ?? false,
+      );
+}
+
 class BackendWorkplaceRepository implements WorkplaceRepository {
   BackendWorkplaceRepository(this._client);
   final BackendApiClient _client;

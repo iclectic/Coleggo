@@ -5,6 +5,7 @@ import circleRoutes from './routes/circles';
 import journeyRoutes from './routes/journeys';
 import notificationRoutes from './routes/notifications';
 import workplaceRoutes from './routes/workplaces';
+import profileRoutes from './routes/profiles';
 import matchRoutes from './routes/matches';
 import reliabilityRoutes from './routes/reliability';
 import metricsRoutes from './routes/metrics';
@@ -42,6 +43,7 @@ export function createApp() {
 
   app.use('/auth', authRoutes);
   app.use('/workplaces', workplaceRoutes);
+  app.use('/profiles', profileRoutes);
   app.use('/matches', matchRoutes);
   app.use('/reliability', reliabilityRoutes);
   app.use('/metrics', metricsRoutes);
