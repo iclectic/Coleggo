@@ -789,6 +789,17 @@ router.post('/verify-workplace', requireAuth, async (req: AuthRequest, res) => {
       data: { workplaceVerified: true, verifiedAt },
     });
     expiresAt = verificationExpiresAt(verifiedAt, workplace.verificationValidDays);
+    await recordEvent({
+      type: 'workplace_verified',
+      actorUserId: req.userId,
+      subjectType: 'user',
+      subjectId: user.id,
+      payload: {
+        workplaceId: workplace.id,
+        worksiteId: user.profile.worksiteId,
+        expiresAt: expiresAt?.toISOString() ?? null,
+      },
+    });
   }
   res.json({
     verified: matches,
@@ -837,6 +848,16 @@ router.patch('/preferences', requireAuth, async (req: AuthRequest, res) => {
         parsed.data.quietHoursEnd === undefined
           ? profile.quietHoursEnd
           : parsed.data.quietHoursEnd,
+    },
+  });
+  await recordEvent({
+    type: 'preferences_updated',
+    actorUserId: req.userId,
+    subjectType: 'user',
+    subjectId: req.userId!,
+    payload: {
+      quietHoursStart: updated.quietHoursStart,
+      quietHoursEnd: updated.quietHoursEnd,
     },
   });
   res.json({

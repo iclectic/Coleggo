@@ -77,6 +77,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Workplace invitation rotate audit
 - Corridor band and HTTP method Prisma enums
 - Journey generation job audit events
+- Workplace verification and preferences audit
 
 ## Remaining (deferred)
 

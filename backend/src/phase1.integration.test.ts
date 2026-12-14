@@ -107,6 +107,16 @@ describe('Phase 1 production seam', () => {
     expect(verified.status).toBe(200);
     expect(verified.body.verified).toBe(true);
 
+    const verifyAudit = await request(app)
+      .get('/metrics/audit-events')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(verifyAudit.status).toBe(200);
+    expect(
+      (verifyAudit.body.events as Array<{ type: string }>).some(
+        (event) => event.type === 'workplace_verified',
+      ),
+    ).toBe(true);
+
     const refresh = await request(app)
       .post('/auth/refresh')
       .send({ refreshToken: organiser.body.refreshToken });

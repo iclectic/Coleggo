@@ -181,6 +181,8 @@ enum DomainEventType {
   auth_account_registered
   auth_password_set
   auth_password_changed
+  workplace_verified
+  preferences_updated
   account_exported
   account_delete_blocked
   account_deleted
