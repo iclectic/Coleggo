@@ -342,6 +342,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 101. Corridor band and HTTP method Prisma enums. **Done** (`docs/pilot_corridor_idempotency_enums_execution_report.md`).
 102. Journey generation job audit events. **Done** (`docs/pilot_generate_journeys_audit_execution_report.md`).
 103. Workplace verification and preferences audit. **Done** (`docs/pilot_auth_profile_audit_execution_report.md`).
+104. Retention job audit events. **Done** (`docs/pilot_retention_job_audit_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

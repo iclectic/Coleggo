@@ -73,9 +73,11 @@ router.post('/advance-confirmation-windows', requireAuth, async (_req: AuthReque
   res.json(result);
 });
 
-router.post('/apply-retention', requireAuth, async (_req: AuthRequest, res) => {
+router.post('/apply-retention', requireAuth, async (req: AuthRequest, res) => {
   if (!manualJobsAllowed(res)) return;
-  const result = await applyRetention(prisma);
+  const result = await applyRetention(prisma, {
+    actorUserId: req.userId ?? null,
+  });
   res.json(result);
 });
 

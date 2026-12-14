@@ -1,12 +1,18 @@
-import { LegalHoldScope, type PrismaClient } from '@prisma/client';
+import {
+  DomainEventSubjectType,
+  DomainEventType,
+  LegalHoldScope,
+  type PrismaClient,
+} from '@prisma/client';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export async function applyRetention(
   prisma: PrismaClient,
-  options?: { now?: Date },
+  options?: { now?: Date; actorUserId?: string | null },
 ) {
   const now = options?.now ?? new Date();
+  const actorUserId = options?.actorUserId ?? null;
   const reportCutoff = new Date(now.getTime() - 365 * DAY_MS);
   const idempotencyCutoff = new Date(now.getTime() - 7 * DAY_MS);
   const eventCutoff = new Date(now.getTime() - 30 * DAY_MS);
@@ -68,11 +74,23 @@ export async function applyRetention(
     messagesPurged = messages.count;
   }
 
-  return {
+  const result = {
     reportsPurged,
     idempotencyPurged,
     eventsAnonymised,
     messagesPurged,
     skippedDueToGlobalHold: !!globalHold,
   };
+
+  await prisma.domainEvent.create({
+    data: {
+      type: DomainEventType.retention_applied,
+      actorUserId,
+      subjectType: DomainEventSubjectType.user,
+      subjectId: actorUserId ?? 'retention-job',
+      payload: { ...result },
+    },
+  });
+
+  return result;
 }
