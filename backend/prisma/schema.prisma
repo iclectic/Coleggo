@@ -226,6 +226,8 @@ enum DomainEventType {
   auth_login_failed
   auth_token_refreshed
   auth_token_refresh_failed
+  auth_social_signed_in
+  auth_social_callback_failed
 }
 
 enum LegalHoldScope {

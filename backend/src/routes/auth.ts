@@ -472,8 +472,26 @@ router.get('/oauth/:provider/start', async (req, res) => {
 });
 
 router.post('/oauth/:provider/callback', async (req, res) => {
+  const rate = checkRateLimit(`social-oauth:${req.ip ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many social sign-in attempts. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const provider = String(req.params.provider ?? '');
   if (!isSocialProvider(provider)) {
+    await recordEvent({
+      type: 'auth_social_callback_failed',
+      actorUserId: null,
+      subjectType: 'user',
+      subjectId: 'social-callback-miss',
+      payload: {
+        reason: 'unknown_provider',
+        provider,
+      },
+    });
     res.status(404).json({ error: 'Unknown social provider' });
     return;
   }
@@ -483,11 +501,36 @@ router.post('/oauth/:provider/callback', async (req, res) => {
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
+    const attempted = typeof req.body?.code === 'string' ? req.body.code : '';
+    await recordEvent({
+      type: 'auth_social_callback_failed',
+      actorUserId: null,
+      subjectType: 'user',
+      subjectId: 'social-callback-miss',
+      payload: {
+        reason: 'invalid_format',
+        provider,
+        // Length only — never store the OAuth code.
+        codeLength: attempted.length,
+      },
+    });
     res.status(400).json({ error: 'Invalid social OAuth callback' });
     return;
   }
   const identity = await exchangeSocialCode(provider, parsed.data.code);
   if (!identity) {
+    await recordEvent({
+      type: 'auth_social_callback_failed',
+      actorUserId: null,
+      subjectType: 'user',
+      subjectId: 'social-callback-miss',
+      payload: {
+        reason: 'exchange_failed',
+        provider,
+        // Length only — never store the OAuth code.
+        codeLength: parsed.data.code.length,
+      },
+    });
     res.status(401).json({ error: 'Social OAuth code exchange failed' });
     return;
   }
@@ -502,6 +545,13 @@ router.post('/oauth/:provider/callback', async (req, res) => {
     include: { user: { include: { profile: true } } },
   });
   if (existingIdentity) {
+    await recordEvent({
+      type: 'auth_social_signed_in',
+      actorUserId: existingIdentity.userId,
+      subjectType: 'user',
+      subjectId: existingIdentity.userId,
+      payload: { provider, method: 'social_callback' },
+    });
     const payload = await authPayload(existingIdentity.userId);
     res.json(payload);
     return;
