@@ -152,6 +152,37 @@ describe('Pilot push client APIs', () => {
     expect(JSON.stringify(testEvent?.payload ?? {})).not.toContain('Should be deferred');
     expect(JSON.stringify(testEvent?.payload ?? {})).not.toContain('Quiet hours check');
 
+    resetRateLimits();
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const response = await request(app)
+        .post('/push/devices')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ token: `mock-rate-token-${attempt}-abcdef`, platform: 'mock' });
+      expect([201, 429]).toContain(response.status);
+    }
+    const deviceLimited = await request(app)
+      .post('/push/devices')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ token: 'mock-rate-token-overflow-abcdef', platform: 'mock' });
+    expect(deviceLimited.status).toBe(429);
+    expect(deviceLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+
+    resetRateLimits();
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const response = await request(app)
+        .post('/push/test')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ title: 'Rate probe', body: 'Probe body text' });
+      expect([201, 429]).toContain(response.status);
+    }
+    const testLimited = await request(app)
+      .post('/push/test')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ title: 'Rate probe', body: 'Probe body text' });
+    expect(testLimited.status).toBe(429);
+    expect(testLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
+
     const mine = await request(app)
       .get('/push/deliveries?mine=true')
       .set('Authorization', `Bearer ${token}`);

@@ -12,6 +12,7 @@ import {
   getPushDeliveryProvider,
   getPushProviderStatus,
 } from '../lib/pushDelivery';
+import { checkRateLimit } from '../lib/rateLimit';
 import { requireAuth, type AuthRequest } from '../middleware/auth';
 
 const router = Router();
@@ -26,6 +27,14 @@ router.get('/provider', requireAuth, (_req: AuthRequest, res) => {
 });
 
 router.post('/devices', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`push-device:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many push device updates. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const schema = z.object({
     token: z.string().min(8).max(512),
     platform: z.nativeEnum(PushPlatform),
@@ -92,6 +101,14 @@ router.get('/devices', requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.delete('/devices/:token', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`push-device:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many push device updates. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const token = String(req.params.token);
   const existing = await prisma.devicePushToken.findFirst({
     where: { userId: req.userId, token },
@@ -137,6 +154,14 @@ router.get('/deliveries', requireAuth, async (req: AuthRequest, res) => {
 
 /** Trigger a mock notification so facilitators can inspect quiet-hours deferral. */
 router.post('/test', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`push-test:${req.userId ?? 'unknown'}`, 10, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many test push attempts. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const schema = z.object({
     title: z.string().min(3).max(120).default('Coleggo test push'),
     body: z.string().min(3).max(500).default('Mock push delivery for pilot inspection.'),
