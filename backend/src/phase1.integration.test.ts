@@ -198,6 +198,42 @@ describe('Phase 1 production seam', () => {
       .send({});
     expect(cancelAgain.status).toBe(409);
 
+    const joinForDecline = await request(app)
+      .post(`/circles/${circleId}/join`)
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .set('Idempotency-Key', 'join-for-decline-1')
+      .send({ message: 'Request that will be declined for audit coverage.' });
+    expect(joinForDecline.status).toBe(201);
+    const declineRequestId = joinForDecline.body.request.id;
+
+    const declined = await request(app)
+      .post(`/circles/${circleId}/decline`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'decline-once-1')
+      .send({ requestId: declineRequestId });
+    expect(declined.status).toBe(200);
+    expect(declined.body.request.status).toBe('declined');
+
+    const declineAudit = await request(app)
+      .get('/metrics/audit-events')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(declineAudit.status).toBe(200);
+    expect(
+      (declineAudit.body.events as Array<{ type: string; subjectId: string }>).some(
+        (event) => event.type === 'request_declined' && event.subjectId === declineRequestId,
+      ),
+    ).toBe(true);
+
+    const declineNotes = await request(app)
+      .get('/notifications')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(declineNotes.status).toBe(200);
+    expect(
+      (declineNotes.body.notifications as Array<{ title: string }>).some(
+        (note) => note.title === 'Circle request declined',
+      ),
+    ).toBe(true);
+
     const joinFresh = await request(app)
       .post(`/circles/${circleId}/join`)
       .set('Authorization', `Bearer ${passengerToken}`)
