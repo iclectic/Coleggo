@@ -39,7 +39,8 @@ router.get('/catalog', requireAuth, async (_req: AuthRequest, res) => {
         id: 'advance-confirmation-windows',
         path: '/jobs/advance-confirmation-windows',
         title: 'Advance confirmation windows',
-        description: 'Open confirmation for near-term journeys and mark unresolved past journeys as missed.',
+        description:
+          'Open confirmation for near-term journeys, remind circle members, and mark unresolved past journeys as missed.',
       },
       {
         id: 'expire-requests',

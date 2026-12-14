@@ -62,6 +62,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Telemetry event kind Prisma enum
 - Verification screen no longer invents a MockData workplace
 - Matching corridors use workplace catalog lookup instead of hard-coded MockData
+- Confirmation-window job emits confirmationReminder notifications
 
 ## Remaining (deferred)
 

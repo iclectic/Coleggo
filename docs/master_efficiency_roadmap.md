@@ -326,6 +326,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 85. Telemetry kind Prisma enum. **Done** (`docs/pilot_telemetry_kind_execution_report.md`).
 86. Verification screen without MockData workplace fallback. **Done** (`docs/pilot_verify_workplace_execution_report.md`).
 87. Matching corridors via workplace catalog lookup. **Done** (`docs/pilot_match_corridors_execution_report.md`).
+88. Confirmation-window reminder notifications. **Done** (`docs/pilot_confirm_remind_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
