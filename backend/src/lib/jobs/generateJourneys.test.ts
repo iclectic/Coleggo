@@ -1,4 +1,6 @@
+import { MembershipRole } from '@prisma/client';
 import {
+  generateUpcomingJourneys,
   isDepartureWindowPast,
   isOvernightDepartureWindow,
   parseDepartureWindow,
@@ -49,5 +51,53 @@ describe('generateJourneys overnight windows', () => {
     const end = windowEndFor(friday, 22 * 60, 6 * 60);
     expect(start.getUTCDay()).toBe(5);
     expect(end.getUTCDay()).toBe(6); // Saturday morning
+  });
+});
+
+describe('generateUpcomingJourneys audit events', () => {
+  it('records journeys_generated per Circle that receives new occurrences', async () => {
+    const now = new Date(Date.UTC(2026, 10, 27, 8, 0)); // Friday morning
+    const circle = {
+      id: 'circle-1',
+      days: [5], // Friday
+      departureWindow: '22:00-06:00',
+      memberships: [
+        { profileId: 'profile-1', role: MembershipRole.organiser },
+      ],
+    };
+    const events: Array<{ type: string; subjectId: string; actorUserId: string | null }> = [];
+    const prisma = {
+      commuteCircle: {
+        findMany: jest.fn(async () => [circle]),
+      },
+      journeyOccurrence: {
+        create: jest.fn(async () => ({ id: 'journey-1' })),
+      },
+      domainEvent: {
+        create: jest.fn(async ({
+          data,
+        }: {
+          data: { type: string; subjectId: string; actorUserId: string | null };
+        }) => {
+          events.push(data);
+          return data;
+        }),
+      },
+    };
+
+    const result = await generateUpcomingJourneys(prisma as never, {
+      now,
+      daysAhead: 1,
+      actorUserId: 'user-facilitator',
+    });
+    expect(result.created).toBe(1);
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({
+      type: 'journeys_generated',
+      subjectId: 'circle-1',
+      actorUserId: 'user-facilitator',
+      subjectType: 'circle',
+      payload: { created: 1, daysAhead: 1 },
+    });
   });
 });

@@ -340,6 +340,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 99. Journey confirmation-window job audit events. **Done** (`docs/pilot_journey_job_audit_execution_report.md`).
 100. Workplace invitation rotate audit. **Done** (`docs/pilot_invite_rotate_audit_execution_report.md`).
 101. Corridor band and HTTP method Prisma enums. **Done** (`docs/pilot_corridor_idempotency_enums_execution_report.md`).
+102. Journey generation job audit events. **Done** (`docs/pilot_generate_journeys_audit_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

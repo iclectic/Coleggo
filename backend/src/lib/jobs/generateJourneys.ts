@@ -1,4 +1,10 @@
-import { JourneyState, MembershipRole, PrismaClient } from '@prisma/client';
+import {
+  DomainEventSubjectType,
+  DomainEventType,
+  JourneyState,
+  MembershipRole,
+  PrismaClient,
+} from '@prisma/client';
 
 function startOfUtcDay(date: Date): Date {
   return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
@@ -75,11 +81,12 @@ export function isDepartureWindowPast(
 /** Generate upcoming journey occurrences for active circles over the next N days. */
 export async function generateUpcomingJourneys(
   prisma: PrismaClient,
-  options: { daysAhead?: number; now?: Date } = {},
+  options: { daysAhead?: number; now?: Date; actorUserId?: string | null } = {},
 ): Promise<{ created: number; skipped: number }> {
   const daysAhead = options.daysAhead ?? 14;
   const now = options.now ?? new Date();
   const today = startOfUtcDay(now);
+  const actorUserId = options.actorUserId ?? null;
 
   const circles = await prisma.commuteCircle.findMany({
     where: { state: { in: ['active', 'full'] } },
@@ -98,6 +105,7 @@ export async function generateUpcomingJourneys(
     const parsed = parseDepartureWindow(circle.departureWindow);
     const startMinutes = parsed?.start ?? 7 * 60;
     const endMinutes = parsed?.end ?? startMinutes + 20;
+    let createdForCircle = 0;
 
     for (let offset = 0; offset < daysAhead; offset += 1) {
       const day = addDays(today, offset);
@@ -128,9 +136,25 @@ export async function generateUpcomingJourneys(
           },
         });
         created += 1;
+        createdForCircle += 1;
       } catch {
         skipped += 1;
       }
+    }
+
+    if (createdForCircle > 0) {
+      await prisma.domainEvent.create({
+        data: {
+          type: DomainEventType.journeys_generated,
+          actorUserId,
+          subjectType: DomainEventSubjectType.circle,
+          subjectId: circle.id,
+          payload: {
+            created: createdForCircle,
+            daysAhead,
+          },
+        },
+      });
     }
   }
 
