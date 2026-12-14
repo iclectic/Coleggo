@@ -2,6 +2,7 @@ import {
   AttendanceStatus,
   JourneyState,
   MembershipRole,
+  NotificationPriority,
   NotificationType,
 } from '@prisma/client';
 import { Router } from 'express';
@@ -147,6 +148,7 @@ router.post('/:id/confirm', requireAuth, withIdempotency, async (req: AuthReques
       type: NotificationType.journeyConfirmation,
       title: 'Circle attendance updated',
       body: `${profile.firstName} confirmed their journey response.`,
+      priority: NotificationPriority.normal,
     });
   }
 
@@ -211,6 +213,7 @@ router.post('/:id/cancel', requireAuth, withIdempotency, async (req: AuthRequest
       type: NotificationType.cancellation,
       title: 'Journey cancelled',
       body: `${profile.firstName} cancelled the next commute. A backup may be needed.`,
+      priority: NotificationPriority.urgent,
     });
   }
 

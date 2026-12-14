@@ -1,4 +1,4 @@
-import { NotificationType } from '@prisma/client';
+import { NotificationPriority, NotificationType } from '@prisma/client';
 import { prisma } from './prisma';
 import { isInQuietHours } from './quietHours';
 import { getPushDeliveryProvider } from './pushDelivery';
@@ -8,13 +8,16 @@ export async function notifyUser(input: {
   type: NotificationType;
   title: string;
   body: string;
+  priority?: NotificationPriority;
 }) {
+  const priority = input.priority ?? NotificationPriority.normal;
   const notification = await prisma.notification.create({
     data: {
       userId: input.userId,
       type: input.type,
       title: input.title,
       body: input.body,
+      priority,
     },
   });
 
