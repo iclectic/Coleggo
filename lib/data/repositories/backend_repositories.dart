@@ -27,46 +27,58 @@ class BackendAuthRepository implements AuthRepository {
     String? vehicleSummary,
   }) async {
     try {
-      final response = await _client.post<Map<String, dynamic>>('/auth/register', data: {
-        'email': email,
-        'password': password,
-        'firstName': firstName,
-        'initials': initials,
-        'worksiteId': worksiteId,
-        'homeArea': homeArea,
-        'corridor': corridor,
-        'days': days.toList(),
-        'arrivalMinutes': arrivalMinutes,
-        'departureMinutes': departureMinutes,
-        'role': role.name,
-        'availableSeats': availableSeats,
-        'vehicleSummary': vehicleSummary,
-      });
+      final response = await _client.post<Map<String, dynamic>>(
+        '/auth/register',
+        data: {
+          'email': email,
+          'password': password,
+          'firstName': firstName,
+          'initials': initials,
+          'worksiteId': worksiteId,
+          'homeArea': homeArea,
+          'corridor': corridor,
+          'days': days.toList(),
+          'arrivalMinutes': arrivalMinutes,
+          'departureMinutes': departureMinutes,
+          'role': role.name,
+          'availableSeats': availableSeats,
+          'vehicleSummary': vehicleSummary,
+        },
+      );
       final data = response.data!;
       await _saveAuthTokens(data);
-      return RepositoryResult.data(_mapAuthUser(data['user'] as Map<String, dynamic>));
+      return RepositoryResult.data(
+        _mapAuthUser(data['user'] as Map<String, dynamic>),
+      );
     } on DioException catch (e) {
       return RepositoryResult.failure(handleDioError(e));
     }
   }
 
   @override
-  Future<RepositoryResult<AuthUser>> login(String email, String password) async {
+  Future<RepositoryResult<AuthUser>> login(
+    String email,
+    String password,
+  ) async {
     try {
-      final response = await _client.post<Map<String, dynamic>>('/auth/login', data: {
-        'email': email,
-        'password': password,
-      });
+      final response = await _client.post<Map<String, dynamic>>(
+        '/auth/login',
+        data: {'email': email, 'password': password},
+      );
       final data = response.data!;
       await _saveAuthTokens(data);
-      return RepositoryResult.data(_mapAuthUser(data['user'] as Map<String, dynamic>));
+      return RepositoryResult.data(
+        _mapAuthUser(data['user'] as Map<String, dynamic>),
+      );
     } on DioException catch (e) {
       return RepositoryResult.failure(handleDioError(e));
     }
   }
 
   @override
-  Future<RepositoryResult<String>> beginOidcLogin({String state = 'coleggo'}) async {
+  Future<RepositoryResult<String>> beginOidcLogin({
+    String state = 'coleggo',
+  }) async {
     try {
       final response = await _client.get<Map<String, dynamic>>(
         '/auth/oidc/start',
@@ -74,7 +86,9 @@ class BackendAuthRepository implements AuthRepository {
       );
       final authorizeUrl = response.data!['authorizeUrl'] as String?;
       if (authorizeUrl == null || authorizeUrl.isEmpty) {
-        return const RepositoryResult.failure('Workplace sign-in is not available.');
+        return const RepositoryResult.failure(
+          'Workplace sign-in is not available.',
+        );
       }
       return RepositoryResult.data(authorizeUrl);
     } on DioException catch (e) {
@@ -90,21 +104,114 @@ class BackendAuthRepository implements AuthRepository {
     try {
       final response = await _client.post<Map<String, dynamic>>(
         '/auth/oidc/callback',
-        data: {
-          'code': code,
-          if (worksiteId != null) 'worksiteId': worksiteId,
-        },
+        data: {'code': code, if (worksiteId != null) 'worksiteId': worksiteId},
       );
       final data = response.data!;
       await _saveAuthTokens(data);
-      return RepositoryResult.data(_mapAuthUser(data['user'] as Map<String, dynamic>));
+      return RepositoryResult.data(
+        _mapAuthUser(data['user'] as Map<String, dynamic>),
+      );
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  @override
+  Future<RepositoryResult<Map<String, dynamic>>> loadSocialOauthStatus() async {
+    try {
+      final response = await _client.get<Map<String, dynamic>>(
+        '/auth/oauth/status',
+      );
+      return RepositoryResult.data(response.data ?? const {});
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  @override
+  Future<RepositoryResult<String>> beginSocialLogin({
+    required String provider,
+    String state = 'coleggo',
+  }) async {
+    try {
+      final response = await _client.get<Map<String, dynamic>>(
+        '/auth/oauth/$provider/start',
+        queryParameters: {'state': state},
+      );
+      final authorizeUrl = response.data?['authorizeUrl'] as String?;
+      if (authorizeUrl == null || authorizeUrl.isEmpty) {
+        return const RepositoryResult.failure(
+          'That sign-in provider is not available.',
+        );
+      }
+      return RepositoryResult.data(authorizeUrl);
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  @override
+  Future<RepositoryResult<AuthUser>> completeSocialLogin({
+    required String provider,
+    required String code,
+    String? worksiteId,
+  }) async {
+    try {
+      final response = await _client.post<Map<String, dynamic>>(
+        '/auth/oauth/$provider/callback',
+        data: {'code': code, if (worksiteId != null) 'worksiteId': worksiteId},
+      );
+      final data = response.data!;
+      await _saveAuthTokens(data);
+      return RepositoryResult.data(
+        _mapAuthUser(data['user'] as Map<String, dynamic>),
+      );
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      if (data is Map && data['needsLink'] == true) {
+        return RepositoryResult.failure(
+          data['error'] as String? ??
+              'An account already uses this email. Sign in with email and password, then link this provider.',
+        );
+      }
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  @override
+  Future<RepositoryResult<void>> linkSocialProvider({
+    required String provider,
+    required String code,
+  }) async {
+    try {
+      await _client.post<Map<String, dynamic>>(
+        '/auth/oauth/$provider/link',
+        data: {'code': code},
+      );
+      return const RepositoryResult.data(null);
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  @override
+  Future<RepositoryResult<List<Map<String, dynamic>>>>
+  listSocialIdentities() async {
+    try {
+      final response = await _client.get<Map<String, dynamic>>(
+        '/auth/oauth/identities',
+      );
+      final items = (response.data?['identities'] as List<dynamic>? ?? const [])
+          .cast<Map<String, dynamic>>();
+      return RepositoryResult.data(items);
     } on DioException catch (e) {
       return RepositoryResult.failure(handleDioError(e));
     }
   }
 
   Future<void> _saveAuthTokens(Map<String, dynamic> data) async {
-    final access = (data['accessToken'] as String?) ?? (data['token'] as String);
+    final access =
+        (data['accessToken'] as String?) ?? (data['token'] as String);
     await _client.saveToken(access);
     final refresh = data['refreshToken'] as String?;
     if (refresh != null && refresh.isNotEmpty) {
@@ -116,7 +223,9 @@ class BackendAuthRepository implements AuthRepository {
   Future<RepositoryResult<AuthUser>> currentUser() async {
     try {
       final response = await _client.get<Map<String, dynamic>>('/auth/me');
-      return RepositoryResult.data(_mapAuthUser(response.data!['user'] as Map<String, dynamic>));
+      return RepositoryResult.data(
+        _mapAuthUser(response.data!['user'] as Map<String, dynamic>),
+      );
     } on DioException catch (e) {
       return RepositoryResult.failure(handleDioError(e));
     }
@@ -125,7 +234,10 @@ class BackendAuthRepository implements AuthRepository {
   @override
   Future<RepositoryResult<bool>> verifyWorkplaceEmail(String email) async {
     try {
-      final response = await _client.post<Map<String, dynamic>>('/auth/verify-workplace', data: {'email': email});
+      final response = await _client.post<Map<String, dynamic>>(
+        '/auth/verify-workplace',
+        data: {'email': email},
+      );
       return RepositoryResult.data(response.data!['verified'] as bool);
     } on DioException catch (e) {
       return RepositoryResult.failure(handleDioError(e));
@@ -133,7 +245,9 @@ class BackendAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<RepositoryResult<AuthUser>> migrateLocalState(AppState localState) async {
+  Future<RepositoryResult<AuthUser>> migrateLocalState(
+    AppState localState,
+  ) async {
     final profile = localState.profile;
     final commute = localState.commute;
     if (profile == null || commute == null) {
@@ -243,7 +357,7 @@ class BackendAuthRepository implements AuthRepository {
       departureMinutes: json['departureMinutes'] as int,
       availableSeats: json['availableSeats'] as int? ?? 0,
       vehicleSummary: json['vehicleSummary'] as String?,
-      verifiedWorkplace: true,
+      verifiedWorkplace: json['workplaceVerified'] as bool? ?? false,
     );
   }
 }
@@ -279,7 +393,9 @@ class BackendNotificationRepository implements NotificationRepository {
     required String notificationId,
   }) async {
     try {
-      await _client.post<Map<String, dynamic>>('/notifications/$notificationId/read');
+      await _client.post<Map<String, dynamic>>(
+        '/notifications/$notificationId/read',
+      );
     } on DioException {
       // fall through to local update
     }

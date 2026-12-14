@@ -69,13 +69,15 @@ class _WorkplaceSearchScreenState extends ConsumerState<WorkplaceSearchScreen> {
       if (selected == null) return;
       worksiteId = selected;
     }
-    await ref.read(appControllerProvider.notifier).selectWorkplaceFromInvite(
+    await ref
+        .read(appControllerProvider.notifier)
+        .selectWorkplaceFromInvite(
           workplaceId: workplace['id'] as String,
           worksiteId: worksiteId,
           invitationCode: code,
         );
     if (!mounted) return;
-    context.go('/verify');
+    context.go('/auth');
   }
 
   @override
@@ -115,7 +117,8 @@ class _WorkplaceSearchScreenState extends ConsumerState<WorkplaceSearchScreen> {
                     decoration: const InputDecoration(
                       prefixIcon: Icon(Icons.vpn_key_outlined),
                       labelText: 'Employer invitation code',
-                      helperText: 'Optional. Resolves a workplace without searching.',
+                      helperText:
+                          'Optional. Resolves a workplace without searching.',
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -194,7 +197,7 @@ class _WorkplaceCard extends ConsumerWidget {
                   await ref
                       .read(appControllerProvider.notifier)
                       .selectWorkplace(workplace.id, site.id);
-                  if (context.mounted) context.go('/verify');
+                  if (context.mounted) context.go('/auth');
                 },
               ),
             )

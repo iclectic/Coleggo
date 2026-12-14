@@ -51,6 +51,21 @@ abstract interface class AuthRepository {
     required String code,
     String? worksiteId,
   });
+  Future<RepositoryResult<Map<String, dynamic>>> loadSocialOauthStatus();
+  Future<RepositoryResult<String>> beginSocialLogin({
+    required String provider,
+    String state = 'coleggo',
+  });
+  Future<RepositoryResult<AuthUser>> completeSocialLogin({
+    required String provider,
+    required String code,
+    String? worksiteId,
+  });
+  Future<RepositoryResult<void>> linkSocialProvider({
+    required String provider,
+    required String code,
+  });
+  Future<RepositoryResult<List<Map<String, dynamic>>>> listSocialIdentities();
   Future<RepositoryResult<AuthUser>> currentUser();
   Future<RepositoryResult<bool>> verifyWorkplaceEmail(String email);
   Future<RepositoryResult<AuthUser>> migrateLocalState(AppState localState);

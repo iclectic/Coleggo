@@ -42,6 +42,7 @@ describe('Pilot connectivity (SSO, push, journey notify)', () => {
       prisma.commuteRequest.deleteMany(),
       prisma.commuteCircle.deleteMany(),
       prisma.notification.deleteMany(),
+      prisma.authIdentity.deleteMany(),
       prisma.profile.deleteMany(),
       prisma.user.deleteMany(),
       prisma.worksite.deleteMany(),

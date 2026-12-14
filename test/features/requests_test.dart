@@ -32,6 +32,7 @@ void main() {
       onboardingComplete: true,
       selectedWorkplaceId: 'northstar',
       selectedWorksiteId: 'central_exchange',
+      accountSignedIn: true,
       workEmail: 'alex@example.invalid',
       workplaceVerified: true,
       profile: profile,

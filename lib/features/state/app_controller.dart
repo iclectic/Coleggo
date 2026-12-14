@@ -20,6 +20,8 @@ import '../../data/services/client_telemetry_service.dart';
 import '../../data/services/offline_outbox_service.dart';
 import 'providers.dart';
 
+enum SocialSignInResult { success, needsLink, failed }
+
 class AppController extends Notifier<AppState> {
   bool _telemetryHooksInstalled = false;
 
@@ -38,7 +40,9 @@ class AppController extends Notifier<AppState> {
     FlutterError.onError = (details) {
       previous?.call(details);
       unawaited(
-        ref.read(clientTelemetryServiceProvider).report(
+        ref
+            .read(clientTelemetryServiceProvider)
+            .report(
               kind: 'error',
               message: details.exceptionAsString(),
               stack: details.stack?.toString(),
@@ -50,7 +54,9 @@ class AppController extends Notifier<AppState> {
     };
     PlatformDispatcher.instance.onError = (error, stack) {
       unawaited(
-        ref.read(clientTelemetryServiceProvider).report(
+        ref
+            .read(clientTelemetryServiceProvider)
+            .report(
               kind: 'crash',
               message: error.toString(),
               stack: stack.toString(),
@@ -83,15 +89,14 @@ class AppController extends Notifier<AppState> {
   }) async {
     if (!ref.read(backendModeEnabledProvider)) return false;
     try {
-      await ref.read(backendApiClientProvider).patch<Map<String, dynamic>>(
-        '/moderation/reports/$reportId',
-        data: {
-          'status': status,
-          if (note != null) 'note': note,
-        },
-        idempotencyKey:
-            'moderation-$reportId-$status-${DateTime.now().millisecondsSinceEpoch}',
-      );
+      await ref
+          .read(backendApiClientProvider)
+          .patch<Map<String, dynamic>>(
+            '/moderation/reports/$reportId',
+            data: {'status': status, if (note != null) 'note': note},
+            idempotencyKey:
+                'moderation-$reportId-$status-${DateTime.now().millisecondsSinceEpoch}',
+          );
       return true;
     } on Object {
       return false;
@@ -131,15 +136,14 @@ class AppController extends Notifier<AppState> {
   }) async {
     if (!ref.read(backendModeEnabledProvider)) return false;
     try {
-      await ref.read(backendApiClientProvider).patch<Map<String, dynamic>>(
-        '/incidents/$incidentId',
-        data: {
-          'status': status,
-          if (note != null) 'note': note,
-        },
-        idempotencyKey:
-            'incident-update-$incidentId-$status-${DateTime.now().millisecondsSinceEpoch}',
-      );
+      await ref
+          .read(backendApiClientProvider)
+          .patch<Map<String, dynamic>>(
+            '/incidents/$incidentId',
+            data: {'status': status, if (note != null) 'note': note},
+            idempotencyKey:
+                'incident-update-$incidentId-$status-${DateTime.now().millisecondsSinceEpoch}',
+          );
       return true;
     } on Object {
       return false;
@@ -193,7 +197,9 @@ class AppController extends Notifier<AppState> {
   Future<bool> sendDiagnosticReport({String? note}) async {
     if (!ref.read(backendModeEnabledProvider)) return false;
     try {
-      return await ref.read(clientTelemetryServiceProvider).report(
+      return await ref
+          .read(clientTelemetryServiceProvider)
+          .report(
             kind: 'diagnostic',
             message: note?.trim().isNotEmpty == true
                 ? note!.trim()
@@ -204,8 +210,10 @@ class AppController extends Notifier<AppState> {
               'onboardingComplete': state.onboardingComplete,
               'circleCount': state.circles.length,
               'journeyCount': state.journeys.length,
-              'mockAttestation':
-                  ref.read(clientTelemetryServiceProvider).attestationMode.name,
+              'mockAttestation': ref
+                  .read(clientTelemetryServiceProvider)
+                  .attestationMode
+                  .name,
             },
           );
     } on Object {
@@ -226,7 +234,8 @@ class AppController extends Notifier<AppState> {
             .migrateLocalState(next);
         if (result.hasError || result.value == null) {
           next = next.copyWith(
-            errorMessage: result.errorMessage ??
+            errorMessage:
+                result.errorMessage ??
                 'Your local commute data could not be moved to the server.',
           );
         } else {
@@ -249,13 +258,12 @@ class AppController extends Notifier<AppState> {
         token = 'flutter-mock-${DateTime.now().millisecondsSinceEpoch}';
         await prefs.setString(_mockPushTokenKey, token);
       }
-      await ref.read(backendApiClientProvider).post<Map<String, dynamic>>(
-        '/push/devices',
-        data: {
-          'token': token,
-          'platform': 'mock',
-        },
-      );
+      await ref
+          .read(backendApiClientProvider)
+          .post<Map<String, dynamic>>(
+            '/push/devices',
+            data: {'token': token, 'platform': 'mock'},
+          );
     } on Object {
       // Push registration is best-effort in pilot builds.
     }
@@ -263,7 +271,10 @@ class AppController extends Notifier<AppState> {
 
   Future<Map<String, dynamic>> loadPushInspection() async {
     if (!ref.read(backendModeEnabledProvider)) {
-      return const {'deliveries': <Map<String, dynamic>>[], 'provider': 'local'};
+      return const {
+        'deliveries': <Map<String, dynamic>>[],
+        'provider': 'local',
+      };
     }
     try {
       final response = await ref
@@ -277,7 +288,10 @@ class AppController extends Notifier<AppState> {
         'status': response.data?['status'],
       };
     } on Object {
-      return const {'deliveries': <Map<String, dynamic>>[], 'provider': 'unavailable'};
+      return const {
+        'deliveries': <Map<String, dynamic>>[],
+        'provider': 'unavailable',
+      };
     }
   }
 
@@ -317,13 +331,15 @@ class AppController extends Notifier<AppState> {
   }) async {
     if (!ref.read(backendModeEnabledProvider)) return false;
     try {
-      await ref.read(backendApiClientProvider).patch<Map<String, dynamic>>(
-        '/auth/preferences',
-        data: {
-          'quietHoursStart': startMinutes,
-          'quietHoursEnd': endMinutes,
-        },
-      );
+      await ref
+          .read(backendApiClientProvider)
+          .patch<Map<String, dynamic>>(
+            '/auth/preferences',
+            data: {
+              'quietHoursStart': startMinutes,
+              'quietHoursEnd': endMinutes,
+            },
+          );
       return true;
     } on Object {
       return false;
@@ -333,13 +349,15 @@ class AppController extends Notifier<AppState> {
   Future<bool> sendTestPush() async {
     if (!ref.read(backendModeEnabledProvider)) return false;
     try {
-      await ref.read(backendApiClientProvider).post<Map<String, dynamic>>(
-        '/push/test',
-        data: {
-          'title': 'Coleggo test push',
-          'body': 'Mock push delivery for pilot inspection.',
-        },
-      );
+      await ref
+          .read(backendApiClientProvider)
+          .post<Map<String, dynamic>>(
+            '/push/test',
+            data: {
+              'title': 'Coleggo test push',
+              'body': 'Mock push delivery for pilot inspection.',
+            },
+          );
       return true;
     } on Object {
       return false;
@@ -351,8 +369,9 @@ class AppController extends Notifier<AppState> {
       final response = await ref
           .read(backendApiClientProvider)
           .get<Map<String, dynamic>>('/notifications');
-      final rows = (response.data?['notifications'] as List<dynamic>? ?? const [])
-          .cast<Map<String, dynamic>>();
+      final rows =
+          (response.data?['notifications'] as List<dynamic>? ?? const [])
+              .cast<Map<String, dynamic>>();
       if (rows.isEmpty) return base;
       final mapped = rows.map((row) {
         final typeName = row['type'] as String? ?? 'message';
@@ -365,7 +384,8 @@ class AppController extends Notifier<AppState> {
           type: type,
           title: row['title'] as String? ?? 'Notification',
           body: row['body'] as String? ?? '',
-          createdAt: DateTime.tryParse(row['createdAt'] as String? ?? '') ??
+          createdAt:
+              DateTime.tryParse(row['createdAt'] as String? ?? '') ??
               DateTime.now(),
           read: row['read'] as bool? ?? false,
           priority: CommuteNotificationPriority.normal,
@@ -384,7 +404,8 @@ class AppController extends Notifier<AppState> {
         .migrateLocalState(state);
     if (result.hasError || result.value == null) {
       state = state.copyWith(
-        errorMessage: result.errorMessage ??
+        errorMessage:
+            result.errorMessage ??
             'Your local commute data could not be moved to the server.',
       );
       return false;
@@ -440,10 +461,12 @@ class AppController extends Notifier<AppState> {
   Future<Map<String, dynamic>?> resolveInvitationCode(String code) async {
     if (!ref.read(backendModeEnabledProvider)) return null;
     try {
-      final response = await ref.read(backendApiClientProvider).post<Map<String, dynamic>>(
-        '/workplaces/invite/resolve',
-        data: {'invitationCode': code.trim()},
-      );
+      final response = await ref
+          .read(backendApiClientProvider)
+          .post<Map<String, dynamic>>(
+            '/workplaces/invite/resolve',
+            data: {'invitationCode': code.trim()},
+          );
       return response.data?['workplace'] as Map<String, dynamic>?;
     } on Object {
       state = state.copyWith(
@@ -460,9 +483,7 @@ class AppController extends Notifier<AppState> {
   }) async {
     await selectWorkplace(workplaceId, worksiteId);
     if (invitationCode != null && invitationCode.isNotEmpty) {
-      await _setAndPersist(
-        state.copyWith(workEmail: state.workEmail),
-      );
+      await _setAndPersist(state.copyWith(workEmail: state.workEmail));
     }
     return true;
   }
@@ -525,7 +546,11 @@ class AppController extends Notifier<AppState> {
         );
     if (result.hasError || result.value != true) return false;
     await _setAndPersist(
-      state.copyWith(workEmail: email, workplaceVerified: true),
+      state.copyWith(
+        accountSignedIn: true,
+        workEmail: email,
+        workplaceVerified: true,
+      ),
     );
     return true;
   }
@@ -576,9 +601,9 @@ class AppController extends Notifier<AppState> {
       final response = await ref
           .read(backendApiClientProvider)
           .post<Map<String, dynamic>>(
-        '/auth/verify-workplace',
-        data: {'email': email},
-      );
+            '/auth/verify-workplace',
+            data: {'email': email},
+          );
       final body = response.data;
       if (body?['verified'] == true) {
         await _setAndPersist(
@@ -589,6 +614,154 @@ class AppController extends Notifier<AppState> {
     } on Object {
       return null;
     }
+  }
+
+  Future<void> continueWithoutAccount() async {
+    await _setAndPersist(state.copyWith(accountSignedIn: true));
+  }
+
+  Future<Map<String, dynamic>?> loadSocialOauthStatus() async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    final result = await ref
+        .read(authRepositoryProvider)
+        .loadSocialOauthStatus();
+    if (result.hasError) return null;
+    return result.value;
+  }
+
+  Future<bool> signInWithEmail(String email, String password) async {
+    if (!ref.read(backendModeEnabledProvider)) {
+      state = state.copyWith(
+        errorMessage: 'Email sign-in is available in backend mode.',
+      );
+      return false;
+    }
+    final result = await ref
+        .read(authRepositoryProvider)
+        .login(email, password);
+    if (result.hasError || result.value == null) {
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'Email sign-in could not be completed.',
+      );
+      return false;
+    }
+    final user = result.value!;
+    final verified = user.profile?.verifiedWorkplace == true;
+    await _setAndPersist(
+      state.copyWith(
+        accountSignedIn: true,
+        workEmail: user.email,
+        workplaceVerified: verified || state.workplaceVerified,
+        onboardingComplete: true,
+      ),
+    );
+    await _registerMockPushDevice();
+    await syncFromServer();
+    return true;
+  }
+
+  Future<SocialSignInResult> signInWithSocialProvider(String provider) async {
+    if (!ref.read(backendModeEnabledProvider)) {
+      state = state.copyWith(
+        errorMessage: 'Social sign-in is available in backend mode.',
+      );
+      return SocialSignInResult.failed;
+    }
+    final auth = ref.read(authRepositoryProvider);
+    final start = await auth.beginSocialLogin(provider: provider);
+    if (start.hasError || start.value == null) {
+      state = state.copyWith(
+        errorMessage: start.errorMessage ?? 'Social sign-in is not available.',
+      );
+      return SocialSignInResult.failed;
+    }
+    final authorizeUrl = start.value!;
+    final code =
+        Uri.tryParse(
+          authorizeUrl.startsWith('http')
+              ? authorizeUrl
+              : 'http://localhost$authorizeUrl',
+        )?.queryParameters['code'] ??
+        'mock-$provider-code';
+    final completed = await auth.completeSocialLogin(
+      provider: provider,
+      code: code,
+      worksiteId: state.selectedWorksiteId,
+    );
+    if (completed.hasError || completed.value == null) {
+      final message = completed.errorMessage ?? '';
+      if (message.contains('already uses this email') ||
+          message.contains('link this provider')) {
+        state = state.copyWith(errorMessage: message);
+        return SocialSignInResult.needsLink;
+      }
+      state = state.copyWith(
+        errorMessage: message.isEmpty
+            ? 'Social sign-in could not be completed.'
+            : message,
+      );
+      return SocialSignInResult.failed;
+    }
+    final user = completed.value!;
+    final verified = user.profile?.verifiedWorkplace == true;
+    await _setAndPersist(
+      state.copyWith(
+        accountSignedIn: true,
+        workEmail: user.email,
+        workplaceVerified: verified,
+        onboardingComplete: true,
+      ),
+    );
+    await _registerMockPushDevice();
+    await syncFromServer();
+    return SocialSignInResult.success;
+  }
+
+  Future<bool> linkSocialProvider(String provider) async {
+    if (!ref.read(backendModeEnabledProvider)) {
+      state = state.copyWith(
+        errorMessage: 'Linked accounts are available in backend mode.',
+      );
+      return false;
+    }
+    final auth = ref.read(authRepositoryProvider);
+    final start = await auth.beginSocialLogin(provider: provider);
+    if (start.hasError || start.value == null) {
+      state = state.copyWith(
+        errorMessage: start.errorMessage ?? 'That provider is not available.',
+      );
+      return false;
+    }
+    final authorizeUrl = start.value!;
+    final code =
+        Uri.tryParse(
+          authorizeUrl.startsWith('http')
+              ? authorizeUrl
+              : 'http://localhost$authorizeUrl',
+        )?.queryParameters['code'] ??
+        'mock-$provider-code';
+    final linked = await auth.linkSocialProvider(
+      provider: provider,
+      code: code,
+    );
+    if (linked.hasError) {
+      state = state.copyWith(
+        errorMessage:
+            linked.errorMessage ?? 'That provider could not be linked.',
+      );
+      return false;
+    }
+    return true;
+  }
+
+  Future<List<Map<String, dynamic>>> listSocialIdentities() async {
+    if (!ref.read(backendModeEnabledProvider)) return const [];
+    final result = await ref
+        .read(authRepositoryProvider)
+        .listSocialIdentities();
+    if (result.hasError || result.value == null) return const [];
+    return result.value!;
   }
 
   /// Completes mock workplace SSO without opening a browser.
@@ -609,7 +782,8 @@ class AppController extends Notifier<AppState> {
       return false;
     }
     final authorizeUrl = start.value!;
-    final code = Uri.tryParse(
+    final code =
+        Uri.tryParse(
           authorizeUrl.startsWith('http')
               ? authorizeUrl
               : 'http://localhost$authorizeUrl',
@@ -629,6 +803,7 @@ class AppController extends Notifier<AppState> {
     final user = completed.value!;
     await _setAndPersist(
       state.copyWith(
+        accountSignedIn: true,
         workEmail: user.email,
         workplaceVerified: true,
         onboardingComplete: true,
@@ -654,7 +829,8 @@ class AppController extends Notifier<AppState> {
     final commuteRequests = state.commuteRequests.isEmpty && !backendMode
         ? MockData.commuteRequests()
         : state.commuteRequests;
-    final reliabilityProfiles = state.reliabilityProfiles.isEmpty && !backendMode
+    final reliabilityProfiles =
+        state.reliabilityProfiles.isEmpty && !backendMode
         ? [MockData.reliabilityFor(profile.id)]
         : state.reliabilityProfiles;
     await _setAndPersist(
@@ -676,12 +852,15 @@ class AppController extends Notifier<AppState> {
 
   Future<void> syncFromServer() async {
     if (!ref.read(backendModeEnabledProvider)) return;
-    final circlesResult =
-        await ref.read(commuteCircleRepositoryProvider).getCircles();
-    final journeysResult =
-        await ref.read(journeyRepositoryProvider).getJourneys();
-    final requestsResult =
-        await ref.read(commuteRequestRepositoryProvider).getRequests();
+    final circlesResult = await ref
+        .read(commuteCircleRepositoryProvider)
+        .getCircles();
+    final journeysResult = await ref
+        .read(journeyRepositoryProvider)
+        .getJourneys();
+    final requestsResult = await ref
+        .read(commuteRequestRepositoryProvider)
+        .getRequests();
     var next = state;
     if (!circlesResult.hasError && circlesResult.value != null) {
       next = next.copyWith(circles: circlesResult.value);
@@ -698,17 +877,14 @@ class AppController extends Notifier<AppState> {
   }
 
   Future<void> pauseCircle(String circleId) async {
-    final result = await ref.read(commuteCircleRepositoryProvider).pauseCircle(
-          circles: state.circles,
-          circleId: circleId,
-        );
+    final result = await ref
+        .read(commuteCircleRepositoryProvider)
+        .pauseCircle(circles: state.circles, circleId: circleId);
     if (result.hasError || result.value == null) {
       if (_isConnectivityFailure(result.errorMessage)) {
-        await _queueOutbox(
-          OutboxOperationType.pauseCircle,
-          {'circleId': circleId},
-          idempotencyKey: 'circle-pause-$circleId',
-        );
+        await _queueOutbox(OutboxOperationType.pauseCircle, {
+          'circleId': circleId,
+        }, idempotencyKey: 'circle-pause-$circleId');
         final optimistic = state.circles
             .map(
               (circle) => circle.id == circleId
@@ -734,17 +910,14 @@ class AppController extends Notifier<AppState> {
   }
 
   Future<void> resumeCircle(String circleId) async {
-    final result = await ref.read(commuteCircleRepositoryProvider).resumeCircle(
-          circles: state.circles,
-          circleId: circleId,
-        );
+    final result = await ref
+        .read(commuteCircleRepositoryProvider)
+        .resumeCircle(circles: state.circles, circleId: circleId);
     if (result.hasError || result.value == null) {
       if (_isConnectivityFailure(result.errorMessage)) {
-        await _queueOutbox(
-          OutboxOperationType.resumeCircle,
-          {'circleId': circleId},
-          idempotencyKey: 'circle-resume-$circleId',
-        );
+        await _queueOutbox(OutboxOperationType.resumeCircle, {
+          'circleId': circleId,
+        }, idempotencyKey: 'circle-resume-$circleId');
         final optimistic = state.circles.map((circle) {
           if (circle.id != circleId) return circle;
           final nextState = circle.members.length >= circle.availableSeats
@@ -784,11 +957,10 @@ class AppController extends Notifier<AppState> {
         );
     if (result.hasError || result.value == null) {
       if (_isConnectivityFailure(result.errorMessage)) {
-        await _queueOutbox(
-          OutboxOperationType.nominateBackupDriver,
-          {'circleId': circleId, 'profileId': profileId},
-          idempotencyKey: 'circle-backup-$circleId-$profileId',
-        );
+        await _queueOutbox(OutboxOperationType.nominateBackupDriver, {
+          'circleId': circleId,
+          'profileId': profileId,
+        }, idempotencyKey: 'circle-backup-$circleId-$profileId');
         final optimistic = state.circles.map((circle) {
           if (circle.id != circleId) return circle;
           return circle.copyWith(
@@ -838,10 +1010,12 @@ class AppController extends Notifier<AppState> {
   }) async {
     if (!ref.read(backendModeEnabledProvider)) return null;
     try {
-      final response = await ref.read(backendApiClientProvider).get<Map<String, dynamic>>(
-        '/circles/$circleId/cost-share-suggestion',
-        queryParameters: {'band': corridorBand},
-      );
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>(
+            '/circles/$circleId/cost-share-suggestion',
+            queryParameters: {'band': corridorBand},
+          );
       return response.data?['suggestion'] as Map<String, dynamic>?;
     } on Object {
       return null;
@@ -858,7 +1032,9 @@ class AppController extends Notifier<AppState> {
     if (!ref.read(backendModeEnabledProvider)) return false;
     final idempotencyKey =
         'cost-share-$circleId-${clear ? 'clear' : corridorBand}-${DateTime.now().microsecondsSinceEpoch}';
-    final result = await ref.read(commuteCircleRepositoryProvider).applyCostShare(
+    final result = await ref
+        .read(commuteCircleRepositoryProvider)
+        .applyCostShare(
           circles: state.circles,
           circleId: circleId,
           corridorBand: corridorBand,
@@ -867,22 +1043,19 @@ class AppController extends Notifier<AppState> {
         );
     if (result.hasError || result.value == null) {
       if (_isConnectivityFailure(result.errorMessage)) {
-        await _queueOutbox(
-          OutboxOperationType.applyCostShare,
-          {
-            'circleId': circleId,
-            'corridorBand': corridorBand,
-            'clear': clear,
-            if (agreement != null) 'agreement': agreement,
-            if (amountPence != null) 'amountPence': amountPence,
-          },
-          idempotencyKey: idempotencyKey,
-        );
+        await _queueOutbox(OutboxOperationType.applyCostShare, {
+          'circleId': circleId,
+          'corridorBand': corridorBand,
+          'clear': clear,
+          if (agreement != null) 'agreement': agreement,
+          if (amountPence != null) 'amountPence': amountPence,
+        }, idempotencyKey: idempotencyKey);
         final optimistic = state.circles.map((circle) {
           if (circle.id != circleId) return circle;
           if (clear) return circle.copyWith(clearCostShare: true);
           return circle.copyWith(
-            costShareAgreement: agreement ??
+            costShareAgreement:
+                agreement ??
                 'Optional fuel and running-cost share between colleagues. Not a taxi fare and not driver earnings.',
             costShareAmountPence: amountPence,
           );
@@ -926,18 +1099,19 @@ class AppController extends Notifier<AppState> {
     };
     final idempotencyKey =
         'circle-patch-$circleId-${DateTime.now().microsecondsSinceEpoch}';
-    final result =
-        await ref.read(commuteCircleRepositoryProvider).updateCircleDetails(
-              circles: state.circles,
-              circleId: circleId,
-              seats: seats,
-              days: days,
-              meetingPointLabel: meetingPointLabel,
-              departureWindow: departureWindow,
-              costShareAgreement: costShareAgreement,
-              costShareAmountPence: costShareAmountPence,
-              idempotencyKey: idempotencyKey,
-            );
+    final result = await ref
+        .read(commuteCircleRepositoryProvider)
+        .updateCircleDetails(
+          circles: state.circles,
+          circleId: circleId,
+          seats: seats,
+          days: days,
+          meetingPointLabel: meetingPointLabel,
+          departureWindow: departureWindow,
+          costShareAgreement: costShareAgreement,
+          costShareAmountPence: costShareAmountPence,
+          idempotencyKey: idempotencyKey,
+        );
     if (result.hasError || result.value == null) {
       if (_isConnectivityFailure(result.errorMessage)) {
         await _queueOutbox(
@@ -991,16 +1165,19 @@ class AppController extends Notifier<AppState> {
       return false;
     }
     try {
-      await ref.read(backendApiClientProvider).post<Map<String, dynamic>>(
-        '/incidents',
-        data: {
-          'circleId': circleId,
-          'category': category,
-          'summary': summary,
-          if (journeyId != null) 'journeyId': journeyId,
-        },
-        idempotencyKey: 'incident-$circleId-${DateTime.now().microsecondsSinceEpoch}',
-      );
+      await ref
+          .read(backendApiClientProvider)
+          .post<Map<String, dynamic>>(
+            '/incidents',
+            data: {
+              'circleId': circleId,
+              'category': category,
+              'summary': summary,
+              if (journeyId != null) 'journeyId': journeyId,
+            },
+            idempotencyKey:
+                'incident-$circleId-${DateTime.now().microsecondsSinceEpoch}',
+          );
       return true;
     } on Object {
       state = state.copyWith(
@@ -1029,11 +1206,13 @@ class AppController extends Notifier<AppState> {
   Future<String?> loadEfficiencyExport({String format = 'markdown'}) async {
     if (!ref.read(backendModeEnabledProvider)) return null;
     try {
-      final response = await ref.read(backendApiClientProvider).get<String>(
-        '/metrics/efficiency/export',
-        queryParameters: {'format': format},
-        options: Options(responseType: ResponseType.plain),
-      );
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<String>(
+            '/metrics/efficiency/export',
+            queryParameters: {'format': format},
+            options: Options(responseType: ResponseType.plain),
+          );
       return response.data;
     } on Object {
       state = state.copyWith(
@@ -1101,16 +1280,18 @@ class AppController extends Notifier<AppState> {
   }) async {
     if (!ref.read(backendModeEnabledProvider)) return false;
     try {
-      await ref.read(backendApiClientProvider).post<Map<String, dynamic>>(
-        '/validation/sessions',
-        data: {
-          'participantAlias': participantAlias,
-          'taskOutcomes': taskOutcomes,
-          if (device != null) 'device': device,
-          if (observations != null) 'observations': observations,
-          if (severity != null) 'severity': severity,
-        },
-      );
+      await ref
+          .read(backendApiClientProvider)
+          .post<Map<String, dynamic>>(
+            '/validation/sessions',
+            data: {
+              'participantAlias': participantAlias,
+              'taskOutcomes': taskOutcomes,
+              if (device != null) 'device': device,
+              if (observations != null) 'observations': observations,
+              if (severity != null) 'severity': severity,
+            },
+          );
       return true;
     } on Object {
       state = state.copyWith(
@@ -1239,11 +1420,9 @@ class AppController extends Notifier<AppState> {
         );
     if (result.hasError || result.value == null) {
       if (_isConnectivityFailure(result.errorMessage)) {
-        await _queueOutbox(
-          OutboxOperationType.joinCircle,
-          {'circleId': circleId},
-          idempotencyKey: 'join-$circleId-${profile.id}',
-        );
+        await _queueOutbox(OutboxOperationType.joinCircle, {
+          'circleId': circleId,
+        }, idempotencyKey: 'join-$circleId-${profile.id}');
         state = state.copyWith(
           errorMessage:
               'You are offline. The join request will send when connectivity returns.',
@@ -1333,15 +1512,11 @@ class AppController extends Notifier<AppState> {
         );
     if (result.hasError || result.value == null) {
       if (_isConnectivityFailure(result.errorMessage)) {
-        await _queueOutbox(
-          OutboxOperationType.pauseParticipation,
-          {
-            'circleId': circleId,
-            'profileId': profileId,
-            'paused': paused,
-          },
-          idempotencyKey: 'member-pause-$circleId-$profileId-$paused',
-        );
+        await _queueOutbox(OutboxOperationType.pauseParticipation, {
+          'circleId': circleId,
+          'profileId': profileId,
+          'paused': paused,
+        }, idempotencyKey: 'member-pause-$circleId-$profileId-$paused');
         final optimistic = state.circles.map((circle) {
           if (circle.id != circleId) return circle;
           return circle.copyWith(
@@ -1390,14 +1565,10 @@ class AppController extends Notifier<AppState> {
         );
     if (result.hasError || result.value == null) {
       if (_isConnectivityFailure(result.errorMessage)) {
-        await _queueOutbox(
-          OutboxOperationType.leaveCircle,
-          {
-            'circleId': circleId,
-            'profileId': profileId,
-          },
-          idempotencyKey: 'member-leave-$circleId-$profileId',
-        );
+        await _queueOutbox(OutboxOperationType.leaveCircle, {
+          'circleId': circleId,
+          'profileId': profileId,
+        }, idempotencyKey: 'member-leave-$circleId-$profileId');
         await _setAndPersist(
           state.copyWith(
             circles: state.circles
@@ -1460,13 +1631,10 @@ class AppController extends Notifier<AppState> {
       contextRoute: '/circles/${selectedJourney.circleId}',
     );
     await _setAndPersist(next);
-    await _syncJourneyWrite(
-      OutboxOperationType.confirmAttendance,
-      {
-        'journeyId': journeyId,
-        'status': status.name,
-      },
-    );
+    await _syncJourneyWrite(OutboxOperationType.confirmAttendance, {
+      'journeyId': journeyId,
+      'status': status.name,
+    });
   }
 
   Future<void> cancelJourney(String journeyId, {String? reason}) async {
@@ -1510,13 +1678,10 @@ class AppController extends Notifier<AppState> {
       contextRoute: '/circles/${journey.circleId}',
     );
     await _setAndPersist(next);
-    await _syncJourneyWrite(
-      OutboxOperationType.cancelJourney,
-      {
-        'journeyId': journeyId,
-        'reason': cancelReason,
-      },
-    );
+    await _syncJourneyWrite(OutboxOperationType.cancelJourney, {
+      'journeyId': journeyId,
+      'reason': cancelReason,
+    });
   }
 
   Future<void> selectBackupDriver(String journeyId, String profileId) async {
@@ -1545,13 +1710,10 @@ class AppController extends Notifier<AppState> {
       contextRoute: '/circles/${selectedJourney.circleId}',
     );
     await _setAndPersist(next);
-    await _syncJourneyWrite(
-      OutboxOperationType.selectBackup,
-      {
-        'journeyId': journeyId,
-        'driverProfileId': profileId,
-      },
-    );
+    await _syncJourneyWrite(OutboxOperationType.selectBackup, {
+      'journeyId': journeyId,
+      'driverProfileId': profileId,
+    });
   }
 
   Future<void> _syncJourneyWrite(
@@ -1567,14 +1729,17 @@ class AppController extends Notifier<AppState> {
     String? idempotencyKey,
   }) async {
     if (!ref.read(backendModeEnabledProvider)) return;
-    final key = idempotencyKey ??
+    final key =
+        idempotencyKey ??
         'outbox-${type.name}-${payload.values.join('-')}-${DateTime.now().microsecondsSinceEpoch}';
     final existing = ref
         .read(offlineOutboxServiceProvider)
         .pending()
         .any((entry) => entry.idempotencyKey == key);
     if (existing) return;
-    await ref.read(offlineOutboxServiceProvider).enqueue(
+    await ref
+        .read(offlineOutboxServiceProvider)
+        .enqueue(
           OutboxEntry(
             id: key,
             type: type,
@@ -1591,7 +1756,8 @@ class AppController extends Notifier<AppState> {
     String? idempotencyKey,
   }) async {
     if (!ref.read(backendModeEnabledProvider)) return true;
-    final key = idempotencyKey ??
+    final key =
+        idempotencyKey ??
         'outbox-${type.name}-${payload.values.join('-')}-${DateTime.now().microsecondsSinceEpoch}';
     final outcome = await _dispatchOutbox(type, payload, key);
     if (outcome == OutboxFlushOutcome.flushed) return true;
@@ -1625,8 +1791,9 @@ class AppController extends Notifier<AppState> {
       case OutboxOperationType.confirmAttendance:
         final result = await journeyRepo.confirmAttendance(
           journeyId: payload['journeyId'] as String,
-          status: JourneyAttendanceStatus.values
-              .byName(payload['status'] as String),
+          status: JourneyAttendanceStatus.values.byName(
+            payload['status'] as String,
+          ),
           idempotencyKey: idempotencyKey,
         );
         return _outcomeFromResult(result);
@@ -1654,9 +1821,8 @@ class AppController extends Notifier<AppState> {
       case OutboxOperationType.sendMessage:
         final circleId = payload['circleId'] as String;
         final body = payload['body'] as String;
-        final profileId = payload['senderProfileId'] as String? ??
-            state.profile?.id ??
-            '';
+        final profileId =
+            payload['senderProfileId'] as String? ?? state.profile?.id ?? '';
         final thread = state.messageThreads
             .where((item) => item.contextId == circleId || item.id == circleId)
             .firstOrNull;
@@ -1760,8 +1926,11 @@ class AppController extends Notifier<AppState> {
     final outbox = ref.read(offlineOutboxServiceProvider);
     var flushed = 0;
     for (final entry in outbox.pending()) {
-      final outcome =
-          await _dispatchOutbox(entry.type, entry.payload, entry.idempotencyKey);
+      final outcome = await _dispatchOutbox(
+        entry.type,
+        entry.payload,
+        entry.idempotencyKey,
+      );
       if (outcome == OutboxFlushOutcome.flushed) {
         await outbox.remove(entry.id);
         flushed += 1;
@@ -1831,14 +2000,11 @@ class AppController extends Notifier<AppState> {
         .sendMessage(thread: thread, senderProfileId: profileId, body: body);
     if (result.hasError || result.value == null) {
       if (_isConnectivityFailure(result.errorMessage)) {
-        await _queueOutbox(
-          OutboxOperationType.sendMessage,
-          {
-            'circleId': thread.contextId,
-            'body': body,
-            'senderProfileId': profileId,
-          },
-        );
+        await _queueOutbox(OutboxOperationType.sendMessage, {
+          'circleId': thread.contextId,
+          'body': body,
+          'senderProfileId': profileId,
+        });
         state = state.copyWith(
           errorMessage:
               'You are offline. The message will send when connectivity returns.',
@@ -1936,7 +2102,8 @@ class AppController extends Notifier<AppState> {
     final result = await ref.read(authRepositoryProvider).exportAccountData();
     if (result.hasError) {
       state = state.copyWith(
-        errorMessage: result.errorMessage ?? 'Your data export could not be prepared.',
+        errorMessage:
+            result.errorMessage ?? 'Your data export could not be prepared.',
       );
       return null;
     }
@@ -1996,7 +2163,8 @@ class AppController extends Notifier<AppState> {
     final result = await ref.read(authRepositoryProvider).deleteAccount();
     if (result.hasError) {
       state = state.copyWith(
-        errorMessage: result.errorMessage ?? 'Your account could not be deleted.',
+        errorMessage:
+            result.errorMessage ?? 'Your account could not be deleted.',
       );
       return false;
     }

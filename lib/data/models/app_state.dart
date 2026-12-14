@@ -17,6 +17,7 @@ class AppState {
     this.onboardingComplete = false,
     this.selectedWorkplaceId,
     this.selectedWorksiteId,
+    this.accountSignedIn = false,
     this.workEmail,
     this.workplaceVerified = false,
     this.profile,
@@ -40,6 +41,7 @@ class AppState {
   final bool onboardingComplete;
   final String? selectedWorkplaceId;
   final String? selectedWorksiteId;
+  final bool accountSignedIn;
   final String? workEmail;
   final bool workplaceVerified;
   final CommuterProfile? profile;
@@ -65,6 +67,7 @@ class AppState {
     bool? onboardingComplete,
     String? selectedWorkplaceId,
     String? selectedWorksiteId,
+    bool? accountSignedIn,
     String? workEmail,
     bool? workplaceVerified,
     CommuterProfile? profile,
@@ -88,6 +91,7 @@ class AppState {
     onboardingComplete: onboardingComplete ?? this.onboardingComplete,
     selectedWorkplaceId: selectedWorkplaceId ?? this.selectedWorkplaceId,
     selectedWorksiteId: selectedWorksiteId ?? this.selectedWorksiteId,
+    accountSignedIn: accountSignedIn ?? this.accountSignedIn,
     workEmail: workEmail ?? this.workEmail,
     workplaceVerified: workplaceVerified ?? this.workplaceVerified,
     profile: profile ?? this.profile,
@@ -108,10 +112,11 @@ class AppState {
   );
 
   Map<String, dynamic> toJson() => {
-    'schemaVersion': 4,
+    'schemaVersion': 5,
     'onboardingComplete': onboardingComplete,
     'selectedWorkplaceId': selectedWorkplaceId,
     'selectedWorksiteId': selectedWorksiteId,
+    'accountSignedIn': accountSignedIn,
     'workEmail': workEmail,
     'workplaceVerified': workplaceVerified,
     'profile': profile?.toJson(),
@@ -140,13 +145,20 @@ class AppState {
 
   factory AppState.fromJson(Map<String, dynamic> json) {
     final version = json['schemaVersion'];
-    if (version != 1 && version != 2 && version != 3 && version != 4) {
+    if (version != 1 &&
+        version != 2 &&
+        version != 3 &&
+        version != 4 &&
+        version != 5) {
       return const AppState();
     }
     return AppState(
       onboardingComplete: json['onboardingComplete'] as bool? ?? false,
       selectedWorkplaceId: json['selectedWorkplaceId'] as String?,
       selectedWorksiteId: json['selectedWorksiteId'] as String?,
+      accountSignedIn:
+          json['accountSignedIn'] as bool? ??
+          (json['workEmail'] != null || json['workplaceVerified'] == true),
       workEmail: json['workEmail'] as String?,
       workplaceVerified: json['workplaceVerified'] as bool? ?? false,
       profile: json['profile'] == null

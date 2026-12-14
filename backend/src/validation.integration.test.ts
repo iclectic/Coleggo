@@ -31,6 +31,7 @@ describe('Pilot validation pack', () => {
       prisma.commuteRequest.deleteMany(),
       prisma.commuteCircle.deleteMany(),
       prisma.notification.deleteMany(),
+      prisma.authIdentity.deleteMany(),
       prisma.profile.deleteMany(),
       prisma.user.deleteMany(),
       prisma.worksite.deleteMany(),

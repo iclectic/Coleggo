@@ -176,6 +176,7 @@ AppState _state({int selectedTab = 0}) {
     onboardingComplete: true,
     selectedWorkplaceId: 'northstar',
     selectedWorksiteId: 'central_exchange',
+    accountSignedIn: true,
     workEmail: 'alex@example.invalid',
     workplaceVerified: true,
     profile: profile,

@@ -55,6 +55,7 @@ class _ColeggoAppState extends ConsumerState<ColeggoApp> {
       state.onboardingComplete,
       state.selectedWorkplaceId,
       state.selectedWorksiteId,
+      state.accountSignedIn,
       state.workplaceVerified,
       state.setupComplete,
       state.selectedTab,

@@ -24,6 +24,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot push client | Mock deliveries UI, quiet hours, test push | `docs/pilot_push_client_execution_report.md` |
 | Pilot cost-share | Optional colleague share suggestion (not a fare) | `docs/pilot_cost_share_execution_report.md` |
 | Pilot OIDC client | Flutter mock workplace SSO on verification | `docs/pilot_oidc_client_execution_report.md` |
+| Pilot social OAuth | Google / Apple / Microsoft sign-in + optional link | `docs/pilot_social_oauth_execution_report.md` |
 | Pilot invite client | Redeem/rotate workplace invitation codes | `docs/pilot_invite_client_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |

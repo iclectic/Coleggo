@@ -78,6 +78,8 @@ See `.env.example` for required values.
 - `ALLOW_MANUAL_JOBS` - Set `true` to allow authenticated job triggers in production
 - `OIDC_ENABLED` / `OIDC_PROVIDER` - Workplace SSO (`mock` or `oidc`)
 - `OIDC_CLIENT_ID` / `OIDC_CLIENT_SECRET` / `OIDC_AUTHORIZATION_URL` / `OIDC_TOKEN_URL` / `OIDC_USERINFO_URL` / `OIDC_REDIRECT_URI` - Real IdP settings when `OIDC_PROVIDER=oidc`
+- `SOCIAL_OAUTH_ENABLED` / `SOCIAL_OAUTH_MODE` - Consumer Google / Apple / Microsoft OAuth (`mock` or `live`)
+- `GOOGLE_*` / `APPLE_*` / `MICROSOFT_*` - Live consumer OAuth credentials when `SOCIAL_OAUTH_MODE=live`
 - `PUSH_PROVIDER` - `mock`, `fcm`, or `apns` (credentials required for live sends)
 
 ## Security notes
@@ -104,6 +106,11 @@ See `.env.example` for required values.
 | `GET /auth/oidc/status` | OIDC enabled / provider / exchangeReady |
 | `GET /auth/oidc/start` | Begin OIDC login (enabled via `OIDC_ENABLED`) |
 | `POST /auth/oidc/callback` | Exchange OIDC code for Coleggo tokens |
+| `GET /auth/oauth/status` | Consumer social OAuth providers and readiness |
+| `GET /auth/oauth/:provider/start` | Begin Google / Apple / Microsoft authorize |
+| `POST /auth/oauth/:provider/callback` | Exchange social code (register or sign-in; 409 needsLink) |
+| `POST /auth/oauth/:provider/link` | Link a provider to the signed-in email account |
+| `GET /auth/oauth/identities` | List linked consumer identities |
 | `POST /push/devices` | Register a device push token |
 | `GET /push/provider` | Active push provider status (`mock` / `fcm` / `apns`) |
 | `GET /push/deliveries` | Inspect push deliveries (non-production) |

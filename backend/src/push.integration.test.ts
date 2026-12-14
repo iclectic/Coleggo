@@ -32,6 +32,7 @@ describe('Pilot push client APIs', () => {
       prisma.commuteRequest.deleteMany(),
       prisma.commuteCircle.deleteMany(),
       prisma.notification.deleteMany(),
+      prisma.authIdentity.deleteMany(),
       prisma.profile.deleteMany(),
       prisma.user.deleteMany(),
       prisma.worksite.deleteMany(),
