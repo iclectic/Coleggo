@@ -16,6 +16,8 @@ import '../features/matches/request_confirmation_screen.dart';
 import '../features/messages/message_thread_screen.dart';
 import '../features/notifications/notifications_screen.dart';
 import '../features/notifications/push_deliveries_screen.dart';
+import '../features/auth/auth_screen.dart';
+import '../features/auth/linked_accounts_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/profile/offline_outbox_screen.dart';
 import '../features/profile/profile_screen.dart';
@@ -43,6 +45,10 @@ GoRouter createRouter(AppState state) {
       ? '/onboarding'
       : state.selectedWorkplaceId == null
       ? '/workplace'
+      : !(state.accountSignedIn ||
+            state.workplaceVerified ||
+            state.setupComplete)
+      ? '/auth'
       : !state.workplaceVerified
       ? '/verify'
       : !state.setupComplete
@@ -64,6 +70,7 @@ GoRouter createRouter(AppState state) {
       final isSetupRoute = {
         '/onboarding',
         '/workplace',
+        '/auth',
         '/verify',
         '/setup',
       }.contains(location);
@@ -80,9 +87,14 @@ GoRouter createRouter(AppState state) {
         path: '/workplace',
         builder: (context, state) => const WorkplaceSearchScreen(),
       ),
+      GoRoute(path: '/auth', builder: (context, state) => const AuthScreen()),
       GoRoute(
         path: '/verify',
         builder: (context, state) => const VerificationScreen(),
+      ),
+      GoRoute(
+        path: '/linked-accounts',
+        builder: (context, state) => const LinkedAccountsScreen(),
       ),
       GoRoute(
         path: '/setup',
@@ -140,9 +152,8 @@ GoRouter createRouter(AppState state) {
       ),
       GoRoute(
         path: '/circles/:circleId/incident',
-        builder: (context, state) => IncidentReportScreen(
-          circleId: state.pathParameters['circleId']!,
-        ),
+        builder: (context, state) =>
+            IncidentReportScreen(circleId: state.pathParameters['circleId']!),
       ),
       GoRoute(
         path: '/circles/:circleId/attendance',
@@ -202,10 +213,7 @@ GoRouter createRouter(AppState state) {
         path: '/privacy-data',
         builder: (context, state) => const PrivacyDataScreen(),
       ),
-      GoRoute(
-        path: '/slo',
-        builder: (context, state) => const SloScreen(),
-      ),
+      GoRoute(path: '/slo', builder: (context, state) => const SloScreen()),
       GoRoute(
         path: '/matches/:profileId',
         builder: (context, state) =>

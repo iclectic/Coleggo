@@ -65,15 +65,23 @@ enum ModerationReportStatus {
   escalated
 }
 
+enum AuthProvider {
+  google
+  apple
+  microsoft
+  workplace_oidc
+}
+
 model User {
   id              String           @id @default(cuid())
   email           String           @unique
-  /// Null when the account was created via OIDC only.
+  /// Null when the account was created via OIDC / social only.
   passwordHash    String?
   oidcSubject     String?          @unique
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
   profile         Profile?
+  identities      AuthIdentity[]
   notifications   Notification[]
   commuteRequests CommuteRequest[]
   refreshTokens   RefreshToken[]
@@ -84,6 +92,21 @@ model User {
   telemetryEvents ClientTelemetryEvent[]
 
   @@map("users")
+}
+
+/// Linked sign-in providers. Never silent-link on email alone for consumer OAuth.
+model AuthIdentity {
+  id          String       @id @default(cuid())
+  userId      String
+  provider    AuthProvider
+  subject     String
+  emailAtLink String?
+  createdAt   DateTime     @default(now())
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, subject])
+  @@index([userId])
+  @@map("auth_identities")
 }
 
 model DevicePushToken {

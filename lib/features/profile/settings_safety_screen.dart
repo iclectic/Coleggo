@@ -75,6 +75,16 @@ class SettingsScreen extends ConsumerWidget {
                 if (backendModeEnabled) ...[
                   const Divider(height: 1),
                   ListTile(
+                    leading: const Icon(Icons.link_rounded),
+                    title: const Text('Linked accounts'),
+                    subtitle: const Text(
+                      'Connect Google, Apple or Microsoft to this account',
+                    ),
+                    trailing: const Icon(Icons.arrow_forward_rounded),
+                    onTap: () => context.push('/linked-accounts'),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
                     leading: const Icon(Icons.insights_outlined),
                     title: const Text('Corridor efficiency'),
                     subtitle: const Text(
@@ -315,7 +325,8 @@ class SettingsScreen extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
   ) async {
-    final delete = await showDialog<bool>(
+    final delete =
+        await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
             title: const Text('Delete your account?'),

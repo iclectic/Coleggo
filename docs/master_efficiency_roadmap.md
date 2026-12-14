@@ -294,7 +294,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 53. Optimistic Circle pause/resume/backup offline. **Done** (`docs/pilot_pause_optimistic_execution_report.md`).
 54. Overnight facilitator demo script. **Done** (`docs/pilot_overnight_demo_execution_report.md`).
 55. README pilot truth-up for overnight/offline/cost-share. **Done** (this file + root README).
-56. Live IdP/FCM credentials after human validation. **Next after validation.**
+56. Consumer social OAuth (Google / Apple / Microsoft) with optional email link. **Done** (`docs/pilot_social_oauth_execution_report.md`).
+57. Live IdP/FCM credentials after human validation. **Next after validation.**
 
 ## Critique of earlier plans (keep / change / drop)
 

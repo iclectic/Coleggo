@@ -48,6 +48,7 @@
 | Organiser Circle details offline outbox | Done | `docs/pilot_organiser_outbox_execution_report.md` |
 | Cost-share apply/clear offline outbox | Done | `docs/pilot_cost_share_outbox_execution_report.md` |
 | Optimistic Circle pause/resume/backup offline | Done | `docs/pilot_pause_optimistic_execution_report.md` |
+| Consumer social OAuth (Google / Apple / Microsoft) | Done | `docs/pilot_social_oauth_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
@@ -85,6 +86,7 @@ In the Flutter backend build (Settings):
 - Telemetry diagnostics (mock attestation)
 - Offline outbox inspector
 - Workplace invitation
+- Linked accounts (Google / Apple / Microsoft)
 - Sync / flush offline outbox
 
 On Circle details (organiser):

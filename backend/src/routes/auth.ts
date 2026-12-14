@@ -8,6 +8,13 @@ import { prisma } from '../lib/prisma';
 import { checkRateLimit } from '../lib/rateLimit';
 import { getRuntimeConfig } from '../lib/runtimeConfig';
 import {
+  exchangeSocialCode,
+  isSocialProvider,
+  listSocialProviders,
+  socialAuthorizeUrl,
+  socialProviderStatus,
+} from '../lib/socialOauth';
+import {
   emailMatchesWorkplace,
   isVerificationCurrent,
   verificationExpiresAt,
@@ -78,7 +85,10 @@ const migrateSchema = z.object({
 async function authPayload(userId: string) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    include: { profile: { include: { worksite: { include: { workplace: true } } } } },
+    include: {
+      profile: { include: { worksite: { include: { workplace: true } } } },
+      identities: true,
+    },
   });
   if (!user) return null;
   const accessToken = signAccessToken(user.id);
@@ -310,6 +320,248 @@ router.post('/oidc/callback', async (req, res) => {
   res.json(payload);
 });
 
+router.get('/oauth/status', async (_req, res) => {
+  const config = getRuntimeConfig();
+  res.json({
+    enabled: config.social.enabled,
+    mode: config.social.mode,
+    providers: listSocialProviders().map((provider) => socialProviderStatus(provider)),
+  });
+});
+
+router.get('/oauth/:provider/status', async (req, res) => {
+  const provider = String(req.params.provider ?? '');
+  if (!isSocialProvider(provider)) {
+    res.status(404).json({ error: 'Unknown social provider' });
+    return;
+  }
+  res.json(socialProviderStatus(provider));
+});
+
+router.get('/oauth/:provider/start', async (req, res) => {
+  const provider = String(req.params.provider ?? '');
+  if (!isSocialProvider(provider)) {
+    res.status(404).json({ error: 'Unknown social provider' });
+    return;
+  }
+  const config = getRuntimeConfig();
+  if (!config.social.enabled) {
+    res.status(404).json({ error: 'Social OAuth is not enabled' });
+    return;
+  }
+  const status = socialProviderStatus(provider);
+  if (!status.exchangeReady) {
+    res.status(503).json({ error: `${status.label} sign-in is not ready` });
+    return;
+  }
+  const state = typeof req.query.state === 'string' ? req.query.state : 'coleggo';
+  const authorizeUrl = socialAuthorizeUrl(provider, state);
+  if (!authorizeUrl) {
+    res.status(503).json({ error: `${status.label} authorize URL is not configured` });
+    return;
+  }
+  res.json({ authorizeUrl, provider, state, mock: status.mock });
+});
+
+router.post('/oauth/:provider/callback', async (req, res) => {
+  const provider = String(req.params.provider ?? '');
+  if (!isSocialProvider(provider)) {
+    res.status(404).json({ error: 'Unknown social provider' });
+    return;
+  }
+  const schema = z.object({
+    code: z.string().min(1),
+    worksiteId: z.string().min(1).optional(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid social OAuth callback' });
+    return;
+  }
+  const identity = await exchangeSocialCode(provider, parsed.data.code);
+  if (!identity) {
+    res.status(401).json({ error: 'Social OAuth code exchange failed' });
+    return;
+  }
+
+  const existingIdentity = await prisma.authIdentity.findUnique({
+    where: {
+      provider_subject: {
+        provider,
+        subject: identity.subject,
+      },
+    },
+    include: { user: { include: { profile: true } } },
+  });
+  if (existingIdentity) {
+    const payload = await authPayload(existingIdentity.userId);
+    res.json(payload);
+    return;
+  }
+
+  const emailOwner = await prisma.user.findUnique({
+    where: { email: identity.email },
+    include: { profile: true },
+  });
+  if (emailOwner) {
+    res.status(409).json({
+      error: 'An account already uses this email. Sign in with email and password, then link this provider.',
+      needsLink: true,
+      provider,
+      email: identity.email,
+    });
+    return;
+  }
+
+  const worksiteId =
+    parsed.data.worksiteId ??
+    (await prisma.worksite.findFirst({ orderBy: { createdAt: 'asc' } }))?.id;
+  if (!worksiteId) {
+    res.status(400).json({ error: 'No worksite available for social registration' });
+    return;
+  }
+
+  const user = await prisma.user.create({
+    data: {
+      email: identity.email,
+      passwordHash: null,
+      identities: {
+        create: {
+          provider,
+          subject: identity.subject,
+          emailAtLink: identity.email,
+        },
+      },
+      profile: {
+        create: {
+          worksiteId,
+          firstName: identity.firstName,
+          initials: identity.firstName.slice(0, 2).toUpperCase(),
+          role: 'passenger',
+          homeArea: 'Unspecified',
+          corridor: 'Unspecified',
+          days: [1, 2, 3, 4, 5],
+          arrivalMinutes: 540,
+          departureMinutes: 1020,
+          availableSeats: 0,
+          workplaceVerified: false,
+        },
+      },
+    },
+  });
+
+  await recordEvent({
+    type: 'auth.social_registered',
+    actorUserId: user.id,
+    subjectType: 'user',
+    subjectId: user.id,
+    payload: { provider },
+  });
+
+  const payload = await authPayload(user.id);
+  res.status(201).json(payload);
+});
+
+router.post('/oauth/:provider/link', requireAuth, async (req: AuthRequest, res) => {
+  const provider = String(req.params.provider ?? '');
+  if (!isSocialProvider(provider)) {
+    res.status(404).json({ error: 'Unknown social provider' });
+    return;
+  }
+  const schema = z.object({
+    code: z.string().min(1).optional(),
+    password: z.string().min(1).optional(),
+  });
+  const parsed = schema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid social link payload' });
+    return;
+  }
+
+  const user = await prisma.user.findUnique({ where: { id: req.userId } });
+  if (!user) {
+    res.status(404).json({ error: 'User not found' });
+    return;
+  }
+
+  // Prefer proof via live session + authorization code. Password proof is allowed
+  // when the account already has a password and no code is supplied yet.
+  if (!parsed.data.code) {
+    if (!parsed.data.password || !user.passwordHash) {
+      res.status(400).json({
+        error: 'Provide a provider authorization code, or your password to prepare linking.',
+      });
+      return;
+    }
+    const ok = await bcrypt.compare(parsed.data.password, user.passwordHash);
+    if (!ok) {
+      res.status(401).json({ error: 'Invalid password' });
+      return;
+    }
+    res.json({
+      readyToLink: true,
+      provider,
+      note: 'Password confirmed. Complete provider authorize, then POST the code to finish linking.',
+    });
+    return;
+  }
+
+  const identity = await exchangeSocialCode(provider, parsed.data.code);
+  if (!identity) {
+    res.status(401).json({ error: 'Social OAuth code exchange failed' });
+    return;
+  }
+
+  const clash = await prisma.authIdentity.findUnique({
+    where: {
+      provider_subject: {
+        provider,
+        subject: identity.subject,
+      },
+    },
+  });
+  if (clash && clash.userId !== user.id) {
+    res.status(409).json({ error: 'That provider account is already linked elsewhere.' });
+    return;
+  }
+  if (clash?.userId === user.id) {
+    res.json({ linked: true, provider, alreadyLinked: true });
+    return;
+  }
+
+  await prisma.authIdentity.create({
+    data: {
+      userId: user.id,
+      provider,
+      subject: identity.subject,
+      emailAtLink: identity.email,
+    },
+  });
+  await recordEvent({
+    type: 'auth.social_linked',
+    actorUserId: user.id,
+    subjectType: 'user',
+    subjectId: user.id,
+    payload: { provider },
+  });
+  res.json({ linked: true, provider });
+});
+
+router.get('/oauth/identities', requireAuth, async (req: AuthRequest, res) => {
+  const identities = await prisma.authIdentity.findMany({
+    where: { userId: req.userId },
+    orderBy: { createdAt: 'asc' },
+  });
+  res.json({
+    identities: identities.map((item) => ({
+      id: item.id,
+      provider: item.provider,
+      emailAtLink: item.emailAtLink,
+      createdAt: item.createdAt,
+    })),
+  });
+});
+
 router.post('/refresh', async (req, res) => {
   const schema = z.object({ refreshToken: z.string().min(1) });
   const parsed = schema.safeParse(req.body);
@@ -334,7 +586,10 @@ router.post('/refresh', async (req, res) => {
 router.get('/me', requireAuth, async (req: AuthRequest, res) => {
   const user = await prisma.user.findUnique({
     where: { id: req.userId },
-    include: { profile: { include: { worksite: { include: { workplace: true } } } } },
+    include: {
+      profile: { include: { worksite: { include: { workplace: true } } } },
+      identities: true,
+    },
   });
   if (!user) {
     res.status(404).json({ error: 'User not found' });
@@ -677,6 +932,10 @@ function toUserDto(user: any) {
   return {
     id: user.id,
     email: user.email,
+    identities: (user.identities ?? []).map((item: { provider: string; emailAtLink: string | null }) => ({
+      provider: item.provider,
+      emailAtLink: item.emailAtLink,
+    })),
     profile: user.profile
       ? {
           id: user.profile.id,

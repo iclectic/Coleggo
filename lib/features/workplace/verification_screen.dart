@@ -38,8 +38,9 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
   }
 
   Future<void> _loadSsoStatus() async {
-    final status =
-        await ref.read(appControllerProvider.notifier).loadOidcStatus();
+    final status = await ref
+        .read(appControllerProvider.notifier)
+        .loadOidcStatus();
     if (!mounted) return;
     setState(() {
       _ssoAvailable = status?['enabled'] == true;
@@ -51,8 +52,9 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
 
   Future<void> _signInWithSso() async {
     setState(() => _busy = true);
-    final ok =
-        await ref.read(appControllerProvider.notifier).signInWithWorkplaceSso();
+    final ok = await ref
+        .read(appControllerProvider.notifier)
+        .signInWithWorkplaceSso();
     if (!mounted) return;
     setState(() => _busy = false);
     if (ok) {
@@ -213,8 +215,8 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
                           (_ssoMock
                               ? 'Mock SSO signs you in with the staging workplace identity.'
                               : _ssoExchangeReady
-                                  ? 'Real OIDC token exchange is configured for this environment.'
-                                  : 'Workplace SSO is selected but IdP credentials are incomplete.'),
+                              ? 'Real OIDC token exchange is configured for this environment.'
+                              : 'Workplace SSO is selected but IdP credentials are incomplete.'),
                       style: Theme.of(context).textTheme.bodySmall,
                       textAlign: TextAlign.center,
                     ),
