@@ -202,6 +202,24 @@ describe('Pilot hardening steps', () => {
       .send({ status: 'submitted' });
     expect(reopen.status).toBe(409);
 
+    resetRateLimits();
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const response = await request(app)
+        .patch(`/incidents/${incident.body.incident.id}`)
+        .set('Authorization', `Bearer ${token}`)
+        .set('Idempotency-Key', `harden-incident-update-probe-${attempt}`)
+        .send({ status: 'submitted' });
+      expect([409, 429]).toContain(response.status);
+    }
+    const updateLimited = await request(app)
+      .patch(`/incidents/${incident.body.incident.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .set('Idempotency-Key', 'harden-incident-update-probe-overflow')
+      .send({ status: 'submitted' });
+    expect(updateLimited.status).toBe(429);
+    expect(updateLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
+
     const session = await request(app)
       .post('/validation/sessions')
       .set('Authorization', `Bearer ${token}`)
