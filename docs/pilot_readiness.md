@@ -77,6 +77,7 @@
 | Push platform / attestation state enums | Done | `docs/pilot_device_enums_execution_report.md` |
 | Backend-mode area catalog without MockData fallback | Done | `docs/pilot_area_fallback_execution_report.md` |
 | Telemetry kind Prisma enum | Done | `docs/pilot_telemetry_kind_execution_report.md` |
+| Verification without MockData workplace fallback | Done | `docs/pilot_verify_workplace_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

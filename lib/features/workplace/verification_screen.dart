@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_constants.dart';
-import '../../data/mock/mock_data.dart';
+import '../../data/models/workplace.dart';
+import '../../data/repositories/backend_domain_repositories.dart';
 import '../state/providers.dart';
 
 class VerificationScreen extends ConsumerStatefulWidget {
@@ -19,6 +20,7 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
   final _code = TextEditingController();
   bool _sent = false;
   bool _busy = false;
+  bool _loadingWorkplace = false;
   bool _ssoAvailable = false;
   bool _ssoMock = true;
   bool _ssoExchangeReady = false;
@@ -27,7 +29,10 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
   @override
   void initState() {
     super.initState();
-    Future<void>.microtask(_loadSsoStatus);
+    Future<void>.microtask(() async {
+      await _ensureWorkplaceLoaded();
+      await _loadSsoStatus();
+    });
   }
 
   @override
@@ -35,6 +40,19 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
     _email.dispose();
     _code.dispose();
     super.dispose();
+  }
+
+  Future<void> _ensureWorkplaceLoaded() async {
+    final state = ref.read(appControllerProvider);
+    final workplaceId = state.selectedWorkplaceId;
+    if (workplaceId == null || workplaceId.isEmpty) return;
+    final repo = ref.read(workplaceRepositoryProvider);
+    if (repo.findWorkplace(workplaceId) != null) return;
+    if (repo is! BackendWorkplaceRepository) return;
+    setState(() => _loadingWorkplace = true);
+    await ref.read(appControllerProvider.notifier).loadWorkplaces();
+    if (!mounted) return;
+    setState(() => _loadingWorkplace = false);
   }
 
   Future<void> _loadSsoStatus() async {
@@ -107,10 +125,43 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(appControllerProvider);
-    final workplace = ref
-            .watch(workplaceRepositoryProvider)
-            .findWorkplace(state.selectedWorkplaceId ?? '') ??
-        MockData.workplace('northstar');
+    final workplaceId = state.selectedWorkplaceId;
+    final Workplace? workplace = workplaceId == null
+        ? null
+        : ref.watch(workplaceRepositoryProvider).findWorkplace(workplaceId);
+
+    if (_loadingWorkplace) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Verify workplace')),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (workplace == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Verify workplace')),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Choose a workplace before starting verification. Coleggo will not invent a default workplace here.',
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 20),
+                FilledButton(
+                  onPressed: () => context.go('/workplace'),
+                  child: const Text('Find workplace'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(title: const Text('Verify workplace')),
       body: Center(
