@@ -173,11 +173,34 @@ describe('Phase 1 production seam', () => {
     expect(join2.status).toBe(201);
     expect(join2.body.request.id).toBe(requestId);
 
+    const cancelOwn = await request(app)
+      .post(`/requests/${requestId}/cancel`)
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .set('Idempotency-Key', 'cancel-request-1')
+      .send({});
+    expect(cancelOwn.status).toBe(200);
+    expect(cancelOwn.body.request.status).toBe('cancelled');
+
+    const cancelAgain = await request(app)
+      .post(`/requests/${requestId}/cancel`)
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .set('Idempotency-Key', 'cancel-request-2')
+      .send({});
+    expect(cancelAgain.status).toBe(409);
+
+    const joinFresh = await request(app)
+      .post(`/circles/${circleId}/join`)
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .set('Idempotency-Key', 'join-fresh-1')
+      .send({ message: 'Rejoining after cancelling the earlier request.' });
+    expect(joinFresh.status).toBe(201);
+    const freshRequestId = joinFresh.body.request.id;
+
     const accept = await request(app)
       .post(`/circles/${circleId}/accept`)
       .set('Authorization', `Bearer ${organiserToken}`)
       .set('Idempotency-Key', 'accept-once-1')
-      .send({ requestId });
+      .send({ requestId: freshRequestId });
     expect(accept.status).toBe(200);
     expect(accept.body.request.status).toBe('accepted');
 
@@ -185,7 +208,7 @@ describe('Phase 1 production seam', () => {
       .post(`/circles/${circleId}/accept`)
       .set('Authorization', `Bearer ${organiserToken}`)
       .set('Idempotency-Key', 'accept-again-1')
-      .send({ requestId });
+      .send({ requestId: freshRequestId });
     expect(acceptAgain.status).toBe(409);
 
     const catalog = await request(app)

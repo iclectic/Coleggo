@@ -39,6 +39,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot request states | Commute request accept/decline transitions | `docs/pilot_request_states_execution_report.md` |
 | Pilot reliability sync | Load reliability signals during backend sync | `docs/pilot_reliability_sync_execution_report.md` |
 | Pilot validation severity | ValidationSeverity enum + auth checklist | `docs/pilot_validation_severity_execution_report.md` |
+| Pilot request cancel | Requester cancel pending join requests | `docs/pilot_request_cancel_execution_report.md` |
 | Pilot invite client | Redeem/rotate workplace invitation codes | `docs/pilot_invite_client_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
