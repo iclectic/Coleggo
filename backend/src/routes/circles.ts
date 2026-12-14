@@ -353,15 +353,38 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
       payload: { meetingPointLabel: parsed.data.meetingPointLabel },
     });
   }
+  const costShareTouched =
+    parsed.data.costShareAgreement !== undefined
+    || parsed.data.costShareAmountPence !== undefined;
+  if (costShareTouched) {
+    if (clearsCostShare || circle.costShareAgreement == null) {
+      await recordEvent({
+        type: 'circle_cost_share_cleared',
+        actorUserId: req.userId,
+        subjectType: 'circle',
+        subjectId: id,
+        payload: {},
+      });
+    } else {
+      await recordEvent({
+        type: 'circle_cost_share_updated',
+        actorUserId: req.userId,
+        subjectType: 'circle',
+        subjectId: id,
+        payload: {
+          amountPence: circle.costShareAmountPence,
+          corridorBand: circle.corridorBand,
+          via: 'patch',
+        },
+      });
+    }
+  }
   const settingChanges: string[] = [];
   if (parsed.data.seats != null) settingChanges.push('seats');
   if (uniqueDays != null) settingChanges.push('commuting days');
   if (parsed.data.departureWindow != null) settingChanges.push('departure window');
   if (parsed.data.meetingPointLabel !== undefined) settingChanges.push('meeting point');
-  if (
-    parsed.data.costShareAgreement !== undefined ||
-    parsed.data.costShareAmountPence !== undefined
-  ) {
+  if (costShareTouched) {
     settingChanges.push('cost-share');
   }
   if (settingChanges.length > 0) {

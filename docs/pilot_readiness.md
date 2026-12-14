@@ -98,6 +98,7 @@
 | Retention job audit | Done | `docs/pilot_retention_job_audit_execution_report.md` |
 | Invitation rotate organiser guard | Done | `docs/pilot_invite_rotate_guard_execution_report.md` |
 | Persist cost-share corridor band | Done | `docs/pilot_corridor_band_persist_execution_report.md` |
+| Cost-share PATCH audit | Done | `docs/pilot_cost_share_patch_audit_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
