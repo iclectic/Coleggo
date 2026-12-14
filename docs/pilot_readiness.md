@@ -74,6 +74,7 @@
 | Worksite approximate area catalog | Done | `docs/pilot_area_catalog_execution_report.md` |
 | Notification type Prisma enum | Done | `docs/pilot_notification_types_execution_report.md` |
 | Notification priority + join/backup notify | Done | `docs/pilot_notification_priority_execution_report.md` |
+| Push platform / attestation state enums | Done | `docs/pilot_device_enums_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
