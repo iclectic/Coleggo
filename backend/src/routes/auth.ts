@@ -837,17 +837,56 @@ router.post('/register-account', async (req, res) => {
 });
 
 router.post('/refresh', async (req, res) => {
+  const rate = checkRateLimit(`refresh:${req.ip ?? 'unknown'}`, 30, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many token refresh attempts. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const schema = z.object({ refreshToken: z.string().min(1) });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
+    const attempted =
+      typeof req.body?.refreshToken === 'string' ? req.body.refreshToken : '';
+    await recordEvent({
+      type: 'auth_token_refresh_failed',
+      actorUserId: null,
+      subjectType: 'user',
+      subjectId: 'refresh-miss',
+      payload: {
+        reason: 'invalid_format',
+        // Length only — never store the refresh token.
+        tokenLength: attempted.length,
+      },
+    });
     res.status(400).json({ error: 'Invalid refresh token' });
     return;
   }
   const rotated = await rotateRefreshToken(parsed.data.refreshToken);
   if (!rotated) {
+    await recordEvent({
+      type: 'auth_token_refresh_failed',
+      actorUserId: null,
+      subjectType: 'user',
+      subjectId: 'refresh-miss',
+      payload: {
+        reason: 'invalid_token',
+        // Length only — never store the refresh token.
+        tokenLength: parsed.data.refreshToken.length,
+      },
+    });
     res.status(401).json({ error: 'Invalid refresh token' });
     return;
   }
+  await recordEvent({
+    type: 'auth_token_refreshed',
+    actorUserId: rotated.userId,
+    subjectType: 'user',
+    subjectId: rotated.userId,
+    payload: { method: 'refresh_token' },
+  });
   const accessToken = signAccessToken(rotated.userId);
   res.json({
     token: accessToken,

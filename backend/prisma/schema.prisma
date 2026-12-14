@@ -224,6 +224,8 @@ enum DomainEventType {
   workplace_invitation_resolve_failed
   auth_login_succeeded
   auth_login_failed
+  auth_token_refreshed
+  auth_token_refresh_failed
 }
 
 enum LegalHoldScope {

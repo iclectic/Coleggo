@@ -2,6 +2,7 @@ import bcrypt from 'bcrypt';
 import request from 'supertest';
 import { PrismaClient } from '@prisma/client';
 import { createApp } from './app';
+import { resetRateLimits } from './lib/rateLimit';
 
 const prisma = new PrismaClient();
 const app = createApp();
@@ -15,6 +16,7 @@ describe('Phase 1 production seam', () => {
   let backupDriverProfileId = '';
 
   beforeAll(async () => {
+    resetRateLimits();
     await prisma.$transaction([
       prisma.incidentReport.deleteMany(),
       prisma.validationSession.deleteMany(),
@@ -135,6 +137,58 @@ describe('Phase 1 production seam', () => {
     expect(refresh.status).toBe(200);
     expect(refresh.body.accessToken).toBeTruthy();
     organiserToken = refresh.body.accessToken;
+
+    const refreshEvents = await prisma.domainEvent.findMany({
+      where: { type: 'auth_token_refreshed' },
+      orderBy: { createdAt: 'desc' },
+      take: 5,
+    });
+    expect(refreshEvents.length).toBeGreaterThanOrEqual(1);
+    expect(
+      refreshEvents.some(
+        (event) =>
+          event.payload &&
+          (event.payload as { method?: string }).method === 'refresh_token',
+      ),
+    ).toBe(true);
+    expect(JSON.stringify(refreshEvents.map((event) => event.payload))).not.toContain(
+      organiser.body.refreshToken,
+    );
+
+    resetRateLimits();
+    const failed = await request(app)
+      .post('/auth/refresh')
+      .send({ refreshToken: 'not-a-real-refresh-token' });
+    expect(failed.status).toBe(401);
+    const failEvents = await prisma.domainEvent.findMany({
+      where: { type: 'auth_token_refresh_failed' },
+      orderBy: { createdAt: 'desc' },
+      take: 5,
+    });
+    expect(
+      failEvents.some(
+        (event) =>
+          event.payload &&
+          (event.payload as { reason?: string; tokenLength?: number }).reason === 'invalid_token' &&
+          (event.payload as { tokenLength?: number }).tokenLength === 'not-a-real-refresh-token'.length,
+      ),
+    ).toBe(true);
+    expect(JSON.stringify(failEvents.map((event) => event.payload))).not.toContain(
+      'not-a-real-refresh-token',
+    );
+
+    for (let attempt = 0; attempt < 30; attempt += 1) {
+      const response = await request(app)
+        .post('/auth/refresh')
+        .send({ refreshToken: 'probe-token' });
+      expect([401, 429]).toContain(response.status);
+    }
+    const limited = await request(app)
+      .post('/auth/refresh')
+      .send({ refreshToken: 'probe-token' });
+    expect(limited.status).toBe(429);
+    expect(limited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
   });
 
   it('returns server-side explainable matches', async () => {

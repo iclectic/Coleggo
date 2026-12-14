@@ -100,6 +100,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Push test send audit (no title/body in payload)
 - Workplace invitation resolve failure audit (no raw code in payload)
 - Login IP rate limit and success/failure audit (email domain only)
+- Refresh token IP rate limit and success/failure audit (no raw token in payload)
 
 ## Remaining (deferred)
 

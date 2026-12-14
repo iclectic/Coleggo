@@ -364,6 +364,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 123. Push test send audit. **Done** (`docs/pilot_push_test_audit_execution_report.md`).
 124. Workplace invitation resolve failure audit. **Done** (`docs/pilot_invite_fail_audit_execution_report.md`).
 125. Login IP rate limit and success/failure audit. **Done** (`docs/pilot_login_guard_execution_report.md`).
+126. Refresh token IP rate limit and success/failure audit. **Done** (`docs/pilot_refresh_guard_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
