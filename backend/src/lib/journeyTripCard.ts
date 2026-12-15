@@ -1,6 +1,7 @@
 import { parseDepartureWindow } from './jobs/generateJourneys';
 import { isPastWorkingDay, workingDayExpiresAt } from './workingDayExpiry';
 import { COMPLETED_TRIP_CONTEXT_ROUTE } from './tripDeepLink';
+import { buildPickupMapsUrl, buildWorksiteMapsUrl } from './tripSummaryMaps';
 
 export type TripProgressPhase =
   | 'planned'
@@ -1105,6 +1106,8 @@ export function composeTripSummaryCopy(input: {
   feedbackPendingLabel?: string | null;
   journeyCompleted?: boolean;
   completedTripDeepLink?: string | null;
+  pickupMapsUrl?: string | null;
+  worksiteMapsUrl?: string | null;
   thanksLabel?: string | null;
   allEligibleThankedLabel?: string | null;
   thanksPendingLabel?: string | null;
@@ -1129,8 +1132,14 @@ export function composeTripSummaryCopy(input: {
       : null,
     input.workplaceName?.trim() ? `Workplace: ${input.workplaceName.trim()}` : null,
     input.worksiteName?.trim() ? `Worksite: ${input.worksiteName.trim()}` : null,
+    input.worksiteMapsUrl?.trim()
+      ? `Worksite map: ${input.worksiteMapsUrl.trim()}`
+      : null,
     input.meetingPointLabel?.trim()
       ? `Agreed pickup: ${input.meetingPointLabel.trim()}`
+      : null,
+    input.pickupMapsUrl?.trim()
+      ? `Pickup map: ${input.pickupMapsUrl.trim()}`
       : null,
     input.pickupRecognitionNote?.trim()
       ? `Pickup tip: ${input.pickupRecognitionNote.trim()}`
@@ -1204,6 +1213,9 @@ export function composeTripSummaryCopy(input: {
       ? `Late to pickup: ${input.passengerDelaySummaryLabel.trim()}`
       : null,
     'Times are the Circle plan, not live traffic ETA.',
+    input.pickupMapsUrl?.trim() || input.worksiteMapsUrl?.trim()
+      ? 'Map links are public landmarks, not live GPS.'
+      : null,
   ].filter((line): line is string => Boolean(line));
   return lines.join('\n');
 }
@@ -2720,6 +2732,23 @@ export function buildJourneyTripCard(input: {
       passengerDelaySummaryLabel,
       progressLabel: progressLabelWithAge,
       seatFillLabel,
+      pickupMapsUrl:
+        input.meetingPlaceApproxLatitude != null
+        && input.meetingPlaceApproxLongitude != null
+          ? buildPickupMapsUrl({
+            latitude: input.meetingPlaceApproxLatitude,
+            longitude: input.meetingPlaceApproxLongitude,
+            label: meetingPointLabel,
+          })
+          : null,
+      worksiteMapsUrl: input.worksiteName?.trim()
+        ? buildWorksiteMapsUrl({
+          worksiteName: input.worksiteName,
+          workplaceName: input.workplaceName,
+          latitude: input.worksiteApproxLatitude,
+          longitude: input.worksiteApproxLongitude,
+        })
+        : null,
       confirmedLabel: composeConfirmedTravellingLabel({
         members: input.confirmedMembers,
         confirmedCount: input.confirmedCount,
