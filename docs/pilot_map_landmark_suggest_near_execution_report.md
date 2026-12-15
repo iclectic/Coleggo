@@ -20,7 +20,7 @@ Unchanged: uses already-loaded curated public landmark coordinates.
 
 ## Deferred
 
-Device-relative ranking when GPS is available; tunable radius per city density.
+Tunable radius per city density. Device-relative ranking **Done** in item 402.
 
 ## Proof
 

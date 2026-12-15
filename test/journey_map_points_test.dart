@@ -472,4 +472,29 @@ void main() {
       isEmpty,
     );
   });
+
+  test('landmarkSuggestionNearPoint prefers the device when available', () {
+    expect(
+      landmarkSuggestionNearPoint(city: berlin),
+      LatLng(berlin.latitude, berlin.longitude),
+    );
+    const device = LatLng(52.53, 13.41);
+    expect(
+      landmarkSuggestionNearPoint(city: berlin, devicePoint: device),
+      device,
+    );
+    final near = landmarkSuggestionNearPoint(
+      city: berlin,
+      devicePoint: device,
+    );
+    expect(
+      suggestLandmarkSpellings(
+        const [hbf, alexanderplatz],
+        query: 'alexanderplaz',
+        nearLatitude: near.latitude,
+        nearLongitude: near.longitude,
+      ).map((place) => place.id),
+      [alexanderplatz.id],
+    );
+  });
 }

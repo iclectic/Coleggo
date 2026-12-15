@@ -727,13 +727,17 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
       query: _landmarkQuery,
       filtered: mapPlaces,
     );
+    final suggestionNear = landmarkSuggestionNearPoint(
+      city: _city,
+      devicePoint: _devicePoint,
+    );
     final spellingSuggestions = emptyFilterLabel == null
         ? const <MeetingPlaceSuggestion>[]
         : suggestLandmarkSpellings(
             _curatedMapPlaces,
             query: _landmarkQuery,
-            nearLatitude: _city.latitude,
-            nearLongitude: _city.longitude,
+            nearLatitude: suggestionNear.latitude,
+            nearLongitude: suggestionNear.longitude,
           );
     final chips = <Widget>[
       if (backoffChipLabel != null)
