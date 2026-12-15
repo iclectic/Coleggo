@@ -197,6 +197,7 @@ enum DomainEventType {
   journey_arrived_at_worksite
   journey_waiting_at_pickup
   journey_walking_to_pickup
+  journey_passenger_spotted_vehicle
   journey_passenger_boarded
   journey_driver_delayed
   journey_driver_delay_cleared
@@ -563,6 +564,8 @@ model Attendance {
   walkingToPickupAt          DateTime?
   /// When this member marked themselves waiting at the agreed public pickup (manual, not live GPS).
   waitingAtPickupAt          DateTime?
+  /// When this member marked that they can see the driver’s vehicle at pickup (manual, not live GPS).
+  spottedVehicleAt           DateTime?
   /// When this member marked that they have boarded the shared commute (manual, not live GPS).
   boardedAt                  DateTime?
   /// Manual running-late estimate toward pickup (whole minutes; not live GPS or traffic ETA).

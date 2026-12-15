@@ -152,6 +152,22 @@ class WaitingAtPickupMember {
       );
 }
 
+class SpottedVehicleMember {
+  const SpottedVehicleMember({
+    required this.profileId,
+    required this.firstName,
+  });
+
+  final String profileId;
+  final String firstName;
+
+  factory SpottedVehicleMember.fromJson(Map<String, dynamic> json) =>
+      SpottedVehicleMember(
+        profileId: json['profileId'] as String? ?? '',
+        firstName: json['firstName'] as String? ?? 'Colleague',
+      );
+}
+
 class MeetingPointAcknowledgedMember {
   const MeetingPointAcknowledgedMember({
     required this.profileId,
@@ -273,6 +289,11 @@ class JourneyTripCard {
     this.canMarkWaitingAtPickup = false,
     this.waitingAtPickupMembers = const [],
     this.waitingAtPickupLabel,
+    this.spottedVehicleCount = 0,
+    this.spottedVehicleByMe = false,
+    this.canMarkSpottedVehicle = false,
+    this.spottedVehicleMembers = const [],
+    this.spottedVehicleLabel,
     this.walkingToPickupCount = 0,
     this.walkingToPickupByMe = false,
     this.canMarkWalkingToPickup = false,
@@ -366,6 +387,11 @@ class JourneyTripCard {
   final bool canMarkWaitingAtPickup;
   final List<WaitingAtPickupMember> waitingAtPickupMembers;
   final String? waitingAtPickupLabel;
+  final int spottedVehicleCount;
+  final bool spottedVehicleByMe;
+  final bool canMarkSpottedVehicle;
+  final List<SpottedVehicleMember> spottedVehicleMembers;
+  final String? spottedVehicleLabel;
   final int walkingToPickupCount;
   final bool walkingToPickupByMe;
   final bool canMarkWalkingToPickup;
@@ -479,6 +505,15 @@ class JourneyTripCard {
             .map((item) => WaitingAtPickupMember.fromJson(item as Map<String, dynamic>))
             .toList(),
         waitingAtPickupLabel: json['waitingAtPickupLabel'] as String?,
+        spottedVehicleCount: json['spottedVehicleCount'] as int? ?? 0,
+        spottedVehicleByMe: json['spottedVehicleByMe'] == true,
+        canMarkSpottedVehicle: json['canMarkSpottedVehicle'] == true,
+        spottedVehicleMembers:
+            (json['spottedVehicleMembers'] as List<dynamic>? ?? const [])
+                .map((item) =>
+                    SpottedVehicleMember.fromJson(item as Map<String, dynamic>))
+                .toList(),
+        spottedVehicleLabel: json['spottedVehicleLabel'] as String?,
         walkingToPickupCount: json['walkingToPickupCount'] as int? ?? 0,
         walkingToPickupByMe: json['walkingToPickupByMe'] == true,
         canMarkWalkingToPickup: json['canMarkWalkingToPickup'] == true,

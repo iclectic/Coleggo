@@ -452,6 +452,20 @@ class _NextJourneyCard extends ConsumerWidget {
                       : '${journey!.tripCard!.waitingAtPickupCount} member(s) waiting at pickup'),
               style: Theme.of(context).textTheme.bodySmall,
             ),
+            if ((journey!.tripCard!.spottedVehicleLabel ?? '')
+                    .trim()
+                    .isNotEmpty ||
+                journey!.tripCard!.spottedVehicleCount > 0)
+              Text(
+                (journey!.tripCard!.spottedVehicleLabel ?? '')
+                        .trim()
+                        .isNotEmpty
+                    ? journey!.tripCard!.spottedVehicleLabel!
+                    : (journey!.tripCard!.spottedVehicleByMe
+                        ? 'You can see the vehicle · ${journey!.tripCard!.spottedVehicleCount} member(s) can see it'
+                        : '${journey!.tripCard!.spottedVehicleCount} member(s) can see the vehicle'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             Text(
               (journey!.tripCard!.boardedLabel ?? '').trim().isNotEmpty
                   ? journey!.tripCard!.boardedLabel!
@@ -499,6 +513,15 @@ class _NextJourneyCard extends ConsumerWidget {
                     .read(appControllerProvider.notifier)
                     .markWaitingAtPickup(journey!.id),
                 child: const Text('I am waiting at pickup'),
+              ),
+            ],
+            if (journey!.tripCard!.canMarkSpottedVehicle) ...[
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => ref
+                    .read(appControllerProvider.notifier)
+                    .markSpottedVehicle(journey!.id),
+                child: const Text('I can see the vehicle'),
               ),
             ],
             if (journey!.tripCard!.canMarkBoarded) ...[

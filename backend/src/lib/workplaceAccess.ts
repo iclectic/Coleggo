@@ -141,6 +141,10 @@ export const WORKPLACE_VERIFICATION_REQUIRED_FOR_WORKSITE_ARRIVED_MESSAGE =
 export const WORKPLACE_VERIFICATION_REQUIRED_FOR_WAITING_PICKUP_MESSAGE =
   'Verify your workplace email before marking that you are waiting at pickup.';
 
+/** Spotted-vehicle trust: current workplace verification is required before signalling vehicle recognition. */
+export const WORKPLACE_VERIFICATION_REQUIRED_FOR_SPOTTED_VEHICLE_MESSAGE =
+  'Verify your workplace email before marking that you can see the vehicle at pickup.';
+
 /** Walking-to-pickup trust: current workplace verification is required before signalling on the way to pickup. */
 export const WORKPLACE_VERIFICATION_REQUIRED_FOR_WALKING_PICKUP_MESSAGE =
   'Verify your workplace email before marking that you are on the way to pickup.';
