@@ -5424,6 +5424,7 @@ router.post('/:id/clear-complete', requireAuth, withIdempotency, async (req: Aut
     data: {
       state: JourneyState.confirmed,
       driverMarkedCompleteAt: null,
+      thanksReminderSentAt: null,
     },
   });
   await recordEvent({

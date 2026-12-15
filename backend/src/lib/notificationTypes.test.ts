@@ -10,6 +10,7 @@ describe('notification types', () => {
       'journeyConfirmation',
       'message',
       'system',
+      'thanksReminder',
     ]);
   });
 });
