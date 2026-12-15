@@ -162,6 +162,7 @@
 | Reliability profile rate limit | Done | `docs/pilot_reliability_limit_execution_report.md` |
 | Facilitator metrics rate limit | Done | `docs/pilot_metrics_limit_execution_report.md` |
 | Quiet-hours all-day boundary | Done | `docs/pilot_quiet_hours_allday_execution_report.md` |
+| Notification inbox list rate limit | Done | `docs/pilot_notif_list_limit_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
