@@ -734,6 +734,15 @@ class _NextJourneyCard extends ConsumerWidget {
               child: const Text('Looking for passenger'),
             ),
           ],
+          if (journey?.tripCard?.canClearDriverLooking == true) ...[
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => ref
+                  .read(appControllerProvider.notifier)
+                  .clearDriverLookingAtPickup(journey!.id),
+              child: const Text('Clear looking for passenger'),
+            ),
+          ],
           if (journey?.tripCard?.canMarkDriverLastCall == true) ...[
             const SizedBox(height: 8),
             FilledButton(

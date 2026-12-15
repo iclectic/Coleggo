@@ -1965,6 +1965,128 @@ router.post('/:id/looking-at-pickup', requireAuth, withIdempotency, async (req: 
 });
 
 /**
+ * Clear a previous looking-for-passenger nudge at pickup.
+ * Blocked while last call is active; clear last call first in that case.
+ */
+router.post('/:id/clear-looking-at-pickup', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`looking-pickup:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many looking-at-pickup signals. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'looking-pickup' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_LOOKING_PICKUP_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (journey.driverUnderwayToWorksiteAt || journey.driverArrivedAtWorksiteAt) {
+    res.status(409).json({
+      error: 'Cannot clear looking at pickup after the commute has left for worksite.',
+    });
+    return;
+  }
+  if (journey.driverLastCallAt) {
+    res.status(409).json({
+      error: 'Clear last call before clearing the looking-for-passenger signal.',
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  const leadMembership = journey.circle.memberships.find(
+    (member) =>
+      member.role === MembershipRole.organiser || member.role === MembershipRole.driver,
+  );
+  const assignedDriverId = journey.driverId ?? leadMembership?.profileId ?? null;
+  const canSignal =
+    Boolean(membership)
+    && !membership?.paused
+    && (
+      assignedDriverId === profile.id
+      || membership?.role === MembershipRole.organiser
+      || membership?.role === MembershipRole.driver
+      || membership?.role === MembershipRole.backupDriver
+    );
+  if (!canSignal) {
+    res.status(403).json({
+      error: 'Only the journey driver or Circle organiser can clear looking at pickup.',
+    });
+    return;
+  }
+  if (!journey.driverLookingAtPickupAt) {
+    res.json({
+      looking: false,
+      alreadyCleared: true,
+      driverLookingAtPickupAt: null,
+      meetingPointLabel: journey.circle.meetingPointLabel,
+    });
+    return;
+  }
+  const updated = await prisma.journeyOccurrence.update({
+    where: { id },
+    data: {
+      driverLookingAtPickupAt: null,
+    },
+  });
+  await recordEvent({
+    type: 'journey_driver_looking_pickup_cleared',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      meetingPointLabel: journey.circle.meetingPointLabel,
+      driverProfileId: profile.id,
+      previousDriverLookingAtPickupAt: journey.driverLookingAtPickupAt.toISOString(),
+    },
+  });
+  for (const member of journey.circle.memberships) {
+    if (member.profileId === profile.id || member.paused) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: NotificationType.system,
+      title: 'Looking signal cleared',
+      body: `${profile.firstName} cleared the looking-for-passenger signal at pickup. Planned Circle times still apply; this is not live GPS.`,
+      priority: NotificationPriority.normal,
+    });
+  }
+  res.json({
+    looking: false,
+    alreadyCleared: false,
+    driverLookingAtPickupAt: updated.driverLookingAtPickupAt,
+    meetingPointLabel: journey.circle.meetingPointLabel,
+  });
+});
+
+/**
  * Manual driver signal: last call at the agreed public pickup before leaving.
  * Backfills looking/arrival/en-route timestamps if earlier steps were skipped.
  */
@@ -2970,6 +3092,12 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     && !journey.driverLookingAtPickupAt
     && !journey.driverUnderwayToWorksiteAt
     && !journey.driverArrivedAtWorksiteAt;
+  const canClearDriverLooking =
+    isDriverActor
+    && Boolean(journey.driverLookingAtPickupAt)
+    && !journey.driverLastCallAt
+    && !journey.driverUnderwayToWorksiteAt
+    && !journey.driverArrivedAtWorksiteAt;
   const canMarkDriverLastCall =
     isDriverActor
     && !journey.driverLastCallAt
@@ -3132,6 +3260,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     canMarkDriverEnRoute,
     canMarkDriverArrived,
     canMarkDriverLooking,
+    canClearDriverLooking,
     canMarkDriverLastCall,
     canClearDriverLastCall,
     canMarkJourneyUnderway,
