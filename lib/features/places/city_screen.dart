@@ -1,0 +1,239 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/constants/app_constants.dart';
+import '../../core/utils/open_city_maps.dart';
+import '../../core/utils/open_pickup_maps.dart';
+import '../../data/models/meeting_place.dart';
+import '../../data/models/world_city.dart';
+import '../state/providers.dart';
+
+/// Choose the city that frames maps and public pickup landmarks.
+class CityScreen extends ConsumerStatefulWidget {
+  const CityScreen({super.key});
+
+  @override
+  ConsumerState<CityScreen> createState() => _CityScreenState();
+}
+
+class _CityScreenState extends ConsumerState<CityScreen> {
+  final _searchController = TextEditingController();
+  late WorldCity _selected;
+  List<WorldCity> _cities = const [];
+  List<MeetingPlaceSuggestion> _places = const [];
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _selected = ref.read(appControllerProvider.notifier).loadPreferredCity();
+    _reload();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _reload() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final notifier = ref.read(appControllerProvider.notifier);
+      final cities = await notifier.searchWorldCities(
+        query: _searchController.text,
+      );
+      final places = await notifier.searchMeetingPlaces(
+        cityId: _selected.id,
+        region: _selected.countryCode,
+      );
+      if (!mounted) return;
+      setState(() {
+        _cities = cities;
+        _places = places;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = 'Could not load cities. Try again shortly.';
+      });
+    }
+  }
+
+  Future<void> _selectCity(WorldCity city) async {
+    await ref.read(appControllerProvider.notifier).savePreferredCity(city);
+    if (!mounted) return;
+    setState(() => _selected = city);
+    await _reload();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Maps will frame around ${city.name}.')),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Your city')),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppConstants.maxFormWidth),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+            children: [
+              Text(
+                'Coleggo frames pickup maps around the city you are in, anywhere in the world.',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Live colleague pins stay opt-in and come next. Exact home addresses are never shown.',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
+              const SizedBox(height: 16),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Current city',
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        _selected.displayLabel,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton.icon(
+                        onPressed: () => openCityInMaps(
+                          context,
+                          latitude: _selected.latitude,
+                          longitude: _selected.longitude,
+                          label: _selected.name,
+                        ),
+                        icon: const Icon(Icons.map_outlined),
+                        label: Text('Open ${_selected.name} in Maps'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              TextField(
+                controller: _searchController,
+                decoration: InputDecoration(
+                  labelText: 'Search cities',
+                  hintText: 'Berlin, Lagos, Sydney…',
+                  suffixIcon: IconButton(
+                    onPressed: _reload,
+                    icon: const Icon(Icons.search),
+                    tooltip: 'Search',
+                  ),
+                ),
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => _reload(),
+              ),
+              const SizedBox(height: 12),
+              if (_error != null)
+                Text(
+                  _error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              if (_loading)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 24),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              else ...[
+                Text(
+                  'Cities',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                ),
+                const SizedBox(height: 8),
+                for (final city in _cities)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      city.id == _selected.id
+                          ? Icons.place
+                          : Icons.place_outlined,
+                      color: city.id == _selected.id
+                          ? Theme.of(context).colorScheme.primary
+                          : null,
+                    ),
+                    title: Text(city.name),
+                    subtitle: Text(city.countryName),
+                    trailing: city.id == _selected.id
+                        ? const Text('Selected')
+                        : TextButton(
+                            onPressed: () => _selectCity(city),
+                            child: const Text('Use'),
+                          ),
+                    onTap: () => _selectCity(city),
+                  ),
+                if (_cities.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    child: Text('No cities matched that search.'),
+                  ),
+                const SizedBox(height: 20),
+                Text(
+                  'Public pickups in ${_selected.name}',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Curated landmarks only. Never a home address.',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                ),
+                const SizedBox(height: 8),
+                for (final place in _places)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(place.label),
+                    subtitle: Text(place.locality),
+                    trailing: IconButton(
+                      tooltip: 'Open in Maps',
+                      onPressed: () => openPickupInMaps(
+                        context,
+                        latitude: place.approxLatitude,
+                        longitude: place.approxLongitude,
+                        label: place.label,
+                      ),
+                      icon: const Icon(Icons.open_in_new),
+                    ),
+                  ),
+                if (_places.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    child: Text(
+                      'No curated pickups for this city yet. You can still open the city map above.',
+                    ),
+                  ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -6,6 +6,7 @@ class MeetingPlaceSuggestion {
     required this.approxLatitude,
     required this.approxLongitude,
     this.region = 'GB',
+    this.cityId,
   });
 
   final String id;
@@ -14,6 +15,7 @@ class MeetingPlaceSuggestion {
   final double approxLatitude;
   final double approxLongitude;
   final String region;
+  final String? cityId;
 
   factory MeetingPlaceSuggestion.fromJson(Map<String, dynamic> json) {
     return MeetingPlaceSuggestion(
@@ -23,11 +25,12 @@ class MeetingPlaceSuggestion {
       approxLatitude: (json['approxLatitude'] as num?)?.toDouble() ?? 0,
       approxLongitude: (json['approxLongitude'] as num?)?.toDouble() ?? 0,
       region: json['region'] as String? ?? 'GB',
+      cityId: json['cityId'] as String?,
     );
   }
 }
 
-/// Local demo catalogue mirrored from the UK pilot backend seam.
+/// Local demo catalogue mirrored from the worldwide meeting-places seam.
 const localUkMeetingPlaces = <MeetingPlaceSuggestion>[
   MeetingPlaceSuggestion(
     id: 'gb-bhm-new-st',
@@ -217,5 +220,78 @@ const localUkMeetingPlaces = <MeetingPlaceSuggestion>[
     locality: 'London',
     approxLatitude: 51.5054,
     approxLongitude: -0.0215,
+    cityId: 'gb-london',
+  ),
+  MeetingPlaceSuggestion(
+    id: 'de-ber-hbf',
+    label: 'Berlin Hauptbahnhof Europaplatz entrance',
+    locality: 'Berlin',
+    approxLatitude: 52.5251,
+    approxLongitude: 13.3694,
+    region: 'DE',
+    cityId: 'de-berlin',
+  ),
+  MeetingPlaceSuggestion(
+    id: 'de-ber-alexanderplatz',
+    label: 'Alexanderplatz public square edge',
+    locality: 'Berlin',
+    approxLatitude: 52.5219,
+    approxLongitude: 13.4132,
+    region: 'DE',
+    cityId: 'de-berlin',
+  ),
+  MeetingPlaceSuggestion(
+    id: 'de-ber-ostbahnhof',
+    label: 'Berlin Ostbahnhof forecourt',
+    locality: 'Berlin',
+    approxLatitude: 52.5105,
+    approxLongitude: 13.4347,
+    region: 'DE',
+    cityId: 'de-berlin',
+  ),
+  MeetingPlaceSuggestion(
+    id: 'fr-par-gare-lyon',
+    label: 'Paris Gare de Lyon Place Louis Armand',
+    locality: 'Paris',
+    approxLatitude: 48.8443,
+    approxLongitude: 2.3744,
+    region: 'FR',
+    cityId: 'fr-paris',
+  ),
+  MeetingPlaceSuggestion(
+    id: 'us-nyc-gct',
+    label: 'Grand Central Terminal Vanderbilt Avenue entrance',
+    locality: 'New York',
+    approxLatitude: 40.7527,
+    approxLongitude: -73.9772,
+    region: 'US',
+    cityId: 'us-new-york',
+  ),
+  MeetingPlaceSuggestion(
+    id: 'jp-tyo-tokyo-st',
+    label: 'Tokyo Station Marunouchi central exit',
+    locality: 'Tokyo',
+    approxLatitude: 35.6812,
+    approxLongitude: 139.7671,
+    region: 'JP',
+    cityId: 'jp-tokyo',
+  ),
+  MeetingPlaceSuggestion(
+    id: 'ng-los-cms',
+    label: 'CMS Lagos public plaza edge',
+    locality: 'Lagos',
+    approxLatitude: 6.451,
+    approxLongitude: 3.391,
+    region: 'NG',
+    cityId: 'ng-lagos',
+  ),
+  MeetingPlaceSuggestion(
+    id: 'ie-dub-connolly',
+    label: 'Dublin Connolly station forecourt',
+    locality: 'Dublin',
+    approxLatitude: 53.352,
+    approxLongitude: -6.247,
+    region: 'IE',
+    cityId: 'ie-dublin',
   ),
 ];

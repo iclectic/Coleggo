@@ -314,8 +314,11 @@ class CircleDetailsScreen extends ConsumerWidget {
                         );
                         final notifier =
                             ref.read(appControllerProvider.notifier);
-                        var suggestions =
-                            await notifier.searchMeetingPlaces();
+                        final preferredCity = notifier.loadPreferredCity();
+                        var suggestions = await notifier.searchMeetingPlaces(
+                          cityId: preferredCity.id,
+                          region: preferredCity.countryCode,
+                        );
                         if (!context.mounted) {
                           controller.dispose();
                           return;
@@ -354,6 +357,9 @@ class CircleDetailsScreen extends ConsumerWidget {
                                             final next = await notifier
                                                 .searchMeetingPlaces(
                                               query: value,
+                                              cityId: preferredCity.id,
+                                              region:
+                                                  preferredCity.countryCode,
                                             );
                                             setDialogState(() {
                                               suggestions = next;
@@ -362,8 +368,8 @@ class CircleDetailsScreen extends ConsumerWidget {
                                         ),
                                         if (suggestions.isNotEmpty) ...[
                                           const SizedBox(height: 12),
-                                          const Text(
-                                            'UK public pickup suggestions',
+                                          Text(
+                                            'Public pickups near ${preferredCity.name}',
                                           ),
                                           const SizedBox(height: 8),
                                           ConstrainedBox(

@@ -167,7 +167,7 @@ Do not add these while optimising for workplace commuting efficiency:
 
 - Public marketplace discovery outside verified worksites.
 - Dynamic fares, surge pricing, driver earnings dashboards or tips as core mechanics.
-- Live GPS tracking as a default product surface.
+- Continuous live GPS tracking as a default product surface (city map framing and journey-only opt-in approximate peer pins are allowed).
 - Star ratings that imply character or safety.
 - Claims of licence, insurance or criminal-record verification.
 - Generative “AI matching” that cannot explain limitations.
@@ -610,6 +610,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 367. Filter journey history by scheduled date range. **Done** (`docs/pilot_history_date_range_execution_report.md`).
 368. Suggest mark boarded when the driver is ready or gives last call. **Done** (`docs/pilot_suggest_boarded_execution_report.md`).
 369. Suggest waiting at pickup when the driver has arrived. **Done** (`docs/pilot_suggest_waiting_execution_report.md`).
+370. Worldwide city catalogue and city-scoped map framing. **Done** (`docs/pilot_world_cities_execution_report.md`).
+371. Journey-only opt-in approximate colleague location pins on the city map (privacy-preserving; not continuous home GPS).
 
 ## Critique of earlier plans (keep / change / drop)
 

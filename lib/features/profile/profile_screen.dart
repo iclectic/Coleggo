@@ -139,6 +139,21 @@ class ProfileScreen extends ConsumerWidget {
               const SizedBox(height: 16),
               const PrivacyNotice(compact: true),
               const SizedBox(height: 16),
+              Builder(
+                builder: (context) {
+                  ref.watch(preferredCityRevisionProvider);
+                  final cityName = ref
+                      .read(appControllerProvider.notifier)
+                      .loadPreferredCity()
+                      .name;
+                  return OutlinedButton.icon(
+                    onPressed: () => context.push('/city'),
+                    icon: const Icon(Icons.public),
+                    label: Text('Your city · $cityName'),
+                  );
+                },
+              ),
+              const SizedBox(height: 12),
               FilledButton.tonalIcon(
                 onPressed: () => context.push('/setup'),
                 icon: const Icon(Icons.edit_outlined),

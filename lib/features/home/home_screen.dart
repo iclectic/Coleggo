@@ -118,7 +118,29 @@ class HomeScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 4),
               const Text('Your private workplace commute network.'),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
+              Builder(
+                builder: (context) {
+                  ref.watch(preferredCityRevisionProvider);
+                  final city = ref
+                      .read(appControllerProvider.notifier)
+                      .loadPreferredCity();
+                  return ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.public),
+                    title: Text(city.displayLabel),
+                    subtitle: const Text(
+                      'Maps and public pickups frame around this city.',
+                    ),
+                    trailing: TextButton(
+                      onPressed: () => context.push('/city'),
+                      child: const Text('Change'),
+                    ),
+                    onTap: () => context.push('/city'),
+                  );
+                },
+              ),
+              const SizedBox(height: 8),
               if (nextCircleChoices.length > 1) ...[
                 Text(
                   'Choose which Circle journey to follow',
