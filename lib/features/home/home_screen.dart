@@ -340,6 +340,24 @@ class _NextJourneyCard extends ConsumerWidget {
               ),
             ],
           ],
+          if (journey?.tripCard?.driverEnRouteToPickup == true) ...[
+            const SizedBox(height: 8),
+            Text(
+              journey!.tripCard!.driverFirstName == null
+                  ? 'Driver is heading to the agreed pickup'
+                  : '${journey!.tripCard!.driverFirstName} is heading to the agreed pickup',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+          ],
+          if (journey?.tripCard?.canMarkDriverEnRoute == true) ...[
+            const SizedBox(height: 8),
+            FilledButton(
+              onPressed: () => ref
+                  .read(appControllerProvider.notifier)
+                  .markDriverEnRoute(journey!.id),
+              child: const Text('Mark heading to pickup'),
+            ),
+          ],
           if (journey?.tripCard?.vehicleSummary != null) ...[
             const SizedBox(height: 4),
             Text(

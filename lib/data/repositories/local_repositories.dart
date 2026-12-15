@@ -453,6 +453,13 @@ class MockJourneyRepository implements JourneyRepository {
     String? idempotencyKey,
   }) async =>
       const RepositoryResult.data(null);
+
+  @override
+  Future<RepositoryResult<void>> markDriverEnRoute({
+    required String journeyId,
+    String? idempotencyKey,
+  }) async =>
+      const RepositoryResult.data(null);
 }
 
 class MockReliabilityRepository implements ReliabilityRepository {

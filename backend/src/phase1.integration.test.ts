@@ -880,6 +880,29 @@ describe('Phase 1 production seam', () => {
     expect(nextAfterAck.body.journey.tripCard.meetingPointAcknowledgedByMe).toBe(true);
     expect(nextAfterAck.body.journey.tripCard.meetingPointAcknowledgedCount).toBeGreaterThanOrEqual(1);
 
+    const passengerEnrouteDenied = await request(app)
+      .post(`/journeys/${journeyId}/depart-for-pickup`)
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .set('Idempotency-Key', 'enroute-passenger-denied')
+      .send({});
+    expect(passengerEnrouteDenied.status).toBe(403);
+
+    const driverEnroute = await request(app)
+      .post(`/journeys/${journeyId}/depart-for-pickup`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'enroute-driver-1')
+      .send({});
+    expect(driverEnroute.status).toBe(200);
+    expect(driverEnroute.body.enRoute).toBe(true);
+    expect(driverEnroute.body.driverDepartedForPickupAt).toBeTruthy();
+
+    const nextAfterEnroute = await request(app)
+      .get('/journeys/next')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(nextAfterEnroute.status).toBe(200);
+    expect(nextAfterEnroute.body.journey.tripCard.driverEnRouteToPickup).toBe(true);
+    expect(nextAfterEnroute.body.journey.tripCard.timingNote).toMatch(/heading to the agreed pickup/i);
+
     resetRateLimits();
     for (let i = 0; i < 60; i += 1) {
       const ok = await request(app)
