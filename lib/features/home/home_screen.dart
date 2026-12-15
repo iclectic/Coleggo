@@ -662,9 +662,15 @@ class _NextJourneyCard extends ConsumerWidget {
           ] else if (journey?.tripCard?.driverArrivedAtWorksite == true) ...[
             const SizedBox(height: 8),
             Text(
-              journey!.tripCard!.worksiteName == null
-                  ? 'Arrived at worksite'
-                  : 'Arrived at ${journey!.tripCard!.worksiteName}',
+              () {
+                final base = journey!.tripCard!.worksiteName == null
+                    ? 'Arrived at worksite'
+                    : 'Arrived at ${journey!.tripCard!.worksiteName}';
+                final age =
+                    (journey!.tripCard!.driverArrivedAtWorksiteAgeLabel ?? '')
+                        .trim();
+                return age.isEmpty ? base : '$base · $age';
+              }(),
               style: Theme.of(context).textTheme.titleSmall,
             ),
           ] else if (journey?.tripCard?.driverUnderwayToWorksite == true) ...[
@@ -1094,7 +1100,11 @@ class _NextJourneyCard extends ConsumerWidget {
           if (journey?.tripCard?.journeyCompleted == true) ...[
             const SizedBox(height: 8),
             Text(
-              'This commute is marked complete.',
+              (journey!.tripCard!.journeyCompletedAgeLabel ?? '')
+                      .trim()
+                      .isNotEmpty
+                  ? 'This commute is marked complete · ${journey!.tripCard!.journeyCompletedAgeLabel}'
+                  : 'This commute is marked complete.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
             if ((journey!.tripCard!.suggestCopyTripSummaryLabel ?? '')

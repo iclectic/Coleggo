@@ -546,6 +546,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 303. Notify driver when every eligible passenger has thanked. **Done** (`docs/pilot_all_thanks_notify_execution_report.md`).
 304. Named pending-thanks roster on the trip card. **Done** (`docs/pilot_thanks_roster_execution_report.md`).
 305. Stronger commute-complete nudge from thank-you state. **Done** (`docs/pilot_complete_thanks_complete_execution_report.md`).
+306. Relative ages on worksite-arrival and complete trip signals. **Done** (`docs/pilot_signal_age_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
