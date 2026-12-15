@@ -24,6 +24,7 @@ import {
   composePassengerDelayLabel,
 } from '../lib/journeyTripCard';
 import { assertTransition } from '../lib/journeyStates';
+import { preferActiveNextJourney } from '../lib/nextJourney';
 import { notifyUser } from '../lib/notifyUser';
 import { prisma } from '../lib/prisma';
 import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
@@ -108,40 +109,45 @@ router.get('/next', requireAuth, async (req: AuthRequest, res) => {
   }
   const startOfToday = new Date();
   startOfToday.setUTCHours(0, 0, 0, 0);
-  const journey = await prisma.journeyOccurrence.findFirst({
+  const nextJourneyInclude = {
+    circle: {
+      include: {
+        memberships: { include: { profile: true } },
+        worksite: { include: { workplace: true } },
+      },
+    },
+    attendances: { include: { profile: true } },
+    cancellations: true,
+    feedback: {
+      select: { fromProfileId: true, aboutProfileId: true },
+    },
+  } as const;
+  const activeJourney = await prisma.journeyOccurrence.findFirst({
     where: {
       circleId: membership.circleId,
-      OR: [
-        {
-          state: {
-            in: [
-              JourneyState.scheduled,
-              JourneyState.awaitingConfirmation,
-              JourneyState.confirmed,
-            ],
-          },
-        },
-        {
-          state: JourneyState.completed,
-          scheduledFor: { gte: startOfToday },
-        },
-      ],
+      state: {
+        in: [
+          JourneyState.scheduled,
+          JourneyState.awaitingConfirmation,
+          JourneyState.confirmed,
+        ],
+      },
     },
     orderBy: { scheduledFor: 'asc' },
-    include: {
-      circle: {
-        include: {
-          memberships: { include: { profile: true } },
-          worksite: { include: { workplace: true } },
-        },
-      },
-      attendances: { include: { profile: true } },
-      cancellations: true,
-      feedback: {
-        select: { fromProfileId: true, aboutProfileId: true },
-      },
-    },
+    include: nextJourneyInclude,
   });
+  const completedToday = activeJourney
+    ? null
+    : await prisma.journeyOccurrence.findFirst({
+      where: {
+        circleId: membership.circleId,
+        state: JourneyState.completed,
+        scheduledFor: { gte: startOfToday },
+      },
+      orderBy: { scheduledFor: 'asc' },
+      include: nextJourneyInclude,
+    });
+  const journey = preferActiveNextJourney(activeJourney, completedToday);
   if (!journey) {
     res.json({ journey: null });
     return;
