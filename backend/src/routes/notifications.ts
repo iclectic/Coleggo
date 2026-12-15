@@ -6,6 +6,11 @@ import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
 const router = Router();
 
 router.get('/', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`notif-list:${req.userId ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({ error: 'Too many notification list requests. Try again shortly.' });
+    return;
+  }
   const notifications = await prisma.notification.findMany({
     where: { userId: req.userId },
     orderBy: { createdAt: 'desc' },
