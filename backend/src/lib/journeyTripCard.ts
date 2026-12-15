@@ -157,6 +157,10 @@ export type JourneyTripCard = {
   journeyCompleted: boolean;
   /** When the driver marked this commute complete, if known. */
   journeyCompletedAt: string | null;
+  /** Relative age for worksite arrival, for example "about 5 minutes ago". */
+  driverArrivedAtWorksiteAgeLabel: string | null;
+  /** Relative age for commute complete, for example "about 5 minutes ago". */
+  journeyCompletedAgeLabel: string | null;
   canMarkJourneyComplete: boolean;
   /** Own undo for commute-complete before the journey is archived. */
   canClearJourneyComplete: boolean;
@@ -645,6 +649,24 @@ export function composeFeedbackPendingLabel(input: {
   const head = uniqueNames.slice(0, -1).join(', ');
   const tail = uniqueNames[uniqueNames.length - 1];
   return `${head} and ${tail} still need your feedback`;
+}
+
+/** Relative age for a manual trip signal timestamp. Not live GPS freshness. */
+export function composeSignalAgeLabel(
+  at: Date | string | null | undefined,
+  now: Date = new Date(),
+): string | null {
+  if (at == null) return null;
+  const then = typeof at === 'string' ? new Date(at) : at;
+  if (Number.isNaN(then.getTime())) return null;
+  const mins = Math.max(0, Math.round((now.getTime() - then.getTime()) / 60_000));
+  if (mins < 1) return 'just now';
+  if (mins === 1) return 'about 1 minute ago';
+  if (mins < 60) return `about ${mins} minutes ago`;
+  const hours = Math.round(mins / 60);
+  if (hours === 1) return 'about 1 hour ago';
+  if (hours < 24) return `about ${hours} hours ago`;
+  return 'earlier today';
 }
 
 export function composeThanksPendingLabel(input: {
@@ -1314,6 +1336,8 @@ export function buildJourneyTripCard(input: {
     label: string;
     warning: boolean;
   }>;
+  /** Clock used for relative signal ages; defaults to now. */
+  now?: Date | string | null;
 }): JourneyTripCard {
   const window = parseDepartureWindow(input.departureWindow);
   const arrival = input.plannedWorksiteArrivalMinutes ?? null;
@@ -1603,6 +1627,23 @@ export function buildJourneyTripCard(input: {
     arrivedWorksite,
     journeyCompleted,
   });
+  const signalNow = input.now == null
+    ? new Date()
+    : typeof input.now === 'string'
+      ? new Date(input.now)
+      : input.now;
+  const driverArrivedAtWorksiteAgeLabel = arrivedWorksite
+    ? composeSignalAgeLabel(input.driverArrivedAtWorksiteAt, signalNow)
+    : null;
+  const journeyCompletedAgeLabel = journeyCompleted
+    ? composeSignalAgeLabel(input.driverMarkedCompleteAt, signalNow)
+    : null;
+  const progressAgeLabel = journeyCompleted
+    ? journeyCompletedAgeLabel
+    : (arrivedWorksite ? driverArrivedAtWorksiteAgeLabel : null);
+  const progressLabelWithAge = progressAgeLabel
+    ? `${progress.progressLabel} · ${progressAgeLabel}`
+    : progress.progressLabel;
   const plannedPickupLabel = composePlannedPickupLabel(
     window?.start ?? null,
     window?.end ?? null,
@@ -1885,6 +1926,8 @@ export function buildJourneyTripCard(input: {
     suggestLeaveFeedbackLabel,
     journeyCompleted,
     journeyCompletedAt,
+    driverArrivedAtWorksiteAgeLabel,
+    journeyCompletedAgeLabel,
     canMarkJourneyComplete,
     canClearJourneyComplete,
     suggestMarkJourneyComplete,
@@ -1986,7 +2029,7 @@ export function buildJourneyTripCard(input: {
     feedbackPendingMembers,
     feedbackPendingLabel,
     progressPhase: progress.progressPhase,
-    progressLabel: progress.progressLabel,
+    progressLabel: progressLabelWithAge,
     progressSteps: progress.progressSteps,
     departureWindow: input.departureWindow,
     departureWindowStartMinutes: window?.start ?? null,
@@ -2015,7 +2058,7 @@ export function buildJourneyTripCard(input: {
       driverFirstName,
       driverDelayLabel,
       passengerDelaySummaryLabel,
-      progressLabel: progress.progressLabel,
+      progressLabel: progressLabelWithAge,
       seatFillLabel,
       confirmedLabel: composeConfirmedTravellingLabel({
         members: input.confirmedMembers,

@@ -6,6 +6,7 @@ import {
   composePassengerDelayLabel,
   composePassengerDelaySummaryLabel,
   composeSeatFillLabel,
+  composeSignalAgeLabel,
   composeThanksLabel,
   composeThanksPendingLabel,
   composeTripSummaryCopy,
@@ -26,6 +27,19 @@ describe('composeThanksLabel', () => {
         thankedByMe: true,
       }),
     ).toBe('You thanked the driver');
+  });
+});
+
+describe('composeSignalAgeLabel', () => {
+  it('describes relative ages for manual trip signals', () => {
+    const now = new Date('2026-12-15T08:10:00.000Z');
+    expect(composeSignalAgeLabel('2026-12-15T08:10:00.000Z', now)).toBe('just now');
+    expect(composeSignalAgeLabel('2026-12-15T08:05:00.000Z', now)).toBe(
+      'about 5 minutes ago',
+    );
+    expect(composeSignalAgeLabel('2026-12-15T07:10:00.000Z', now)).toBe(
+      'about 1 hour ago',
+    );
   });
 });
 
@@ -794,11 +808,13 @@ describe('buildJourneyTripCard', () => {
       feedbackTargets: [
         { profileId: 'p1', firstName: 'Alex', alreadySubmitted: false },
       ],
+      now: '2026-12-15T08:05:00.000Z',
     });
     expect(card.journeyCompleted).toBe(true);
     expect(card.journeyCompletedAt).toBe('2026-12-15T08:05:00.000Z');
     expect(card.progressPhase).toBe('completed');
-    expect(card.progressLabel).toBe('Commute complete');
+    expect(card.journeyCompletedAgeLabel).toBe('just now');
+    expect(card.progressLabel).toBe('Commute complete · just now');
     expect(card.canMarkJourneyComplete).toBe(false);
     expect(card.suggestMarkJourneyComplete).toBe(false);
     expect(card.canClearJourneyComplete).toBe(true);
@@ -1365,13 +1381,15 @@ describe('buildJourneyTripCard', () => {
       driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
       canMarkArrivedAtWorksite: true,
       canClearArrivedAtWorksite: true,
+      now: '2026-12-15T07:47:00.000Z',
     });
     expect(card.driverArrivedAtWorksite).toBe(true);
     expect(card.driverUnderwayToWorksite).toBe(false);
     expect(card.canMarkArrivedAtWorksite).toBe(false);
     expect(card.canClearArrivedAtWorksite).toBe(true);
     expect(card.progressPhase).toBe('arrived_at_worksite');
-    expect(card.progressLabel).toMatch(/arrived at worksite/i);
+    expect(card.driverArrivedAtWorksiteAgeLabel).toBe('about 5 minutes ago');
+    expect(card.progressLabel).toMatch(/arrived at worksite · about 5 minutes ago/i);
     expect(
       card.progressSteps
         .filter((step) => step.id !== 'completed')
