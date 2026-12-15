@@ -3580,17 +3580,18 @@ router.post('/:id/refresh-skip-signal', requireAuth, withIdempotency, async (req
   const existing = await prisma.attendance.findUnique({
     where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
   });
+  const refreshedAt = new Date();
   if (
     !existing
     || existing.status !== AttendanceStatus.notTravelling
     || !existing.skippedAt
+    || isPastWorkingDay(existing.skippedAt, refreshedAt)
   ) {
     res.status(409).json({
       error: 'No skip mark is available to refresh.',
     });
     return;
   }
-  const refreshedAt = new Date();
   const attendance = await prisma.attendance.update({
     where: { id: existing.id },
     data: { skippedAt: refreshedAt },
@@ -6586,8 +6587,12 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
       && a.passengerDelayMinutes > 0,
   );
   const passengerDelayedCount = passengerDelayedAttendances.length;
+  const skipNow = delayNow;
   const skippedAttendances = journey.attendances.filter(
-    (a: { status: AttendanceStatus }) => a.status === AttendanceStatus.notTravelling,
+    (a: { status: AttendanceStatus; skippedAt: Date | null }) =>
+      a.status === AttendanceStatus.notTravelling
+      && Boolean(a.skippedAt)
+      && !isPastWorkingDay(a.skippedAt, skipNow),
   );
   const skippedTodayCount = skippedAttendances.length;
   const membershipNameById = new Map(
@@ -6931,17 +6936,27 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     && !myMembership?.paused
     && !journey.driverArrivedAtWorksiteAt
     && passengerDelayedByMeActive;
+  const skippedTodayByMeActive = myAck?.status === AttendanceStatus.notTravelling
+    && Boolean(myAck?.skippedAt)
+    && !isPastWorkingDay(myAck.skippedAt, skipNow);
+  const skippedTodayExpiredPendingClear = myAck?.status === AttendanceStatus.notTravelling
+    && Boolean(myAck?.skippedAt)
+    && isPastWorkingDay(myAck.skippedAt, skipNow);
   const canSkipToday =
     Boolean(myMembership)
     && !myMembership?.paused
+    && !skippedTodayByMeActive
     && myAck?.status !== AttendanceStatus.notTravelling
     && !myAck?.boardedAt
     && !journey.driverArrivedAtWorksiteAt;
   const canClearSkipToday =
     Boolean(myMembership)
     && !myMembership?.paused
-    && myAck?.status === AttendanceStatus.notTravelling
+    && (skippedTodayByMeActive || skippedTodayExpiredPendingClear)
     && !journey.driverArrivedAtWorksiteAt;
+  const skipWorkingDayNote = (skippedTodayByMeActive || skippedTodayCount > 0)
+    ? 'Skip-today marks clear after the working day (UTC).'
+    : null;
   const canMarkBoarded =
     Boolean(myMembership)
     && !myMembership?.paused
@@ -7166,13 +7181,11 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     canMarkPassengerDelayed,
     canClearPassengerDelayed,
     skippedTodayCount,
-    skippedTodayByMe: myAck?.status === AttendanceStatus.notTravelling,
-    skippedTodayAt:
-      myAck?.status === AttendanceStatus.notTravelling
-        ? (myAck.skippedAt ?? null)
-        : null,
+    skippedTodayByMe: skippedTodayByMeActive,
+    skippedTodayAt: skippedTodayByMeActive ? (myAck?.skippedAt ?? null) : null,
     canSkipToday,
     canClearSkipToday,
+    skipWorkingDayNote,
     skippedTodayMembers,
     expectedAtPickupCount,
     expectedAtPickupByMe:

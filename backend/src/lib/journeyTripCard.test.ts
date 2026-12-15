@@ -779,6 +779,19 @@ describe('buildJourneyTripCard', () => {
     expect(card.delayWorkingDayNote).toMatch(/working day/i);
   });
 
+  it('surfaces working-day expiry note for skip-today marks', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      skippedTodayCount: 1,
+      skippedTodayByMe: true,
+      canClearSkipToday: true,
+    });
+    expect(card.skipWorkingDayNote).toMatch(/working day/i);
+  });
+
   it('surfaces workplace window expiry note for completed journeys', () => {
     const card = buildJourneyTripCard({
       departureWindow: '07:10-07:25',
