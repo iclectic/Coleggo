@@ -539,7 +539,7 @@ class _NextJourneyCard extends ConsumerWidget {
             if ((journey!.tripCard!.passengerArrivedAtWorksiteLabel ?? '')
                     .trim()
                     .isNotEmpty ||
-                journey!.tripCard!.passengerArrivedAtWorksiteCount > 0)
+                journey!.tripCard!.passengerArrivedAtWorksiteCount > 0) ...[
               Text(
                 () {
                   final base =
@@ -561,6 +561,12 @@ class _NextJourneyCard extends ConsumerWidget {
                 }(),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
+              if (journey!.tripCard!.passengerArrivedAtWorksiteMayBeStale)
+                Text(
+                  'This manual signal may be out of date',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+            ],
             if ((journey!.tripCard!.allBoardedArrivedAtWorksiteLabel ?? '')
                     .trim()
                     .isNotEmpty ||
@@ -908,7 +914,9 @@ class _NextJourneyCard extends ConsumerWidget {
               style: Theme.of(context).textTheme.titleSmall,
             ),
             Text(
-              'Manual late-to-pickup estimate, not live traffic ETA',
+              journey!.tripCard!.passengerDelayedMayBeStale
+                  ? 'Manual late-to-pickup estimate, not live traffic ETA · may be out of date'
+                  : 'Manual late-to-pickup estimate, not live traffic ETA',
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],

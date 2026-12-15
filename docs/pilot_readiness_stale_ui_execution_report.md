@@ -15,7 +15,7 @@ Show the existing MayBeStale warnings as separate notes under passenger readines
 
 ## Deferred
 
-Passenger worksite-arrival roster row and passenger delay summary can reuse the same note pattern.
+None for this slice.
 
 ## Proof
 
