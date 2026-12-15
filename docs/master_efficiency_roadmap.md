@@ -593,6 +593,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 350. Auto-complete only after both thanks and peer feedback are settled. **Done** (`docs/pilot_thanks_feedback_complete_execution_report.md`).
 351. Deep-link completed trip summary from complete and thanks notifications. **Done** (`docs/pilot_complete_deeplink_execution_report.md`).
 352. Native share sheet for the completed trip summary. **Done** (`docs/pilot_complete_share_execution_report.md`).
+353. Static Maps links for pickup and worksite in shared trip summaries. **Done** (`docs/pilot_summary_maps_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

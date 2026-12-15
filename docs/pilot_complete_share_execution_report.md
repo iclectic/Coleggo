@@ -17,7 +17,7 @@ Let colleagues open the platform share sheet for a completed trip summary, while
 
 ## Deferred
 
-Live map snapshot embeds in shared summaries.
+Live map snapshot embeds in shared summaries. Static Maps links **Done** in item 353 (`docs/pilot_summary_maps_execution_report.md`); rendered image embeds remain deferred.
 
 ## Proof
 

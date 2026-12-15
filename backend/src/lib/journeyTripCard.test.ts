@@ -1456,6 +1456,13 @@ describe('buildJourneyTripCard', () => {
     expect(card.worksiteApproxLatitude).toBe(52.4862);
     expect(card.worksiteApproxLongitude).toBe(-1.8904);
     expect(card.timingNote).toMatch(/pickup and worksite have public map pins/i);
+    expect(card.summaryCopy).toContain(
+      'Pickup map: https://www.google.com/maps/search/?api=1&query=Solihull%20station%20entrance%4052.4144%2C-1.7559',
+    );
+    expect(card.summaryCopy).toContain(
+      'Worksite map: https://www.google.com/maps/search/?api=1&query=Riverside%20Gate%4052.4862%2C-1.8904',
+    );
+    expect(card.summaryCopy).toContain('Map links are public landmarks, not live GPS.');
   });
 
   it('marks driver en-route without claiming live traffic ETA', () => {
