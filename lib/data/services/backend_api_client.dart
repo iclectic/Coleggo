@@ -97,21 +97,63 @@ class BackendApiClient {
 }
 
 class ApiException implements Exception {
-  ApiException(this.message, {this.statusCode});
+  ApiException(this.message, {this.statusCode, this.retryAfterSeconds});
   final String message;
   final int? statusCode;
+  final int? retryAfterSeconds;
 
   @override
   String toString() => 'ApiException($statusCode): $message';
 }
 
+/// Seconds until the client may retry after a 429, from header or JSON body.
+int? parseRetryAfterSeconds(Response<dynamic>? response) {
+  if (response == null) return null;
+  final header = response.headers.value('retry-after');
+  if (header != null) {
+    final fromHeader = int.tryParse(header.trim());
+    if (fromHeader != null && fromHeader > 0) return fromHeader;
+  }
+  final data = response.data;
+  if (data is Map<String, dynamic>) {
+    final raw = data['retryAfterSeconds'];
+    if (raw is int && raw > 0) return raw;
+    if (raw is num && raw > 0) return raw.round();
+    if (raw is String) {
+      final fromBody = int.tryParse(raw.trim());
+      if (fromBody != null && fromBody > 0) return fromBody;
+    }
+  }
+  return null;
+}
+
 String handleDioError(DioException error) {
   final response = error.response;
+  String? message;
   if (response != null && response.data is Map<String, dynamic>) {
     final data = response.data as Map<String, dynamic>;
-    final message = data['error'] as String?;
-    if (message != null && message.isNotEmpty) return message;
+    final errorMessage = data['error'] as String?;
+    if (errorMessage != null && errorMessage.isNotEmpty) {
+      message = errorMessage;
+    }
   }
+  if (response?.statusCode == 429) {
+    final retryAfter = parseRetryAfterSeconds(response);
+    final base = (message != null && message.isNotEmpty)
+        ? message
+            .replaceFirst(RegExp(r'\s*Try again shortly\.?\s*$'), '')
+            .trim()
+        : 'Too many requests';
+    if (retryAfter == null) {
+      return base.endsWith('.') ? base : '$base.';
+    }
+    final wait = retryAfter == 1
+        ? 'Please wait 1 second.'
+        : 'Please wait $retryAfter seconds.';
+    final lead = base.endsWith('.') ? base : '$base.';
+    return '$lead $wait';
+  }
+  if (message != null && message.isNotEmpty) return message;
   if (error.type == DioExceptionType.connectionTimeout ||
       error.type == DioExceptionType.connectionError) {
     return 'Could not reach the Coleggo server. Please check your connection.';
