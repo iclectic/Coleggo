@@ -187,6 +187,8 @@ export type JourneyTripCard = {
   skippedTodayAgeLabel: string | null;
   /** Relative age for the viewer's thank-you to the driver. */
   thankedDriverAgeLabel: string | null;
+  /** Relative age for the viewer's latest commute feedback submission. */
+  feedbackSubmittedAgeLabel: string | null;
   /** Relative age for commute underway, for example "about 5 minutes ago". */
   driverUnderwayAgeLabel: string | null;
   /** Relative age for worksite arrival, for example "about 5 minutes ago". */
@@ -1371,6 +1373,8 @@ export function buildJourneyTripCard(input: {
     firstName: string;
     alreadySubmitted: boolean;
   }>;
+  /** When the viewer last submitted commute feedback for this journey, if known. */
+  feedbackSubmittedAt?: Date | string | null;
   canLeaveFeedback?: boolean;
   feedbackTagOptions?: Array<{
     id: string;
@@ -1718,6 +1722,9 @@ export function buildJourneyTripCard(input: {
   const thankedDriverAgeLabel = thankedByMe
     ? composeSignalAgeLabel(input.thankedDriverAt, signalNow)
     : null;
+  const feedbackSubmittedAgeLabel = input.feedbackSubmittedAt
+    ? composeSignalAgeLabel(input.feedbackSubmittedAt, signalNow)
+    : null;
   const driverUnderwayAgeLabel = underway
     ? composeSignalAgeLabel(input.driverUnderwayToWorksiteAt, signalNow)
     : null;
@@ -2047,6 +2054,7 @@ export function buildJourneyTripCard(input: {
     meetingPointAcknowledgedAgeLabel,
     skippedTodayAgeLabel,
     thankedDriverAgeLabel,
+    feedbackSubmittedAgeLabel,
     driverUnderwayAgeLabel,
     driverArrivedAtWorksiteAgeLabel,
     journeyCompletedAgeLabel,

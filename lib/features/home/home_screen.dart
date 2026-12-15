@@ -1269,6 +1269,13 @@ class _NextJourneyCard extends ConsumerWidget {
                     : 'Share brief commute feedback for colleagues when ready.',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
+            if ((journey!.tripCard!.feedbackSubmittedAgeLabel ?? '')
+                .trim()
+                .isNotEmpty)
+              Text(
+                'You left commute feedback · ${journey!.tripCard!.feedbackSubmittedAgeLabel}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             _CommuteFeedbackPanel(
               journeyId: journey!.id,
               targets: journey!.tripCard!.feedbackTargets,

@@ -744,15 +744,18 @@ describe('buildJourneyTripCard', () => {
       workplaceName: 'Green Corridor',
       driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
       canLeaveFeedback: true,
+      feedbackSubmittedAt: '2026-12-15T07:48:00.000Z',
       feedbackTargets: [
         { profileId: 'p1', firstName: 'Alex', alreadySubmitted: true },
       ],
+      now: '2026-12-15T07:53:00.000Z',
     });
     expect(card.canLeaveFeedback).toBe(false);
     expect(card.suggestLeaveFeedback).toBe(false);
     expect(card.suggestLeaveFeedbackLabel).toBeNull();
     expect(card.feedbackPendingCount).toBe(0);
     expect(card.feedbackPendingLabel).toBeNull();
+    expect(card.feedbackSubmittedAgeLabel).toBe('about 5 minutes ago');
   });
 
   it('suggests mark journey complete after worksite arrival', () => {
