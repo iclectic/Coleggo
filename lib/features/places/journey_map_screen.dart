@@ -732,6 +732,8 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
         : suggestLandmarkSpellings(
             _curatedMapPlaces,
             query: _landmarkQuery,
+            nearLatitude: _city.latitude,
+            nearLongitude: _city.longitude,
           );
     final chips = <Widget>[
       if (backoffChipLabel != null)

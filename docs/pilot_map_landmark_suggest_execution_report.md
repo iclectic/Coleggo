@@ -19,7 +19,7 @@ Unchanged: suggestions use already-loaded curated public landmarks only.
 
 ## Deferred
 
-Server-side fuzzy search; learning from accepted suggestions.
+Server-side fuzzy search; learning from accepted suggestions. Nearest-hit capping **Done** in item 401.
 
 ## Proof
 

@@ -641,7 +641,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 398. Clear the landmark filter from the empty-state chip in one tap. **Done** (`docs/pilot_map_landmark_filter_clear_execution_report.md`).
 399. Confirm landmark filter clear with a brief undo snackbar. **Done** (`docs/pilot_map_landmark_filter_undo_execution_report.md`).
 400. Suggest curated landmark spellings when the city-map filter misses. **Done** (`docs/pilot_map_landmark_suggest_execution_report.md`).
-401. Cap city-map landmark spelling suggestions to the nearest curated hits.
+401. Cap city-map landmark spelling suggestions to the nearest curated hits. **Done** (`docs/pilot_map_landmark_suggest_near_execution_report.md`).
+402. Prefer device location when ranking city-map landmark spelling suggestions.
 
 ## Critique of earlier plans (keep / change / drop)
 
