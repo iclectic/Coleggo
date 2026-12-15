@@ -289,6 +289,7 @@
 | Complete nudge from feedback state | Done | `docs/pilot_complete_nudge_execution_report.md` |
 | Prefer active next journey | Done | `docs/pilot_next_prefer_active_execution_report.md` |
 | Completed next-journey window | Done | `docs/pilot_complete_window_execution_report.md` |
+| Configurable completed window hours | Done | `docs/pilot_complete_window_hours_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

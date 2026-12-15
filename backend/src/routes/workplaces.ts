@@ -8,6 +8,10 @@ import {
 import { prisma } from '../lib/prisma';
 import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import {
+  COMPLETED_NEXT_JOURNEY_WINDOW_HOUR_PRESETS,
+  normalizeCompletedNextJourneyWindowHours,
+} from '../lib/nextJourney';
+import {
   WORKPLACE_VERIFICATION_REQUIRED_FOR_INVITE_MESSAGE,
   canRotateWorkplaceInvitation,
   isVerificationCurrent,
@@ -16,6 +20,13 @@ import {
 import { requireAuth, type AuthRequest } from '../middleware/auth';
 
 const router = Router();
+
+const completedWindowBodySchema = z.object({
+  hours: z.number().int().refine(
+    (value) => (COMPLETED_NEXT_JOURNEY_WINDOW_HOUR_PRESETS as readonly number[]).includes(value),
+    { message: 'Completed window hours must be one of 2, 4, 6, 8 or 12.' },
+  ),
+});
 
 /** Public pilot home-area catalog (broad labels only; no exact addresses). */
 router.get('/areas', async (req, res) => {
@@ -91,6 +102,7 @@ router.get('/', async (req, res) => {
       allowedDomains: [workplace.domain, ...workplace.allowedDomains],
       hasInvitationCode: Boolean(workplace.invitationCode),
       verificationValidDays: workplace.verificationValidDays,
+      completedNextJourneyWindowHours: workplace.completedNextJourneyWindowHours,
       worksites: workplace.worksites.map((worksite) => ({
         id: worksite.id,
         name: worksite.name,
@@ -130,6 +142,10 @@ router.get('/me', requireAuth, async (req: AuthRequest, res) => {
       domain: workplace.domain,
       allowedDomains: [workplace.domain, ...workplace.allowedDomains],
       verificationValidDays: workplace.verificationValidDays,
+      completedNextJourneyWindowHours: workplace.completedNextJourneyWindowHours,
+      completedNextJourneyWindowHourPresets: [
+        ...COMPLETED_NEXT_JOURNEY_WINDOW_HOUR_PRESETS,
+      ],
       worksites: workplace.worksites.map((worksite) => ({
         id: worksite.id,
         name: worksite.name,
@@ -259,6 +275,83 @@ router.get('/me/invitation', requireAuth, async (req: AuthRequest, res) => {
     domain: workplace.domain,
     canRotate,
     workplaceVerified: verified,
+    completedNextJourneyWindowHours: workplace.completedNextJourneyWindowHours,
+    completedNextJourneyWindowHourPresets: [
+      ...COMPLETED_NEXT_JOURNEY_WINDOW_HOUR_PRESETS,
+    ],
+    canUpdateCompletedWindow: canRotate,
+  });
+});
+
+/**
+ * Organiser update for how long completed journeys stay on the next board.
+ */
+router.patch('/me/completed-window', requireAuth, async (req: AuthRequest, res) => {
+  const parsed = completedWindowBodySchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({
+      error: parsed.error.issues[0]?.message ?? 'Invalid completed window hours.',
+    });
+    return;
+  }
+  const rate = checkRateLimit(
+    `workplace-completed-window:${req.userId ?? 'unknown'}`,
+    10,
+    60_000,
+  );
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many completed-window updates. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'workplace-completed-window' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile?.worksite?.workplace) {
+    res.status(404).json({ error: 'Workplace not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_INVITE_MESSAGE });
+    return;
+  }
+  const canUpdate = await canRotateWorkplaceInvitation(profile.id, profile.worksiteId);
+  if (!canUpdate) {
+    res.status(403).json({
+      error: 'Only Circle organisers can update the completed journey window.',
+    });
+    return;
+  }
+  const hours = normalizeCompletedNextJourneyWindowHours(parsed.data.hours);
+  const previousHours = profile.worksite.workplace.completedNextJourneyWindowHours;
+  const workplace = await prisma.workplace.update({
+    where: { id: profile.worksite.workplace.id },
+    data: { completedNextJourneyWindowHours: hours },
+  });
+  await recordEvent({
+    type: 'workplace_completed_window_updated',
+    actorUserId: req.userId,
+    subjectType: 'worksite',
+    subjectId: profile.worksiteId,
+    payload: {
+      workplaceId: workplace.id,
+      previousHours,
+      hours,
+    },
+  });
+  res.json({
+    workplaceId: workplace.id,
+    workplaceName: workplace.name,
+    completedNextJourneyWindowHours: workplace.completedNextJourneyWindowHours,
+    completedNextJourneyWindowHourPresets: [
+      ...COMPLETED_NEXT_JOURNEY_WINDOW_HOUR_PRESETS,
+    ],
+    canUpdateCompletedWindow: true,
   });
 });
 

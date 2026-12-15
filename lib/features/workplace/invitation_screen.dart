@@ -42,7 +42,29 @@ class _InvitationScreenState extends ConsumerState<InvitationScreen> {
       );
       return;
     }
-    setState(() => _invite = invite);
+    setState(() => _invite = {
+          ...?_invite,
+          ...invite,
+        });
+  }
+
+  Future<void> _updateCompletedWindow(int hours) async {
+    final updated = await ref
+        .read(appControllerProvider.notifier)
+        .updateCompletedNextJourneyWindow(hours);
+    if (!mounted) return;
+    if (updated == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Completed journey window could not be updated.'),
+        ),
+      );
+      return;
+    }
+    setState(() => _invite = {
+          ...?_invite,
+          ...updated,
+        });
   }
 
   @override
@@ -50,6 +72,14 @@ class _InvitationScreenState extends ConsumerState<InvitationScreen> {
     final code = _invite?['invitationCode'] as String?;
     final canRotate = _invite?['canRotate'] == true;
     final verified = _invite?['workplaceVerified'] == true;
+    final canUpdateWindow = _invite?['canUpdateCompletedWindow'] == true;
+    final windowHours =
+        (_invite?['completedNextJourneyWindowHours'] as num?)?.toInt() ?? 4;
+    final presets = (_invite?['completedNextJourneyWindowHourPresets']
+                as List<dynamic>? ??
+            const [2, 4, 6, 8, 12])
+        .map((item) => (item as num).toInt())
+        .toList();
     return Scaffold(
       appBar: AppBar(title: const Text('Workplace invitation')),
       body: _loading
@@ -102,6 +132,41 @@ class _InvitationScreenState extends ConsumerState<InvitationScreen> {
                     'Only Circle organisers can rotate this code. You can still copy and share it.',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
+                const SizedBox(height: 24),
+                Text(
+                  'Completed journey window',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'How long a completed commute stays on the next-journey board for clear-complete.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final hours in presets)
+                      ChoiceChip(
+                        label: Text('$hours hours'),
+                        selected: hours == windowHours,
+                        onSelected: !canUpdateWindow
+                            ? null
+                            : (selected) {
+                                if (!selected || hours == windowHours) return;
+                                _updateCompletedWindow(hours);
+                              },
+                      ),
+                  ],
+                ),
+                if (!canUpdateWindow && verified) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'Only Circle organisers can change this window. Current setting: $windowHours hours.',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
               ],
             ),
     );

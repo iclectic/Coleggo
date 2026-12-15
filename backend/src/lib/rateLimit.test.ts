@@ -89,6 +89,7 @@ describe('rateLimit diagnostics', () => {
     checkRateLimit('manual-job:user-1', 10, 60_000);
     checkRateLimit('legal-hold:user-1', 10, 60_000);
     checkRateLimit('invite-rotate:user-1', 10, 60_000);
+    checkRateLimit('workplace-completed-window:user-1', 10, 60_000);
     checkRateLimit('message-report:user-1', 20, 60_000);
     checkRateLimit('moderation-review:user-1', 20, 60_000);
     checkRateLimit('incident-report:user-1', 10, 60_000);
@@ -394,7 +395,7 @@ describe('rateLimit diagnostics', () => {
     expect(driverDelayed?.remaining).toBe(19);
     expect(commuteFeedback?.used).toBe(1);
     expect(commuteFeedback?.remaining).toBe(29);
-    expect(snapshot).toHaveLength(84);
+    expect(snapshot).toHaveLength(85);
   });
 
   it('snapshots remaining capacity for known IP policies', () => {
