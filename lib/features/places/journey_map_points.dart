@@ -17,6 +17,10 @@ const Duration kMeetingPinPulseDuration = Duration(seconds: 4);
 double meetingPinCameraZoom({required bool settle}) =>
     settle ? kMeetingPinSettleZoom : kMeetingPinFocusZoom;
 
+/// Snack copy after detecting a preferred city from the map screen.
+String cityDetectedSnackMessage(String cityName) =>
+    'Maps will frame around $cityName.';
+
 /// Collects map centres for the city map camera fit.
 List<LatLng> buildJourneyMapPoints({
   required WorldCity city,

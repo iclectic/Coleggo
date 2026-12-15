@@ -624,7 +624,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 381. Animated pulse on the newly bound city-map meeting pin. **Done** (`docs/pilot_meeting_pin_pulse_execution_report.md`).
 382. Optional reduced-motion preference for city-map pin animations. **Done** (`docs/pilot_map_reduced_motion_execution_report.md`).
 383. Fit camera to the newly bound meeting pin after pulse completes. **Done** (`docs/pilot_map_pulse_settle_execution_report.md`).
-384. Detect preferred city from the city map screen.
+384. Detect preferred city from the city map screen. **Done** (`docs/pilot_map_detect_city_execution_report.md`).
+385. Prompt when device location is far from the preferred city.
 
 ## Critique of earlier plans (keep / change / drop)
 
