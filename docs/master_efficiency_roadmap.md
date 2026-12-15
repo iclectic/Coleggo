@@ -408,6 +408,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 167. Colleague profile directory shared per-user rate limit. **Done** (`docs/pilot_profiles_limit_execution_report.md`).
 168. Reliability profile shared per-user rate limit. **Done** (`docs/pilot_reliability_limit_execution_report.md`).
 169. Facilitator metrics shared per-user rate limit. **Done** (`docs/pilot_metrics_limit_execution_report.md`).
+170. Quiet-hours all-day boundary covers UTC minute 1439. **Done** (`docs/pilot_quiet_hours_allday_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
