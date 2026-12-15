@@ -278,6 +278,10 @@ abstract interface class JourneyRepository {
     required String role,
     String? idempotencyKey,
   });
+  Future<RepositoryResult<void>> refreshSkipSignal({
+    required String journeyId,
+    String? idempotencyKey,
+  });
   Future<RepositoryResult<void>> markDriverDelayed({
     required String journeyId,
     required int minutes,

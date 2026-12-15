@@ -3330,6 +3330,111 @@ router.post('/:id/skip-today', requireAuth, withIdempotency, async (req: AuthReq
  * Manual passenger/member signal: undo cannot-make-this-pickup for today.
  * Restores attendance to travelling so the colleague can rejoin pickup signals.
  */
+/**
+ * One-tap reconfirm of a skip-today mark.
+ * Re-stamps skippedAt without inventing live GPS or changing attendance status.
+ */
+router.post('/:id/refresh-skip-signal', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`refresh-skip:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many skip refreshes. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'refresh-skip' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_PASSENGER_SKIP_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (
+    journey.state !== JourneyState.scheduled
+    && journey.state !== JourneyState.awaitingConfirmation
+    && journey.state !== JourneyState.confirmed
+  ) {
+    res.status(409).json({
+      error: `Cannot refresh a skip while the journey is ${journey.state}.`,
+    });
+    return;
+  }
+  if (journey.driverArrivedAtWorksiteAt || journey.driverMarkedCompleteAt) {
+    res.status(409).json({
+      error: 'Cannot refresh a skip after arrival at worksite or completion.',
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  if (!membership || membership.paused) {
+    res.status(403).json({
+      error: 'Only an active Circle member can refresh their skip mark.',
+    });
+    return;
+  }
+  const existing = await prisma.attendance.findUnique({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+  });
+  if (
+    !existing
+    || existing.status !== AttendanceStatus.notTravelling
+    || !existing.skippedAt
+  ) {
+    res.status(409).json({
+      error: 'No skip mark is available to refresh.',
+    });
+    return;
+  }
+  const refreshedAt = new Date();
+  const attendance = await prisma.attendance.update({
+    where: { id: existing.id },
+    data: { skippedAt: refreshedAt },
+  });
+  await recordEvent({
+    type: 'journey_skip_signal_refreshed',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      attendanceId: attendance.id,
+      refreshedAt: refreshedAt.toISOString(),
+    },
+  });
+  res.json({
+    refreshed: true,
+    skipped: true,
+    refreshedAt: refreshedAt.toISOString(),
+    skippedAt: attendance.skippedAt,
+    status: attendance.status,
+  });
+});
+
 router.post('/:id/clear-skip-today', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const id = paramId(req, 'id');
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }

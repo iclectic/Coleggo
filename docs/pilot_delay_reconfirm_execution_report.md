@@ -17,7 +17,7 @@ Let a driver or passenger confirm a manual delay estimate is still accurate by r
 
 ## Deferred
 
-Suggest reconfirm for stale skip-today marks.
+Suggest reconfirm for stale skip-today marks. **Done** in item 329 (`docs/pilot_skip_reconfirm_execution_report.md`).
 
 ## Proof
 

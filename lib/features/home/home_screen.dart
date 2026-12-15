@@ -1118,6 +1118,11 @@ class _NextJourneyCard extends ConsumerWidget {
               }(),
               style: Theme.of(context).textTheme.bodySmall,
             ),
+            if (journey!.tripCard!.skippedTodayMayBeStale)
+              Text(
+                'This manual signal may be out of date',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
           ] else if (journey?.tripCard?.skippedTodayByMe == true) ...[
             const SizedBox(height: 8),
             Text(
@@ -1130,6 +1135,11 @@ class _NextJourneyCard extends ConsumerWidget {
               }(),
               style: Theme.of(context).textTheme.bodySmall,
             ),
+            if (journey!.tripCard!.skippedTodayMayBeStale)
+              Text(
+                'This manual signal may be out of date',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
           ] else if ((journey?.tripCard?.skippedTodayCount ?? 0) > 0) ...[
             const SizedBox(height: 8),
             Text(
@@ -1153,6 +1163,23 @@ class _NextJourneyCard extends ConsumerWidget {
                   .read(appControllerProvider.notifier)
                   .clearSkipToday(journey!.id),
               child: const Text('I can make this pickup again'),
+            ),
+          ],
+          if (journey?.tripCard?.suggestRefreshStaleSkipToday == true) ...[
+            const SizedBox(height: 8),
+            if ((journey!.tripCard!.suggestRefreshStaleSkipTodayLabel ?? '')
+                .trim()
+                .isNotEmpty)
+              Text(
+                journey!.tripCard!.suggestRefreshStaleSkipTodayLabel!,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => ref
+                  .read(appControllerProvider.notifier)
+                  .refreshSkipSignal(journey!.id),
+              child: const Text('Confirm still cannot make pickup'),
             ),
           ],
           if (journey?.tripCard?.canMarkDriverArrived == true) ...[
