@@ -432,6 +432,8 @@ class JourneyTripCard {
     this.waitingAtPickupCount = 0,
     this.waitingAtPickupByMe = false,
     this.canMarkWaitingAtPickup = false,
+    this.suggestMarkWaitingAtPickup = false,
+    this.suggestMarkWaitingAtPickupLabel,
     this.canClearWaitingAtPickup = false,
     this.waitingAtPickupMembers = const [],
     this.waitingAtPickupLabel,
@@ -670,6 +672,8 @@ class JourneyTripCard {
   final int waitingAtPickupCount;
   final bool waitingAtPickupByMe;
   final bool canMarkWaitingAtPickup;
+  final bool suggestMarkWaitingAtPickup;
+  final String? suggestMarkWaitingAtPickupLabel;
   final bool canClearWaitingAtPickup;
   final List<WaitingAtPickupMember> waitingAtPickupMembers;
   final String? waitingAtPickupLabel;
@@ -927,6 +931,9 @@ class JourneyTripCard {
         waitingAtPickupCount: json['waitingAtPickupCount'] as int? ?? 0,
         waitingAtPickupByMe: json['waitingAtPickupByMe'] == true,
         canMarkWaitingAtPickup: json['canMarkWaitingAtPickup'] == true,
+        suggestMarkWaitingAtPickup: json['suggestMarkWaitingAtPickup'] == true,
+        suggestMarkWaitingAtPickupLabel:
+            json['suggestMarkWaitingAtPickupLabel'] as String?,
         canClearWaitingAtPickup: json['canClearWaitingAtPickup'] == true,
         waitingAtPickupMembers: (json['waitingAtPickupMembers'] as List<dynamic>? ?? const [])
             .map((item) => WaitingAtPickupMember.fromJson(item as Map<String, dynamic>))

@@ -787,12 +787,30 @@ class _NextJourneyCard extends ConsumerWidget {
               ),
             ],
             if (journey!.tripCard!.canMarkWaitingAtPickup) ...[
+              if ((journey!.tripCard!.suggestMarkWaitingAtPickupLabel ?? '')
+                      .trim()
+                      .isNotEmpty ||
+                  journey!.tripCard!.suggestMarkWaitingAtPickup) ...[
+                const SizedBox(height: 8),
+                Text(
+                  (journey!.tripCard!.suggestMarkWaitingAtPickupLabel ?? '')
+                          .trim()
+                          .isNotEmpty
+                      ? journey!.tripCard!.suggestMarkWaitingAtPickupLabel!
+                      : 'Driver has arrived at the agreed pickup. Mark that you are waiting when ready.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
               const SizedBox(height: 8),
               OutlinedButton(
                 onPressed: () => ref
                     .read(appControllerProvider.notifier)
                     .markWaitingAtPickup(journey!.id),
-                child: const Text('I am waiting at pickup'),
+                child: Text(
+                  journey!.tripCard!.suggestMarkWaitingAtPickup
+                      ? 'Confirm I am waiting at pickup'
+                      : 'I am waiting at pickup',
+                ),
               ),
             ],
             if (journey!.tripCard!.canClearWaitingAtPickup) ...[
