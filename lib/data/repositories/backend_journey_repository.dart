@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../models/cancellation_record.dart';
 import '../models/journey.dart';
+import '../models/recent_journey.dart';
 import '../services/backend_api_client.dart';
 import 'repository_interfaces.dart';
 
@@ -26,6 +27,27 @@ class BackendJourneyRepository implements JourneyRepository {
       final journey = data['journey'] as Map<String, dynamic>?;
       if (journey == null) return const RepositoryResult.data([]);
       return RepositoryResult.data([_mapJourney(journey)]);
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  @override
+  Future<RepositoryResult<List<RecentJourneySummary>>> getRecentJourneys({
+    int limit = 10,
+  }) async {
+    try {
+      final response = await _client.get<Map<String, dynamic>>(
+        '/journeys/recent',
+        queryParameters: {'limit': limit},
+      );
+      final listed = response.data?['journeys'] as List<dynamic>? ?? const [];
+      return RepositoryResult.data(
+        listed
+            .whereType<Map<String, dynamic>>()
+            .map(RecentJourneySummary.fromJson)
+            .toList(),
+      );
     } on DioException catch (e) {
       return RepositoryResult.failure(handleDioError(e));
     }

@@ -11,6 +11,7 @@ import '../models/meeting_place.dart';
 import '../models/message_thread.dart';
 import '../models/notification_record.dart';
 import '../models/match_result.dart';
+import '../models/recent_journey.dart';
 import '../models/reliability_profile.dart';
 import '../models/ride_request.dart';
 import '../models/workplace.dart';
@@ -426,6 +427,34 @@ class MockJourneyRepository implements JourneyRepository {
   @override
   Future<RepositoryResult<List<JourneyOccurrence>>> getJourneys() async =>
       RepositoryResult.data(MockData.journeys());
+
+  @override
+  Future<RepositoryResult<List<RecentJourneySummary>>> getRecentJourneys({
+    int limit = 10,
+  }) async {
+    final journeys = MockData.journeys()
+        .where(
+          (journey) =>
+              journey.status == JourneyStatus.completed ||
+              journey.status == JourneyStatus.archived,
+        )
+        .take(limit)
+        .map(
+          (journey) => RecentJourneySummary(
+            id: journey.id,
+            scheduledFor: journey.date,
+            state: journey.status.name,
+            driverMarkedCompleteAt: journey.tripCard?.journeyCompletedAt,
+            circleId: journey.circleId,
+            circleName: 'Demo Circle',
+            worksiteName: journey.tripCard?.worksiteName,
+            workplaceName: journey.tripCard?.workplaceName,
+            meetingPointLabel: journey.tripCard?.meetingPointLabel,
+          ),
+        )
+        .toList();
+    return RepositoryResult.data(journeys);
+  }
 
   @override
   Future<RepositoryResult<void>> confirmAttendance({

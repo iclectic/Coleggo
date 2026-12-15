@@ -6,6 +6,7 @@ import 'commuter_profile.dart';
 import 'journey.dart';
 import 'message_thread.dart';
 import 'notification_record.dart';
+import 'recent_journey.dart';
 import 'reliability_profile.dart';
 import 'ride_request.dart';
 
@@ -27,6 +28,7 @@ class AppState {
     this.commuteRequests = const [],
     this.circles = const [],
     this.journeys = const [],
+    this.recentJourneys = const [],
     this.reliabilityProfiles = const [],
     this.cancellationHistory = const [],
     this.messageThreads = const [],
@@ -52,6 +54,8 @@ class AppState {
   final List<CommuteRequest> commuteRequests;
   final List<CommuteCircle> circles;
   final List<JourneyOccurrence> journeys;
+  /// Session-only completed/archived history from the server (not persisted).
+  final List<RecentJourneySummary> recentJourneys;
   final List<CommuteReliabilityProfile> reliabilityProfiles;
   final List<CancellationRecord> cancellationHistory;
   final List<MessageThread> messageThreads;
@@ -80,6 +84,7 @@ class AppState {
     List<CommuteRequest>? commuteRequests,
     List<CommuteCircle>? circles,
     List<JourneyOccurrence>? journeys,
+    List<RecentJourneySummary>? recentJourneys,
     List<CommuteReliabilityProfile>? reliabilityProfiles,
     List<CancellationRecord>? cancellationHistory,
     List<MessageThread>? messageThreads,
@@ -107,6 +112,7 @@ class AppState {
     commuteRequests: commuteRequests ?? this.commuteRequests,
     circles: circles ?? this.circles,
     journeys: journeys ?? this.journeys,
+    recentJourneys: recentJourneys ?? this.recentJourneys,
     reliabilityProfiles: reliabilityProfiles ?? this.reliabilityProfiles,
     cancellationHistory: cancellationHistory ?? this.cancellationHistory,
     messageThreads: messageThreads ?? this.messageThreads,

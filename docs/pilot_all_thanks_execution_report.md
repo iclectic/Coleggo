@@ -16,7 +16,7 @@ Show a clear banner when every eligible colleague has thanked the driver after w
 
 ## Deferred
 
-Notify the driver when the last eligible passenger thanks.
+Notify the driver when the last eligible passenger thanks. **Done** in item 303 (`docs/pilot_all_thanks_notify_execution_report.md`).
 
 ## Proof
 

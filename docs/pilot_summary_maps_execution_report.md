@@ -16,7 +16,7 @@ Embed static Google Maps search links for the agreed public pickup and worksite 
 
 ## Deferred
 
-Rendered static map image embeds (would need a Maps Static API key) and in-app interactive maps.
+Rendered static map image embeds (would need a Maps Static API key) and in-app interactive maps. Recent journey history **Done** in item 354 (`docs/pilot_journey_history_execution_report.md`).
 
 ## Proof
 
