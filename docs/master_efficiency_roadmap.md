@@ -399,6 +399,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 158. Circle leave per-user rate limit. **Done** (`docs/pilot_circle_leave_limit_execution_report.md`).
 159. Circle pause and resume shared per-user rate limit. **Done** (`docs/pilot_circle_pause_limit_execution_report.md`).
 160. Circle settings update per-user rate limit. **Done** (`docs/pilot_circle_settings_limit_execution_report.md`).
+161. Circle cost-share apply per-user rate limit. **Done** (`docs/pilot_cost_share_apply_limit_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
