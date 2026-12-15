@@ -154,6 +154,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     description: 'Refresh stale pickup acknowledgements',
   },
   {
+    keyPrefix: 'refresh-thanks:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Refresh stale thank-you marks',
+  },
+  {
     keyPrefix: 'driver-arrived:',
     limit: 20,
     windowMs: 60_000,

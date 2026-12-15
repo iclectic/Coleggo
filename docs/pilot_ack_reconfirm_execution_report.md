@@ -17,7 +17,7 @@ Let a passenger confirm their pickup acknowledgement is still accurate by refres
 
 ## Deferred
 
-One-tap reconfirm for stale thank-you marks after journey completion.
+One-tap reconfirm for stale thank-you marks after journey completion. **Done** in item 331 (`docs/pilot_thanks_reconfirm_execution_report.md`).
 
 ## Proof
 

@@ -1349,6 +1349,11 @@ class _NextJourneyCard extends ConsumerWidget {
               }(),
               style: Theme.of(context).textTheme.bodySmall,
             ),
+            if (journey!.tripCard!.thankedDriverMayBeStale)
+              Text(
+                'This manual signal may be out of date',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
           ],
           if ((journey?.tripCard?.allEligibleThankedLabel ?? '')
                   .trim()
@@ -1405,6 +1410,23 @@ class _NextJourneyCard extends ConsumerWidget {
                   .read(appControllerProvider.notifier)
                   .clearThanks(journey!.id),
               child: const Text('Clear thank-you'),
+            ),
+          ],
+          if (journey?.tripCard?.suggestRefreshStaleThanks == true) ...[
+            const SizedBox(height: 8),
+            if ((journey!.tripCard!.suggestRefreshStaleThanksLabel ?? '')
+                .trim()
+                .isNotEmpty)
+              Text(
+                journey!.tripCard!.suggestRefreshStaleThanksLabel!,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => ref
+                  .read(appControllerProvider.notifier)
+                  .refreshThanksSignal(journey!.id),
+              child: const Text('Confirm thank-you still accurate'),
             ),
           ],
           if (journey?.tripCard?.canMarkJourneyComplete == true) ...[

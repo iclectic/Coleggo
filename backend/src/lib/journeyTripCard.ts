@@ -201,6 +201,7 @@ export type JourneyTripCard = {
   skippedTodayMayBeStale: boolean;
   /** Relative age for the viewer's thank-you to the driver. */
   thankedDriverAgeLabel: string | null;
+  thankedDriverMayBeStale: boolean;
   /** Relative age for the viewer's latest commute feedback submission. */
   feedbackSubmittedAgeLabel: string | null;
   /** Relative age for commute underway, for example "about 5 minutes ago". */
@@ -366,6 +367,10 @@ export type JourneyTripCard = {
   suggestRefreshStaleMeetingPointAck: boolean;
   /** Prompt copy when suggestRefreshStaleMeetingPointAck is true. */
   suggestRefreshStaleMeetingPointAckLabel: string | null;
+  /** True when the viewer can reconfirm a stale thank-you mark. */
+  suggestRefreshStaleThanks: boolean;
+  /** Prompt copy when suggestRefreshStaleThanks is true. */
+  suggestRefreshStaleThanksLabel: string | null;
   progressSteps: TripProgressStep[];
   departureWindow: string;
   departureWindowStartMinutes: number | null;
@@ -1890,6 +1895,9 @@ export function buildJourneyTripCard(input: {
   const thankedDriverAgeLabel = thankedByMe
     ? composeSignalAgeLabel(input.thankedDriverAt, signalNow)
     : null;
+  const thankedDriverMayBeStale = thankedByMe
+    ? Boolean(composeSignalStaleHint(input.thankedDriverAt, signalNow, activeAgeOptions))
+    : false;
   const feedbackSubmittedAgeLabel = input.feedbackSubmittedAt
     ? composeSignalAgeLabel(input.feedbackSubmittedAt, signalNow)
     : null;
@@ -2041,6 +2049,11 @@ export function buildJourneyTripCard(input: {
     && canClearMeetingPointAckForRefresh;
   const suggestRefreshStaleMeetingPointAckLabel = suggestRefreshStaleMeetingPointAck
     ? 'This pickup acknowledgement may be out of date. Confirm it is still accurate, or clear it if not.'
+    : null;
+  const suggestRefreshStaleThanks =
+    thankedDriverMayBeStale && canClearThanks;
+  const suggestRefreshStaleThanksLabel = suggestRefreshStaleThanks
+    ? 'This thank-you mark may be out of date. Confirm it is still accurate, or clear it if not.'
     : null;
   const progressLabelWithAge = progressAgePure
     ? `${progress.progressLabel} · ${progressAgePure}`
@@ -2356,6 +2369,7 @@ export function buildJourneyTripCard(input: {
     skippedTodayAgeLabel,
     skippedTodayMayBeStale,
     thankedDriverAgeLabel,
+    thankedDriverMayBeStale,
     feedbackSubmittedAgeLabel,
     driverUnderwayAgeLabel,
     driverUnderwayMayBeStale,
@@ -2494,6 +2508,8 @@ export function buildJourneyTripCard(input: {
     suggestRefreshStaleSkipTodayLabel,
     suggestRefreshStaleMeetingPointAck,
     suggestRefreshStaleMeetingPointAckLabel,
+    suggestRefreshStaleThanks,
+    suggestRefreshStaleThanksLabel,
     progressSteps: progress.progressSteps,
     departureWindow: input.departureWindow,
     departureWindowStartMinutes: window?.start ?? null,
