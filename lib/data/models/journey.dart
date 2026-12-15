@@ -82,6 +82,36 @@ class JourneyBackupPlan {
       );
 }
 
+class JourneyTripCard {
+  const JourneyTripCard({
+    this.meetingPointLabel,
+    this.departureWindow,
+    this.vehicleSummary,
+    this.driverFirstName,
+    this.worksiteName,
+    this.workplaceName,
+    this.timingNote,
+  });
+
+  final String? meetingPointLabel;
+  final String? departureWindow;
+  final String? vehicleSummary;
+  final String? driverFirstName;
+  final String? worksiteName;
+  final String? workplaceName;
+  final String? timingNote;
+
+  factory JourneyTripCard.fromJson(Map<String, dynamic> json) => JourneyTripCard(
+        meetingPointLabel: json['meetingPointLabel'] as String?,
+        departureWindow: json['departureWindow'] as String?,
+        vehicleSummary: json['vehicleSummary'] as String?,
+        driverFirstName: json['driverFirstName'] as String?,
+        worksiteName: json['worksiteName'] as String?,
+        workplaceName: json['workplaceName'] as String?,
+        timingNote: json['timingNote'] as String?,
+      );
+}
+
 class JourneyOccurrence {
   const JourneyOccurrence({
     required this.id,
@@ -96,6 +126,7 @@ class JourneyOccurrence {
     required this.backupPlan,
     this.attendance = const [],
     this.cancellation,
+    this.tripCard,
   });
 
   final String id;
@@ -110,6 +141,7 @@ class JourneyOccurrence {
   final List<JourneyAttendance> attendance;
   final JourneyBackupPlan backupPlan;
   final CancellationRecord? cancellation;
+  final JourneyTripCard? tripCard;
 
   int get confirmedCount => attendance
       .where((item) => item.status == JourneyAttendanceStatus.confirmed)
@@ -120,6 +152,7 @@ class JourneyOccurrence {
     List<JourneyAttendance>? attendance,
     JourneyBackupPlan? backupPlan,
     CancellationRecord? cancellation,
+    JourneyTripCard? tripCard,
   }) => JourneyOccurrence(
     id: id,
     circleId: circleId,
@@ -133,6 +166,7 @@ class JourneyOccurrence {
     attendance: attendance ?? this.attendance,
     backupPlan: backupPlan ?? this.backupPlan,
     cancellation: cancellation ?? this.cancellation,
+    tripCard: tripCard ?? this.tripCard,
   );
 
   Map<String, dynamic> toJson() => {
@@ -175,5 +209,8 @@ class JourneyOccurrence {
             : CancellationRecord.fromJson(
                 json['cancellation'] as Map<String, dynamic>,
               ),
+        tripCard: json['tripCard'] is Map<String, dynamic>
+            ? JourneyTripCard.fromJson(json['tripCard'] as Map<String, dynamic>)
+            : null,
       );
 }

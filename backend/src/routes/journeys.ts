@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
 import { assertAttendanceTransition } from '../lib/attendanceStates';
 import { withIdempotency } from '../lib/idempotency';
+import { buildJourneyTripCard } from '../lib/journeyTripCard';
 import { assertTransition } from '../lib/journeyStates';
 import { notifyUser } from '../lib/notifyUser';
 import { prisma } from '../lib/prisma';
@@ -60,7 +61,12 @@ router.get('/next', requireAuth, async (req: AuthRequest, res) => {
     },
     orderBy: { scheduledFor: 'asc' },
     include: {
-      circle: { include: { memberships: true } },
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+          worksite: { include: { workplace: true } },
+        },
+      },
       attendances: { include: { profile: true } },
       cancellations: true,
     },
@@ -69,7 +75,7 @@ router.get('/next', requireAuth, async (req: AuthRequest, res) => {
     res.json({ journey: null });
     return;
   }
-  res.json({ journey: toJourneyDto(journey, profile.id) });
+  res.json({ journey: await toJourneyDto(journey, profile.id) });
 });
 
 router.post('/:id/confirm', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
@@ -372,12 +378,33 @@ router.post('/:id/backup', requireAuth, withIdempotency, async (req: AuthRequest
   res.json({ replacement });
 });
 
-function toJourneyDto(journey: any, currentProfileId: string) {
+async function toJourneyDto(journey: any, currentProfileId: string) {
   const confirmed = journey.attendances.filter(
     (a: any) => a.status === AttendanceStatus.travelling,
   ).length;
   const total = journey.circle.memberships?.length ?? journey.attendances.length;
   const myAttendance = journey.attendances.find((a: any) => a.profileId === currentProfileId);
+  const leadMembership = journey.circle.memberships?.find(
+    (member: { role: MembershipRole; profileId: string }) =>
+      member.role === MembershipRole.organiser || member.role === MembershipRole.driver,
+  );
+  const driverProfileId = journey.driverId ?? leadMembership?.profileId ?? null;
+  let driverProfile =
+    journey.circle.memberships?.find(
+      (member: { profileId: string; profile?: unknown }) => member.profileId === driverProfileId,
+    )?.profile ?? null;
+  if (!driverProfile && driverProfileId) {
+    driverProfile = await prisma.profile.findUnique({ where: { id: driverProfileId } });
+  }
+  const tripCard = buildJourneyTripCard({
+    departureWindow: journey.circle.departureWindow,
+    meetingPointLabel: journey.circle.meetingPointLabel,
+    worksiteName: journey.circle.worksite?.name ?? 'Worksite',
+    workplaceName: journey.circle.worksite?.workplace?.name ?? 'Workplace',
+    driverFirstName: driverProfile?.firstName ?? null,
+    vehicleSummary: driverProfile?.vehicleSummary ?? null,
+    plannedWorksiteArrivalMinutes: driverProfile?.arrivalMinutes ?? null,
+  });
   return {
     id: journey.id,
     circleId: journey.circleId,
@@ -386,6 +413,7 @@ function toJourneyDto(journey: any, currentProfileId: string) {
     confirmedCount: confirmed,
     totalCount: total,
     myStatus: myAttendance?.status ?? null,
+    tripCard,
     members: journey.attendances.map((a: any) => ({
       id: a.profile.id,
       firstName: a.profile.firstName,

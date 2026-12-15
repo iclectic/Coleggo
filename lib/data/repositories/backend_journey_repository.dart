@@ -92,19 +92,25 @@ class BackendJourneyRepository implements JourneyRepository {
         .toList();
     final stateName = json['state'] as String? ?? 'scheduled';
     final scheduledFor = DateTime.tryParse(json['scheduledFor'] as String? ?? '') ?? DateTime.now();
+    final tripCardJson = json['tripCard'] as Map<String, dynamic>?;
+    final tripCard = tripCardJson == null ? null : JourneyTripCard.fromJson(tripCardJson);
     return JourneyOccurrence(
       id: json['id'] as String,
       circleId: json['circleId'] as String,
       date: scheduledFor,
-      departureWindowStartMinutes: 0,
-      departureWindowEndMinutes: 0,
-      arrivalTargetMinutes: 0,
+      departureWindowStartMinutes:
+          tripCardJson?['departureWindowStartMinutes'] as int? ?? 0,
+      departureWindowEndMinutes:
+          tripCardJson?['departureWindowEndMinutes'] as int? ?? 0,
+      arrivalTargetMinutes:
+          tripCardJson?['plannedWorksiteArrivalMinutes'] as int? ?? 0,
       worksiteId: '',
       status: JourneyStatus.values.byName(stateName),
       memberIds: memberIds,
       attendance: attendance,
       backupPlan: JourneyBackupPlan(primaryDriverId: memberIds.isEmpty ? '' : memberIds.first),
       cancellation: cancellations.isEmpty ? null : cancellations.first,
+      tripCard: tripCard,
     );
   }
 

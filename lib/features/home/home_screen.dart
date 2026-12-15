@@ -311,8 +311,36 @@ class _NextJourneyCard extends StatelessWidget {
           Text(
             journey == null
                 ? worksiteName
-                : '${formatMinutes(journey!.departureWindowStartMinutes)} to ${formatMinutes(journey!.departureWindowEndMinutes)} · $worksiteName',
+                : journey!.departureWindowStartMinutes == 0 &&
+                        journey!.departureWindowEndMinutes == 0
+                    ? (journey!.tripCard?.departureWindow ?? worksiteName)
+                    : '${formatMinutes(journey!.departureWindowStartMinutes)} to ${formatMinutes(journey!.departureWindowEndMinutes)} · ${journey!.tripCard?.worksiteName ?? worksiteName}',
           ),
+          if (journey?.tripCard?.meetingPointLabel != null) ...[
+            const SizedBox(height: 8),
+            Text('Pickup: ${journey!.tripCard!.meetingPointLabel}'),
+          ],
+          if (journey?.tripCard?.vehicleSummary != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              journey!.tripCard!.driverFirstName == null
+                  ? 'Vehicle: ${journey!.tripCard!.vehicleSummary}'
+                  : 'Vehicle: ${journey!.tripCard!.vehicleSummary} (${journey!.tripCard!.driverFirstName})',
+            ),
+          ],
+          if (journey != null && journey!.arrivalTargetMinutes > 0) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Planned worksite arrival: ${formatMinutes(journey!.arrivalTargetMinutes)}',
+            ),
+          ],
+          if (journey?.tripCard?.timingNote != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              journey!.tripCard!.timingNote!,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
           if (journey != null) ...[
             const SizedBox(height: 8),
             Text(
