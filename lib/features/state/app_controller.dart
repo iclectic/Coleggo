@@ -15,6 +15,7 @@ import '../../data/models/commuter_profile.dart';
 import '../../data/models/journey.dart';
 import '../../data/models/meeting_place.dart';
 import '../../data/models/notification_record.dart';
+import '../../data/models/recent_journey_page.dart';
 import '../../data/models/ride_request.dart';
 import '../../data/repositories/backend_domain_repositories.dart';
 import '../../data/repositories/repository_interfaces.dart';
@@ -126,6 +127,19 @@ class AppController extends Notifier<AppState> {
   Future<JourneyOccurrence?> loadJourneyDetail(String journeyId) async {
     final result =
         await ref.read(journeyRepositoryProvider).getJourneyById(journeyId);
+    if (result.hasError || result.value == null) {
+      return null;
+    }
+    return result.value;
+  }
+
+  Future<RecentJourneyPage?> loadRecentJourneyPage({
+    int limit = 10,
+    int offset = 0,
+  }) async {
+    final result = await ref
+        .read(journeyRepositoryProvider)
+        .getRecentJourneyPage(limit: limit, offset: offset);
     if (result.hasError || result.value == null) {
       return null;
     }

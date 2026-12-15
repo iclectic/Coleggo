@@ -159,11 +159,20 @@ class HomeScreen extends ConsumerWidget {
               ),
               if (state.recentJourneys.isNotEmpty) ...[
                 const SizedBox(height: 16),
-                Text(
-                  'Recent journeys',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Recent journeys',
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => context.push('/journeys/history'),
+                      child: const Text('See all'),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 4),
                 Text(

@@ -12,6 +12,7 @@ import '../models/message_thread.dart';
 import '../models/notification_record.dart';
 import '../models/match_result.dart';
 import '../models/recent_journey.dart';
+import '../models/recent_journey_page.dart';
 import '../models/reliability_profile.dart';
 import '../models/ride_request.dart';
 import '../models/workplace.dart';
@@ -432,13 +433,21 @@ class MockJourneyRepository implements JourneyRepository {
   Future<RepositoryResult<List<RecentJourneySummary>>> getRecentJourneys({
     int limit = 10,
   }) async {
-    final journeys = MockData.journeys()
+    final page = await getRecentJourneyPage(limit: limit);
+    return RepositoryResult.data(page.value?.journeys ?? const []);
+  }
+
+  @override
+  Future<RepositoryResult<RecentJourneyPage>> getRecentJourneyPage({
+    int limit = 10,
+    int offset = 0,
+  }) async {
+    final all = MockData.journeys()
         .where(
           (journey) =>
               journey.status == JourneyStatus.completed ||
               journey.status == JourneyStatus.archived,
         )
-        .take(limit)
         .map(
           (journey) => RecentJourneySummary(
             id: journey.id,
@@ -453,7 +462,18 @@ class MockJourneyRepository implements JourneyRepository {
           ),
         )
         .toList();
-    return RepositoryResult.data(journeys);
+    final slice = all.skip(offset).take(limit + 1).toList();
+    final hasMore = slice.length > limit;
+    final journeys = hasMore ? slice.take(limit).toList() : slice;
+    return RepositoryResult.data(
+      RecentJourneyPage(
+        journeys: journeys,
+        limit: limit,
+        offset: offset,
+        hasMore: hasMore,
+        nextOffset: hasMore ? offset + limit : null,
+      ),
+    );
   }
 
   @override

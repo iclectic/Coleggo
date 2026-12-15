@@ -24,6 +24,13 @@ export function normalizeRecentJourneyLimit(raw?: number | null): number {
   return Math.min(rounded, MAX_RECENT_JOURNEY_LIMIT);
 }
 
+export function normalizeRecentJourneyOffset(raw?: number | null): number {
+  if (raw == null || !Number.isFinite(raw) || raw < 0) {
+    return 0;
+  }
+  return Math.round(raw);
+}
+
 /** Newest completed or archived journeys first for the member history board. */
 export function pickRecentMemberJourneys<T extends {
   id: string;
@@ -33,12 +40,15 @@ export function pickRecentMemberJourneys<T extends {
 }>(
   candidates: T[],
   limit = DEFAULT_RECENT_JOURNEY_LIMIT,
-): T[] {
+  offset = 0,
+): { items: T[]; hasMore: boolean; offset: number; limit: number } {
   const allowed = new Set<JourneyState>([
     JourneyState.completed,
     JourneyState.archived,
   ]);
-  return [...candidates]
+  const pageSize = normalizeRecentJourneyLimit(limit);
+  const pageOffset = normalizeRecentJourneyOffset(offset);
+  const ordered = [...candidates]
     .filter((journey) => allowed.has(journey.state))
     .sort((left, right) => {
       const leftAt = left.driverMarkedCompleteAt?.getTime()
@@ -46,8 +56,15 @@ export function pickRecentMemberJourneys<T extends {
       const rightAt = right.driverMarkedCompleteAt?.getTime()
         ?? right.scheduledFor.getTime();
       return rightAt - leftAt;
-    })
-    .slice(0, normalizeRecentJourneyLimit(limit));
+    });
+  const slice = ordered.slice(pageOffset, pageOffset + pageSize + 1);
+  const hasMore = slice.length > pageSize;
+  return {
+    items: hasMore ? slice.slice(0, pageSize) : slice,
+    hasMore,
+    offset: pageOffset,
+    limit: pageSize,
+  };
 }
 
 export function toRecentJourneySummary(input: {

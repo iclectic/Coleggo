@@ -45,6 +45,7 @@ import { prisma } from '../lib/prisma';
 import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import {
   normalizeRecentJourneyLimit,
+  normalizeRecentJourneyOffset,
   pickRecentMemberJourneys,
   toRecentJourneySummary,
 } from '../lib/recentJourneys';
@@ -268,13 +269,23 @@ router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
   const limit = normalizeRecentJourneyLimit(
     typeof req.query.limit === 'string' ? Number(req.query.limit) : null,
   );
+  const offset = normalizeRecentJourneyOffset(
+    typeof req.query.offset === 'string' ? Number(req.query.offset) : null,
+  );
   const memberships = await prisma.circleMembership.findMany({
     where: { profileId: profile.id },
     select: { circleId: true },
   });
   const circleIds = [...new Set(memberships.map((member) => member.circleId))];
   if (circleIds.length === 0) {
-    res.json({ journeys: [], limit, circleCount: 0 });
+    res.json({
+      journeys: [],
+      limit,
+      offset,
+      hasMore: false,
+      nextOffset: null,
+      circleCount: 0,
+    });
     return;
   }
   const candidates = await prisma.journeyOccurrence.findMany({
@@ -292,7 +303,8 @@ router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
       },
     },
   });
-  const recent = pickRecentMemberJourneys(candidates, limit).map((journey) =>
+  const page = pickRecentMemberJourneys(candidates, limit, offset);
+  const recent = page.items.map((journey) =>
     toRecentJourneySummary({
       id: journey.id,
       scheduledFor: journey.scheduledFor,
@@ -317,7 +329,10 @@ router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
       workplaceName: journey.workplaceName,
       meetingPointLabel: journey.meetingPointLabel,
     })),
-    limit,
+    limit: page.limit,
+    offset: page.offset,
+    hasMore: page.hasMore,
+    nextOffset: page.hasMore ? page.offset + page.limit : null,
     circleCount: circleIds.length,
   });
 });

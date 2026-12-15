@@ -8,6 +8,7 @@ import '../models/message_thread.dart';
 import '../models/notification_record.dart';
 import '../models/match_result.dart';
 import '../models/recent_journey.dart';
+import '../models/recent_journey_page.dart';
 import '../models/reliability_profile.dart';
 import '../models/ride_request.dart';
 import '../models/workplace.dart';
@@ -196,6 +197,10 @@ abstract interface class JourneyRepository {
   Future<RepositoryResult<List<JourneyOccurrence>>> getJourneys();
   Future<RepositoryResult<List<RecentJourneySummary>>> getRecentJourneys({
     int limit = 10,
+  });
+  Future<RepositoryResult<RecentJourneyPage>> getRecentJourneyPage({
+    int limit = 10,
+    int offset = 0,
   });
   Future<RepositoryResult<JourneyOccurrence>> getJourneyById(String journeyId);
   Future<RepositoryResult<void>> confirmAttendance({

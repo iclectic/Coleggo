@@ -1,0 +1,31 @@
+import 'recent_journey.dart';
+
+class RecentJourneyPage {
+  const RecentJourneyPage({
+    required this.journeys,
+    required this.limit,
+    required this.offset,
+    required this.hasMore,
+    this.nextOffset,
+  });
+
+  final List<RecentJourneySummary> journeys;
+  final int limit;
+  final int offset;
+  final bool hasMore;
+  final int? nextOffset;
+
+  factory RecentJourneyPage.fromJson(Map<String, dynamic> json) {
+    final listed = json['journeys'] as List<dynamic>? ?? const [];
+    return RecentJourneyPage(
+      journeys: listed
+          .whereType<Map<String, dynamic>>()
+          .map(RecentJourneySummary.fromJson)
+          .toList(),
+      limit: json['limit'] as int? ?? 10,
+      offset: json['offset'] as int? ?? 0,
+      hasMore: json['hasMore'] == true,
+      nextOffset: json['nextOffset'] as int?,
+    );
+  }
+}
