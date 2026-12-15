@@ -23,6 +23,7 @@ import '../../data/repositories/backend_domain_repositories.dart';
 import '../../data/repositories/repository_interfaces.dart';
 import '../../data/services/backend_api_client.dart';
 import '../../data/services/client_telemetry_service.dart';
+import '../../data/services/device_location_service.dart';
 import '../../data/services/offline_outbox_service.dart';
 import 'providers.dart';
 
@@ -4879,6 +4880,63 @@ class AppController extends Notifier<AppState> {
       );
     }
     return const JourneyLocationShares(sharingByMe: false, pins: []);
+  }
+
+  /// One-shot device fix for journey share or city framing (not continuous tracking).
+  Future<DeviceLocationResult> readDeviceLocationFix() {
+    return ref.read(deviceLocationServiceProvider).readCurrentFix();
+  }
+
+  /// Prefer a one-shot device fix; fall back to preferred city or meeting-place coords.
+  Future<({double latitude, double longitude, bool fromDevice})>
+      resolveShareCoordinates({
+    double? fallbackLatitude,
+    double? fallbackLongitude,
+  }) async {
+    final device = await readDeviceLocationFix();
+    if (device.isOk && device.fix != null) {
+      return (
+        latitude: device.fix!.latitude,
+        longitude: device.fix!.longitude,
+        fromDevice: true,
+      );
+    }
+    final city = loadPreferredCity();
+    return (
+      latitude: fallbackLatitude ?? city.latitude,
+      longitude: fallbackLongitude ?? city.longitude,
+      fromDevice: false,
+    );
+  }
+
+  Future<WorldCity?> detectPreferredCityFromDevice() async {
+    final device = await readDeviceLocationFix();
+    if (!device.isOk || device.fix == null) {
+      state = state.copyWith(
+        errorMessage: switch (device.failure) {
+          DeviceLocationFailure.serviceDisabled =>
+            'Turn on location services to detect your city.',
+          DeviceLocationFailure.permissionDenied ||
+          DeviceLocationFailure.permissionDeniedForever =>
+            'Allow location access to detect your city. Exact home addresses are never stored.',
+          DeviceLocationFailure.unavailable || null =>
+            'Could not read your current location.',
+        },
+      );
+      return null;
+    }
+    final city = await nearestWorldCity(
+      latitude: device.fix!.latitude,
+      longitude: device.fix!.longitude,
+    );
+    if (city == null) {
+      state = state.copyWith(
+        errorMessage: 'Could not match your location to a curated city.',
+      );
+      return null;
+    }
+    await savePreferredCity(city);
+    return city;
   }
 
   Future<JourneyLocationShares?> shareJourneyLocation({

@@ -1975,20 +1975,52 @@ class _JourneyLocationShareSectionState
     final notifier = ref.read(appControllerProvider.notifier);
     JourneyLocationShares? next;
     if (enable) {
-      final city = notifier.loadPreferredCity();
       final trip = widget.journey.tripCard;
-      final latitude =
-          trip?.meetingPlaceApproxLatitude ?? city.latitude;
-      final longitude =
-          trip?.meetingPlaceApproxLongitude ?? city.longitude;
+      final coords = await notifier.resolveShareCoordinates(
+        fallbackLatitude: trip?.meetingPlaceApproxLatitude,
+        fallbackLongitude: trip?.meetingPlaceApproxLongitude,
+      );
       next = await notifier.shareJourneyLocation(
         journeyId: widget.journey.id,
-        latitude: latitude,
-        longitude: longitude,
+        latitude: coords.latitude,
+        longitude: coords.longitude,
       );
+      if (mounted && next != null && !coords.fromDevice) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Shared from your city or pickup landmark. Allow location for a fresher approximate pin.',
+            ),
+          ),
+        );
+      }
     } else {
       next = await notifier.clearJourneyLocationShare(widget.journey.id);
     }
+    if (!mounted) return;
+    setState(() {
+      if (next != null) _shares = next;
+      _busy = false;
+    });
+  }
+
+  Future<void> _refreshMyShare() async {
+    if (!_shares.sharingByMe) {
+      await _reload();
+      return;
+    }
+    setState(() => _busy = true);
+    final notifier = ref.read(appControllerProvider.notifier);
+    final trip = widget.journey.tripCard;
+    final coords = await notifier.resolveShareCoordinates(
+      fallbackLatitude: trip?.meetingPlaceApproxLatitude,
+      fallbackLongitude: trip?.meetingPlaceApproxLongitude,
+    );
+    final next = await notifier.shareJourneyLocation(
+      journeyId: widget.journey.id,
+      latitude: coords.latitude,
+      longitude: coords.longitude,
+    );
     if (!mounted) return;
     setState(() {
       if (next != null) _shares = next;
@@ -2032,18 +2064,26 @@ class _JourneyLocationShareSectionState
                 subtitle: Text(
                   _shares.sharingByMe
                       ? 'Visible to Circle colleagues until you stop or the journey completes'
-                      : 'Uses your city or pickup landmark, coarsened for privacy',
+                      : 'One-shot device location when allowed, otherwise city or pickup; coarsened for privacy',
                 ),
                 value: _shares.sharingByMe,
                 onChanged: _busy ? null : _toggleShare,
               ),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: _busy ? null : _reload,
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('Refresh colleague pins'),
-                ),
+              Wrap(
+                spacing: 8,
+                children: [
+                  TextButton.icon(
+                    onPressed: _busy ? null : _reload,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Refresh colleague pins'),
+                  ),
+                  if (_shares.sharingByMe)
+                    TextButton.icon(
+                      onPressed: _busy ? null : _refreshMyShare,
+                      icon: const Icon(Icons.my_location),
+                      label: const Text('Update my pin'),
+                    ),
+                ],
               ),
               if (_shares.pins.isEmpty)
                 const Text('No colleagues are sharing location on this journey yet.')
