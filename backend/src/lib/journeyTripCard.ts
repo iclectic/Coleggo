@@ -285,6 +285,8 @@ export type JourneyTripCard = {
   }>;
   canMarkPassengerDelayed: boolean;
   canClearPassengerDelayed: boolean;
+  /** Short note that delay marks clear after the working day. */
+  delayWorkingDayNote: string | null;
   /** Members who marked that they cannot make this pickup today. */
   skippedTodayCount: number;
   skippedTodayByMe: boolean;
@@ -1496,6 +1498,7 @@ export function buildJourneyTripCard(input: {
   }>;
   canMarkPassengerDelayed?: boolean;
   canClearPassengerDelayed?: boolean;
+  delayWorkingDayNote?: string | null;
   skippedTodayCount?: number;
   skippedTodayByMe?: boolean;
   skippedTodayAt?: Date | string | null;
@@ -2563,6 +2566,12 @@ export function buildJourneyTripCard(input: {
       Boolean(input.canClearPassengerDelayed)
       && passengerDelayedByMe
       && !arrivedWorksiteAt,
+    delayWorkingDayNote: input.delayWorkingDayNote?.trim()
+      || (
+        (driverDelayed || passengerDelayedByMe)
+          ? 'Delay marks clear after the working day (UTC).'
+          : null
+      ),
     skippedTodayCount: Math.max(0, Math.round(input.skippedTodayCount ?? 0)),
     skippedTodayByMe: Boolean(input.skippedTodayByMe),
     canSkipToday:

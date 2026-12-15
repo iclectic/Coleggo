@@ -4,6 +4,7 @@ import { applyRetention } from '../lib/jobs/applyRetention';
 import { advanceConfirmationWindows } from '../lib/jobs/confirmationWindows';
 import { archiveCompletedJourneys } from '../lib/jobs/archiveCompletedJourneys';
 import { expireCommuteFeedback } from '../lib/jobs/expireCommuteFeedback';
+import { expireDelaySignals } from '../lib/jobs/expireDelaySignals';
 import { expirePendingRequests } from '../lib/jobs/expireRequests';
 import { expireThanksSignals } from '../lib/jobs/expireThanksSignals';
 import { generateUpcomingJourneys } from '../lib/jobs/generateJourneys';
@@ -103,6 +104,13 @@ router.get('/catalog', requireAuth, async (req: AuthRequest, res) => {
           'Archive completed journeys once their workplace completed-window hours elapse.',
       },
       {
+        id: 'expire-delay-signals',
+        path: '/jobs/expire-delay-signals',
+        title: 'Expire delay signals',
+        description:
+          'Clear driver and passenger delay marks once their UTC working day has ended.',
+      },
+      {
         id: 'apply-retention',
         path: '/jobs/apply-retention',
         title: 'Apply retention',
@@ -177,6 +185,15 @@ router.post('/archive-completed-journeys', requireAuth, async (req: AuthRequest,
   if (!manualJobsAllowed(res)) return;
   if (!(await checkManualJobRate(req, res))) return;
   const result = await archiveCompletedJourneys(prisma, {
+    actorUserId: req.userId ?? null,
+  });
+  res.json(result);
+});
+
+router.post('/expire-delay-signals', requireAuth, async (req: AuthRequest, res) => {
+  if (!manualJobsAllowed(res)) return;
+  if (!(await checkManualJobRate(req, res))) return;
+  const result = await expireDelaySignals(prisma, {
     actorUserId: req.userId ?? null,
   });
   res.json(result);
