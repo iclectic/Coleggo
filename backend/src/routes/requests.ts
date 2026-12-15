@@ -20,7 +20,12 @@ const router = Router();
 router.get('/mine', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`requests-mine:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many request inbox reads. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many request inbox reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'requests-mine' },
+    );
     return;
   }
   const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });

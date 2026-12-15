@@ -12,10 +12,18 @@ import { requireAuth, type AuthRequest } from '../middleware/auth';
 
 const router = Router();
 
-function allowMetrics(req: AuthRequest, res: import('express').Response): boolean {
+async function allowMetrics(
+  req: AuthRequest,
+  res: import('express').Response,
+): Promise<boolean> {
   const rate = checkRateLimit(`metrics:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many metrics requests. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many metrics requests. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'metrics' },
+    );
     return false;
   }
   return true;
@@ -23,7 +31,7 @@ function allowMetrics(req: AuthRequest, res: import('express').Response): boolea
 
 /** Efficiency SLIs for the authenticated user's worksite (employer-safe aggregates). */
 router.get('/efficiency', requireAuth, async (req: AuthRequest, res) => {
-  if (!allowMetrics(req, res)) return;
+  if (!(await allowMetrics(req, res))) return;
   const payload = await loadWorksiteEfficiency(req.userId!);
   if (!payload) {
     res.status(404).json({ error: 'Profile not found' });
@@ -43,7 +51,7 @@ router.get('/efficiency', requireAuth, async (req: AuthRequest, res) => {
 
 /** Markdown or JSON export of employer-safe efficiency metrics. */
 router.get('/efficiency/export', requireAuth, async (req: AuthRequest, res) => {
-  if (!allowMetrics(req, res)) return;
+  if (!(await allowMetrics(req, res))) return;
   const payload = await loadWorksiteEfficiency(req.userId!);
   if (!payload) {
     res.status(404).json({ error: 'Profile not found' });
@@ -72,7 +80,7 @@ router.get('/efficiency/export', requireAuth, async (req: AuthRequest, res) => {
 
 /** Organiser-facing capacity hints for the authenticated user's worksite. */
 router.get('/capacity-hints', requireAuth, async (req: AuthRequest, res) => {
-  if (!allowMetrics(req, res)) return;
+  if (!(await allowMetrics(req, res))) return;
   const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
   if (!profile) {
     res.status(404).json({ error: 'Profile not found' });
@@ -128,13 +136,13 @@ router.get('/capacity-hints', requireAuth, async (req: AuthRequest, res) => {
 
 /** Rolling in-process API latency / error-budget snapshot for staging on-call. */
 router.get('/slo', requireAuth, async (req: AuthRequest, res) => {
-  if (!allowMetrics(req, res)) return;
+  if (!(await allowMetrics(req, res))) return;
   res.json({ slo: getSloSnapshot() });
 });
 
 /** In-process per-user rate-limit remaining for facilitator diagnosis. */
 router.get('/rate-limits', requireAuth, async (req: AuthRequest, res) => {
-  if (!allowMetrics(req, res)) return;
+  if (!(await allowMetrics(req, res))) return;
   const profile = await prisma.profile.findUnique({
     where: { userId: req.userId },
     select: { id: true },
@@ -148,7 +156,7 @@ router.get('/rate-limits', requireAuth, async (req: AuthRequest, res) => {
 
 /** Recent domain audit events for the authenticated actor (on-call diagnosis). */
 router.get('/audit-events', requireAuth, async (req: AuthRequest, res) => {
-  if (!allowMetrics(req, res)) return;
+  if (!(await allowMetrics(req, res))) return;
   const events = await prisma.domainEvent.findMany({
     where: { actorUserId: req.userId },
     orderBy: { createdAt: 'desc' },

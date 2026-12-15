@@ -20,7 +20,12 @@ const router = Router();
 router.get('/areas', async (req, res) => {
   const rate = checkRateLimit(`workplaces-public:${req.ip ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many workplace catalogue reads. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many workplace catalogue reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'workplaces-public' },
+    );
     return;
   }
   res.json({
@@ -34,7 +39,12 @@ router.get('/areas', async (req, res) => {
 router.get('/me/areas', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`workplaces-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many workplace reads. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many workplace reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'workplaces-read' },
+    );
     return;
   }
   const profile = await prisma.profile.findUnique({
@@ -59,7 +69,12 @@ router.get('/me/areas', requireAuth, async (req: AuthRequest, res) => {
 router.get('/', async (req, res) => {
   const rate = checkRateLimit(`workplaces-public:${req.ip ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many workplace catalogue reads. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many workplace catalogue reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'workplaces-public' },
+    );
     return;
   }
   const workplaces = await prisma.workplace.findMany({
@@ -86,7 +101,12 @@ router.get('/', async (req, res) => {
 router.get('/me', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`workplaces-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many workplace reads. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many workplace reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'workplaces-read' },
+    );
     return;
   }
   const profile = await prisma.profile.findUnique({
@@ -126,7 +146,12 @@ router.get('/me', requireAuth, async (req: AuthRequest, res) => {
 router.post('/invite/resolve', async (req, res) => {
   const rate = checkRateLimit(`invite-resolve:${req.ip ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many invitation lookups. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many invitation lookups. Please wait a minute.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'invite-resolve' },
+    );
     return;
   }
   const schema = z.object({ invitationCode: z.string().min(4) });
@@ -200,7 +225,12 @@ router.post('/invite/resolve', async (req, res) => {
 router.get('/me/invitation', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`workplaces-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many workplace reads. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many workplace reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'workplaces-read' },
+    );
     return;
   }
   const profile = await prisma.profile.findUnique({

@@ -8,7 +8,12 @@ const router = Router();
 router.get('/', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`notif-list:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many notification list requests. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many notification list requests. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'notif-list' },
+    );
     return;
   }
   const notifications = await prisma.notification.findMany({

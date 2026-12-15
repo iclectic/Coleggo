@@ -50,7 +50,12 @@ function toMatchProfile(profile: {
 router.get('/', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`match:${req.userId ?? 'unknown'}`, 30, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many match requests. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many match requests. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'match' },
+    );
     return;
   }
   const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
@@ -77,7 +82,12 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
 router.get('/:candidateProfileId', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`match:${req.userId ?? 'unknown'}`, 30, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many match requests. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many match requests. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'match' },
+    );
     return;
   }
   const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });

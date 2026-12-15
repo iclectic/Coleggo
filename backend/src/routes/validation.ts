@@ -37,7 +37,12 @@ function taskOutcomeCount(taskOutcomes: unknown): number {
 router.get('/checklist', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`validation-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many validation pack reads. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many validation pack reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'validation-read' },
+    );
     return;
   }
   res.json({
@@ -179,7 +184,12 @@ router.patch('/sessions/:id', requireAuth, async (req: AuthRequest, res) => {
 router.get('/sessions', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`validation-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many validation pack reads. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many validation pack reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'validation-read' },
+    );
     return;
   }
   const sessions = await prisma.validationSession.findMany({
@@ -192,7 +202,12 @@ router.get('/sessions', requireAuth, async (req: AuthRequest, res) => {
 router.get('/summary', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`validation-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many validation pack reads. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many validation pack reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'validation-read' },
+    );
     return;
   }
   const sessions = await prisma.validationSession.findMany({

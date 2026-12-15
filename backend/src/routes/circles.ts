@@ -33,7 +33,12 @@ const router = Router();
 router.get('/', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`circles-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many circle read requests. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many circle read requests. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'circles-read' },
+    );
     return;
   }
   const profile = await prisma.profile.findUnique({
@@ -120,7 +125,12 @@ router.get('/:id', requireAuth, async (req: AuthRequest, res) => {
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
   const rate = checkRateLimit(`circles-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many circle read requests. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many circle read requests. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'circles-read' },
+    );
     return;
   }
   const circle = await prisma.commuteCircle.findUnique({
@@ -445,7 +455,12 @@ router.get('/:id/cost-share-suggestion', requireAuth, async (req: AuthRequest, r
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
   const rate = checkRateLimit(`circles-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many circle read requests. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many circle read requests. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'circles-read' },
+    );
     return;
   }
   const circle = await prisma.commuteCircle.findUnique({
@@ -758,7 +773,12 @@ router.get('/:id/attendance-summary', requireAuth, async (req: AuthRequest, res)
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
   const rate = checkRateLimit(`circles-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many circle read requests. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many circle read requests. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'circles-read' },
+    );
     return;
   }
   const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });

@@ -44,7 +44,12 @@ function publicProfile(profile: {
 router.get('/', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`profiles:${req.userId ?? 'unknown'}`, 30, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many profile directory requests. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many profile directory requests. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'profiles' },
+    );
     return;
   }
   const me = await prisma.profile.findUnique({
@@ -72,7 +77,12 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
 router.get('/:id', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`profiles:${req.userId ?? 'unknown'}`, 30, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many profile directory requests. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many profile directory requests. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'profiles' },
+    );
     return;
   }
   const id = paramId(req, 'id');

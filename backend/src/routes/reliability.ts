@@ -9,7 +9,12 @@ const router = Router();
 router.get('/me', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`reliability:${req.userId ?? 'unknown'}`, 30, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many reliability requests. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many reliability requests. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'reliability' },
+    );
     return;
   }
   const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
@@ -28,7 +33,12 @@ router.get('/me', requireAuth, async (req: AuthRequest, res) => {
 router.get('/:profileId', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`reliability:${req.userId ?? 'unknown'}`, 30, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many reliability requests. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many reliability requests. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'reliability' },
+    );
     return;
   }
   const profileId = paramId(req, 'profileId');

@@ -84,7 +84,12 @@ router.post('/events', requireAuth, async (req: AuthRequest, res) => {
 router.get('/events', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`telemetry-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many telemetry reads. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many telemetry reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'telemetry-read' },
+    );
     return;
   }
   const events = await prisma.clientTelemetryEvent.findMany({
@@ -108,7 +113,12 @@ router.get('/events', requireAuth, async (req: AuthRequest, res) => {
 router.get('/traces', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`telemetry-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many telemetry reads. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many telemetry reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'telemetry-read' },
+    );
     return;
   }
   const limit = Number(req.query.limit ?? 50);
@@ -121,10 +131,15 @@ router.get('/traces', requireAuth, async (req: AuthRequest, res) => {
 });
 
 /** Pilot mock attestation policy for facilitator diagnostics. */
-router.get('/attestation', requireAuth, (req: AuthRequest, res) => {
+router.get('/attestation', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`telemetry-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many telemetry reads. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many telemetry reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'telemetry-read' },
+    );
     return;
   }
   res.json({
