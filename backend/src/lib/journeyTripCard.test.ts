@@ -44,6 +44,9 @@ describe('buildJourneyTripCard', () => {
     expect(card.driverDelayMinutes).toBeNull();
     expect(card.driverDelayLabel).toBeNull();
     expect(card.canMarkDriverDelayed).toBe(false);
+    expect(card.feedbackTargets).toEqual([]);
+    expect(card.canLeaveFeedback).toBe(false);
+    expect(card.feedbackTagOptions).toEqual([]);
     expect(card.progressPhase).toBe('planned');
     expect(card.progressLabel).toBe('Planned commute');
     expect(card.progressSteps).toHaveLength(6);

@@ -503,6 +503,15 @@ class MockJourneyRepository implements JourneyRepository {
     String? idempotencyKey,
   }) async =>
       const RepositoryResult.data(null);
+
+  @override
+  Future<RepositoryResult<void>> submitCommuteFeedback({
+    required String journeyId,
+    required String aboutProfileId,
+    required List<String> tags,
+    String? idempotencyKey,
+  }) async =>
+      const RepositoryResult.data(null);
 }
 
 class MockReliabilityRepository implements ReliabilityRepository {

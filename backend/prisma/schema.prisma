@@ -104,6 +104,16 @@ enum IncidentCategory {
   other
 }
 
+/// Behavioural peer feedback tags after a shared commute. Not star ratings.
+enum CommuteFeedbackTag {
+  ready_on_time
+  clear_communication
+  respectful
+  helped_circle_run
+  late_without_notice
+  missed_agreed_plan
+}
+
 enum NotificationType {
   journeyConfirmation
   joinRequest
@@ -188,6 +198,7 @@ enum DomainEventType {
   journey_waiting_at_pickup
   journey_passenger_boarded
   journey_driver_delayed
+  journey_commute_feedback
   moderation_reported
   moderation_reviewed
   moderation_escalated
@@ -408,6 +419,8 @@ model Profile {
   attendances          Attendance[]
   cancellations        CancellationRecord[]
   sentMessages         Message[]
+  feedbackGiven        JourneyFeedback[]  @relation("FeedbackFrom")
+  feedbackReceived     JourneyFeedback[]  @relation("FeedbackAbout")
 
   @@map("profiles")
 }
@@ -498,10 +511,29 @@ model JourneyOccurrence {
   circle        CommuteCircle        @relation(fields: [circleId], references: [id], onDelete: Cascade)
   attendances   Attendance[]
   cancellations CancellationRecord[]
+  feedback      JourneyFeedback[]
 
   @@unique([circleId, scheduledFor])
   @@index([state, scheduledFor])
   @@map("journey_occurrences")
+}
+
+/// Peer commute feedback after arrival (behavioural tags, not marketplace star ratings).
+model JourneyFeedback {
+  id             String               @id @default(cuid())
+  journeyId      String
+  fromProfileId  String
+  aboutProfileId String
+  tags           CommuteFeedbackTag[]
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  journey        JourneyOccurrence    @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  fromProfile    Profile              @relation("FeedbackFrom", fields: [fromProfileId], references: [id], onDelete: Cascade)
+  aboutProfile   Profile              @relation("FeedbackAbout", fields: [aboutProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([journeyId, fromProfileId, aboutProfileId])
+  @@index([aboutProfileId])
+  @@map("journey_feedback")
 }
 
 model Attendance {

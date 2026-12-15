@@ -20,7 +20,15 @@ export async function buildReliabilityProfile(
   const profile = await prisma.profile.findUnique({ where: { id: profileId } });
   if (!profile) return null;
 
-  const [completed, memberships, lateCancellations, noShows, responses, totalAttendance] = await Promise.all([
+  const [
+    completed,
+    memberships,
+    lateCancellations,
+    noShows,
+    responses,
+    totalAttendance,
+    peerFeedback,
+  ] = await Promise.all([
     prisma.attendance.count({
       where: {
         profileId,
@@ -52,6 +60,7 @@ export async function buildReliabilityProfile(
       },
     }),
     prisma.attendance.count({ where: { profileId } }),
+    prisma.journeyFeedback.count({ where: { aboutProfileId: profileId } }),
   ]);
 
   const signals: ReliabilitySignalDto[] = [
@@ -80,6 +89,15 @@ export async function buildReliabilityProfile(
       warning: false,
     },
   ];
+
+  if (peerFeedback > 0) {
+    signals.push({
+      type: 'peerCommuteFeedback',
+      label: 'Colleague commute feedback received',
+      count: peerFeedback,
+      warning: false,
+    });
+  }
 
   if (lateCancellations > 0) {
     signals.push({

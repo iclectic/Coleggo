@@ -135,6 +135,7 @@ describe('rateLimit diagnostics', () => {
     checkRateLimit('journey-underway:user-1', 20, 60_000);
     checkRateLimit('arrived-worksite:user-1', 20, 60_000);
     checkRateLimit('driver-delayed:user-1', 20, 60_000);
+    checkRateLimit('commute-feedback:user-1', 30, 60_000);
 
     const snapshot = snapshotUserRateLimits('user-1', 'profile-1');
     const join = snapshot.find((item) => item.key === 'join');
@@ -203,6 +204,7 @@ describe('rateLimit diagnostics', () => {
     const journeyUnderway = snapshot.find((item) => item.key === 'journey-underway');
     const arrivedWorksite = snapshot.find((item) => item.key === 'arrived-worksite');
     const driverDelayed = snapshot.find((item) => item.key === 'driver-delayed');
+    const commuteFeedback = snapshot.find((item) => item.key === 'commute-feedback');
 
     expect(join?.used).toBe(2);
     expect(join?.remaining).toBe(8);
@@ -331,7 +333,9 @@ describe('rateLimit diagnostics', () => {
     expect(arrivedWorksite?.remaining).toBe(19);
     expect(driverDelayed?.used).toBe(1);
     expect(driverDelayed?.remaining).toBe(19);
-    expect(snapshot).toHaveLength(66);
+    expect(commuteFeedback?.used).toBe(1);
+    expect(commuteFeedback?.remaining).toBe(29);
+    expect(snapshot).toHaveLength(67);
   });
 
   it('snapshots remaining capacity for known IP policies', () => {

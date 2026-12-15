@@ -104,6 +104,44 @@ class TripProgressStep {
       );
 }
 
+class CommuteFeedbackTarget {
+  const CommuteFeedbackTarget({
+    required this.profileId,
+    required this.firstName,
+    this.alreadySubmitted = false,
+  });
+
+  final String profileId;
+  final String firstName;
+  final bool alreadySubmitted;
+
+  factory CommuteFeedbackTarget.fromJson(Map<String, dynamic> json) =>
+      CommuteFeedbackTarget(
+        profileId: json['profileId'] as String? ?? '',
+        firstName: json['firstName'] as String? ?? 'Colleague',
+        alreadySubmitted: json['alreadySubmitted'] == true,
+      );
+}
+
+class CommuteFeedbackTagOption {
+  const CommuteFeedbackTagOption({
+    required this.id,
+    required this.label,
+    this.warning = false,
+  });
+
+  final String id;
+  final String label;
+  final bool warning;
+
+  factory CommuteFeedbackTagOption.fromJson(Map<String, dynamic> json) =>
+      CommuteFeedbackTagOption(
+        id: json['id'] as String? ?? '',
+        label: json['label'] as String? ?? '',
+        warning: json['warning'] == true,
+      );
+}
+
 class JourneyTripCard {
   const JourneyTripCard({
     this.meetingPointLabel,
@@ -135,6 +173,9 @@ class JourneyTripCard {
     this.driverDelayed = false,
     this.canMarkDriverDelayed = false,
     this.driverDelayLabel,
+    this.feedbackTargets = const [],
+    this.canLeaveFeedback = false,
+    this.feedbackTagOptions = const [],
     this.progressPhase,
     this.progressLabel,
     this.progressSteps = const [],
@@ -182,6 +223,9 @@ class JourneyTripCard {
   final bool driverDelayed;
   final bool canMarkDriverDelayed;
   final String? driverDelayLabel;
+  final List<CommuteFeedbackTarget> feedbackTargets;
+  final bool canLeaveFeedback;
+  final List<CommuteFeedbackTagOption> feedbackTagOptions;
   final String? progressPhase;
   final String? progressLabel;
   final List<TripProgressStep> progressSteps;
@@ -251,6 +295,16 @@ class JourneyTripCard {
         driverDelayed: json['driverDelayed'] == true,
         canMarkDriverDelayed: json['canMarkDriverDelayed'] == true,
         driverDelayLabel: json['driverDelayLabel'] as String?,
+        feedbackTargets: (json['feedbackTargets'] as List<dynamic>? ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(CommuteFeedbackTarget.fromJson)
+            .toList(),
+        canLeaveFeedback: json['canLeaveFeedback'] == true,
+        feedbackTagOptions:
+            (json['feedbackTagOptions'] as List<dynamic>? ?? const [])
+                .whereType<Map<String, dynamic>>()
+                .map(CommuteFeedbackTagOption.fromJson)
+                .toList(),
         progressPhase: json['progressPhase'] as String?,
         progressLabel: json['progressLabel'] as String?,
         progressSteps: (json['progressSteps'] as List<dynamic>? ?? const [])
