@@ -238,6 +238,7 @@ enum DomainEventType {
   journey_commute_feedback
   journey_commute_feedback_cleared
   journey_commute_feedback_expired
+  journey_passenger_thanked_expired
   moderation_reported
   moderation_reviewed
   moderation_escalated

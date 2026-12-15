@@ -581,6 +581,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 338. Chooser UI when several Circles have simultaneous next journeys. **Done** (`docs/pilot_next_chooser_execution_report.md`).
 339. Configurable completed next-journey window hours per workplace. **Done** (`docs/pilot_complete_window_hours_execution_report.md`).
 340. Timed auto-expiry of peer commute feedback after the working day. **Done** (`docs/pilot_feedback_expiry_execution_report.md`).
+341. Timed auto-expiry of thank-you signals after the working day. **Done** (`docs/pilot_thanks_expiry_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

@@ -4,6 +4,7 @@ import { applyRetention } from '../lib/jobs/applyRetention';
 import { advanceConfirmationWindows } from '../lib/jobs/confirmationWindows';
 import { expireCommuteFeedback } from '../lib/jobs/expireCommuteFeedback';
 import { expirePendingRequests } from '../lib/jobs/expireRequests';
+import { expireThanksSignals } from '../lib/jobs/expireThanksSignals';
 import { generateUpcomingJourneys } from '../lib/jobs/generateJourneys';
 import { pauseUnverifiedMemberships } from '../lib/jobs/pauseUnverifiedMemberships';
 import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
@@ -87,6 +88,13 @@ router.get('/catalog', requireAuth, async (req: AuthRequest, res) => {
           'Purge peer commute feedback tags once their UTC working day has ended.',
       },
       {
+        id: 'expire-thanks-signals',
+        path: '/jobs/expire-thanks-signals',
+        title: 'Expire thank-you signals',
+        description:
+          'Clear passenger thank-you marks once their UTC working day has ended.',
+      },
+      {
         id: 'apply-retention',
         path: '/jobs/apply-retention',
         title: 'Apply retention',
@@ -143,6 +151,15 @@ router.post('/expire-commute-feedback', requireAuth, async (req: AuthRequest, re
   if (!manualJobsAllowed(res)) return;
   if (!(await checkManualJobRate(req, res))) return;
   const result = await expireCommuteFeedback(prisma, {
+    actorUserId: req.userId ?? null,
+  });
+  res.json(result);
+});
+
+router.post('/expire-thanks-signals', requireAuth, async (req: AuthRequest, res) => {
+  if (!manualJobsAllowed(res)) return;
+  if (!(await checkManualJobRate(req, res))) return;
+  const result = await expireThanksSignals(prisma, {
     actorUserId: req.userId ?? null,
   });
   res.json(result);

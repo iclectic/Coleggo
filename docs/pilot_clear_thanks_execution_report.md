@@ -16,7 +16,7 @@ Let a passenger clear a mistaken thank-you after worksite arrival, without tips,
 
 ## Deferred
 
-Timed auto-expiry of thank-you signals after the working day.
+Timed auto-expiry of thank-you signals after the working day. **Done** in item 341 (`docs/pilot_thanks_expiry_execution_report.md`).
 
 ## Proof
 
