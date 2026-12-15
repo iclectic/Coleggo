@@ -61,6 +61,9 @@ describe('buildJourneyTripCard', () => {
     expect(card.passengerDelaySummaryLabel).toBeNull();
     expect(card.canMarkPassengerDelayed).toBe(false);
     expect(card.canClearPassengerDelayed).toBe(false);
+    expect(card.skippedTodayCount).toBe(0);
+    expect(card.skippedTodayByMe).toBe(false);
+    expect(card.canSkipToday).toBe(false);
     expect(card.feedbackTargets).toEqual([]);
     expect(card.canLeaveFeedback).toBe(false);
     expect(card.feedbackTagOptions).toEqual([]);
@@ -104,6 +107,21 @@ describe('buildJourneyTripCard', () => {
     expect(card.seatCapacity).toBe(4);
     expect(card.confirmedCount).toBe(3);
     expect(card.seatFillLabel).toBe('3 of 4 seats confirmed · 2 boarded');
+  });
+
+  it('exposes cannot-make-this-pickup skip without claiming live GPS', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      skippedTodayCount: 1,
+      skippedTodayByMe: true,
+      canSkipToday: true,
+    });
+    expect(card.skippedTodayCount).toBe(1);
+    expect(card.skippedTodayByMe).toBe(true);
+    expect(card.canSkipToday).toBe(false);
   });
 
   it('exposes a passenger late-to-pickup estimate without claiming live traffic ETA', () => {

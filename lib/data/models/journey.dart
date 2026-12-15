@@ -187,6 +187,9 @@ class JourneyTripCard {
     this.passengerDelaySummaryLabel,
     this.canMarkPassengerDelayed = false,
     this.canClearPassengerDelayed = false,
+    this.skippedTodayCount = 0,
+    this.skippedTodayByMe = false,
+    this.canSkipToday = false,
     this.feedbackTargets = const [],
     this.canLeaveFeedback = false,
     this.feedbackTagOptions = const [],
@@ -252,6 +255,9 @@ class JourneyTripCard {
   final String? passengerDelaySummaryLabel;
   final bool canMarkPassengerDelayed;
   final bool canClearPassengerDelayed;
+  final int skippedTodayCount;
+  final bool skippedTodayByMe;
+  final bool canSkipToday;
   final List<CommuteFeedbackTarget> feedbackTargets;
   final bool canLeaveFeedback;
   final List<CommuteFeedbackTagOption> feedbackTagOptions;
@@ -339,6 +345,9 @@ class JourneyTripCard {
         passengerDelaySummaryLabel: json['passengerDelaySummaryLabel'] as String?,
         canMarkPassengerDelayed: json['canMarkPassengerDelayed'] == true,
         canClearPassengerDelayed: json['canClearPassengerDelayed'] == true,
+        skippedTodayCount: json['skippedTodayCount'] as int? ?? 0,
+        skippedTodayByMe: json['skippedTodayByMe'] == true,
+        canSkipToday: json['canSkipToday'] == true,
         feedbackTargets: (json['feedbackTargets'] as List<dynamic>? ?? const [])
             .whereType<Map<String, dynamic>>()
             .map(CommuteFeedbackTarget.fromJson)

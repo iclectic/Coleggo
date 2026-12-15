@@ -895,6 +895,25 @@ describe('Phase 1 production seam', () => {
     expect(nextAfterAck.body.journey.tripCard.meetingPointAcknowledgedByMe).toBe(true);
     expect(nextAfterAck.body.journey.tripCard.meetingPointAcknowledgedCount).toBeGreaterThanOrEqual(1);
 
+    expect(nextAfterAck.body.journey.tripCard.canSkipToday).toBe(true);
+
+    const organiserSkip = await request(app)
+      .post(`/journeys/${journeyId}/skip-today`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'skip-organiser-1')
+      .send({});
+    expect(organiserSkip.status).toBe(200);
+    expect(organiserSkip.body.skipped).toBe(true);
+    expect(organiserSkip.body.status).toBe('notTravelling');
+
+    const nextAfterOrganiserSkip = await request(app)
+      .get('/journeys/next')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(nextAfterOrganiserSkip.status).toBe(200);
+    expect(nextAfterOrganiserSkip.body.journey.tripCard.skippedTodayByMe).toBe(true);
+    expect(nextAfterOrganiserSkip.body.journey.tripCard.skippedTodayCount).toBeGreaterThanOrEqual(1);
+    expect(nextAfterOrganiserSkip.body.journey.tripCard.canSkipToday).toBe(false);
+
     const passengerLate = await request(app)
       .post(`/journeys/${journeyId}/passenger-delayed`)
       .set('Authorization', `Bearer ${passengerToken}`)

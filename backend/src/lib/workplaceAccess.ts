@@ -149,6 +149,10 @@ export const WORKPLACE_VERIFICATION_REQUIRED_FOR_DELAYED_MESSAGE =
 export const WORKPLACE_VERIFICATION_REQUIRED_FOR_PASSENGER_DELAYED_MESSAGE =
   'Verify your workplace email before marking that you are running late to pickup.';
 
+/** Passenger-skip trust: current workplace verification is required before skipping today's pickup. */
+export const WORKPLACE_VERIFICATION_REQUIRED_FOR_PASSENGER_SKIP_MESSAGE =
+  'Verify your workplace email before marking that you cannot make this pickup.';
+
 /** Commute feedback trust: current workplace verification is required before leaving peer commute feedback. */
 export const WORKPLACE_VERIFICATION_REQUIRED_FOR_FEEDBACK_MESSAGE =
   'Verify your workplace email before leaving commute feedback.';

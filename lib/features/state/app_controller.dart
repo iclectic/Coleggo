@@ -2078,6 +2078,9 @@ class AppController extends Notifier<AppState> {
           passengerDelaySummaryLabel: card.passengerDelaySummaryLabel,
           canMarkPassengerDelayed: card.canMarkPassengerDelayed,
           canClearPassengerDelayed: card.canClearPassengerDelayed,
+          skippedTodayCount: card.skippedTodayCount,
+          skippedTodayByMe: card.skippedTodayByMe,
+          canSkipToday: card.canSkipToday,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
           feedbackTagOptions: card.feedbackTagOptions,
@@ -2174,6 +2177,9 @@ class AppController extends Notifier<AppState> {
           passengerDelaySummaryLabel: card.passengerDelaySummaryLabel,
           canMarkPassengerDelayed: card.canMarkPassengerDelayed,
           canClearPassengerDelayed: card.canClearPassengerDelayed,
+          skippedTodayCount: card.skippedTodayCount,
+          skippedTodayByMe: card.skippedTodayByMe,
+          canSkipToday: card.canSkipToday,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
           feedbackTagOptions: card.feedbackTagOptions,
@@ -2265,6 +2271,9 @@ class AppController extends Notifier<AppState> {
           passengerDelaySummaryLabel: card.passengerDelaySummaryLabel,
           canMarkPassengerDelayed: card.canMarkPassengerDelayed,
           canClearPassengerDelayed: card.canClearPassengerDelayed,
+          skippedTodayCount: card.skippedTodayCount,
+          skippedTodayByMe: card.skippedTodayByMe,
+          canSkipToday: card.canSkipToday,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
           feedbackTagOptions: card.feedbackTagOptions,
@@ -2359,6 +2368,9 @@ class AppController extends Notifier<AppState> {
           passengerDelaySummaryLabel: card.passengerDelaySummaryLabel,
           canMarkPassengerDelayed: card.canMarkPassengerDelayed,
           canClearPassengerDelayed: card.canClearPassengerDelayed,
+          skippedTodayCount: card.skippedTodayCount,
+          skippedTodayByMe: card.skippedTodayByMe,
+          canSkipToday: card.canSkipToday,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
           feedbackTagOptions: card.feedbackTagOptions,
@@ -2454,6 +2466,9 @@ class AppController extends Notifier<AppState> {
           passengerDelaySummaryLabel: card.passengerDelaySummaryLabel,
           canMarkPassengerDelayed: card.canMarkPassengerDelayed,
           canClearPassengerDelayed: card.canClearPassengerDelayed,
+          skippedTodayCount: card.skippedTodayCount,
+          skippedTodayByMe: card.skippedTodayByMe,
+          canSkipToday: card.canSkipToday,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
           feedbackTagOptions: card.feedbackTagOptions,
@@ -2672,6 +2687,109 @@ class AppController extends Notifier<AppState> {
     await _setAndPersist(state.copyWith(journeys: optimistic));
   }
 
+  Future<void> skipToday(String journeyId) async {
+    final journeyRepo = ref.read(journeyRepositoryProvider);
+    final result = await journeyRepo.skipToday(
+      journeyId: journeyId,
+      idempotencyKey:
+          'skip-today-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'Could not skip this pickup.',
+      );
+      return;
+    }
+    final journeys = await journeyRepo.getJourneys();
+    if (!journeys.hasError && journeys.value != null) {
+      await _setAndPersist(state.copyWith(journeys: journeys.value!));
+      return;
+    }
+    final optimistic = state.journeys.map((journey) {
+      if (journey.id != journeyId) return journey;
+      final card = journey.tripCard;
+      if (card == null) return journey;
+      return journey.copyWith(
+        tripCard: JourneyTripCard(
+          meetingPointLabel: card.meetingPointLabel,
+          meetingPlaceId: card.meetingPlaceId,
+          meetingPlaceApproxLatitude: card.meetingPlaceApproxLatitude,
+          meetingPlaceApproxLongitude: card.meetingPlaceApproxLongitude,
+          meetingPointAcknowledgedCount: card.meetingPointAcknowledgedCount,
+          meetingPointAcknowledgedByMe: card.meetingPointAcknowledgedByMe,
+          waitingAtPickupCount: card.waitingAtPickupCount,
+          waitingAtPickupByMe: card.waitingAtPickupByMe,
+          canMarkWaitingAtPickup: false,
+          walkingToPickupCount: card.walkingToPickupCount,
+          walkingToPickupByMe: card.walkingToPickupByMe,
+          canMarkWalkingToPickup: false,
+          boardedCount: card.boardedCount,
+          boardedByMe: card.boardedByMe,
+          canMarkBoarded: false,
+          seatCapacity: card.seatCapacity,
+          confirmedCount: card.confirmedCount,
+          seatFillLabel: card.seatFillLabel,
+          driverDepartedForPickupAt: card.driverDepartedForPickupAt,
+          driverArrivedAtPickupAt: card.driverArrivedAtPickupAt,
+          driverUnderwayToWorksiteAt: card.driverUnderwayToWorksiteAt,
+          driverArrivedAtWorksiteAt: card.driverArrivedAtWorksiteAt,
+          driverEnRouteToPickup: card.driverEnRouteToPickup,
+          driverArrivedAtPickup: card.driverArrivedAtPickup,
+          driverUnderwayToWorksite: card.driverUnderwayToWorksite,
+          driverArrivedAtWorksite: card.driverArrivedAtWorksite,
+          canMarkDriverEnRoute: card.canMarkDriverEnRoute,
+          canMarkDriverArrived: card.canMarkDriverArrived,
+          canMarkJourneyUnderway: card.canMarkJourneyUnderway,
+          canMarkArrivedAtWorksite: card.canMarkArrivedAtWorksite,
+          driverDelayedAt: card.driverDelayedAt,
+          driverDelayMinutes: card.driverDelayMinutes,
+          driverDelayed: card.driverDelayed,
+          canMarkDriverDelayed: card.canMarkDriverDelayed,
+          canClearDriverDelayed: card.canClearDriverDelayed,
+          driverDelayLabel: card.driverDelayLabel,
+          passengerDelayedCount: card.passengerDelayedByMe
+              ? (card.passengerDelayedCount > 0
+                  ? card.passengerDelayedCount - 1
+                  : 0)
+              : card.passengerDelayedCount,
+          passengerDelayedByMe: false,
+          passengerDelayMinutes: null,
+          passengerDelayLabel: null,
+          passengerDelaySummaryLabel: null,
+          canMarkPassengerDelayed: false,
+          canClearPassengerDelayed: false,
+          skippedTodayCount: card.skippedTodayByMe
+              ? card.skippedTodayCount
+              : card.skippedTodayCount + 1,
+          skippedTodayByMe: true,
+          canSkipToday: false,
+          feedbackTargets: card.feedbackTargets,
+          canLeaveFeedback: card.canLeaveFeedback,
+          feedbackTagOptions: card.feedbackTagOptions,
+          progressPhase: card.progressPhase,
+          progressLabel: card.progressLabel,
+          progressSteps: card.progressSteps,
+          departureWindow: card.departureWindow,
+          plannedPickupLabel: card.plannedPickupLabel,
+          plannedDestinationLabel: card.plannedDestinationLabel,
+          vehicleSummary: card.vehicleSummary,
+          vehicleColour: card.vehicleColour,
+          vehicleRegistration: card.vehicleRegistration,
+          vehicleDisplay: card.vehicleDisplay,
+          driverFirstName: card.driverFirstName,
+          worksiteName: card.worksiteName,
+          workplaceName: card.workplaceName,
+          worksiteApproxLatitude: card.worksiteApproxLatitude,
+          worksiteApproxLongitude: card.worksiteApproxLongitude,
+          timingNote: card.timingNote,
+          summaryCopy: card.summaryCopy,
+        ),
+      );
+    }).toList();
+    await _setAndPersist(state.copyWith(journeys: optimistic));
+  }
+
   Future<void> markDriverArrivedAtPickup(String journeyId) async {
     final journeyRepo = ref.read(journeyRepositoryProvider);
     final result = await journeyRepo.markDriverArrivedAtPickup(
@@ -2741,6 +2859,9 @@ class AppController extends Notifier<AppState> {
           passengerDelaySummaryLabel: card.passengerDelaySummaryLabel,
           canMarkPassengerDelayed: card.canMarkPassengerDelayed,
           canClearPassengerDelayed: card.canClearPassengerDelayed,
+          skippedTodayCount: card.skippedTodayCount,
+          skippedTodayByMe: card.skippedTodayByMe,
+          canSkipToday: card.canSkipToday,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
           feedbackTagOptions: card.feedbackTagOptions,
@@ -2834,6 +2955,9 @@ class AppController extends Notifier<AppState> {
           passengerDelaySummaryLabel: card.passengerDelaySummaryLabel,
           canMarkPassengerDelayed: card.canMarkPassengerDelayed,
           canClearPassengerDelayed: card.canClearPassengerDelayed,
+          skippedTodayCount: card.skippedTodayCount,
+          skippedTodayByMe: card.skippedTodayByMe,
+          canSkipToday: card.canSkipToday,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
           feedbackTagOptions: card.feedbackTagOptions,
@@ -2943,6 +3067,9 @@ class AppController extends Notifier<AppState> {
           passengerDelaySummaryLabel: card.passengerDelaySummaryLabel,
           canMarkPassengerDelayed: card.canMarkPassengerDelayed,
           canClearPassengerDelayed: card.canClearPassengerDelayed,
+          skippedTodayCount: card.skippedTodayCount,
+          skippedTodayByMe: card.skippedTodayByMe,
+          canSkipToday: card.canSkipToday,
           feedbackTargets: targets,
           canLeaveFeedback: targets.any((target) => !target.alreadySubmitted),
           feedbackTagOptions: card.feedbackTagOptions,
@@ -3038,6 +3165,9 @@ class AppController extends Notifier<AppState> {
           passengerDelaySummaryLabel: card.passengerDelaySummaryLabel,
           canMarkPassengerDelayed: card.canMarkPassengerDelayed,
           canClearPassengerDelayed: card.canClearPassengerDelayed,
+          skippedTodayCount: card.skippedTodayCount,
+          skippedTodayByMe: card.skippedTodayByMe,
+          canSkipToday: card.canSkipToday,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
           feedbackTagOptions: card.feedbackTagOptions,

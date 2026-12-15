@@ -136,6 +136,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     description: 'Passenger running-late-to-pickup signals',
   },
   {
+    keyPrefix: 'passenger-skip:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Passenger cannot-make-this-pickup signals',
+  },
+  {
     keyPrefix: 'driver-delayed:',
     limit: 20,
     windowMs: 60_000,

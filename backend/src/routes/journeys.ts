@@ -31,6 +31,7 @@ import {
   WORKPLACE_VERIFICATION_REQUIRED_FOR_BACKUP_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_DELAYED_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_PASSENGER_DELAYED_MESSAGE,
+  WORKPLACE_VERIFICATION_REQUIRED_FOR_PASSENGER_SKIP_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_ENROUTE_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_FEEDBACK_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_JOURNEY_MESSAGE,
@@ -1412,6 +1413,153 @@ router.post('/:id/clear-passenger-delay', requireAuth, withIdempotency, async (r
 });
 
 /**
+ * Manual passenger/member signal: cannot make this pickup today.
+ * Sets attendance to notTravelling and clears in-progress pickup readiness signals.
+ */
+router.post('/:id/skip-today', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`passenger-skip:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many skip signals. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'passenger-skip' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_PASSENGER_SKIP_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (
+    journey.state !== JourneyState.scheduled
+    && journey.state !== JourneyState.awaitingConfirmation
+    && journey.state !== JourneyState.confirmed
+  ) {
+    res.status(409).json({
+      error: `Cannot skip this pickup while the journey is ${journey.state}.`,
+    });
+    return;
+  }
+  if (journey.driverArrivedAtWorksiteAt) {
+    res.status(409).json({
+      error: 'Cannot skip this pickup after arrival at worksite.',
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  if (!membership || membership.paused) {
+    res.status(403).json({ error: 'Only active Circle members can skip this pickup.' });
+    return;
+  }
+  const existing = await prisma.attendance.findUnique({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+  });
+  if (existing?.boardedAt) {
+    res.status(409).json({
+      error: 'Cannot skip this pickup after boarding.',
+    });
+    return;
+  }
+  if (existing?.status === AttendanceStatus.notTravelling) {
+    res.json({
+      skipped: true,
+      alreadySkipped: true,
+      status: existing.status,
+    });
+    return;
+  }
+  if (existing) {
+    try {
+      assertAttendanceTransition(existing.status, AttendanceStatus.notTravelling);
+    } catch {
+      res.status(409).json({
+        error: `Cannot move attendance from ${existing.status} to notTravelling.`,
+      });
+      return;
+    }
+  }
+  const attendance = await prisma.attendance.upsert({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+    create: {
+      journeyId: id,
+      profileId: profile.id,
+      status: AttendanceStatus.notTravelling,
+    },
+    update: {
+      status: AttendanceStatus.notTravelling,
+      walkingToPickupAt: null,
+      waitingAtPickupAt: null,
+      passengerDelayedAt: null,
+      passengerDelayMinutes: null,
+    },
+  });
+  await recordEvent({
+    type: 'journey_passenger_skipped',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      attendanceId: attendance.id,
+      meetingPointLabel: journey.circle.meetingPointLabel,
+      previousStatus: existing?.status ?? null,
+    },
+  });
+  const leadMembership = journey.circle.memberships.find(
+    (member) =>
+      member.role === MembershipRole.organiser || member.role === MembershipRole.driver,
+  );
+  const driverProfileId = journey.driverId ?? leadMembership?.profileId ?? null;
+  for (const member of journey.circle.memberships) {
+    if (member.profileId === profile.id || member.paused) continue;
+    const isDriverRecipient =
+      member.profileId === driverProfileId
+      || member.role === MembershipRole.organiser
+      || member.role === MembershipRole.driver
+      || member.role === MembershipRole.backupDriver;
+    if (!isDriverRecipient) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: NotificationType.system,
+      title: 'Colleague cannot make this pickup',
+      body: `${profile.firstName} cannot make today's agreed pickup. Seat plans may need a quick adjust.`,
+      priority: NotificationPriority.actionRequired,
+    });
+  }
+  res.json({
+    skipped: true,
+    alreadySkipped: false,
+    status: attendance.status,
+  });
+});
+
+/**
  * Manual driver signal: arrived at the agreed public pickup.
  * If heading-to-pickup was skipped, it is set at the same time.
  */
@@ -2188,6 +2336,9 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     (a: { passengerDelayedAt: Date | null; passengerDelayMinutes: number | null }) =>
       Boolean(a.passengerDelayedAt) && a.passengerDelayMinutes != null && a.passengerDelayMinutes > 0,
   ).length;
+  const skippedTodayCount = journey.attendances.filter(
+    (a: { status: AttendanceStatus }) => a.status === AttendanceStatus.notTravelling,
+  ).length;
   const boardedCount = journey.attendances.filter(
     (a: { boardedAt: Date | null }) => Boolean(a.boardedAt),
   ).length;
@@ -2232,12 +2383,14 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     Boolean(myMembership)
     && !myMembership?.paused
     && Boolean(journey.circle.meetingPointLabel)
+    && myAck?.status !== AttendanceStatus.notTravelling
     && !myAck?.waitingAtPickupAt
     && !journey.driverArrivedAtWorksiteAt;
   const canMarkWalkingToPickup =
     Boolean(myMembership)
     && !myMembership?.paused
     && Boolean(journey.circle.meetingPointLabel)
+    && myAck?.status !== AttendanceStatus.notTravelling
     && !myAck?.walkingToPickupAt
     && !myAck?.waitingAtPickupAt
     && !journey.driverArrivedAtWorksiteAt;
@@ -2245,6 +2398,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     Boolean(myMembership)
     && !myMembership?.paused
     && Boolean(journey.circle.meetingPointLabel)
+    && myAck?.status !== AttendanceStatus.notTravelling
     && !myAck?.walkingToPickupAt
     && !myAck?.waitingAtPickupAt
     && !myAck?.boardedAt
@@ -2254,10 +2408,17 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     && !myMembership?.paused
     && !journey.driverArrivedAtWorksiteAt
     && Boolean(myAck?.passengerDelayedAt || myAck?.passengerDelayMinutes != null);
+  const canSkipToday =
+    Boolean(myMembership)
+    && !myMembership?.paused
+    && myAck?.status !== AttendanceStatus.notTravelling
+    && !myAck?.boardedAt
+    && !journey.driverArrivedAtWorksiteAt;
   const canMarkBoarded =
     Boolean(myMembership)
     && !myMembership?.paused
     && Boolean(journey.circle.meetingPointLabel)
+    && myAck?.status !== AttendanceStatus.notTravelling
     && !myAck?.boardedAt
     && !journey.driverArrivedAtWorksiteAt;
   const feedbackRows = journey.feedback
@@ -2310,6 +2471,9 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     passengerDelayMinutes: myAck?.passengerDelayMinutes ?? null,
     canMarkPassengerDelayed,
     canClearPassengerDelayed,
+    skippedTodayCount,
+    skippedTodayByMe: myAck?.status === AttendanceStatus.notTravelling,
+    canSkipToday,
     boardedCount,
     boardedByMe: Boolean(myAck?.boardedAt),
     canMarkBoarded,
