@@ -675,6 +675,15 @@ class _NextJourneyCard extends ConsumerWidget {
               child: const Text('I cannot make this pickup'),
             ),
           ],
+          if (journey?.tripCard?.canClearSkipToday == true) ...[
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => ref
+                  .read(appControllerProvider.notifier)
+                  .clearSkipToday(journey!.id),
+              child: const Text('I can make this pickup again'),
+            ),
+          ],
           if (journey?.tripCard?.canMarkDriverArrived == true) ...[
             const SizedBox(height: 8),
             FilledButton(

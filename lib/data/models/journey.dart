@@ -210,6 +210,7 @@ class JourneyTripCard {
     this.skippedTodayCount = 0,
     this.skippedTodayByMe = false,
     this.canSkipToday = false,
+    this.canClearSkipToday = false,
     this.skippedTodayMembers = const [],
     this.skippedTodayLabel,
     this.feedbackTargets = const [],
@@ -284,6 +285,7 @@ class JourneyTripCard {
   final int skippedTodayCount;
   final bool skippedTodayByMe;
   final bool canSkipToday;
+  final bool canClearSkipToday;
   final List<SkippedTodayMember> skippedTodayMembers;
   final String? skippedTodayLabel;
   final List<CommuteFeedbackTarget> feedbackTargets;
@@ -382,6 +384,7 @@ class JourneyTripCard {
         skippedTodayCount: json['skippedTodayCount'] as int? ?? 0,
         skippedTodayByMe: json['skippedTodayByMe'] == true,
         canSkipToday: json['canSkipToday'] == true,
+        canClearSkipToday: json['canClearSkipToday'] == true,
         skippedTodayMembers: (json['skippedTodayMembers'] as List<dynamic>? ?? const [])
             .map((item) => SkippedTodayMember.fromJson(item as Map<String, dynamic>))
             .toList(),
