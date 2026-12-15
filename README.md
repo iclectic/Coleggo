@@ -99,6 +99,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot validation export limit | Per-user rate limit for validation pack exports | `docs/pilot_validation_export_limit_execution_report.md` |
 | Pilot journey cancel limit | Per-user rate limit for journey cancellations | `docs/pilot_journey_cancel_limit_execution_report.md` |
 | Pilot journey backup limit | Per-user rate limit for journey backup nominations | `docs/pilot_journey_backup_limit_execution_report.md` |
+| Pilot request cancel limit | Per-user rate limit for join request cancellations | `docs/pilot_request_cancel_limit_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |

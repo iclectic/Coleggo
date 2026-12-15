@@ -8,6 +8,7 @@ import { Router } from 'express';
 import { recordEvent } from '../lib/audit';
 import { withIdempotency } from '../lib/idempotency';
 import { notifyUser } from '../lib/notifyUser';
+import { checkRateLimit } from '../lib/rateLimit';
 import { prisma } from '../lib/prisma';
 import { requestExpiresAt } from '../lib/requestExpiry';
 import { assertRequestTransition } from '../lib/requestStates';
@@ -68,6 +69,14 @@ router.get('/mine', requireAuth, async (req: AuthRequest, res) => {
 
 /** Requester cancels their own pending join request. */
 router.post('/:id/cancel', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`request-cancel:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many request cancellations. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const id = paramId(req, 'id');
   if (!id) {
     res.status(400).json({ error: 'Invalid id' });

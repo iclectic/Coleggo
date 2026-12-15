@@ -420,6 +420,24 @@ describe('Phase 1 production seam', () => {
       .send({});
     expect(cancelAgain.status).toBe(409);
 
+    resetRateLimits();
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const response = await request(app)
+        .post(`/requests/${requestId}/cancel`)
+        .set('Authorization', `Bearer ${passengerToken}`)
+        .set('Idempotency-Key', `cancel-request-probe-${attempt}`)
+        .send({});
+      expect([409, 429]).toContain(response.status);
+    }
+    const cancelLimited = await request(app)
+      .post(`/requests/${requestId}/cancel`)
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .set('Idempotency-Key', 'cancel-request-probe-overflow')
+      .send({});
+    expect(cancelLimited.status).toBe(429);
+    expect(cancelLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
+
     const joinForDecline = await request(app)
       .post(`/circles/${circleId}/join`)
       .set('Authorization', `Bearer ${passengerToken}`)

@@ -393,6 +393,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 152. Validation pack export per-user rate limit. **Done** (`docs/pilot_validation_export_limit_execution_report.md`).
 153. Journey cancel per-user rate limit. **Done** (`docs/pilot_journey_cancel_limit_execution_report.md`).
 154. Journey backup nomination per-user rate limit. **Done** (`docs/pilot_journey_backup_limit_execution_report.md`).
+155. Join request cancel per-user rate limit. **Done** (`docs/pilot_request_cancel_limit_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

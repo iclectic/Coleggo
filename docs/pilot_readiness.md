@@ -146,6 +146,7 @@
 | Validation pack export rate limit | Done | `docs/pilot_validation_export_limit_execution_report.md` |
 | Journey cancel rate limit | Done | `docs/pilot_journey_cancel_limit_execution_report.md` |
 | Journey backup nomination rate limit | Done | `docs/pilot_journey_backup_limit_execution_report.md` |
+| Join request cancel rate limit | Done | `docs/pilot_request_cancel_limit_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
