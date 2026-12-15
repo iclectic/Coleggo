@@ -13,6 +13,14 @@ const router = Router();
 
 /** Facilitator queue of message moderation reports for the caller's worksite. */
 router.get('/reports', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`moderation-read:${req.userId ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many moderation queue reads. Try again shortly.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
   if (!profile) {
     res.status(404).json({ error: 'Profile not found' });

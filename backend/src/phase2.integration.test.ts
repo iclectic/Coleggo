@@ -543,6 +543,20 @@ describe('Phase 2 workplace operating system', () => {
     expect(queue.body.count).toBeGreaterThan(0);
     expect(queue.body.reports[0].id).toBe(report.body.report.id);
 
+    resetRateLimits();
+    for (let i = 0; i < 60; i += 1) {
+      const ok = await request(app)
+        .get('/moderation/reports')
+        .set('Authorization', `Bearer ${organiserToken}`);
+      expect(ok.status).toBe(200);
+    }
+    const moderationReadLimited = await request(app)
+      .get('/moderation/reports')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(moderationReadLimited.status).toBe(429);
+    expect(moderationReadLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
+
     const reviewed = await request(app)
       .patch(`/moderation/reports/${report.body.report.id}`)
       .set('Authorization', `Bearer ${organiserToken}`)

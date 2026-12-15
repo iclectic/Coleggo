@@ -168,6 +168,7 @@
 | Request inbox read rate limit | Done | `docs/pilot_requests_mine_limit_execution_report.md` |
 | Circle message inbox read rate limit | Done | `docs/pilot_messages_read_limit_execution_report.md` |
 | Incident queue read rate limit | Done | `docs/pilot_incidents_read_limit_execution_report.md` |
+| Moderation queue read rate limit | Done | `docs/pilot_moderation_read_limit_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
