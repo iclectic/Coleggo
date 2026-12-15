@@ -260,6 +260,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Notification mark-read',
   },
+  {
+    keyPrefix: 'match:',
+    limit: 30,
+    windowMs: 60_000,
+    description: 'Match ranking and explain',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{

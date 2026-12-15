@@ -327,6 +327,19 @@ describe('Phase 1 production seam', () => {
     expect(detail.status).toBe(200);
     expect(detail.body.match.profile.id).toBe(candidateId);
     expect(detail.body.weightCaps.days).toBe(15);
+
+    resetRateLimits();
+    for (let i = 0; i < 30; i += 1) {
+      const ok = await request(app)
+        .get('/matches')
+        .set('Authorization', `Bearer ${passengerToken}`);
+      expect(ok.status).toBe(200);
+    }
+    const matchLimited = await request(app)
+      .get('/matches')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(matchLimited.status).toBe(429);
+    resetRateLimits();
   });
 
   it('creates a circle via migrate then joins, accepts, generates journeys', async () => {
