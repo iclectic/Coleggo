@@ -3928,6 +3928,8 @@ class AppController extends Notifier<AppState> {
                     profileId: target.profileId,
                     firstName: target.firstName,
                     alreadySubmitted: true,
+                    submittedAt: DateTime.now().toUtc(),
+                    submittedAgeLabel: 'just now',
                   )
                 : target,
           )

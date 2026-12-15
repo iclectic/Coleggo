@@ -18,6 +18,10 @@ export type CommuteFeedbackTarget = {
   profileId: string;
   firstName: string;
   alreadySubmitted: boolean;
+  /** When the viewer submitted feedback about this colleague, if known. */
+  submittedAt?: string | null;
+  /** Relative age for that submission, for example "about 5 minutes ago". */
+  submittedAgeLabel?: string | null;
 };
 
 export type CommuteFeedbackTagOption = {
@@ -61,13 +65,25 @@ export function buildCommuteFeedbackTargets(input: {
   currentProfileId: string;
   members: Array<{ profileId: string; firstName: string }>;
   submittedAboutIds: Iterable<string>;
+  submittedAtByProfileId?: Record<string, string | Date | null | undefined>;
 }): CommuteFeedbackTarget[] {
   const submitted = new Set(input.submittedAboutIds);
+  const submittedAtByProfileId = input.submittedAtByProfileId ?? {};
   return input.members
     .filter((member) => member.profileId !== input.currentProfileId)
-    .map((member) => ({
-      profileId: member.profileId,
-      firstName: member.firstName,
-      alreadySubmitted: submitted.has(member.profileId),
-    }));
+    .map((member) => {
+      const rawSubmittedAt = submittedAtByProfileId[member.profileId];
+      const submittedAt = rawSubmittedAt == null
+        ? null
+        : rawSubmittedAt instanceof Date
+          ? rawSubmittedAt.toISOString()
+          : String(rawSubmittedAt);
+      return {
+        profileId: member.profileId,
+        firstName: member.firstName,
+        alreadySubmitted: submitted.has(member.profileId),
+        submittedAt: submitted.has(member.profileId) ? submittedAt : null,
+        submittedAgeLabel: null,
+      };
+    });
 }
