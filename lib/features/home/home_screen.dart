@@ -270,7 +270,7 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-class _NextJourneyCard extends StatelessWidget {
+class _NextJourneyCard extends ConsumerWidget {
   const _NextJourneyCard({
     required this.circle,
     required this.journey,
@@ -284,7 +284,7 @@ class _NextJourneyCard extends StatelessWidget {
   final String fallback;
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context, WidgetRef ref) => Card(
     child: Padding(
       padding: const EdgeInsets.all(18),
       child: Column(
@@ -319,6 +319,21 @@ class _NextJourneyCard extends StatelessWidget {
           if (journey?.tripCard?.meetingPointLabel != null) ...[
             const SizedBox(height: 8),
             Text('Pickup: ${journey!.tripCard!.meetingPointLabel}'),
+            Text(
+              journey!.tripCard!.meetingPointAcknowledgedByMe
+                  ? 'You acknowledged this pickup · ${journey!.tripCard!.meetingPointAcknowledgedCount} member(s) agreed'
+                  : '${journey!.tripCard!.meetingPointAcknowledgedCount} member(s) acknowledged this pickup',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            if (!journey!.tripCard!.meetingPointAcknowledgedByMe) ...[
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => ref
+                    .read(appControllerProvider.notifier)
+                    .acknowledgeMeetingPoint(journey!.id),
+                child: const Text('Acknowledge pickup point'),
+              ),
+            ],
           ],
           if (journey?.tripCard?.vehicleSummary != null) ...[
             const SizedBox(height: 4),

@@ -180,6 +180,7 @@ enum DomainEventType {
   journey_confirmation_opened
   journey_missed
   journeys_generated
+  journey_meeting_point_acknowledged
   moderation_reported
   moderation_reviewed
   moderation_escalated
@@ -471,13 +472,14 @@ model JourneyOccurrence {
 }
 
 model Attendance {
-  id        String            @id @default(cuid())
-  journeyId String
-  profileId String
-  status    AttendanceStatus
-  updatedAt DateTime          @updatedAt
-  journey   JourneyOccurrence @relation(fields: [journeyId], references: [id], onDelete: Cascade)
-  profile   Profile           @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  id                         String            @id @default(cuid())
+  journeyId                  String
+  profileId                  String
+  status                     AttendanceStatus
+  meetingPointAcknowledgedAt DateTime?
+  updatedAt                  DateTime          @updatedAt
+  journey                    JourneyOccurrence @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  profile                    Profile           @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
   @@unique([journeyId, profileId])
   @@map("attendances")

@@ -217,6 +217,7 @@
 | Unverified membership pause job | Done | `docs/pilot_unverified_pause_execution_report.md` |
 | Verification renewal membership resume | Done | `docs/pilot_verify_resume_execution_report.md` |
 | Journey trip card | Done | `docs/pilot_trip_card_execution_report.md` |
+| Journey pickup acknowledgement | Done | `docs/pilot_pickup_ack_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

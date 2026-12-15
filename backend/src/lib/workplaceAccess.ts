@@ -108,3 +108,7 @@ export const WORKPLACE_VERIFICATION_REQUIRED_FOR_JOURNEY_MESSAGE =
 /** Journey trust: backup drivers must be currently workplace-verified. */
 export const WORKPLACE_VERIFICATION_REQUIRED_FOR_BACKUP_MESSAGE =
   'Choose a workplace-verified backup driver.';
+
+/** Pickup trust: current workplace verification is required before acknowledging a meeting point. */
+export const WORKPLACE_VERIFICATION_REQUIRED_FOR_PICKUP_MESSAGE =
+  'Verify your workplace email before acknowledging the pickup point.';

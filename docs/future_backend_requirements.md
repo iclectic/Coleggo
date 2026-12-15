@@ -131,6 +131,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Pause Circle memberships when workplace verification lapses
 - Resume Circles paused for verification lapse after renewal
 - Journey trip card with vehicle, agreed pickup and planned timetable times
+- Journey pickup acknowledgement by verified Circle members
 
 ## Remaining (deferred)
 

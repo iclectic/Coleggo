@@ -203,6 +203,10 @@ abstract interface class JourneyRepository {
     required String driverProfileId,
     String? idempotencyKey,
   });
+  Future<RepositoryResult<void>> acknowledgeMeetingPoint({
+    required String journeyId,
+    String? idempotencyKey,
+  });
 }
 
 abstract interface class ReliabilityRepository {
