@@ -419,6 +419,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 178. Legal hold list read per-user rate limit. **Done** (`docs/pilot_legal_holds_read_limit_execution_report.md`).
 179. Push provider, device and delivery shared per-user rate limit. **Done** (`docs/pilot_push_read_limit_execution_report.md`).
 180. Account session and preference shared per-user rate limit. **Done** (`docs/pilot_auth_read_limit_execution_report.md`).
+181. Telemetry event, trace and attestation shared per-user rate limit. **Done** (`docs/pilot_telemetry_read_limit_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
