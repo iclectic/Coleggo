@@ -759,6 +759,7 @@ export function composeSeatFillLabel(input: {
   seatCapacity?: number | null;
   confirmedCount?: number | null;
   boardedCount?: number | null;
+  travellingToWorksiteCount?: number | null;
   passengerArrivedAtWorksiteCount?: number | null;
 }): string | null {
   const seats =
@@ -773,29 +774,42 @@ export function composeSeatFillLabel(input: {
     input.boardedCount != null && Number.isFinite(input.boardedCount)
       ? Math.max(0, Math.round(input.boardedCount))
       : 0;
+  const travelling =
+    input.travellingToWorksiteCount != null
+    && Number.isFinite(input.travellingToWorksiteCount)
+      ? Math.max(0, Math.round(input.travellingToWorksiteCount))
+      : 0;
   const atWorksite =
     input.passengerArrivedAtWorksiteCount != null
     && Number.isFinite(input.passengerArrivedAtWorksiteCount)
       ? Math.max(0, Math.round(input.passengerArrivedAtWorksiteCount))
       : 0;
-  if (seats == null && confirmed === 0 && boarded === 0 && atWorksite === 0) {
+  if (
+    seats == null
+    && confirmed === 0
+    && boarded === 0
+    && travelling === 0
+    && atWorksite === 0
+  ) {
     return null;
   }
+  const travellingSuffix = travelling > 0 ? ` · ${travelling} still travelling` : '';
   const worksiteSuffix = atWorksite > 0 ? ` · ${atWorksite} at worksite` : '';
+  const destinationSuffix = `${travellingSuffix}${worksiteSuffix}`;
   if (seats != null && boarded > 0) {
-    return `${confirmed} of ${seats} seats confirmed · ${boarded} boarded${worksiteSuffix}`;
+    return `${confirmed} of ${seats} seats confirmed · ${boarded} boarded${destinationSuffix}`;
   }
-  if (seats != null && atWorksite > 0) {
-    return `${confirmed} of ${seats} seats confirmed${worksiteSuffix}`;
+  if (seats != null && (travelling > 0 || atWorksite > 0)) {
+    return `${confirmed} of ${seats} seats confirmed${destinationSuffix}`;
   }
   if (seats != null) {
     return `${confirmed} of ${seats} seats confirmed`;
   }
   if (boarded > 0) {
-    return `${confirmed} confirmed · ${boarded} boarded${worksiteSuffix}`;
+    return `${confirmed} confirmed · ${boarded} boarded${destinationSuffix}`;
   }
-  if (atWorksite > 0) {
-    return `${confirmed} confirmed${worksiteSuffix}`;
+  if (travelling > 0 || atWorksite > 0) {
+    return `${confirmed} confirmed${destinationSuffix}`;
   }
   return `${confirmed} confirmed`;
 }
@@ -1202,6 +1216,7 @@ export function buildJourneyTripCard(input: {
     seatCapacity: input.seatCapacity,
     confirmedCount: input.confirmedCount,
     boardedCount: input.boardedCount,
+    travellingToWorksiteCount: input.travellingToWorksiteCount,
     passengerArrivedAtWorksiteCount: input.passengerArrivedAtWorksiteCount,
   });
   const meetingPointLabel = input.meetingPointLabel?.trim() || null;
