@@ -29,7 +29,7 @@ describe('worldCities', () => {
     expect(WORLD_CITY_SEARCH_DEFAULT_LIMIT).toBeGreaterThanOrEqual(
       WORLD_CITY_CATALOG.length,
     );
-    expect(searchWorldCities().length).toBe(WORLD_CITY_CATALOG.length);
+    expect(searchWorldCities({}).length).toBe(WORLD_CITY_CATALOG.length);
   });
 
   it('resolves catalogue ids', () => {
