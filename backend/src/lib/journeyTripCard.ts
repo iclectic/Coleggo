@@ -751,6 +751,7 @@ export function composeSeatFillLabel(input: {
   seatCapacity?: number | null;
   confirmedCount?: number | null;
   boardedCount?: number | null;
+  passengerArrivedAtWorksiteCount?: number | null;
 }): string | null {
   const seats =
     input.seatCapacity != null && Number.isFinite(input.seatCapacity) && input.seatCapacity > 0
@@ -764,15 +765,29 @@ export function composeSeatFillLabel(input: {
     input.boardedCount != null && Number.isFinite(input.boardedCount)
       ? Math.max(0, Math.round(input.boardedCount))
       : 0;
-  if (seats == null && confirmed === 0 && boarded === 0) return null;
+  const atWorksite =
+    input.passengerArrivedAtWorksiteCount != null
+    && Number.isFinite(input.passengerArrivedAtWorksiteCount)
+      ? Math.max(0, Math.round(input.passengerArrivedAtWorksiteCount))
+      : 0;
+  if (seats == null && confirmed === 0 && boarded === 0 && atWorksite === 0) {
+    return null;
+  }
+  const worksiteSuffix = atWorksite > 0 ? ` · ${atWorksite} at worksite` : '';
   if (seats != null && boarded > 0) {
-    return `${confirmed} of ${seats} seats confirmed · ${boarded} boarded`;
+    return `${confirmed} of ${seats} seats confirmed · ${boarded} boarded${worksiteSuffix}`;
+  }
+  if (seats != null && atWorksite > 0) {
+    return `${confirmed} of ${seats} seats confirmed${worksiteSuffix}`;
   }
   if (seats != null) {
     return `${confirmed} of ${seats} seats confirmed`;
   }
   if (boarded > 0) {
-    return `${confirmed} confirmed · ${boarded} boarded`;
+    return `${confirmed} confirmed · ${boarded} boarded${worksiteSuffix}`;
+  }
+  if (atWorksite > 0) {
+    return `${confirmed} confirmed${worksiteSuffix}`;
   }
   return `${confirmed} confirmed`;
 }
@@ -1174,6 +1189,7 @@ export function buildJourneyTripCard(input: {
     seatCapacity: input.seatCapacity,
     confirmedCount: input.confirmedCount,
     boardedCount: input.boardedCount,
+    passengerArrivedAtWorksiteCount: input.passengerArrivedAtWorksiteCount,
   });
   const meetingPointLabel = input.meetingPointLabel?.trim() || null;
   const pickupRecognitionNote = input.pickupRecognitionNote?.trim() || null;
