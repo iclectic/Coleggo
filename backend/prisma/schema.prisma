@@ -187,6 +187,7 @@ enum DomainEventType {
   journey_arrived_at_worksite
   journey_waiting_at_pickup
   journey_passenger_boarded
+  journey_driver_delayed
   moderation_reported
   moderation_reviewed
   moderation_escalated
@@ -489,6 +490,10 @@ model JourneyOccurrence {
   driverUnderwayToWorksiteAt DateTime?
   /// When the driver marked arrival at worksite (manual, not live GPS).
   driverArrivedAtWorksiteAt DateTime?
+  /// When the driver last marked a running-late estimate (manual minutes, not live traffic ETA).
+  driverDelayedAt DateTime?
+  /// Driver-declared delay in whole minutes (preset values only).
+  driverDelayMinutes Int?
   createdAt     DateTime             @default(now())
   circle        CommuteCircle        @relation(fields: [circleId], references: [id], onDelete: Cascade)
   attendances   Attendance[]

@@ -150,6 +150,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Planned pickup and destination ETA labels on the trip card
 - Trip card progress includes passenger boarded stage
 - Flutter workplace catalogue exposes worksite public coordinates
+- Driver running-late estimate on trip card (manual minutes, not live traffic ETA)
 
 ## Remaining (deferred)
 

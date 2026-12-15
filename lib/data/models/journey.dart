@@ -130,6 +130,11 @@ class JourneyTripCard {
     this.canMarkDriverArrived = false,
     this.canMarkJourneyUnderway = false,
     this.canMarkArrivedAtWorksite = false,
+    this.driverDelayedAt,
+    this.driverDelayMinutes,
+    this.driverDelayed = false,
+    this.canMarkDriverDelayed = false,
+    this.driverDelayLabel,
     this.progressPhase,
     this.progressLabel,
     this.progressSteps = const [],
@@ -172,6 +177,11 @@ class JourneyTripCard {
   final bool canMarkDriverArrived;
   final bool canMarkJourneyUnderway;
   final bool canMarkArrivedAtWorksite;
+  final DateTime? driverDelayedAt;
+  final int? driverDelayMinutes;
+  final bool driverDelayed;
+  final bool canMarkDriverDelayed;
+  final String? driverDelayLabel;
   final String? progressPhase;
   final String? progressLabel;
   final List<TripProgressStep> progressSteps;
@@ -234,6 +244,13 @@ class JourneyTripCard {
         canMarkDriverArrived: json['canMarkDriverArrived'] == true,
         canMarkJourneyUnderway: json['canMarkJourneyUnderway'] == true,
         canMarkArrivedAtWorksite: json['canMarkArrivedAtWorksite'] == true,
+        driverDelayedAt: json['driverDelayedAt'] == null
+            ? null
+            : DateTime.tryParse(json['driverDelayedAt'] as String),
+        driverDelayMinutes: json['driverDelayMinutes'] as int?,
+        driverDelayed: json['driverDelayed'] == true,
+        canMarkDriverDelayed: json['canMarkDriverDelayed'] == true,
+        driverDelayLabel: json['driverDelayLabel'] as String?,
         progressPhase: json['progressPhase'] as String?,
         progressLabel: json['progressLabel'] as String?,
         progressSteps: (json['progressSteps'] as List<dynamic>? ?? const [])
