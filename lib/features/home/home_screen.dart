@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/utils/formatters.dart';
@@ -156,6 +157,56 @@ class HomeScreen extends ConsumerWidget {
                 circleJoinRequests: circleJoinRequests,
                 journey: nextJourney,
               ),
+              if (state.recentJourneys.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                Text(
+                  'Recent journeys',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Completed and archived Circle journeys. Manual signals only, not live GPS.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 8),
+                for (final recent in state.recentJourneys.take(5))
+                  Card(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      leading: CircleAvatar(
+                        child: Icon(
+                          recent.isArchived
+                              ? Icons.inventory_2_outlined
+                              : Icons.check_circle_outline,
+                        ),
+                      ),
+                      title: Text(
+                        recent.circleName,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      subtitle: Text(
+                        [
+                          recent.statusLabel,
+                          DateFormat('EEE d MMM').format(
+                            recent.scheduledFor.toLocal(),
+                          ),
+                          if ((recent.worksiteName ?? '').trim().isNotEmpty)
+                            recent.worksiteName!.trim(),
+                          if ((recent.meetingPointLabel ?? '')
+                              .trim()
+                              .isNotEmpty)
+                            recent.meetingPointLabel!.trim(),
+                        ].join(' · '),
+                      ),
+                    ),
+                  ),
+              ],
               const SizedBox(height: 16),
               if (activeCircle != null)
                 Card(

@@ -44,6 +44,11 @@ import { notifyUser } from '../lib/notifyUser';
 import { prisma } from '../lib/prisma';
 import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import {
+  normalizeRecentJourneyLimit,
+  pickRecentMemberJourneys,
+  toRecentJourneySummary,
+} from '../lib/recentJourneys';
+import {
   WORKPLACE_VERIFICATION_REQUIRED_FOR_ARRIVED_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_LOOKING_PICKUP_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_LAST_CALL_MESSAGE,
@@ -236,6 +241,83 @@ router.get('/next', requireAuth, async (req: AuthRequest, res) => {
     journeys,
     circleCount: circleIds.length,
     completedNextJourneyWindowHours: completedWindowHours,
+  });
+});
+
+const MAX_RECENT_JOURNEY_FETCH = 50;
+
+router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`journeys-recent:${req.userId ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many journey history reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'journeys-recent' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  const limit = normalizeRecentJourneyLimit(
+    typeof req.query.limit === 'string' ? Number(req.query.limit) : null,
+  );
+  const memberships = await prisma.circleMembership.findMany({
+    where: { profileId: profile.id },
+    select: { circleId: true },
+  });
+  const circleIds = [...new Set(memberships.map((member) => member.circleId))];
+  if (circleIds.length === 0) {
+    res.json({ journeys: [], limit, circleCount: 0 });
+    return;
+  }
+  const candidates = await prisma.journeyOccurrence.findMany({
+    where: {
+      circleId: { in: circleIds },
+      state: { in: [JourneyState.completed, JourneyState.archived] },
+    },
+    orderBy: [{ driverMarkedCompleteAt: 'desc' }, { scheduledFor: 'desc' }],
+    take: MAX_RECENT_JOURNEY_FETCH,
+    include: {
+      circle: {
+        include: {
+          worksite: { include: { workplace: true } },
+        },
+      },
+    },
+  });
+  const recent = pickRecentMemberJourneys(candidates, limit).map((journey) =>
+    toRecentJourneySummary({
+      id: journey.id,
+      scheduledFor: journey.scheduledFor,
+      state: journey.state,
+      driverMarkedCompleteAt: journey.driverMarkedCompleteAt,
+      circleId: journey.circleId,
+      circleName: journey.circle.name,
+      worksiteName: journey.circle.worksite?.name ?? null,
+      workplaceName: journey.circle.worksite?.workplace?.name ?? null,
+      meetingPointLabel: journey.circle.meetingPointLabel,
+    }),
+  );
+  res.json({
+    journeys: recent.map((journey) => ({
+      id: journey.id,
+      scheduledFor: journey.scheduledFor.toISOString(),
+      state: journey.state,
+      driverMarkedCompleteAt: journey.driverMarkedCompleteAt?.toISOString() ?? null,
+      circleId: journey.circleId,
+      circleName: journey.circleName,
+      worksiteName: journey.worksiteName,
+      workplaceName: journey.workplaceName,
+      meetingPointLabel: journey.meetingPointLabel,
+    })),
+    limit,
+    circleCount: circleIds.length,
   });
 });
 

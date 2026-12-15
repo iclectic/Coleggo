@@ -1111,6 +1111,9 @@ class AppController extends Notifier<AppState> {
     final journeysResult = await ref
         .read(journeyRepositoryProvider)
         .getJourneys();
+    final recentJourneysResult = await ref
+        .read(journeyRepositoryProvider)
+        .getRecentJourneys();
     final requestsResult = await ref
         .read(commuteRequestRepositoryProvider)
         .getRequests();
@@ -1128,6 +1131,9 @@ class AppController extends Notifier<AppState> {
     }
     if (!journeysResult.hasError && journeysResult.value != null) {
       next = next.copyWith(journeys: journeysResult.value);
+    }
+    if (!recentJourneysResult.hasError && recentJourneysResult.value != null) {
+      next = next.copyWith(recentJourneys: recentJourneysResult.value);
     }
     if (!requestsResult.hasError && requestsResult.value != null) {
       next = next.copyWith(commuteRequests: requestsResult.value);
