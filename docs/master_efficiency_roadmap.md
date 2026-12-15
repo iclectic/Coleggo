@@ -440,6 +440,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 199. Cost-share apply, backup driver and organiser transfer rate-limit exceeded domain audits. **Done** (`docs/pilot_circle_lead_rate_audit_execution_report.md`).
 200. Join request cancel and membership pause participation rate-limit exceeded domain audits. **Done** (`docs/pilot_participation_rate_audit_execution_report.md`).
 201. Notification mark-read and legal hold change rate-limit exceeded domain audits. **Done** (`docs/pilot_notif_hold_rate_audit_execution_report.md`).
+202. Push device registration and test push rate-limit exceeded domain audits. **Done** (`docs/pilot_push_rate_audit_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

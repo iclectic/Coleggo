@@ -34,7 +34,12 @@ router.get('/provider', requireAuth, (req: AuthRequest, res) => {
 router.post('/devices', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`push-device:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many push device updates. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many push device updates. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'push-device' },
+    );
     return;
   }
   const schema = z.object({
@@ -110,7 +115,12 @@ router.get('/devices', requireAuth, async (req: AuthRequest, res) => {
 router.delete('/devices/:token', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`push-device:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many push device updates. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many push device updates. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'push-device' },
+    );
     return;
   }
   const token = String(req.params.token);
@@ -165,7 +175,12 @@ router.get('/deliveries', requireAuth, async (req: AuthRequest, res) => {
 router.post('/test', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`push-test:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many test push attempts. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many test push attempts. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'push-test' },
+    );
     return;
   }
   const schema = z.object({
