@@ -910,5 +910,113 @@ describe('Pilot hardening steps', () => {
         return payload?.keyPrefix === 'telemetry';
       }),
     ).toBe(true);
+    resetRateLimits();
+
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const response = await request(app)
+        .patch('/auth/preferences')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ quietHoursStart: -1 });
+      expect([400, 429]).toContain(response.status);
+    }
+    const preferencesLimited = await request(app)
+      .patch('/auth/preferences')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ quietHoursStart: -1 });
+    expect(preferencesLimited.status).toBe(429);
+    expect(preferencesLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'preferences';
+      }),
+    ).toBe(true);
+    resetRateLimits();
+
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const response = await request(app)
+        .post('/auth/set-password')
+        .set('Authorization', `Bearer ${token}`)
+        .send({});
+      expect([400, 429]).toContain(response.status);
+    }
+    const setPasswordLimited = await request(app)
+      .post('/auth/set-password')
+      .set('Authorization', `Bearer ${token}`)
+      .send({});
+    expect(setPasswordLimited.status).toBe(429);
+    expect(setPasswordLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'set-password';
+      }),
+    ).toBe(true);
+    resetRateLimits();
+
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const response = await request(app)
+        .post('/auth/verify-workplace')
+        .set('Authorization', `Bearer ${token}`)
+        .send({});
+      expect([400, 429]).toContain(response.status);
+    }
+    const verifyWorkplaceLimited = await request(app)
+      .post('/auth/verify-workplace')
+      .set('Authorization', `Bearer ${token}`)
+      .send({});
+    expect(verifyWorkplaceLimited.status).toBe(429);
+    expect(verifyWorkplaceLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'verify-workplace';
+      }),
+    ).toBe(true);
+    resetRateLimits();
+
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const response = await request(app)
+        .post('/auth/migrate')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ circles: 'bad' });
+      expect([400, 429]).toContain(response.status);
+    }
+    const migrateLimited = await request(app)
+      .post('/auth/migrate')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ circles: 'bad' });
+    expect(migrateLimited.status).toBe(429);
+    expect(migrateLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'migrate';
+      }),
+    ).toBe(true);
   });
 });
