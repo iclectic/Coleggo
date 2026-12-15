@@ -1458,9 +1458,31 @@ describe('buildJourneyTripCard', () => {
     });
     expect(card.waitingAtPickupMayBeStale).toBe(true);
     expect(card.suggestRefreshStaleReadiness).toBe(true);
+    expect(card.suggestRefreshStaleWaitingAtPickup).toBe(true);
+    expect(card.suggestRefreshStaleWalkingToPickup).toBe(false);
     expect(card.suggestRefreshStaleReadinessLabel).toMatch(
-      /confirm it is still accurate/i,
+      /confirm each stale mark/i,
     );
+  });
+
+  it('suggests per-row reconfirm when waiting and spotted are both stale', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      waitingAtPickupByMe: true,
+      waitingAtPickupAt: '2026-12-15T07:00:00.000Z',
+      canClearWaitingAtPickup: true,
+      spottedVehicleByMe: true,
+      spottedVehicleAt: '2026-12-15T07:00:00.000Z',
+      canClearSpottedVehicle: true,
+      now: '2026-12-15T07:16:00.000Z',
+    });
+    expect(card.suggestRefreshStaleWaitingAtPickup).toBe(true);
+    expect(card.suggestRefreshStaleSpottedVehicle).toBe(true);
+    expect(card.suggestRefreshStaleBoarded).toBe(false);
+    expect(card.suggestRefreshStaleReadiness).toBe(true);
   });
 
   it('uses a longer stale threshold for boarded and worksite arrivals', () => {

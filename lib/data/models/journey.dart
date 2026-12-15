@@ -576,6 +576,10 @@ class JourneyTripCard {
     this.suggestRefreshStaleSignalLabel,
     this.suggestRefreshStaleReadiness = false,
     this.suggestRefreshStaleReadinessLabel,
+    this.suggestRefreshStaleWalkingToPickup = false,
+    this.suggestRefreshStaleWaitingAtPickup = false,
+    this.suggestRefreshStaleSpottedVehicle = false,
+    this.suggestRefreshStaleBoarded = false,
     this.progressSteps = const [],
     this.departureWindow,
     this.plannedPickupLabel,
@@ -774,6 +778,10 @@ class JourneyTripCard {
   final String? suggestRefreshStaleSignalLabel;
   final bool suggestRefreshStaleReadiness;
   final String? suggestRefreshStaleReadinessLabel;
+  final bool suggestRefreshStaleWalkingToPickup;
+  final bool suggestRefreshStaleWaitingAtPickup;
+  final bool suggestRefreshStaleSpottedVehicle;
+  final bool suggestRefreshStaleBoarded;
   final List<TripProgressStep> progressSteps;
   final String? departureWindow;
   final String? plannedPickupLabel;
@@ -1087,6 +1095,13 @@ class JourneyTripCard {
             json['suggestRefreshStaleReadiness'] == true,
         suggestRefreshStaleReadinessLabel:
             json['suggestRefreshStaleReadinessLabel'] as String?,
+        suggestRefreshStaleWalkingToPickup:
+            json['suggestRefreshStaleWalkingToPickup'] == true,
+        suggestRefreshStaleWaitingAtPickup:
+            json['suggestRefreshStaleWaitingAtPickup'] == true,
+        suggestRefreshStaleSpottedVehicle:
+            json['suggestRefreshStaleSpottedVehicle'] == true,
+        suggestRefreshStaleBoarded: json['suggestRefreshStaleBoarded'] == true,
         progressSteps: (json['progressSteps'] as List<dynamic>? ?? const [])
             .whereType<Map<String, dynamic>>()
             .map(TripProgressStep.fromJson)
