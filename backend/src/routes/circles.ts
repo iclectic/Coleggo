@@ -847,14 +847,21 @@ router.post('/:id/pause-participation', requireAuth, withIdempotency, async (req
   }
   const membership = await prisma.circleMembership.update({
     where: { circleId_profileId: { circleId: id, profileId: profile.id } },
-    data: { paused: parsed.data.paused },
+    data: {
+      paused: parsed.data.paused,
+      pauseReason: parsed.data.paused ? 'user' : null,
+    },
   });
   await recordEvent({
     type: 'membership_paused',
     actorUserId: req.userId,
     subjectType: 'circle',
     subjectId: id,
-    payload: { paused: parsed.data.paused, membershipId: membership.id },
+    payload: {
+      paused: parsed.data.paused,
+      membershipId: membership.id,
+      reason: parsed.data.paused ? 'user' : 'user_resumed',
+    },
   });
   const circle = await prisma.commuteCircle.findUnique({ where: { id } });
   const organisers = await prisma.circleMembership.findMany({

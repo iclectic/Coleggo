@@ -6,6 +6,7 @@ import {
   type PrismaClient,
 } from '@prisma/client';
 import { notifyUser } from '../notifyUser';
+import { WORKPLACE_VERIFICATION_LAPSED_PAUSE_REASON } from '../resumeVerifiedMemberships';
 import { isVerificationCurrent } from '../workplaceAccess';
 
 export async function pauseUnverifiedMemberships(
@@ -33,7 +34,10 @@ export async function pauseUnverifiedMemberships(
     }
     await prisma.circleMembership.update({
       where: { id: membership.id },
-      data: { paused: true },
+      data: {
+        paused: true,
+        pauseReason: WORKPLACE_VERIFICATION_LAPSED_PAUSE_REASON,
+      },
     });
     await prisma.domainEvent.create({
       data: {
@@ -44,7 +48,7 @@ export async function pauseUnverifiedMemberships(
         payload: {
           membershipId: membership.id,
           profileId: membership.profileId,
-          reason: 'workplace_verification_lapsed',
+          reason: WORKPLACE_VERIFICATION_LAPSED_PAUSE_REASON,
         },
       },
     });

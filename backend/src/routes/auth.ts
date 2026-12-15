@@ -21,6 +21,7 @@ import {
   socialAuthorizeUrl,
   socialProviderStatus,
 } from '../lib/socialOauth';
+import { resumeMembershipsAfterVerification } from '../lib/resumeVerifiedMemberships';
 import {
   WORKPLACE_VERIFICATION_REQUIRED_FOR_CREATE_MESSAGE,
   emailMatchesWorkplace,
@@ -147,6 +148,11 @@ async function applyWorkplaceOidcVerification(
       method: 'workplace_oidc',
       emailDomain,
     },
+  });
+  await resumeMembershipsAfterVerification({
+    profileId: user.profile.id,
+    userId,
+    actorUserId: userId,
   });
   return { verified: true, expiresAt };
 }
@@ -1738,9 +1744,15 @@ router.post('/verify-workplace', requireAuth, async (req: AuthRequest, res) => {
       method: 'work_email_otp',
     },
   });
+  const resumed = await resumeMembershipsAfterVerification({
+    profileId: user.profile.id,
+    userId: user.id,
+    actorUserId: req.userId,
+  });
   res.json({
     verified: true,
     expiresAt,
+    membershipsResumed: resumed.resumed,
     message:
       'Workplace mailbox verified. This confirms access to a workplace email, not driving ability, insurance, criminal history or personal character. Verification renews periodically.',
   });

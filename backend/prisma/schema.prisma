@@ -425,14 +425,16 @@ model CommuteCircle {
 }
 
 model CircleMembership {
-  id        String         @id @default(cuid())
-  circleId  String
-  profileId String
-  role      MembershipRole
-  paused    Boolean        @default(false)
-  joinedAt  DateTime       @default(now())
-  circle    CommuteCircle  @relation(fields: [circleId], references: [id], onDelete: Cascade)
-  profile   Profile        @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  id          String         @id @default(cuid())
+  circleId    String
+  profileId   String
+  role        MembershipRole
+  paused      Boolean        @default(false)
+  /// Why participation is paused, e.g. workplace_verification_lapsed or user.
+  pauseReason String?
+  joinedAt    DateTime       @default(now())
+  circle      CommuteCircle  @relation(fields: [circleId], references: [id], onDelete: Cascade)
+  profile     Profile        @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
   @@unique([circleId, profileId])
   @@map("circle_memberships")
