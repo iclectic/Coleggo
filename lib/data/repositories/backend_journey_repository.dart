@@ -13,7 +13,17 @@ class BackendJourneyRepository implements JourneyRepository {
   Future<RepositoryResult<List<JourneyOccurrence>>> getJourneys() async {
     try {
       final response = await _client.get<Map<String, dynamic>>('/journeys/next');
-      final journey = response.data!['journey'] as Map<String, dynamic>?;
+      final data = response.data!;
+      final listed = data['journeys'] as List<dynamic>?;
+      if (listed != null) {
+        return RepositoryResult.data(
+          listed
+              .whereType<Map<String, dynamic>>()
+              .map(_mapJourney)
+              .toList(),
+        );
+      }
+      final journey = data['journey'] as Map<String, dynamic>?;
       if (journey == null) return const RepositoryResult.data([]);
       return RepositoryResult.data([_mapJourney(journey)]);
     } on DioException catch (e) {

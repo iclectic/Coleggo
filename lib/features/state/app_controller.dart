@@ -1092,9 +1092,27 @@ class AppController extends Notifier<AppState> {
     if (!reliabilityResult.hasError && reliabilityResult.value != null) {
       next = next.copyWith(reliabilityProfiles: [reliabilityResult.value!]);
     }
+    final journeyCircleIds = next.journeys
+        .map((journey) => journey.circleId)
+        .where((id) => id.isNotEmpty)
+        .toSet();
+    if (journeyCircleIds.isNotEmpty &&
+        (next.activeCircleId == null ||
+            !journeyCircleIds.contains(next.activeCircleId))) {
+      next = next.copyWith(activeCircleId: journeyCircleIds.first);
+    } else if (next.activeCircleId == null && next.circles.isNotEmpty) {
+      next = next.copyWith(activeCircleId: next.circles.first.id);
+    }
     next = await _syncServerNotifications(next);
     await flushOfflineOutbox();
     await _setAndPersist(next);
+  }
+
+  Future<void> selectActiveCircle(String circleId) async {
+    if (circleId.isEmpty || state.activeCircleId == circleId) return;
+    final exists = state.circles.any((circle) => circle.id == circleId);
+    if (!exists) return;
+    await _setAndPersist(state.copyWith(activeCircleId: circleId));
   }
 
   Future<void> pauseCircle(String circleId) async {
