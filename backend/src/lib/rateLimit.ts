@@ -362,6 +362,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Workplace membership and invitation reads',
   },
+  {
+    keyPrefix: 'jobs-catalog:',
+    limit: 60,
+    windowMs: 60_000,
+    description: 'Manual job catalogue reads',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{
