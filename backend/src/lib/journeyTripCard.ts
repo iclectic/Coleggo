@@ -108,6 +108,16 @@ export type JourneyTripCard = {
   }>;
   /** Human-readable skip roster, for example "Alex and Jordan cannot make this pickup". */
   skippedTodayLabel: string | null;
+  /** Members confirmed travelling who have not boarded yet. */
+  expectedAtPickupCount: number;
+  expectedAtPickupByMe: boolean;
+  /** First names of colleagues still expected (privacy-safe given names only). */
+  expectedAtPickupMembers: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
+  /** Human-readable still-expected roster, for example "Alex and Jordan are still expected". */
+  expectedAtPickupLabel: string | null;
   /** Peer commute feedback targets after arrival (behavioural tags, not stars). */
   feedbackTargets: Array<{
     profileId: string;
@@ -315,6 +325,38 @@ export function composeWalkingToPickupLabel(input: {
   return `${head} and ${tail} are on the way to pickup`;
 }
 
+export function composeExpectedAtPickupLabel(input: {
+  members?: Array<{ firstName?: string | null }> | null;
+  expectedAtPickupCount?: number | null;
+  expectedAtPickupByMe?: boolean;
+}): string | null {
+  const names = (input.members ?? [])
+    .map((member) => member.firstName?.trim())
+    .filter((name): name is string => Boolean(name));
+  const uniqueNames = [...new Set(names)];
+  const count = Math.max(
+    Math.round(input.expectedAtPickupCount ?? 0),
+    uniqueNames.length,
+  );
+  if (count <= 0) return null;
+  if (uniqueNames.length === 0) {
+    return input.expectedAtPickupByMe
+      ? (count === 1
+        ? 'You are still expected'
+        : `You and ${count - 1} colleague(s) are still expected`)
+      : `${count} member(s) still expected`;
+  }
+  if (uniqueNames.length === 1) {
+    return `${uniqueNames[0]} is still expected`;
+  }
+  if (uniqueNames.length === 2) {
+    return `${uniqueNames[0]} and ${uniqueNames[1]} are still expected`;
+  }
+  const head = uniqueNames.slice(0, -1).join(', ');
+  const tail = uniqueNames[uniqueNames.length - 1];
+  return `${head} and ${tail} are still expected`;
+}
+
 export function composeTripSummaryCopy(input: {
   workplaceName?: string | null;
   worksiteName?: string | null;
@@ -328,6 +370,7 @@ export function composeTripSummaryCopy(input: {
   progressLabel?: string | null;
   seatFillLabel?: string | null;
   skippedTodayLabel?: string | null;
+  expectedAtPickupLabel?: string | null;
   waitingAtPickupLabel?: string | null;
   boardedLabel?: string | null;
   walkingToPickupLabel?: string | null;
@@ -357,6 +400,9 @@ export function composeTripSummaryCopy(input: {
     input.seatFillLabel?.trim() ? `Seats: ${input.seatFillLabel.trim()}` : null,
     input.skippedTodayLabel?.trim()
       ? `Skipped: ${input.skippedTodayLabel.trim()}`
+      : null,
+    input.expectedAtPickupLabel?.trim()
+      ? `Still expected: ${input.expectedAtPickupLabel.trim()}`
       : null,
     input.waitingAtPickupLabel?.trim()
       ? `Waiting: ${input.waitingAtPickupLabel.trim()}`
@@ -561,6 +607,12 @@ export function buildJourneyTripCard(input: {
   canSkipToday?: boolean;
   canClearSkipToday?: boolean;
   skippedTodayMembers?: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
+  expectedAtPickupCount?: number;
+  expectedAtPickupByMe?: boolean;
+  expectedAtPickupMembers?: Array<{
     profileId: string;
     firstName: string;
   }>;
@@ -860,6 +912,19 @@ export function buildJourneyTripCard(input: {
       skippedTodayCount: input.skippedTodayCount,
       skippedTodayByMe: input.skippedTodayByMe,
     }),
+    expectedAtPickupCount: Math.max(0, Math.round(input.expectedAtPickupCount ?? 0)),
+    expectedAtPickupByMe: Boolean(input.expectedAtPickupByMe),
+    expectedAtPickupMembers: (input.expectedAtPickupMembers ?? [])
+      .map((member) => ({
+        profileId: member.profileId,
+        firstName: member.firstName?.trim() || 'Colleague',
+      }))
+      .filter((member) => Boolean(member.profileId)),
+    expectedAtPickupLabel: composeExpectedAtPickupLabel({
+      members: input.expectedAtPickupMembers,
+      expectedAtPickupCount: input.expectedAtPickupCount,
+      expectedAtPickupByMe: input.expectedAtPickupByMe,
+    }),
     feedbackTargets: input.feedbackTargets ?? [],
     canLeaveFeedback:
       Boolean(input.canLeaveFeedback)
@@ -901,6 +966,11 @@ export function buildJourneyTripCard(input: {
         members: input.skippedTodayMembers,
         skippedTodayCount: input.skippedTodayCount,
         skippedTodayByMe: input.skippedTodayByMe,
+      }),
+      expectedAtPickupLabel: composeExpectedAtPickupLabel({
+        members: input.expectedAtPickupMembers,
+        expectedAtPickupCount: input.expectedAtPickupCount,
+        expectedAtPickupByMe: input.expectedAtPickupByMe,
       }),
       waitingAtPickupLabel: composeWaitingAtPickupLabel({
         members: input.waitingAtPickupMembers,

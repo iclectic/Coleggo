@@ -168,6 +168,22 @@ class SkippedTodayMember {
       );
 }
 
+class ExpectedAtPickupMember {
+  const ExpectedAtPickupMember({
+    required this.profileId,
+    required this.firstName,
+  });
+
+  final String profileId;
+  final String firstName;
+
+  factory ExpectedAtPickupMember.fromJson(Map<String, dynamic> json) =>
+      ExpectedAtPickupMember(
+        profileId: json['profileId'] as String? ?? '',
+        firstName: json['firstName'] as String? ?? 'Colleague',
+      );
+}
+
 class CommuteFeedbackTarget {
   const CommuteFeedbackTarget({
     required this.profileId,
@@ -271,6 +287,10 @@ class JourneyTripCard {
     this.canClearSkipToday = false,
     this.skippedTodayMembers = const [],
     this.skippedTodayLabel,
+    this.expectedAtPickupCount = 0,
+    this.expectedAtPickupByMe = false,
+    this.expectedAtPickupMembers = const [],
+    this.expectedAtPickupLabel,
     this.feedbackTargets = const [],
     this.canLeaveFeedback = false,
     this.feedbackTagOptions = const [],
@@ -356,6 +376,10 @@ class JourneyTripCard {
   final bool canClearSkipToday;
   final List<SkippedTodayMember> skippedTodayMembers;
   final String? skippedTodayLabel;
+  final int expectedAtPickupCount;
+  final bool expectedAtPickupByMe;
+  final List<ExpectedAtPickupMember> expectedAtPickupMembers;
+  final String? expectedAtPickupLabel;
   final List<CommuteFeedbackTarget> feedbackTargets;
   final bool canLeaveFeedback;
   final List<CommuteFeedbackTagOption> feedbackTagOptions;
@@ -475,6 +499,14 @@ class JourneyTripCard {
             .map((item) => SkippedTodayMember.fromJson(item as Map<String, dynamic>))
             .toList(),
         skippedTodayLabel: json['skippedTodayLabel'] as String?,
+        expectedAtPickupCount: json['expectedAtPickupCount'] as int? ?? 0,
+        expectedAtPickupByMe: json['expectedAtPickupByMe'] == true,
+        expectedAtPickupMembers:
+            (json['expectedAtPickupMembers'] as List<dynamic>? ?? const [])
+                .map((item) =>
+                    ExpectedAtPickupMember.fromJson(item as Map<String, dynamic>))
+                .toList(),
+        expectedAtPickupLabel: json['expectedAtPickupLabel'] as String?,
         feedbackTargets: (json['feedbackTargets'] as List<dynamic>? ?? const [])
             .whereType<Map<String, dynamic>>()
             .map(CommuteFeedbackTarget.fromJson)

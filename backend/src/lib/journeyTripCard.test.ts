@@ -185,6 +185,29 @@ describe('buildJourneyTripCard', () => {
     expect(cleared.canClearDriverLastCall).toBe(false);
   });
 
+  it('names colleagues still expected at pickup on the trip card', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      expectedAtPickupCount: 2,
+      expectedAtPickupByMe: true,
+      expectedAtPickupMembers: [
+        { profileId: 'p1', firstName: 'Alex' },
+        { profileId: 'p2', firstName: 'Jordan' },
+      ],
+    });
+    expect(card.expectedAtPickupCount).toBe(2);
+    expect(card.expectedAtPickupByMe).toBe(true);
+    expect(card.expectedAtPickupMembers.map((m) => m.firstName)).toEqual([
+      'Alex',
+      'Jordan',
+    ]);
+    expect(card.expectedAtPickupLabel).toBe('Alex and Jordan are still expected');
+    expect(card.summaryCopy).toMatch(/Still expected: Alex and Jordan are still expected/);
+  });
+
   it('names colleagues on the way to pickup on the trip card', () => {
     const card = buildJourneyTripCard({
       departureWindow: '07:10-07:25',
