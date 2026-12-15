@@ -686,6 +686,7 @@ describe('buildJourneyTripCard', () => {
       workplaceName: 'Green Corridor',
       driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
       journeyCompleted: true,
+      driverMarkedCompleteAt: '2026-12-15T08:05:00.000Z',
       canMarkJourneyComplete: true,
       canClearJourneyComplete: true,
       canClearArrivedAtWorksite: true,
@@ -695,6 +696,7 @@ describe('buildJourneyTripCard', () => {
       ],
     });
     expect(card.journeyCompleted).toBe(true);
+    expect(card.journeyCompletedAt).toBe('2026-12-15T08:05:00.000Z');
     expect(card.progressPhase).toBe('completed');
     expect(card.progressLabel).toBe('Commute complete');
     expect(card.canMarkJourneyComplete).toBe(false);

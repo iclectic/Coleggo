@@ -539,6 +539,8 @@ model JourneyOccurrence {
   driverUnderwayToWorksiteAt DateTime?
   /// When the driver marked arrival at worksite (manual, not live GPS).
   driverArrivedAtWorksiteAt DateTime?
+  /// When the driver marked this commute complete (manual, not live GPS).
+  driverMarkedCompleteAt DateTime?
   /// When the driver last marked a running-late estimate (manual minutes, not live traffic ETA).
   driverDelayedAt DateTime?
   /// Driver-declared delay in whole minutes (preset values only).

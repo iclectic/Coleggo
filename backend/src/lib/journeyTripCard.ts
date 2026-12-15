@@ -155,6 +155,8 @@ export type JourneyTripCard = {
   suggestLeaveFeedbackLabel: string | null;
   /** True after the driver marks this commute complete. */
   journeyCompleted: boolean;
+  /** When the driver marked this commute complete, if known. */
+  journeyCompletedAt: string | null;
   canMarkJourneyComplete: boolean;
   /** Own undo for commute-complete before the journey is archived. */
   canClearJourneyComplete: boolean;
@@ -1112,6 +1114,7 @@ export function buildJourneyTripCard(input: {
   canMarkArrivedAtWorksite?: boolean;
   canClearArrivedAtWorksite?: boolean;
   journeyCompleted?: boolean;
+  driverMarkedCompleteAt?: Date | string | null;
   canMarkJourneyComplete?: boolean;
   canClearJourneyComplete?: boolean;
   canMarkDriverDelayed?: boolean;
@@ -1226,6 +1229,9 @@ export function buildJourneyTripCard(input: {
   });
   const arrivedWorksite = Boolean(arrivedWorksiteAt);
   const journeyCompleted = Boolean(input.journeyCompleted);
+  const journeyCompletedAt = journeyCompleted && input.driverMarkedCompleteAt
+    ? new Date(input.driverMarkedCompleteAt).toISOString()
+    : null;
   const passengerArrivedCount = Math.max(
     0,
     Math.round(input.passengerArrivedAtWorksiteCount ?? 0),
@@ -1666,6 +1672,7 @@ export function buildJourneyTripCard(input: {
     suggestLeaveFeedback,
     suggestLeaveFeedbackLabel,
     journeyCompleted,
+    journeyCompletedAt,
     canMarkJourneyComplete,
     canClearJourneyComplete,
     suggestMarkJourneyComplete,

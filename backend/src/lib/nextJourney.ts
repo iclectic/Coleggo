@@ -6,9 +6,17 @@ const ACTIVE_NEXT_STATES: JourneyState[] = [
   JourneyState.confirmed,
 ];
 
+/** How long a completed commute stays on the next-journey board for clear-complete. */
+export const COMPLETED_NEXT_JOURNEY_WINDOW_MS = 4 * 60 * 60 * 1000;
+
 /** Active commute states that should win over today's completed journeys. */
 export function isActiveNextJourneyState(state: JourneyState | string): boolean {
   return ACTIVE_NEXT_STATES.includes(state as JourneyState);
+}
+
+/** Earliest complete mark that may still appear on the next-journey board. */
+export function completedNextJourneyWindowStart(now = new Date()): Date {
+  return new Date(now.getTime() - COMPLETED_NEXT_JOURNEY_WINDOW_MS);
 }
 
 /**
