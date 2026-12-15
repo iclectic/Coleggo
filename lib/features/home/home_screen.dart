@@ -8,6 +8,7 @@ import '../../core/utils/formatters.dart';
 import '../../core/utils/open_commute_directions.dart';
 import '../../core/utils/open_pickup_maps.dart';
 import '../../core/utils/open_worksite_maps.dart';
+import '../../core/utils/share_trip_summary.dart';
 import '../../core/widgets/compatibility_indicator.dart';
 import '../../core/widgets/profile_avatar.dart';
 import '../../data/models/commute_circle.dart';
@@ -1532,7 +1533,7 @@ class _NextJourneyCard extends ConsumerWidget {
                         .trim()
                         .isNotEmpty
                     ? journey!.tripCard!.suggestCopyTripSummaryLabel!
-                    : 'Copy this completed trip summary to share the Circle plan outside the app.',
+                    : 'Share this completed trip summary to send the Circle plan outside the app.',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
@@ -1694,28 +1695,49 @@ class _NextJourneyCard extends ConsumerWidget {
           if (journey?.tripCard?.summaryCopy != null &&
               journey!.tripCard!.summaryCopy!.trim().isNotEmpty) ...[
             const SizedBox(height: 8),
-            OutlinedButton(
-              onPressed: () async {
-                await Clipboard.setData(
-                  ClipboardData(text: journey!.tripCard!.summaryCopy!),
-                );
-                if (!context.mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      journey!.tripCard!.suggestCopyTripSummary
-                          ? 'Completed trip summary copied. Times remain the Circle plan, not live traffic ETA.'
-                          : 'Trip summary copied. Times remain the Circle plan, not live traffic ETA.',
-                    ),
-                  ),
-                );
-              },
-              child: Text(
-                journey!.tripCard!.suggestCopyTripSummary
-                    ? 'Copy completed trip summary'
-                    : 'Copy trip summary',
+            if (journey!.tripCard!.suggestCopyTripSummary) ...[
+              FilledButton(
+                onPressed: () => shareTripSummary(
+                  context,
+                  summaryCopy: journey!.tripCard!.summaryCopy!,
+                  completed: true,
+                ),
+                child: const Text('Share completed trip summary'),
               ),
-            ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () async {
+                  await Clipboard.setData(
+                    ClipboardData(text: journey!.tripCard!.summaryCopy!),
+                  );
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Completed trip summary copied. Times remain the Circle plan, not live traffic ETA.',
+                      ),
+                    ),
+                  );
+                },
+                child: const Text('Copy completed trip summary'),
+              ),
+            ] else
+              OutlinedButton(
+                onPressed: () async {
+                  await Clipboard.setData(
+                    ClipboardData(text: journey!.tripCard!.summaryCopy!),
+                  );
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Trip summary copied. Times remain the Circle plan, not live traffic ETA.',
+                      ),
+                    ),
+                  );
+                },
+                child: const Text('Copy trip summary'),
+              ),
           ],
         ],
       ),

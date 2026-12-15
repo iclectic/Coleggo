@@ -286,6 +286,7 @@
 | Pending feedback roster | Done | `docs/pilot_feedback_roster_execution_report.md` |
 | Clear commute complete | Done | `docs/pilot_clear_complete_execution_report.md` |
 | Copy completed trip summary | Done | `docs/pilot_complete_summary_execution_report.md` |
+| Share completed trip summary | Done | `docs/pilot_complete_share_execution_report.md` |
 | Complete nudge from feedback state | Done | `docs/pilot_complete_nudge_execution_report.md` |
 | Prefer active next journey | Done | `docs/pilot_next_prefer_active_execution_report.md` |
 | Completed next-journey window | Done | `docs/pilot_complete_window_execution_report.md` |

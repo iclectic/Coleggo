@@ -16,7 +16,7 @@ Let colleagues copy a plain-text journey summary (pickup, planned times, vehicle
 
 ## Deferred
 
-Deep-link share sheets and live map snapshot embeds.
+Native share sheets **Done** in item 352 (`docs/pilot_complete_share_execution_report.md`). Live map snapshot embeds remain deferred.
 
 ## Proof
 

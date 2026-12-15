@@ -1676,7 +1676,7 @@ export function buildJourneyTripCard(input: {
     : null;
   const suggestCopyTripSummary = journeyCompleted;
   const suggestCopyTripSummaryLabel = suggestCopyTripSummary
-    ? 'Copy this completed trip summary to share the Circle plan outside the app.'
+    ? 'Share this completed trip summary to send the Circle plan outside the app.'
     : null;
   const thanksCount = Math.max(0, Math.round(input.thanksCount ?? 0));
   const thankedByMe = Boolean(input.thankedByMe);
