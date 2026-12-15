@@ -106,6 +106,22 @@ describe('Phase 3 hard reliability', () => {
     passengerToken = passenger.body.accessToken;
     passengerUserId = passenger.body.user.id;
 
+    const startVerify = await request(app)
+      .post('/auth/verify-workplace/start')
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .send({ email: 'pat@auditworks.example' });
+    expect(startVerify.status).toBe(200);
+    expect(startVerify.body.mockCode).toMatch(/^\d{6}$/);
+    const verified = await request(app)
+      .post('/auth/verify-workplace')
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .send({
+        email: 'pat@auditworks.example',
+        code: startVerify.body.mockCode,
+      });
+    expect(verified.status).toBe(200);
+    expect(verified.body.verified).toBe(true);
+
     await request(app)
       .post('/auth/migrate')
       .set('Authorization', `Bearer ${organiserToken}`)

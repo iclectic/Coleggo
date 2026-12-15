@@ -122,6 +122,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Work-email mailbox proof OTP (mock delivery seam; live mailer deferred)
 - Workplace OIDC sets server-side workplaceVerified when IdP email matches allowlist
 - Match discovery requires current workplace verification for caller and candidates
+- Circle join requires current workplace verification and same-worksite Circles
 
 ## Remaining (deferred)
 

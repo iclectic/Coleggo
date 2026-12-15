@@ -26,6 +26,10 @@ import {
 } from '../lib/membershipGuards';
 import { requestExpiresAt } from '../lib/requestExpiry';
 import { assertRequestTransition } from '../lib/requestStates';
+import {
+  WORKPLACE_VERIFICATION_REQUIRED_FOR_JOIN_MESSAGE,
+  isVerificationCurrent,
+} from '../lib/workplaceAccess';
 import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
 
 const router = Router();
@@ -975,9 +979,20 @@ router.post('/:id/join', requireAuth, withIdempotency, async (req: AuthRequest, 
     res.status(404).json({ error: 'Circle not found' });
     return;
   }
-  const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
   if (!profile) {
     res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_JOIN_MESSAGE });
+    return;
+  }
+  if (profile.worksiteId !== circle.worksiteId) {
+    res.status(403).json({ error: 'Join requests are limited to your worksite Circles.' });
     return;
   }
   const isMember = circle.memberships.some((m) => m.profileId === profile.id);

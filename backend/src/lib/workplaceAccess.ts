@@ -76,3 +76,7 @@ export function verificationExpiresAt(
 /** Discovery trust: current workplace verification is required before colleague matching. */
 export const WORKPLACE_VERIFICATION_REQUIRED_MESSAGE =
   'Verify your workplace email before discovering colleagues.';
+
+/** Membership trust: current workplace verification is required before Circle join requests. */
+export const WORKPLACE_VERIFICATION_REQUIRED_FOR_JOIN_MESSAGE =
+  'Verify your workplace email before joining a Circle.';
