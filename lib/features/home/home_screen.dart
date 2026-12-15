@@ -1012,6 +1012,20 @@ class _NextJourneyCard extends ConsumerWidget {
             ),
           ],
           if (journey?.tripCard?.canThankDriver == true) ...[
+            if ((journey!.tripCard!.suggestThankDriverLabel ?? '')
+                    .trim()
+                    .isNotEmpty ||
+                journey!.tripCard!.suggestThankDriver) ...[
+              const SizedBox(height: 8),
+              Text(
+                (journey!.tripCard!.suggestThankDriverLabel ?? '')
+                        .trim()
+                        .isNotEmpty
+                    ? journey!.tripCard!.suggestThankDriverLabel!
+                    : 'Thank the driver for this commute when ready. This is a courtesy signal, not a tip or payment.',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
             const SizedBox(height: 8),
             FilledButton(
               onPressed: () => ref

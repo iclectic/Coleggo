@@ -742,9 +742,13 @@ describe('buildJourneyTripCard', () => {
       thanksMembers: [{ profileId: 'p2', firstName: 'Alex' }],
     });
     expect(card.canThankDriver).toBe(true);
+    expect(card.suggestThankDriver).toBe(true);
+    expect(card.suggestThankDriverLabel).toMatch(/thank the driver/i);
     expect(card.thanksCount).toBe(1);
     expect(card.thanksLabel).toBe('Alex thanked the driver');
     expect(card.summaryCopy).toMatch(/Thanks: Alex thanked the driver/);
+    expect(card.summaryCopy).toMatch(/Thank-you:/);
+    expect(card.timingNote).toMatch(/thank the driver/i);
 
     const afterThanks = buildJourneyTripCard({
       departureWindow: '07:10-07:25',
@@ -758,6 +762,7 @@ describe('buildJourneyTripCard', () => {
       thanksMembers: [{ profileId: 'p2', firstName: 'Alex' }],
     });
     expect(afterThanks.canThankDriver).toBe(false);
+    expect(afterThanks.suggestThankDriver).toBe(false);
     expect(afterThanks.thankedByMe).toBe(true);
     expect(afterThanks.canClearThanks).toBe(false);
 
