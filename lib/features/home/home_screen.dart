@@ -474,6 +474,20 @@ class _NextJourneyCard extends ConsumerWidget {
                       : '${journey!.tripCard!.boardedCount} member(s) boarded'),
               style: Theme.of(context).textTheme.bodySmall,
             ),
+            if ((journey!.tripCard!.passengerArrivedAtWorksiteLabel ?? '')
+                    .trim()
+                    .isNotEmpty ||
+                journey!.tripCard!.passengerArrivedAtWorksiteCount > 0)
+              Text(
+                (journey!.tripCard!.passengerArrivedAtWorksiteLabel ?? '')
+                        .trim()
+                        .isNotEmpty
+                    ? journey!.tripCard!.passengerArrivedAtWorksiteLabel!
+                    : (journey!.tripCard!.passengerArrivedAtWorksiteByMe
+                        ? 'You have arrived at worksite · ${journey!.tripCard!.passengerArrivedAtWorksiteCount} member(s) arrived'
+                        : '${journey!.tripCard!.passengerArrivedAtWorksiteCount} member(s) arrived at worksite'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             if ((journey!.tripCard!.expectedAtPickupLabel ?? '')
                     .trim()
                     .isNotEmpty ||
@@ -576,6 +590,15 @@ class _NextJourneyCard extends ConsumerWidget {
                     .read(appControllerProvider.notifier)
                     .clearBoarded(journey!.id),
                 child: const Text('Clear boarded'),
+              ),
+            ],
+            if (journey!.tripCard!.canMarkPassengerArrivedAtWorksite) ...[
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => ref
+                    .read(appControllerProvider.notifier)
+                    .markPassengerArrivedAtWorksite(journey!.id),
+                child: const Text('I have arrived at worksite'),
               ),
             ],
           ],

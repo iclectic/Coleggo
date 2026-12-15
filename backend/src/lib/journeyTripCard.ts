@@ -76,6 +76,16 @@ export type JourneyTripCard = {
   }>;
   /** Human-readable boarded roster, for example "Alex and Jordan have boarded". */
   boardedLabel: string | null;
+  passengerArrivedAtWorksiteCount: number;
+  passengerArrivedAtWorksiteByMe: boolean;
+  canMarkPassengerArrivedAtWorksite: boolean;
+  /** First names of colleagues who marked arrival at worksite. */
+  passengerArrivedAtWorksiteMembers: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
+  /** Human-readable passenger worksite roster, for example "Alex and Jordan have arrived at worksite". */
+  passengerArrivedAtWorksiteLabel: string | null;
   /** Circle seat capacity for this journey. */
   seatCapacity: number | null;
   /** Members confirmed travelling for this occurrence. */
@@ -439,6 +449,38 @@ export function composeBoardedLabel(input: {
   return `${head} and ${tail} have boarded`;
 }
 
+export function composePassengerArrivedAtWorksiteLabel(input: {
+  members?: Array<{ firstName?: string | null }> | null;
+  passengerArrivedAtWorksiteCount?: number | null;
+  passengerArrivedAtWorksiteByMe?: boolean;
+}): string | null {
+  const names = (input.members ?? [])
+    .map((member) => member.firstName?.trim())
+    .filter((name): name is string => Boolean(name));
+  const uniqueNames = [...new Set(names)];
+  const count = Math.max(
+    Math.round(input.passengerArrivedAtWorksiteCount ?? 0),
+    uniqueNames.length,
+  );
+  if (count <= 0) return null;
+  if (uniqueNames.length === 0) {
+    return input.passengerArrivedAtWorksiteByMe
+      ? (count === 1
+        ? 'You have arrived at worksite'
+        : `You and ${count - 1} colleague(s) have arrived at worksite`)
+      : `${count} member(s) arrived at worksite`;
+  }
+  if (uniqueNames.length === 1) {
+    return `${uniqueNames[0]} has arrived at worksite`;
+  }
+  if (uniqueNames.length === 2) {
+    return `${uniqueNames[0]} and ${uniqueNames[1]} have arrived at worksite`;
+  }
+  const head = uniqueNames.slice(0, -1).join(', ');
+  const tail = uniqueNames[uniqueNames.length - 1];
+  return `${head} and ${tail} have arrived at worksite`;
+}
+
 
 export function composeWalkingToPickupLabel(input: {
   members?: Array<{ firstName?: string | null }> | null;
@@ -589,6 +631,7 @@ export function composeTripSummaryCopy(input: {
   waitingAtPickupLabel?: string | null;
   spottedVehicleLabel?: string | null;
   boardedLabel?: string | null;
+  passengerArrivedAtWorksiteLabel?: string | null;
   walkingToPickupLabel?: string | null;
 }): string {
   const lines = [
@@ -637,6 +680,9 @@ export function composeTripSummaryCopy(input: {
       : null,
     input.boardedLabel?.trim()
       ? `Boarded: ${input.boardedLabel.trim()}`
+      : null,
+    input.passengerArrivedAtWorksiteLabel?.trim()
+      ? `At worksite: ${input.passengerArrivedAtWorksiteLabel.trim()}`
       : null,
     input.walkingToPickupLabel?.trim()
       ? `On the way: ${input.walkingToPickupLabel.trim()}`
@@ -822,6 +868,13 @@ export function buildJourneyTripCard(input: {
   canMarkBoarded?: boolean;
   canClearBoarded?: boolean;
   boardedMembers?: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
+  passengerArrivedAtWorksiteCount?: number;
+  passengerArrivedAtWorksiteByMe?: boolean;
+  canMarkPassengerArrivedAtWorksite?: boolean;
+  passengerArrivedAtWorksiteMembers?: Array<{
     profileId: string;
     firstName: string;
   }>;
@@ -1160,6 +1213,25 @@ export function buildJourneyTripCard(input: {
       boardedCount: input.boardedCount,
       boardedByMe: input.boardedByMe,
     }),
+    passengerArrivedAtWorksiteCount: Math.max(
+      0,
+      Math.round(input.passengerArrivedAtWorksiteCount ?? 0),
+    ),
+    passengerArrivedAtWorksiteByMe: Boolean(input.passengerArrivedAtWorksiteByMe),
+    canMarkPassengerArrivedAtWorksite:
+      Boolean(input.canMarkPassengerArrivedAtWorksite)
+      && !input.passengerArrivedAtWorksiteByMe,
+    passengerArrivedAtWorksiteMembers: (input.passengerArrivedAtWorksiteMembers ?? [])
+      .map((member) => ({
+        profileId: member.profileId,
+        firstName: member.firstName?.trim() || 'Colleague',
+      }))
+      .filter((member) => Boolean(member.profileId)),
+    passengerArrivedAtWorksiteLabel: composePassengerArrivedAtWorksiteLabel({
+      members: input.passengerArrivedAtWorksiteMembers,
+      passengerArrivedAtWorksiteCount: input.passengerArrivedAtWorksiteCount,
+      passengerArrivedAtWorksiteByMe: input.passengerArrivedAtWorksiteByMe,
+    }),
     seatCapacity:
       input.seatCapacity != null && Number.isFinite(input.seatCapacity) && input.seatCapacity > 0
         ? Math.round(input.seatCapacity)
@@ -1413,6 +1485,11 @@ export function buildJourneyTripCard(input: {
         members: input.boardedMembers,
         boardedCount: input.boardedCount,
         boardedByMe: input.boardedByMe,
+      }),
+      passengerArrivedAtWorksiteLabel: composePassengerArrivedAtWorksiteLabel({
+        members: input.passengerArrivedAtWorksiteMembers,
+        passengerArrivedAtWorksiteCount: input.passengerArrivedAtWorksiteCount,
+        passengerArrivedAtWorksiteByMe: input.passengerArrivedAtWorksiteByMe,
       }),
       walkingToPickupLabel: composeWalkingToPickupLabel({
         members: input.walkingToPickupMembers,

@@ -244,6 +244,10 @@ abstract interface class JourneyRepository {
     required String journeyId,
     String? idempotencyKey,
   });
+  Future<RepositoryResult<void>> markPassengerArrivedAtWorksite({
+    required String journeyId,
+    String? idempotencyKey,
+  });
   Future<RepositoryResult<void>> clearBoarded({
     required String journeyId,
     String? idempotencyKey,
