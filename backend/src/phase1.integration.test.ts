@@ -733,5 +733,18 @@ describe('Phase 1 production seam', () => {
     expect(metrics.status).toBe(200);
     expect(metrics.body.metrics.activeCircles).toBeGreaterThan(0);
     expect(metrics.body.metrics.circleFillRate).toBeGreaterThan(0);
+
+    resetRateLimits();
+    for (let i = 0; i < 60; i += 1) {
+      const ok = await request(app)
+        .get('/metrics/efficiency')
+        .set('Authorization', `Bearer ${organiserToken}`);
+      expect(ok.status).toBe(200);
+    }
+    const metricsLimited = await request(app)
+      .get('/metrics/efficiency')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(metricsLimited.status).toBe(429);
+    resetRateLimits();
   });
 });

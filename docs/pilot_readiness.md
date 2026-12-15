@@ -160,6 +160,7 @@
 | Match ranking rate limit | Done | `docs/pilot_match_limit_execution_report.md` |
 | Colleague profile directory rate limit | Done | `docs/pilot_profiles_limit_execution_report.md` |
 | Reliability profile rate limit | Done | `docs/pilot_reliability_limit_execution_report.md` |
+| Facilitator metrics rate limit | Done | `docs/pilot_metrics_limit_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
