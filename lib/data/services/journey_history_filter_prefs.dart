@@ -6,6 +6,8 @@ class JourneyHistoryFilterPrefs {
 
   static const stateKey = 'coleggo_journey_history_state_v1';
   static const circleKey = 'coleggo_journey_history_circle_v1';
+  static const fromKey = 'coleggo_journey_history_from_v1';
+  static const toKey = 'coleggo_journey_history_to_v1';
 
   final SharedPreferences _preferences;
 
@@ -21,9 +23,23 @@ class JourneyHistoryFilterPrefs {
     return raw;
   }
 
+  String? loadFrom() {
+    final raw = _preferences.getString(fromKey)?.trim();
+    if (raw == null || raw.isEmpty) return null;
+    return raw.length >= 10 ? raw.substring(0, 10) : raw;
+  }
+
+  String? loadTo() {
+    final raw = _preferences.getString(toKey)?.trim();
+    if (raw == null || raw.isEmpty) return null;
+    return raw.length >= 10 ? raw.substring(0, 10) : raw;
+  }
+
   Future<void> save({
     required String state,
     String? circleId,
+    String? from,
+    String? to,
   }) async {
     final normalisedState = switch (state.trim().toLowerCase()) {
       'completed' => 'completed',
@@ -36,6 +52,28 @@ class JourneyHistoryFilterPrefs {
       await _preferences.remove(circleKey);
     } else {
       await _preferences.setString(circleKey, normalisedCircle);
+    }
+    final normalisedFrom = from?.trim();
+    if (normalisedFrom == null || normalisedFrom.isEmpty) {
+      await _preferences.remove(fromKey);
+    } else {
+      await _preferences.setString(
+        fromKey,
+        normalisedFrom.length >= 10
+            ? normalisedFrom.substring(0, 10)
+            : normalisedFrom,
+      );
+    }
+    final normalisedTo = to?.trim();
+    if (normalisedTo == null || normalisedTo.isEmpty) {
+      await _preferences.remove(toKey);
+    } else {
+      await _preferences.setString(
+        toKey,
+        normalisedTo.length >= 10
+            ? normalisedTo.substring(0, 10)
+            : normalisedTo,
+      );
     }
   }
 }

@@ -86,6 +86,70 @@ export function resolveRecentJourneyCircleIds(
   return { circleIds: [requested], circleId: requested };
 }
 
+const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * Parse an optional history date bound.
+ * Accepts `YYYY-MM-DD` (UTC day) or a full ISO timestamp.
+ */
+export function normalizeRecentJourneyDateBound(
+  raw?: string | null,
+  edge: 'start' | 'end' = 'start',
+): Date | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const dateOnly = DATE_ONLY.exec(trimmed);
+  if (dateOnly) {
+    const year = Number(dateOnly[1]);
+    const month = Number(dateOnly[2]);
+    const day = Number(dateOnly[3]);
+    if (
+      !Number.isFinite(year)
+      || !Number.isFinite(month)
+      || !Number.isFinite(day)
+      || month < 1
+      || month > 12
+      || day < 1
+      || day > 31
+    ) {
+      return null;
+    }
+    if (edge === 'end') {
+      return new Date(Date.UTC(year, month - 1, day, 23, 59, 59, 999));
+    }
+    return new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0));
+  }
+  const parsed = new Date(trimmed);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed;
+}
+
+export function resolveRecentJourneyScheduledForRange(input: {
+  from?: string | null;
+  to?: string | null;
+}): { from: Date | null; to: Date | null } {
+  let from = normalizeRecentJourneyDateBound(input.from, 'start');
+  let to = normalizeRecentJourneyDateBound(input.to, 'end');
+  if (from && to && from.getTime() > to.getTime()) {
+    // Caller swapped the bounds; rebuild with the earlier day as start.
+    from = normalizeRecentJourneyDateBound(input.to, 'start');
+    to = normalizeRecentJourneyDateBound(input.from, 'end');
+  }
+  return { from, to };
+}
+
+/** Prisma `scheduledFor` filter fragment for optional history date bounds. */
+export function recentJourneyScheduledForWhere(input: {
+  from?: Date | null;
+  to?: Date | null;
+}): { gte?: Date; lte?: Date } | undefined {
+  const where: { gte?: Date; lte?: Date } = {};
+  if (input.from) where.gte = input.from;
+  if (input.to) where.lte = input.to;
+  return where.gte || where.lte ? where : undefined;
+}
+
 export function nextRecentJourneyCursor<T extends { id: string }>(
   items: T[],
   hasMore: boolean,

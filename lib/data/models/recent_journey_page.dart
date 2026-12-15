@@ -11,6 +11,8 @@ class RecentJourneyPage {
     this.nextCursor,
     this.state = 'all',
     this.circleId,
+    this.from,
+    this.to,
   });
 
   final List<RecentJourneySummary> journeys;
@@ -22,6 +24,8 @@ class RecentJourneyPage {
   final String? nextCursor;
   final String state;
   final String? circleId;
+  final String? from;
+  final String? to;
 
   factory RecentJourneyPage.fromJson(Map<String, dynamic> json) {
     final listed = json['journeys'] as List<dynamic>? ?? const [];
@@ -30,6 +34,8 @@ class RecentJourneyPage {
         ? rawState!
         : 'all';
     final rawCircleId = (json['circleId'] as String?)?.trim();
+    final rawFrom = (json['from'] as String?)?.trim();
+    final rawTo = (json['to'] as String?)?.trim();
     return RecentJourneyPage(
       journeys: listed
           .whereType<Map<String, dynamic>>()
@@ -44,6 +50,8 @@ class RecentJourneyPage {
       state: state,
       circleId:
           rawCircleId != null && rawCircleId.isNotEmpty ? rawCircleId : null,
+      from: rawFrom != null && rawFrom.isNotEmpty ? rawFrom : null,
+      to: rawTo != null && rawTo.isNotEmpty ? rawTo : null,
     );
   }
 }

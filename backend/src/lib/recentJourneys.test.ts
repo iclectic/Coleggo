@@ -4,11 +4,14 @@ import {
   normalizeRecentJourneyLimit,
   normalizeRecentJourneyOffset,
   normalizeRecentJourneyCircleId,
+  normalizeRecentJourneyDateBound,
   normalizeRecentJourneyStateFilter,
   nextRecentJourneyCursor,
   pickRecentMemberJourneys,
+  recentJourneyScheduledForWhere,
   recentJourneyStatesForFilter,
   resolveRecentJourneyCircleIds,
+  resolveRecentJourneyScheduledForRange,
   toRecentJourneySummary,
   trimRecentJourneyOverfetch,
 } from './recentJourneys';
@@ -56,6 +59,36 @@ describe('recentJourneys', () => {
     expect(
       resolveRecentJourneyCircleIds(['c1', 'c2'], 'other'),
     ).toEqual({ circleIds: [], circleId: 'other' });
+  });
+
+  it('normalises optional history date bounds on scheduledFor', () => {
+    expect(normalizeRecentJourneyDateBound(undefined)).toBeNull();
+    expect(normalizeRecentJourneyDateBound('not-a-date')).toBeNull();
+    expect(normalizeRecentJourneyDateBound('2026-12-01', 'start')?.toISOString())
+      .toBe('2026-12-01T00:00:00.000Z');
+    expect(normalizeRecentJourneyDateBound('2026-12-01', 'end')?.toISOString())
+      .toBe('2026-12-01T23:59:59.999Z');
+    expect(
+      normalizeRecentJourneyDateBound('2026-12-15T07:10:00.000Z')?.toISOString(),
+    ).toBe('2026-12-15T07:10:00.000Z');
+
+    const range = resolveRecentJourneyScheduledForRange({
+      from: '2026-12-10',
+      to: '2026-12-01',
+    });
+    expect(range.from?.toISOString()).toBe('2026-12-01T00:00:00.000Z');
+    expect(range.to?.toISOString()).toBe('2026-12-10T23:59:59.999Z');
+
+    expect(
+      recentJourneyScheduledForWhere({
+        from: new Date('2026-12-01T00:00:00.000Z'),
+        to: new Date('2026-12-07T23:59:59.999Z'),
+      }),
+    ).toEqual({
+      gte: new Date('2026-12-01T00:00:00.000Z'),
+      lte: new Date('2026-12-07T23:59:59.999Z'),
+    });
+    expect(recentJourneyScheduledForWhere({})).toBeUndefined();
   });
 
   it('returns the next keyset cursor from the last page item', () => {

@@ -29,6 +29,8 @@ class _JourneyHistoryListScreenState
   String? _error;
   _HistoryStateFilter _stateFilter = _HistoryStateFilter.all;
   String? _circleId;
+  String? _from;
+  String? _to;
   bool _restoredPrefs = false;
 
   String get _stateQuery => switch (_stateFilter) {
@@ -51,6 +53,8 @@ class _JourneyHistoryListScreenState
       final prefs = _prefs;
       final savedState = prefs.loadStateFilter();
       final savedCircleId = prefs.loadCircleId();
+      final savedFrom = prefs.loadFrom();
+      final savedTo = prefs.loadTo();
       final circles = ref.read(appControllerProvider).circles;
       final circleStillValid = savedCircleId == null
           || circles.any((circle) => circle.id == savedCircleId);
@@ -61,6 +65,8 @@ class _JourneyHistoryListScreenState
           _ => _HistoryStateFilter.all,
         };
         _circleId = circleStillValid ? savedCircleId : null;
+        _from = savedFrom;
+        _to = savedTo;
         _restoredPrefs = true;
       });
     }
@@ -68,7 +74,27 @@ class _JourneyHistoryListScreenState
   }
 
   Future<void> _persistFilters() async {
-    await _prefs.save(state: _stateQuery, circleId: _circleId);
+    await _prefs.save(
+      state: _stateQuery,
+      circleId: _circleId,
+      from: _from,
+      to: _to,
+    );
+  }
+
+  String _formatDay(DateTime day) {
+    final y = day.year.toString().padLeft(4, '0');
+    final m = day.month.toString().padLeft(2, '0');
+    final d = day.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
+
+  DateTime? _parseDay(String? raw) {
+    final trimmed = raw?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
+    final parsed = DateTime.tryParse(trimmed);
+    if (parsed == null) return null;
+    return DateTime(parsed.year, parsed.month, parsed.day);
   }
 
   Future<void> _load({required bool reset}) async {
@@ -88,6 +114,8 @@ class _JourneyHistoryListScreenState
           cursor: reset ? null : _nextCursor,
           state: _stateQuery,
           circleId: _circleId,
+          from: _from,
+          to: _to,
         );
     if (!mounted) return;
     setState(() {
@@ -150,17 +178,73 @@ class _JourneyHistoryListScreenState
     _load(reset: true);
   }
 
+  Future<void> _pickFromDate() async {
+    final initial = _parseDay(_from) ?? DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+      helpText: 'From date',
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _from = _formatDay(picked));
+    await _persistFilters();
+    await _load(reset: true);
+  }
+
+  Future<void> _pickToDate() async {
+    final initial = _parseDay(_to) ?? DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+      helpText: 'To date',
+    );
+    if (picked == null || !mounted) return;
+    setState(() => _to = _formatDay(picked));
+    await _persistFilters();
+    await _load(reset: true);
+  }
+
+  Future<void> _clearDateRange() async {
+    if (_from == null && _to == null) return;
+    setState(() {
+      _from = null;
+      _to = null;
+    });
+    await _persistFilters();
+    await _load(reset: true);
+  }
+
   String get _emptyMessage {
     final circleScoped = _circleId != null;
+    final dateScoped = _from != null || _to != null;
     if (_stateFilter == _HistoryStateFilter.archived) {
+      if (dateScoped) {
+        return circleScoped
+            ? 'No archived journeys for this Circle in that date range.'
+            : 'No archived journeys in that date range.';
+      }
       return circleScoped
           ? 'No archived journeys for this Circle yet.'
           : 'No archived journeys yet.';
     }
     if (_stateFilter == _HistoryStateFilter.completed) {
+      if (dateScoped) {
+        return circleScoped
+            ? 'No completed journeys for this Circle in that date range.'
+            : 'No completed journeys in that date range.';
+      }
       return circleScoped
           ? 'No completed journeys for this Circle yet.'
           : 'No completed journeys yet.';
+    }
+    if (dateScoped) {
+      return circleScoped
+          ? 'No completed journeys for this Circle in that date range.'
+          : 'No completed journeys in that date range.';
     }
     return circleScoped
         ? 'No completed journeys for this Circle yet.'
@@ -278,6 +362,36 @@ class _JourneyHistoryListScreenState
                         ),
                       ),
                     ],
+                    const SizedBox(height: 12),
+                    Text(
+                      'Scheduled date',
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        OutlinedButton(
+                          onPressed: _loading ? null : _pickFromDate,
+                          child: Text(
+                            _from == null ? 'From date' : 'From $_from',
+                          ),
+                        ),
+                        OutlinedButton(
+                          onPressed: _loading ? null : _pickToDate,
+                          child: Text(
+                            _to == null ? 'To date' : 'To $_to',
+                          ),
+                        ),
+                        if (_from != null || _to != null)
+                          TextButton(
+                            onPressed: _loading ? null : _clearDateRange,
+                            child: const Text('Clear dates'),
+                          ),
+                      ],
+                    ),
                     const SizedBox(height: 12),
                     if (_error != null)
                       Text(_error!, style: Theme.of(context).textTheme.bodyMedium)

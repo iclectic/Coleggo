@@ -16,7 +16,7 @@ Offer one-tap combined history filters (state + Circle) and remember the last se
 
 ## Deferred
 
-Server-side named saved searches and date-range history filters.
+Server-side named saved searches. Date-range history filters **Done** in item 367 (`docs/pilot_history_date_range_execution_report.md`).
 
 ## Proof
 

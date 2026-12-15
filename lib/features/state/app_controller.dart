@@ -139,6 +139,8 @@ class AppController extends Notifier<AppState> {
     String? cursor,
     String state = 'all',
     String? circleId,
+    String? from,
+    String? to,
   }) async {
     final result = await ref.read(journeyRepositoryProvider).getRecentJourneyPage(
           limit: limit,
@@ -146,6 +148,8 @@ class AppController extends Notifier<AppState> {
           cursor: cursor,
           state: state,
           circleId: circleId,
+          from: from,
+          to: to,
         );
     if (result.hasError || result.value == null) {
       return null;

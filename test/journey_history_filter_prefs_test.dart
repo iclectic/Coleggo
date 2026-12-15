@@ -15,18 +15,27 @@ void main() {
       expect(prefs.loadCircleId(), isNull);
     });
 
-    test('persists combined state and Circle filters', () async {
+    test('persists combined state, Circle and date filters', () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = JourneyHistoryFilterPrefs(
         await SharedPreferences.getInstance(),
       );
-      await prefs.save(state: 'completed', circleId: 'circle-1');
+      await prefs.save(
+        state: 'completed',
+        circleId: 'circle-1',
+        from: '2026-12-01',
+        to: '2026-12-15',
+      );
       expect(prefs.loadStateFilter(), 'completed');
       expect(prefs.loadCircleId(), 'circle-1');
+      expect(prefs.loadFrom(), '2026-12-01');
+      expect(prefs.loadTo(), '2026-12-15');
 
-      await prefs.save(state: 'archived', circleId: null);
+      await prefs.save(state: 'archived', circleId: null, from: null, to: null);
       expect(prefs.loadStateFilter(), 'archived');
       expect(prefs.loadCircleId(), isNull);
+      expect(prefs.loadFrom(), isNull);
+      expect(prefs.loadTo(), isNull);
     });
   });
 
