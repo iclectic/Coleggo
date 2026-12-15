@@ -276,6 +276,7 @@
 | Passenger worksite progress stage | Done | `docs/pilot_worksite_progress_execution_report.md` |
 | Still-travelling-to-worksite roster | Done | `docs/pilot_enroute_roster_execution_report.md` |
 | Seat fill includes worksite arrivals | Done | `docs/pilot_seat_worksite_execution_report.md` |
+| Worksite-leg running-late estimate | Done | `docs/pilot_worksite_delay_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

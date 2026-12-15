@@ -761,7 +761,9 @@ class _NextJourneyCard extends ConsumerWidget {
           if (journey?.tripCard?.canMarkDriverDelayed == true) ...[
             const SizedBox(height: 8),
             Text(
-              'Mark running late',
+              journey!.tripCard!.driverUnderwayToWorksite
+                  ? 'Mark running late to worksite'
+                  : 'Mark running late',
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 4),
@@ -785,7 +787,11 @@ class _NextJourneyCard extends ConsumerWidget {
               onPressed: () => ref
                   .read(appControllerProvider.notifier)
                   .clearDriverDelayed(journey!.id),
-              child: const Text('Clear running-late estimate'),
+              child: Text(
+                journey!.tripCard!.driverDelayLeg == 'worksite'
+                    ? 'Clear worksite late estimate'
+                    : 'Clear running-late estimate',
+              ),
             ),
           ],
           if (journey?.tripCard?.canMarkPassengerDelayed == true) ...[
