@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../data/models/commute_circle.dart';
 import '../../data/models/journey.dart';
 import '../../data/models/location_share_pin.dart';
 import '../../data/models/meeting_place.dart';
@@ -162,12 +163,69 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
     );
   }
 
+  List<LandmarkBindTarget> _organiserBindTargets() {
+    final state = ref.read(appControllerProvider);
+    final profileId = state.profile?.id;
+    if (profileId == null || profileId.isEmpty) return const [];
+    final targets = <LandmarkBindTarget>[];
+    for (final circle in state.circles) {
+      final isOrganiser = circle.members.any(
+        (member) =>
+            member.profileId == profileId &&
+            member.role == CircleMemberRole.primaryDriver,
+      );
+      if (!isOrganiser) continue;
+      targets.add(
+        LandmarkBindTarget(circleId: circle.id, circleName: circle.name),
+      );
+    }
+    final activeId = state.activeCircleId;
+    if (activeId != null && targets.length > 1) {
+      targets.sort((a, b) {
+        if (a.circleId == activeId) return -1;
+        if (b.circleId == activeId) return 1;
+        return a.circleName.compareTo(b.circleName);
+      });
+    }
+    return targets;
+  }
+
+  Future<void> _bindMeetingPoint({
+    required MeetingPlaceSuggestion place,
+    required LandmarkBindTarget target,
+  }) async {
+    await ref.read(appControllerProvider.notifier).updateCircleDetails(
+          circleId: target.circleId,
+          meetingPointLabel: place.label,
+          meetingPlaceId: place.id,
+        );
+    if (!mounted) return;
+    final error = ref.read(appControllerProvider).errorMessage;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          error == null || error.isEmpty
+              ? 'Meeting point set to ${place.label} for ${target.circleName}.'
+              : error,
+        ),
+      ),
+    );
+  }
+
   void _openLandmark(MeetingPlaceSuggestion place) {
     _mapController.move(
       LatLng(place.approxLatitude, place.approxLongitude),
       14,
     );
-    showLandmarkDetailSheet(context, place: place);
+    final bindTargets = _organiserBindTargets();
+    showLandmarkDetailSheet(
+      context,
+      place: place,
+      bindTargets: bindTargets,
+      onBindMeetingPoint: bindTargets.isEmpty
+          ? null
+          : (target) => _bindMeetingPoint(place: place, target: target),
+    );
   }
 
   @override
