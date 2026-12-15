@@ -104,6 +104,22 @@ class TripProgressStep {
       );
 }
 
+class BoardedMember {
+  const BoardedMember({
+    required this.profileId,
+    required this.firstName,
+  });
+
+  final String profileId;
+  final String firstName;
+
+  factory BoardedMember.fromJson(Map<String, dynamic> json) =>
+      BoardedMember(
+        profileId: json['profileId'] as String? ?? '',
+        firstName: json['firstName'] as String? ?? 'Colleague',
+      );
+}
+
 class WaitingAtPickupMember {
   const WaitingAtPickupMember({
     required this.profileId,
@@ -194,6 +210,8 @@ class JourneyTripCard {
     this.boardedCount = 0,
     this.boardedByMe = false,
     this.canMarkBoarded = false,
+    this.boardedMembers = const [],
+    this.boardedLabel,
     this.seatCapacity,
     this.confirmedCount = 0,
     this.seatFillLabel,
@@ -271,6 +289,8 @@ class JourneyTripCard {
   final int boardedCount;
   final bool boardedByMe;
   final bool canMarkBoarded;
+  final List<BoardedMember> boardedMembers;
+  final String? boardedLabel;
   final int? seatCapacity;
   final int confirmedCount;
   final String? seatFillLabel;
@@ -362,6 +382,10 @@ class JourneyTripCard {
         boardedCount: json['boardedCount'] as int? ?? 0,
         boardedByMe: json['boardedByMe'] == true,
         canMarkBoarded: json['canMarkBoarded'] == true,
+        boardedMembers: (json['boardedMembers'] as List<dynamic>? ?? const [])
+            .map((item) => BoardedMember.fromJson(item as Map<String, dynamic>))
+            .toList(),
+        boardedLabel: json['boardedLabel'] as String?,
         seatCapacity: json['seatCapacity'] as int?,
         confirmedCount: json['confirmedCount'] as int? ?? 0,
         seatFillLabel: json['seatFillLabel'] as String?,
