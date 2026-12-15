@@ -109,6 +109,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot backup driver limit | Per-user rate limit for circle backup driver nomination | `docs/pilot_backup_driver_limit_execution_report.md` |
 | Pilot transfer organiser limit | Per-user rate limit for circle organiser transfer | `docs/pilot_transfer_organiser_limit_execution_report.md` |
 | Pilot pause participation limit | Per-user rate limit for membership pause participation | `docs/pilot_pause_participation_limit_execution_report.md` |
+| Pilot notification read limit | Shared per-user rate limit for notification mark-read | `docs/pilot_notif_read_limit_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |

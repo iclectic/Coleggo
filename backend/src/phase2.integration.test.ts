@@ -414,6 +414,19 @@ describe('Phase 2 workplace operating system', () => {
       true,
     );
 
+    resetRateLimits();
+    for (let i = 0; i < 30; i += 1) {
+      const ok = await request(app)
+        .post('/notifications/read-all')
+        .set('Authorization', `Bearer ${passengerToken}`);
+      expect(ok.status).toBe(200);
+    }
+    const notifReadLimited = await request(app)
+      .post('/notifications/read-all')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(notifReadLimited.status).toBe(429);
+    resetRateLimits();
+
     const summary = await request(app)
       .get(`/circles/${circleId}/attendance-summary`)
       .set('Authorization', `Bearer ${organiserToken}`);

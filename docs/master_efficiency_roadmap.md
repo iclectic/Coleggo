@@ -403,6 +403,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 162. Circle backup driver nomination per-user rate limit. **Done** (`docs/pilot_backup_driver_limit_execution_report.md`).
 163. Circle organiser transfer per-user rate limit. **Done** (`docs/pilot_transfer_organiser_limit_execution_report.md`).
 164. Membership pause participation per-user rate limit. **Done** (`docs/pilot_pause_participation_limit_execution_report.md`).
+165. Notification mark-read shared per-user rate limit. **Done** (`docs/pilot_notif_read_limit_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

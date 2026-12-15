@@ -254,6 +254,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Membership pause participation',
   },
+  {
+    keyPrefix: 'notif-read:',
+    limit: 30,
+    windowMs: 60_000,
+    description: 'Notification mark-read',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{

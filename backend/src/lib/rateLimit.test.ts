@@ -46,6 +46,7 @@ describe('rateLimit diagnostics', () => {
     checkRateLimit('backup-driver:user-1', 10, 60_000);
     checkRateLimit('transfer-organiser:user-1', 10, 60_000);
     checkRateLimit('pause-participation:user-1', 20, 60_000);
+    checkRateLimit('notif-read:user-1', 30, 60_000);
 
     const snapshot = snapshotUserRateLimits('user-1', 'profile-1');
     const join = snapshot.find((item) => item.key === 'join');
@@ -84,6 +85,7 @@ describe('rateLimit diagnostics', () => {
     const backupDriver = snapshot.find((item) => item.key === 'backup-driver');
     const transferOrganiser = snapshot.find((item) => item.key === 'transfer-organiser');
     const pauseParticipation = snapshot.find((item) => item.key === 'pause-participation');
+    const notifRead = snapshot.find((item) => item.key === 'notif-read');
 
     expect(join?.used).toBe(2);
     expect(join?.remaining).toBe(8);
@@ -156,6 +158,8 @@ describe('rateLimit diagnostics', () => {
     expect(transferOrganiser?.remaining).toBe(9);
     expect(pauseParticipation?.used).toBe(1);
     expect(pauseParticipation?.remaining).toBe(19);
-    expect(snapshot).toHaveLength(37);
+    expect(notifRead?.used).toBe(1);
+    expect(notifRead?.remaining).toBe(29);
+    expect(snapshot).toHaveLength(38);
   });
 });
