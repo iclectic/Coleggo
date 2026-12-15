@@ -16,7 +16,7 @@ When the driver can mark the commute complete, tailor the prompt to whether peer
 
 ## Deferred
 
-Auto-complete after feedback is fully submitted.
+Auto-complete after feedback is fully submitted. **Done** in item 349 (`docs/pilot_auto_complete_execution_report.md`).
 
 ## Proof
 

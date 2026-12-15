@@ -18,7 +18,7 @@ Remind colleagues who still have pending peer feedback a short time after worksi
 
 ## Deferred
 
-Auto-complete after feedback is fully submitted.
+Auto-complete after feedback is fully submitted. **Done** in item 349 (`docs/pilot_auto_complete_execution_report.md`).
 
 ## Proof
 
