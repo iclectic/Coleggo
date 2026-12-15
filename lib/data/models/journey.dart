@@ -442,6 +442,7 @@ class JourneyTripCard {
     this.suggestLeaveFeedbackLabel,
     this.journeyCompleted = false,
     this.canMarkJourneyComplete = false,
+    this.canClearJourneyComplete = false,
     this.suggestMarkJourneyComplete = false,
     this.suggestMarkJourneyCompleteLabel,
     this.driverDelayedAt,
@@ -584,6 +585,7 @@ class JourneyTripCard {
   final String? suggestLeaveFeedbackLabel;
   final bool journeyCompleted;
   final bool canMarkJourneyComplete;
+  final bool canClearJourneyComplete;
   final bool suggestMarkJourneyComplete;
   final String? suggestMarkJourneyCompleteLabel;
   final DateTime? driverDelayedAt;
@@ -792,6 +794,7 @@ class JourneyTripCard {
             json['suggestLeaveFeedbackLabel'] as String?,
         journeyCompleted: json['journeyCompleted'] == true,
         canMarkJourneyComplete: json['canMarkJourneyComplete'] == true,
+        canClearJourneyComplete: json['canClearJourneyComplete'] == true,
         suggestMarkJourneyComplete:
             json['suggestMarkJourneyComplete'] == true,
         suggestMarkJourneyCompleteLabel:

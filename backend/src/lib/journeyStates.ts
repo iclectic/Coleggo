@@ -4,7 +4,7 @@ const allowedTransitions: Record<JourneyState, JourneyState[]> = {
   scheduled: ['awaitingConfirmation', 'cancelled', 'archived'],
   awaitingConfirmation: ['confirmed', 'cancelled', 'missed', 'archived'],
   confirmed: ['completed', 'cancelled', 'archived'],
-  completed: ['archived'],
+  completed: ['confirmed', 'archived'],
   cancelled: ['archived'],
   missed: ['archived'],
   archived: [],

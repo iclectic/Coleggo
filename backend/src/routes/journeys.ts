@@ -106,10 +106,26 @@ router.get('/next', requireAuth, async (req: AuthRequest, res) => {
     res.json({ journey: null });
     return;
   }
+  const startOfToday = new Date();
+  startOfToday.setUTCHours(0, 0, 0, 0);
   const journey = await prisma.journeyOccurrence.findFirst({
     where: {
       circleId: membership.circleId,
-      state: { in: [JourneyState.scheduled, JourneyState.awaitingConfirmation, JourneyState.confirmed] },
+      OR: [
+        {
+          state: {
+            in: [
+              JourneyState.scheduled,
+              JourneyState.awaitingConfirmation,
+              JourneyState.confirmed,
+            ],
+          },
+        },
+        {
+          state: JourneyState.completed,
+          scheduledFor: { gte: startOfToday },
+        },
+      ],
     },
     orderBy: { scheduledFor: 'asc' },
     include: {
@@ -4424,6 +4440,116 @@ router.post('/:id/complete', requireAuth, withIdempotency, async (req: AuthReque
 });
 
 /**
+ * Clear a previous commute-complete mark and reopen the journey as confirmed.
+ * Manual only; not live GPS. Does not delete any commute feedback already left.
+ */
+router.post('/:id/clear-complete', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`journey-complete:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many journey-complete signals. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'journey-complete' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_JOURNEY_COMPLETE_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+          worksite: true,
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  const leadMembership = journey.circle.memberships.find(
+    (member) =>
+      member.role === MembershipRole.organiser || member.role === MembershipRole.driver,
+  );
+  const assignedDriverId = journey.driverId ?? leadMembership?.profileId ?? null;
+  const canSignal =
+    Boolean(membership)
+    && !membership?.paused
+    && (
+      assignedDriverId === profile.id
+      || membership?.role === MembershipRole.organiser
+      || membership?.role === MembershipRole.driver
+      || membership?.role === MembershipRole.backupDriver
+    );
+  if (!canSignal) {
+    res.status(403).json({
+      error: 'Only the journey driver or Circle organiser can clear commute complete.',
+    });
+    return;
+  }
+  if (journey.state !== JourneyState.completed) {
+    res.json({
+      completed: false,
+      alreadyCleared: true,
+      state: journey.state,
+      driverArrivedAtWorksiteAt: journey.driverArrivedAtWorksiteAt,
+    });
+    return;
+  }
+  assertTransition(JourneyState.completed, JourneyState.confirmed);
+  const updated = await prisma.journeyOccurrence.update({
+    where: { id },
+    data: { state: JourneyState.confirmed },
+  });
+  await recordEvent({
+    type: 'journey_completed_cleared',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      worksiteName: journey.circle.worksite.name,
+      driverProfileId: profile.id,
+      clearedAt: new Date().toISOString(),
+    },
+  });
+  for (const member of journey.circle.memberships) {
+    if (member.profileId === profile.id || member.paused) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: NotificationType.system,
+      title: 'Commute complete cleared',
+      body: `${profile.firstName} cleared the commute-complete mark. This is a manual signal, not live GPS confirmation.`,
+      priority: NotificationPriority.normal,
+    });
+  }
+  res.json({
+    completed: false,
+    alreadyCleared: false,
+    state: updated.state,
+    driverArrivedAtWorksiteAt: updated.driverArrivedAtWorksiteAt,
+  });
+});
+
+/**
  * Clear a previous arrived-at-worksite signal.
  * Manual only; not live GPS. Does not delete any commute feedback already left.
  */
@@ -5163,6 +5289,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     isDriverActor
     && Boolean(journey.driverArrivedAtWorksiteAt)
     && !journeyCompleted;
+  const canClearJourneyComplete = isDriverActor && journeyCompleted;
   const canMarkDriverDelayed =
     isDriverActor && !journey.driverArrivedAtWorksiteAt;
   const canClearDriverDelayed =
@@ -5407,6 +5534,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     canClearArrivedAtWorksite,
     journeyCompleted,
     canMarkJourneyComplete,
+    canClearJourneyComplete,
     canMarkDriverDelayed,
     canClearDriverDelayed,
     feedbackTargets,
