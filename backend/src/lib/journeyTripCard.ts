@@ -161,6 +161,12 @@ export type JourneyTripCard = {
   driverEnRouteAgeLabel: string | null;
   /** Relative age for arrived at pickup, for example "about 5 minutes ago". */
   driverArrivedAtPickupAgeLabel: string | null;
+  /** Relative age for looking-for-passenger, for example "about 5 minutes ago". */
+  driverLookingAgeLabel: string | null;
+  /** Relative age for last call at pickup, for example "about 5 minutes ago". */
+  driverLastCallAgeLabel: string | null;
+  /** Relative age for ready-for-boarding, for example "about 5 minutes ago". */
+  driverReadyToBoardAgeLabel: string | null;
   /** Relative age for commute underway, for example "about 5 minutes ago". */
   driverUnderwayAgeLabel: string | null;
   /** Relative age for worksite arrival, for example "about 5 minutes ago". */
@@ -1644,6 +1650,15 @@ export function buildJourneyTripCard(input: {
   const driverArrivedAtPickupAgeLabel = arrived
     ? composeSignalAgeLabel(input.driverArrivedAtPickupAt, signalNow)
     : null;
+  const driverLookingAgeLabel = looking
+    ? composeSignalAgeLabel(input.driverLookingAtPickupAt, signalNow)
+    : null;
+  const driverLastCallAgeLabel = lastCall
+    ? composeSignalAgeLabel(input.driverLastCallAt, signalNow)
+    : null;
+  const driverReadyToBoardAgeLabel = readyToBoard
+    ? composeSignalAgeLabel(input.driverReadyToBoardAt, signalNow)
+    : null;
   const driverUnderwayAgeLabel = underway
     ? composeSignalAgeLabel(input.driverUnderwayToWorksiteAt, signalNow)
     : null;
@@ -1653,6 +1668,13 @@ export function buildJourneyTripCard(input: {
   const journeyCompletedAgeLabel = journeyCompleted
     ? composeSignalAgeLabel(input.driverMarkedCompleteAt, signalNow)
     : null;
+  const pickupMicroAgeLabel = lastCall
+    ? driverLastCallAgeLabel
+    : looking
+      ? driverLookingAgeLabel
+      : readyToBoard
+        ? driverReadyToBoardAgeLabel
+        : null;
   const progressAgeLabel = journeyCompleted
     ? journeyCompletedAgeLabel
     : arrivedWorksite
@@ -1660,7 +1682,7 @@ export function buildJourneyTripCard(input: {
       : underway
         ? driverUnderwayAgeLabel
         : arrived
-          ? driverArrivedAtPickupAgeLabel
+          ? (pickupMicroAgeLabel ?? driverArrivedAtPickupAgeLabel)
           : enRoute
             ? driverEnRouteAgeLabel
             : null;
@@ -1951,6 +1973,9 @@ export function buildJourneyTripCard(input: {
     journeyCompletedAt,
     driverEnRouteAgeLabel,
     driverArrivedAtPickupAgeLabel,
+    driverLookingAgeLabel,
+    driverLastCallAgeLabel,
+    driverReadyToBoardAgeLabel,
     driverUnderwayAgeLabel,
     driverArrivedAtWorksiteAgeLabel,
     journeyCompletedAgeLabel,

@@ -548,6 +548,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 305. Stronger commute-complete nudge from thank-you state. **Done** (`docs/pilot_complete_thanks_complete_execution_report.md`).
 306. Relative ages on worksite-arrival and complete trip signals. **Done** (`docs/pilot_signal_age_execution_report.md`).
 307. Relative ages on pickup and underway trip signals. **Done** (`docs/pilot_pickup_signal_age_execution_report.md`).
+308. Relative ages on looking, last-call and ready-to-board pickup micro-signals. **Done** (`docs/pilot_micro_signal_age_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

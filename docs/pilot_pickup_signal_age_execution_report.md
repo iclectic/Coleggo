@@ -16,7 +16,7 @@ Extend relative ages to heading-to-pickup, arrived-at-pickup, and commute-underw
 
 ## Deferred
 
-Relative ages for looking / last-call / ready-to-board pickup micro-signals.
+Relative ages for looking / last-call / ready-to-board pickup micro-signals. **Done** as item 308 (`docs/pilot_micro_signal_age_execution_report.md`).
 
 ## Proof
 

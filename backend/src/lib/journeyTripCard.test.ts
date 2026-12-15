@@ -329,10 +329,13 @@ describe('buildJourneyTripCard', () => {
       driverArrivedAtPickupAt: '2026-12-15T07:10:00.000Z',
       canMarkDriverLooking: true,
       canClearDriverLooking: true,
+      now: '2026-12-15T07:16:00.000Z',
     });
     expect(card.driverLookingAtPickup).toBe(true);
     expect(card.canMarkDriverLooking).toBe(false);
     expect(card.canClearDriverLooking).toBe(true);
+    expect(card.driverLookingAgeLabel).toBe('about 4 minutes ago');
+    expect(card.progressLabel).toMatch(/driver at pickup · about 4 minutes ago/i);
     expect(card.timingNote).toMatch(/looking for a colleague/i);
     expect(card.timingNote).toMatch(/not live GPS/i);
 
@@ -373,10 +376,13 @@ describe('buildJourneyTripCard', () => {
       driverArrivedAtPickupAt: '2026-12-15T07:10:00.000Z',
       canMarkDriverReadyToBoard: true,
       canClearDriverReadyToBoard: true,
+      now: '2026-12-15T07:14:00.000Z',
     });
     expect(card.driverReadyToBoard).toBe(true);
     expect(card.canMarkDriverReadyToBoard).toBe(false);
     expect(card.canClearDriverReadyToBoard).toBe(true);
+    expect(card.driverReadyToBoardAgeLabel).toBe('about 3 minutes ago');
+    expect(card.progressLabel).toMatch(/driver at pickup · about 3 minutes ago/i);
     expect(card.timingNote).toMatch(/ready for boarding/i);
     expect(card.timingNote).toMatch(/not live GPS/i);
 
@@ -400,13 +406,17 @@ describe('buildJourneyTripCard', () => {
       meetingPointLabel: 'Solihull station entrance',
       worksiteName: 'Riverside Gate',
       workplaceName: 'Green Corridor',
+      driverArrivedAtPickupAt: '2026-12-15T07:10:00.000Z',
       driverLastCallAt: '2026-12-15T07:12:00.000Z',
       canMarkDriverLastCall: true,
       canClearDriverLastCall: true,
+      now: '2026-12-15T07:18:00.000Z',
     });
     expect(card.driverLastCall).toBe(true);
     expect(card.canMarkDriverLastCall).toBe(false);
     expect(card.canClearDriverLastCall).toBe(true);
+    expect(card.driverLastCallAgeLabel).toBe('about 6 minutes ago');
+    expect(card.progressLabel).toMatch(/driver at pickup · about 6 minutes ago/i);
     expect(card.timingNote).toMatch(/last call/i);
     expect(card.timingNote).toMatch(/not live GPS/i);
 
