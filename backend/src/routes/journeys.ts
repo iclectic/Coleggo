@@ -2686,6 +2686,7 @@ router.post('/:id/skip-today', requireAuth, withIdempotency, async (req: AuthReq
       skipped: true,
       alreadySkipped: true,
       status: existing.status,
+      skippedAt: existing.skippedAt?.toISOString() ?? null,
     });
     return;
   }
@@ -2699,15 +2700,18 @@ router.post('/:id/skip-today', requireAuth, withIdempotency, async (req: AuthReq
       return;
     }
   }
+  const skippedAt = new Date();
   const attendance = await prisma.attendance.upsert({
     where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
     create: {
       journeyId: id,
       profileId: profile.id,
       status: AttendanceStatus.notTravelling,
+      skippedAt,
     },
     update: {
       status: AttendanceStatus.notTravelling,
+      skippedAt,
       walkingToPickupAt: null,
       waitingAtPickupAt: null,
       passengerDelayedAt: null,
@@ -2723,6 +2727,7 @@ router.post('/:id/skip-today', requireAuth, withIdempotency, async (req: AuthReq
       attendanceId: attendance.id,
       meetingPointLabel: journey.circle.meetingPointLabel,
       previousStatus: existing?.status ?? null,
+      skippedAt: skippedAt.toISOString(),
     },
   });
   const leadMembership = journey.circle.memberships.find(
@@ -2750,6 +2755,7 @@ router.post('/:id/skip-today', requireAuth, withIdempotency, async (req: AuthReq
     skipped: true,
     alreadySkipped: false,
     status: attendance.status,
+    skippedAt: attendance.skippedAt?.toISOString() ?? skippedAt.toISOString(),
   });
 });
 
@@ -2842,6 +2848,7 @@ router.post('/:id/clear-skip-today', requireAuth, withIdempotency, async (req: A
     where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
     data: {
       status: AttendanceStatus.travelling,
+      skippedAt: null,
     },
   });
   await recordEvent({
@@ -2853,6 +2860,7 @@ router.post('/:id/clear-skip-today', requireAuth, withIdempotency, async (req: A
       attendanceId: attendance.id,
       meetingPointLabel: journey.circle.meetingPointLabel,
       status: attendance.status,
+      previousSkippedAt: existing.skippedAt?.toISOString() ?? null,
     },
   });
   const leadMembership = journey.circle.memberships.find(
@@ -5844,7 +5852,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     skippedTodayByMe: myAck?.status === AttendanceStatus.notTravelling,
     skippedTodayAt:
       myAck?.status === AttendanceStatus.notTravelling
-        ? (myAck.updatedAt ?? null)
+        ? (myAck.skippedAt ?? null)
         : null,
     canSkipToday,
     canClearSkipToday,
