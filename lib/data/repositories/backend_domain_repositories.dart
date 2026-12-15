@@ -176,6 +176,10 @@ class BackendWorkplaceRepository implements WorkplaceRepository {
                 id: worksite['id'] as String,
                 name: worksite['name'] as String,
                 area: worksite['name'] as String,
+                approxLatitude:
+                    (worksite['approxLatitude'] as num?)?.toDouble(),
+                approxLongitude:
+                    (worksite['approxLongitude'] as num?)?.toDouble(),
               ),
             )
             .toList(),

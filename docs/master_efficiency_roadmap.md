@@ -484,6 +484,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 241. Worksite public approximate coordinates for destination map pins. **Done** (`docs/pilot_worksite_coords_execution_report.md`).
 242. Planned pickup and destination ETA labels on the trip card. **Done** (`docs/pilot_planned_eta_labels_execution_report.md`).
 243. Trip card progress includes passenger boarded stage. **Done** (`docs/pilot_boarded_progress_execution_report.md`).
+244. Flutter workplace catalogue exposes worksite public coordinates. **Done** (`docs/pilot_worksite_coords_client_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
