@@ -17,7 +17,7 @@ Surface a distinct last-refreshed line and soft stale hint on the primary trip p
 
 ## Deferred
 
-Split baked stale suffixes off individual signal age rows into the same separate hint fields.
+None for this slice.
 
 ## Proof
 

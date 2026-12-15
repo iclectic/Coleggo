@@ -159,28 +159,40 @@ export type JourneyTripCard = {
   journeyCompletedAt: string | null;
   /** Relative age for heading to pickup, for example "about 5 minutes ago". */
   driverEnRouteAgeLabel: string | null;
+  driverEnRouteMayBeStale: boolean;
   /** Relative age for arrived at pickup, for example "about 5 minutes ago". */
   driverArrivedAtPickupAgeLabel: string | null;
+  driverArrivedAtPickupMayBeStale: boolean;
   /** Relative age for looking-for-passenger, for example "about 5 minutes ago". */
   driverLookingAgeLabel: string | null;
+  driverLookingMayBeStale: boolean;
   /** Relative age for last call at pickup, for example "about 5 minutes ago". */
   driverLastCallAgeLabel: string | null;
+  driverLastCallMayBeStale: boolean;
   /** Relative age for ready-for-boarding, for example "about 5 minutes ago". */
   driverReadyToBoardAgeLabel: string | null;
+  driverReadyToBoardMayBeStale: boolean;
   /** Relative age for the viewer's on-the-way-to-pickup signal. */
   walkingToPickupAgeLabel: string | null;
+  walkingToPickupMayBeStale: boolean;
   /** Relative age for the viewer's waiting-at-pickup signal. */
   waitingAtPickupAgeLabel: string | null;
+  waitingAtPickupMayBeStale: boolean;
   /** Relative age for the viewer's can-see-the-vehicle signal. */
   spottedVehicleAgeLabel: string | null;
+  spottedVehicleMayBeStale: boolean;
   /** Relative age for the viewer's boarded signal. */
   boardedAgeLabel: string | null;
+  boardedMayBeStale: boolean;
   /** Relative age for the viewer's arrived-at-worksite signal. */
   passengerArrivedAtWorksiteAgeLabel: string | null;
+  passengerArrivedAtWorksiteMayBeStale: boolean;
   /** Relative age for the viewer's late-to-pickup estimate. */
   passengerDelayedAgeLabel: string | null;
+  passengerDelayedMayBeStale: boolean;
   /** Relative age for the driver's running-late estimate. */
   driverDelayedAgeLabel: string | null;
+  driverDelayedMayBeStale: boolean;
   /** Relative age for the viewer's pickup acknowledgement. */
   meetingPointAcknowledgedAgeLabel: string | null;
   /** Relative age for the viewer's cannot-make-this-pickup skip. */
@@ -191,8 +203,10 @@ export type JourneyTripCard = {
   feedbackSubmittedAgeLabel: string | null;
   /** Relative age for commute underway, for example "about 5 minutes ago". */
   driverUnderwayAgeLabel: string | null;
+  driverUnderwayMayBeStale: boolean;
   /** Relative age for worksite arrival, for example "about 5 minutes ago". */
   driverArrivedAtWorksiteAgeLabel: string | null;
+  driverArrivedAtWorksiteMayBeStale: boolean;
   /** Relative age for commute complete, for example "about 5 minutes ago". */
   journeyCompletedAgeLabel: string | null;
   canMarkJourneyComplete: boolean;
@@ -1752,41 +1766,77 @@ export function buildJourneyTripCard(input: {
     staleAfterMinutes: SIGNAL_STALE_ARRIVAL_MINUTES,
   };
   const driverEnRouteAgeLabel = enRoute
-    ? composeSignalAgeLabel(input.driverDepartedForPickupAt, signalNow, activeAgeOptions)
+    ? composeSignalAgeLabel(input.driverDepartedForPickupAt, signalNow)
     : null;
+  const driverEnRouteMayBeStale = enRoute
+    ? Boolean(composeSignalStaleHint(input.driverDepartedForPickupAt, signalNow, activeAgeOptions))
+    : false;
   const driverArrivedAtPickupAgeLabel = arrived
-    ? composeSignalAgeLabel(input.driverArrivedAtPickupAt, signalNow, activeAgeOptions)
+    ? composeSignalAgeLabel(input.driverArrivedAtPickupAt, signalNow)
     : null;
+  const driverArrivedAtPickupMayBeStale = arrived
+    ? Boolean(composeSignalStaleHint(input.driverArrivedAtPickupAt, signalNow, activeAgeOptions))
+    : false;
   const driverLookingAgeLabel = looking
-    ? composeSignalAgeLabel(input.driverLookingAtPickupAt, signalNow, microAgeOptions)
+    ? composeSignalAgeLabel(input.driverLookingAtPickupAt, signalNow)
     : null;
+  const driverLookingMayBeStale = looking
+    ? Boolean(composeSignalStaleHint(input.driverLookingAtPickupAt, signalNow, microAgeOptions))
+    : false;
   const driverLastCallAgeLabel = lastCall
-    ? composeSignalAgeLabel(input.driverLastCallAt, signalNow, microAgeOptions)
+    ? composeSignalAgeLabel(input.driverLastCallAt, signalNow)
     : null;
+  const driverLastCallMayBeStale = lastCall
+    ? Boolean(composeSignalStaleHint(input.driverLastCallAt, signalNow, microAgeOptions))
+    : false;
   const driverReadyToBoardAgeLabel = readyToBoard
-    ? composeSignalAgeLabel(input.driverReadyToBoardAt, signalNow, microAgeOptions)
+    ? composeSignalAgeLabel(input.driverReadyToBoardAt, signalNow)
     : null;
+  const driverReadyToBoardMayBeStale = readyToBoard
+    ? Boolean(composeSignalStaleHint(input.driverReadyToBoardAt, signalNow, microAgeOptions))
+    : false;
   const walkingToPickupAgeLabel = input.walkingToPickupByMe
-    ? composeSignalAgeLabel(input.walkingToPickupAt, signalNow, readinessAgeOptions)
+    ? composeSignalAgeLabel(input.walkingToPickupAt, signalNow)
     : null;
+  const walkingToPickupMayBeStale = input.walkingToPickupByMe
+    ? Boolean(composeSignalStaleHint(input.walkingToPickupAt, signalNow, readinessAgeOptions))
+    : false;
   const waitingAtPickupAgeLabel = input.waitingAtPickupByMe
-    ? composeSignalAgeLabel(input.waitingAtPickupAt, signalNow, readinessAgeOptions)
+    ? composeSignalAgeLabel(input.waitingAtPickupAt, signalNow)
     : null;
+  const waitingAtPickupMayBeStale = input.waitingAtPickupByMe
+    ? Boolean(composeSignalStaleHint(input.waitingAtPickupAt, signalNow, readinessAgeOptions))
+    : false;
   const spottedVehicleAgeLabel = input.spottedVehicleByMe
-    ? composeSignalAgeLabel(input.spottedVehicleAt, signalNow, readinessAgeOptions)
+    ? composeSignalAgeLabel(input.spottedVehicleAt, signalNow)
     : null;
+  const spottedVehicleMayBeStale = input.spottedVehicleByMe
+    ? Boolean(composeSignalStaleHint(input.spottedVehicleAt, signalNow, readinessAgeOptions))
+    : false;
   const boardedAgeLabel = input.boardedByMe
-    ? composeSignalAgeLabel(input.boardedAt, signalNow, arrivalAgeOptions)
+    ? composeSignalAgeLabel(input.boardedAt, signalNow)
     : null;
+  const boardedMayBeStale = input.boardedByMe
+    ? Boolean(composeSignalStaleHint(input.boardedAt, signalNow, arrivalAgeOptions))
+    : false;
   const passengerArrivedAtWorksiteAgeLabel = input.passengerArrivedAtWorksiteByMe
-    ? composeSignalAgeLabel(input.passengerArrivedAtWorksiteAt, signalNow, arrivalAgeOptions)
+    ? composeSignalAgeLabel(input.passengerArrivedAtWorksiteAt, signalNow)
     : null;
+  const passengerArrivedAtWorksiteMayBeStale = input.passengerArrivedAtWorksiteByMe
+    ? Boolean(composeSignalStaleHint(input.passengerArrivedAtWorksiteAt, signalNow, arrivalAgeOptions))
+    : false;
   const passengerDelayedAgeLabel = passengerDelayedByMe
-    ? composeSignalAgeLabel(input.passengerDelayedAt, signalNow, activeAgeOptions)
+    ? composeSignalAgeLabel(input.passengerDelayedAt, signalNow)
     : null;
+  const passengerDelayedMayBeStale = passengerDelayedByMe
+    ? Boolean(composeSignalStaleHint(input.passengerDelayedAt, signalNow, activeAgeOptions))
+    : false;
   const driverDelayedAgeLabel = driverDelayed
-    ? composeSignalAgeLabel(input.driverDelayedAt, signalNow, activeAgeOptions)
+    ? composeSignalAgeLabel(input.driverDelayedAt, signalNow)
     : null;
+  const driverDelayedMayBeStale = driverDelayed
+    ? Boolean(composeSignalStaleHint(input.driverDelayedAt, signalNow, activeAgeOptions))
+    : false;
   const meetingPointAcknowledgedAgeLabel = input.meetingPointAcknowledgedByMe
     ? composeSignalAgeLabel(input.meetingPointAcknowledgedAt, signalNow)
     : null;
@@ -1800,11 +1850,17 @@ export function buildJourneyTripCard(input: {
     ? composeSignalAgeLabel(input.feedbackSubmittedAt, signalNow)
     : null;
   const driverUnderwayAgeLabel = underway
-    ? composeSignalAgeLabel(input.driverUnderwayToWorksiteAt, signalNow, activeAgeOptions)
+    ? composeSignalAgeLabel(input.driverUnderwayToWorksiteAt, signalNow)
     : null;
+  const driverUnderwayMayBeStale = underway
+    ? Boolean(composeSignalStaleHint(input.driverUnderwayToWorksiteAt, signalNow, activeAgeOptions))
+    : false;
   const driverArrivedAtWorksiteAgeLabel = arrivedWorksite
-    ? composeSignalAgeLabel(input.driverArrivedAtWorksiteAt, signalNow, arrivalAgeOptions)
+    ? composeSignalAgeLabel(input.driverArrivedAtWorksiteAt, signalNow)
     : null;
+  const driverArrivedAtWorksiteMayBeStale = arrivedWorksite
+    ? Boolean(composeSignalStaleHint(input.driverArrivedAtWorksiteAt, signalNow, arrivalAgeOptions))
+    : false;
   const journeyCompletedAgeLabel = journeyCompleted
     ? composeSignalAgeLabel(input.driverMarkedCompleteAt, signalNow)
     : null;
@@ -1830,7 +1886,7 @@ export function buildJourneyTripCard(input: {
             : enRoute
               ? { at: input.driverDepartedForPickupAt, options: activeAgeOptions }
               : { at: null };
-  // Progress line uses a pure age; individual *AgeLabel fields keep baked stale.
+  // Progress and individual age labels stay pure; MayBeStale / progressStaleHint carry warnings.
   const progressAgePure = progressSignal.at
     ? composeSignalAgeLabel(progressSignal.at, signalNow)
     : null;
@@ -2129,23 +2185,37 @@ export function buildJourneyTripCard(input: {
     journeyCompleted,
     journeyCompletedAt,
     driverEnRouteAgeLabel,
+    driverEnRouteMayBeStale,
     driverArrivedAtPickupAgeLabel,
+    driverArrivedAtPickupMayBeStale,
     driverLookingAgeLabel,
+    driverLookingMayBeStale,
     driverLastCallAgeLabel,
+    driverLastCallMayBeStale,
     driverReadyToBoardAgeLabel,
+    driverReadyToBoardMayBeStale,
     walkingToPickupAgeLabel,
+    walkingToPickupMayBeStale,
     waitingAtPickupAgeLabel,
+    waitingAtPickupMayBeStale,
     spottedVehicleAgeLabel,
+    spottedVehicleMayBeStale,
     boardedAgeLabel,
+    boardedMayBeStale,
     passengerArrivedAtWorksiteAgeLabel,
+    passengerArrivedAtWorksiteMayBeStale,
     passengerDelayedAgeLabel,
+    passengerDelayedMayBeStale,
     driverDelayedAgeLabel,
+    driverDelayedMayBeStale,
     meetingPointAcknowledgedAgeLabel,
     skippedTodayAgeLabel,
     thankedDriverAgeLabel,
     feedbackSubmittedAgeLabel,
     driverUnderwayAgeLabel,
+    driverUnderwayMayBeStale,
     driverArrivedAtWorksiteAgeLabel,
+    driverArrivedAtWorksiteMayBeStale,
     journeyCompletedAgeLabel,
     canMarkJourneyComplete,
     canClearJourneyComplete,

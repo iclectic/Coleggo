@@ -561,6 +561,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 318. Phase-tuned soft stale thresholds for micro and readiness signals. **Done** (`docs/pilot_stale_phases_execution_report.md`).
 319. Longer soft stale threshold for boarded and worksite-arrival marks. **Done** (`docs/pilot_stale_arrival_execution_report.md`).
 320. Distinct last-refreshed and stale hints on trip progress. **Done** (`docs/pilot_last_refreshed_execution_report.md`).
+321. Split stale warnings off individual signal age rows into MayBeStale flags. **Done** (`docs/pilot_signal_stale_hints_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

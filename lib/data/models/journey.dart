@@ -482,23 +482,37 @@ class JourneyTripCard {
     this.journeyCompleted = false,
     this.journeyCompletedAt,
     this.driverEnRouteAgeLabel,
+    this.driverEnRouteMayBeStale = false,
     this.driverArrivedAtPickupAgeLabel,
+    this.driverArrivedAtPickupMayBeStale = false,
     this.driverLookingAgeLabel,
+    this.driverLookingMayBeStale = false,
     this.driverLastCallAgeLabel,
+    this.driverLastCallMayBeStale = false,
     this.driverReadyToBoardAgeLabel,
+    this.driverReadyToBoardMayBeStale = false,
     this.walkingToPickupAgeLabel,
+    this.walkingToPickupMayBeStale = false,
     this.waitingAtPickupAgeLabel,
+    this.waitingAtPickupMayBeStale = false,
     this.spottedVehicleAgeLabel,
+    this.spottedVehicleMayBeStale = false,
     this.boardedAgeLabel,
+    this.boardedMayBeStale = false,
     this.passengerArrivedAtWorksiteAgeLabel,
+    this.passengerArrivedAtWorksiteMayBeStale = false,
     this.passengerDelayedAgeLabel,
+    this.passengerDelayedMayBeStale = false,
     this.driverDelayedAgeLabel,
+    this.driverDelayedMayBeStale = false,
     this.meetingPointAcknowledgedAgeLabel,
     this.skippedTodayAgeLabel,
     this.thankedDriverAgeLabel,
     this.feedbackSubmittedAgeLabel,
     this.driverUnderwayAgeLabel,
+    this.driverUnderwayMayBeStale = false,
     this.driverArrivedAtWorksiteAgeLabel,
+    this.driverArrivedAtWorksiteMayBeStale = false,
     this.journeyCompletedAgeLabel,
     this.canMarkJourneyComplete = false,
     this.canClearJourneyComplete = false,
@@ -662,23 +676,37 @@ class JourneyTripCard {
   final bool journeyCompleted;
   final DateTime? journeyCompletedAt;
   final String? driverEnRouteAgeLabel;
+  final bool driverEnRouteMayBeStale;
   final String? driverArrivedAtPickupAgeLabel;
+  final bool driverArrivedAtPickupMayBeStale;
   final String? driverLookingAgeLabel;
+  final bool driverLookingMayBeStale;
   final String? driverLastCallAgeLabel;
+  final bool driverLastCallMayBeStale;
   final String? driverReadyToBoardAgeLabel;
+  final bool driverReadyToBoardMayBeStale;
   final String? walkingToPickupAgeLabel;
+  final bool walkingToPickupMayBeStale;
   final String? waitingAtPickupAgeLabel;
+  final bool waitingAtPickupMayBeStale;
   final String? spottedVehicleAgeLabel;
+  final bool spottedVehicleMayBeStale;
   final String? boardedAgeLabel;
+  final bool boardedMayBeStale;
   final String? passengerArrivedAtWorksiteAgeLabel;
+  final bool passengerArrivedAtWorksiteMayBeStale;
   final String? passengerDelayedAgeLabel;
+  final bool passengerDelayedMayBeStale;
   final String? driverDelayedAgeLabel;
+  final bool driverDelayedMayBeStale;
   final String? meetingPointAcknowledgedAgeLabel;
   final String? skippedTodayAgeLabel;
   final String? thankedDriverAgeLabel;
   final String? feedbackSubmittedAgeLabel;
   final String? driverUnderwayAgeLabel;
+  final bool driverUnderwayMayBeStale;
   final String? driverArrivedAtWorksiteAgeLabel;
+  final bool driverArrivedAtWorksiteMayBeStale;
   final String? journeyCompletedAgeLabel;
   final bool canMarkJourneyComplete;
   final bool canClearJourneyComplete;
@@ -910,20 +938,32 @@ class JourneyTripCard {
             ? null
             : DateTime.tryParse(json['journeyCompletedAt'] as String),
         driverEnRouteAgeLabel: json['driverEnRouteAgeLabel'] as String?,
+        driverEnRouteMayBeStale: json['driverEnRouteMayBeStale'] == true,
         driverArrivedAtPickupAgeLabel:
             json['driverArrivedAtPickupAgeLabel'] as String?,
+        driverArrivedAtPickupMayBeStale: json['driverArrivedAtPickupMayBeStale'] == true,
         driverLookingAgeLabel: json['driverLookingAgeLabel'] as String?,
+        driverLookingMayBeStale: json['driverLookingMayBeStale'] == true,
         driverLastCallAgeLabel: json['driverLastCallAgeLabel'] as String?,
+        driverLastCallMayBeStale: json['driverLastCallMayBeStale'] == true,
         driverReadyToBoardAgeLabel:
             json['driverReadyToBoardAgeLabel'] as String?,
+        driverReadyToBoardMayBeStale: json['driverReadyToBoardMayBeStale'] == true,
         walkingToPickupAgeLabel: json['walkingToPickupAgeLabel'] as String?,
+        walkingToPickupMayBeStale: json['walkingToPickupMayBeStale'] == true,
         waitingAtPickupAgeLabel: json['waitingAtPickupAgeLabel'] as String?,
+        waitingAtPickupMayBeStale: json['waitingAtPickupMayBeStale'] == true,
         spottedVehicleAgeLabel: json['spottedVehicleAgeLabel'] as String?,
+        spottedVehicleMayBeStale: json['spottedVehicleMayBeStale'] == true,
         boardedAgeLabel: json['boardedAgeLabel'] as String?,
+        boardedMayBeStale: json['boardedMayBeStale'] == true,
         passengerArrivedAtWorksiteAgeLabel:
             json['passengerArrivedAtWorksiteAgeLabel'] as String?,
+        passengerArrivedAtWorksiteMayBeStale: json['passengerArrivedAtWorksiteMayBeStale'] == true,
         passengerDelayedAgeLabel: json['passengerDelayedAgeLabel'] as String?,
+        passengerDelayedMayBeStale: json['passengerDelayedMayBeStale'] == true,
         driverDelayedAgeLabel: json['driverDelayedAgeLabel'] as String?,
+        driverDelayedMayBeStale: json['driverDelayedMayBeStale'] == true,
         meetingPointAcknowledgedAgeLabel:
             json['meetingPointAcknowledgedAgeLabel'] as String?,
         skippedTodayAgeLabel: json['skippedTodayAgeLabel'] as String?,
@@ -931,8 +971,10 @@ class JourneyTripCard {
         feedbackSubmittedAgeLabel:
             json['feedbackSubmittedAgeLabel'] as String?,
         driverUnderwayAgeLabel: json['driverUnderwayAgeLabel'] as String?,
+        driverUnderwayMayBeStale: json['driverUnderwayMayBeStale'] == true,
         driverArrivedAtWorksiteAgeLabel:
             json['driverArrivedAtWorksiteAgeLabel'] as String?,
+        driverArrivedAtWorksiteMayBeStale: json['driverArrivedAtWorksiteMayBeStale'] == true,
         journeyCompletedAgeLabel: json['journeyCompletedAgeLabel'] as String?,
         canMarkJourneyComplete: json['canMarkJourneyComplete'] == true,
         canClearJourneyComplete: json['canClearJourneyComplete'] == true,

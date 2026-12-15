@@ -735,6 +735,11 @@ class _NextJourneyCard extends ConsumerWidget {
               }(),
               style: Theme.of(context).textTheme.titleSmall,
             ),
+            if (journey!.tripCard!.driverArrivedAtWorksiteMayBeStale)
+              Text(
+                'This manual signal may be out of date',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
           ] else if (journey?.tripCard?.driverUnderwayToWorksite == true) ...[
             const SizedBox(height: 8),
             Text(
@@ -748,6 +753,11 @@ class _NextJourneyCard extends ConsumerWidget {
               }(),
               style: Theme.of(context).textTheme.titleSmall,
             ),
+            if (journey!.tripCard!.driverUnderwayMayBeStale)
+              Text(
+                'This manual signal may be out of date',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
           ] else if (journey?.tripCard?.driverLastCall == true) ...[
             const SizedBox(height: 8),
             Text(
@@ -762,7 +772,9 @@ class _NextJourneyCard extends ConsumerWidget {
               style: Theme.of(context).textTheme.titleSmall,
             ),
             Text(
-              'Manual signal, not live GPS',
+              journey!.tripCard!.driverLastCallMayBeStale
+                  ? 'Manual signal, not live GPS · may be out of date'
+                  : 'Manual signal, not live GPS',
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ] else if (journey?.tripCard?.driverLookingAtPickup == true) ...[
@@ -779,7 +791,9 @@ class _NextJourneyCard extends ConsumerWidget {
               style: Theme.of(context).textTheme.titleSmall,
             ),
             Text(
-              'Manual signal, not live GPS',
+              journey!.tripCard!.driverLookingMayBeStale
+                  ? 'Manual signal, not live GPS · may be out of date'
+                  : 'Manual signal, not live GPS',
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ] else if (journey?.tripCard?.driverReadyToBoard == true) ...[
@@ -797,7 +811,9 @@ class _NextJourneyCard extends ConsumerWidget {
               style: Theme.of(context).textTheme.titleSmall,
             ),
             Text(
-              'Manual signal, not live GPS',
+              journey!.tripCard!.driverReadyToBoardMayBeStale
+                  ? 'Manual signal, not live GPS · may be out of date'
+                  : 'Manual signal, not live GPS',
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ] else if (journey?.tripCard?.driverArrivedAtPickup == true) ...[
@@ -814,6 +830,11 @@ class _NextJourneyCard extends ConsumerWidget {
               }(),
               style: Theme.of(context).textTheme.titleSmall,
             ),
+            if (journey!.tripCard!.driverArrivedAtPickupMayBeStale)
+              Text(
+                'This manual signal may be out of date',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
           ] else if (journey?.tripCard?.driverEnRouteToPickup == true) ...[
             const SizedBox(height: 8),
             Text(
@@ -827,6 +848,11 @@ class _NextJourneyCard extends ConsumerWidget {
               }(),
               style: Theme.of(context).textTheme.titleSmall,
             ),
+            if (journey!.tripCard!.driverEnRouteMayBeStale)
+              Text(
+                'This manual signal may be out of date',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
           ],
           if (journey?.tripCard?.driverDelayLabel != null) ...[
             const SizedBox(height: 8),
@@ -842,7 +868,9 @@ class _NextJourneyCard extends ConsumerWidget {
               style: Theme.of(context).textTheme.titleSmall,
             ),
             Text(
-              'Manual delay estimate, not live traffic ETA',
+              journey!.tripCard!.driverDelayedMayBeStale
+                  ? 'Manual delay estimate, not live traffic ETA · may be out of date'
+                  : 'Manual delay estimate, not live traffic ETA',
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],

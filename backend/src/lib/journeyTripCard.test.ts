@@ -1404,9 +1404,8 @@ describe('buildJourneyTripCard', () => {
       now: '2026-12-15T07:05:00.000Z',
     });
     expect(card.driverEnRouteToPickup).toBe(true);
-    expect(card.driverEnRouteAgeLabel).toBe(
-      'about 25 minutes ago · may be out of date',
-    );
+    expect(card.driverEnRouteAgeLabel).toBe('about 25 minutes ago');
+    expect(card.driverEnRouteMayBeStale).toBe(true);
     expect(card.progressLabel).toMatch(/heading to pickup · about 25 minutes ago$/i);
     expect(card.lastRefreshedLabel).toBe('Last refreshed about 25 minutes ago');
     expect(card.progressStaleHint).toBe('may be out of date');
@@ -1422,10 +1421,10 @@ describe('buildJourneyTripCard', () => {
       driverLookingAtPickupAt: '2026-12-15T07:00:00.000Z',
       now: '2026-12-15T07:12:00.000Z',
     });
-    expect(card.driverLookingAgeLabel).toBe(
-      'about 12 minutes ago · may be out of date',
-    );
+    expect(card.driverLookingAgeLabel).toBe('about 12 minutes ago');
+    expect(card.driverLookingMayBeStale).toBe(true);
     expect(card.driverArrivedAtPickupAgeLabel).toBe('about 12 minutes ago');
+    expect(card.driverArrivedAtPickupMayBeStale).toBe(false);
   });
 
   it('uses a readiness stale threshold for waiting-at-pickup', () => {
@@ -1438,9 +1437,8 @@ describe('buildJourneyTripCard', () => {
       waitingAtPickupAt: '2026-12-15T07:00:00.000Z',
       now: '2026-12-15T07:16:00.000Z',
     });
-    expect(card.waitingAtPickupAgeLabel).toBe(
-      'about 16 minutes ago · may be out of date',
-    );
+    expect(card.waitingAtPickupAgeLabel).toBe('about 16 minutes ago');
+    expect(card.waitingAtPickupMayBeStale).toBe(true);
   });
 
   it('uses a longer stale threshold for boarded and worksite arrivals', () => {
@@ -1454,6 +1452,7 @@ describe('buildJourneyTripCard', () => {
       now: '2026-12-15T07:25:00.000Z',
     });
     expect(boarded.boardedAgeLabel).toBe('about 25 minutes ago');
+    expect(boarded.boardedMayBeStale).toBe(false);
 
     const worksite = buildJourneyTripCard({
       departureWindow: '07:10-07:25',
@@ -1463,9 +1462,8 @@ describe('buildJourneyTripCard', () => {
       driverArrivedAtWorksiteAt: '2026-12-15T07:00:00.000Z',
       now: '2026-12-15T07:32:00.000Z',
     });
-    expect(worksite.driverArrivedAtWorksiteAgeLabel).toBe(
-      'about 32 minutes ago · may be out of date',
-    );
+    expect(worksite.driverArrivedAtWorksiteAgeLabel).toBe('about 32 minutes ago');
+    expect(worksite.driverArrivedAtWorksiteMayBeStale).toBe(true);
   });
 
   it('hides clear heading-to-pickup after arrival at pickup', () => {
