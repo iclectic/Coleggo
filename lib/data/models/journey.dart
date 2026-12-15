@@ -580,6 +580,7 @@ class JourneyTripCard {
     this.passengerDelayedMembers = const [],
     this.canMarkPassengerDelayed = false,
     this.canClearPassengerDelayed = false,
+    this.delayWorkingDayNote,
     this.skippedTodayCount = 0,
     this.skippedTodayByMe = false,
     this.canSkipToday = false,
@@ -805,6 +806,7 @@ class JourneyTripCard {
   final List<PassengerDelayedMember> passengerDelayedMembers;
   final bool canMarkPassengerDelayed;
   final bool canClearPassengerDelayed;
+  final String? delayWorkingDayNote;
   final int skippedTodayCount;
   final bool skippedTodayByMe;
   final bool canSkipToday;
@@ -1126,6 +1128,7 @@ class JourneyTripCard {
                 .toList(),
         canMarkPassengerDelayed: json['canMarkPassengerDelayed'] == true,
         canClearPassengerDelayed: json['canClearPassengerDelayed'] == true,
+        delayWorkingDayNote: json['delayWorkingDayNote'] as String?,
         skippedTodayCount: json['skippedTodayCount'] as int? ?? 0,
         skippedTodayByMe: json['skippedTodayByMe'] == true,
         canSkipToday: json['canSkipToday'] == true,

@@ -18,7 +18,7 @@ Align completed-journey archive and clear-complete with the workplace completed-
 
 ## Deferred
 
-Separate organiser presets for archive versus next-board visibility.
+Separate organiser presets for archive versus next-board visibility. Still open; item 344 shipped delay working-day expiry instead (`docs/pilot_delay_expiry_execution_report.md`).
 
 ## Proof
 

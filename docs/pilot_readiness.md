@@ -294,6 +294,7 @@
 | Thank-you working-day expiry | Done | `docs/pilot_thanks_expiry_execution_report.md` |
 | Completed journey working-day archive | Done | `docs/pilot_complete_archive_execution_report.md` |
 | Archive uses workplace completed-window hours | Done | `docs/pilot_archive_window_hours_execution_report.md` |
+| Delay mark working-day expiry | Done | `docs/pilot_delay_expiry_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

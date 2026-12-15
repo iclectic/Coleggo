@@ -3275,7 +3275,11 @@ router.post('/:id/refresh-delay-signal', requireAuth, withIdempotency, async (re
       });
       return;
     }
-    if (!journey.driverDelayedAt || journey.driverDelayMinutes == null) {
+    if (
+      !journey.driverDelayedAt
+      || journey.driverDelayMinutes == null
+      || isPastWorkingDay(journey.driverDelayedAt, refreshedAt)
+    ) {
       res.status(409).json({
         error: 'No running-late estimate is available to refresh.',
       });
@@ -3315,6 +3319,7 @@ router.post('/:id/refresh-delay-signal', requireAuth, withIdempotency, async (re
   if (
     !existing?.passengerDelayedAt
     || existing.passengerDelayMinutes == null
+    || isPastWorkingDay(existing.passengerDelayedAt, refreshedAt)
   ) {
     res.status(409).json({
       error: 'No late-to-pickup estimate is available to refresh.',
@@ -6572,9 +6577,13 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     (a: { walkingToPickupAt: Date | null }) => Boolean(a.walkingToPickupAt),
   );
   const walkingToPickupCount = walkingAttendances.length;
+  const delayNow = new Date();
   const passengerDelayedAttendances = journey.attendances.filter(
     (a: { passengerDelayedAt: Date | null; passengerDelayMinutes: number | null }) =>
-      Boolean(a.passengerDelayedAt) && a.passengerDelayMinutes != null && a.passengerDelayMinutes > 0,
+      Boolean(a.passengerDelayedAt)
+      && !isPastWorkingDay(a.passengerDelayedAt, delayNow)
+      && a.passengerDelayMinutes != null
+      && a.passengerDelayMinutes > 0,
   );
   const passengerDelayedCount = passengerDelayedAttendances.length;
   const skippedAttendances = journey.attendances.filter(
@@ -6727,6 +6736,21 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     }),
   );
   const myAck = journey.attendances.find((a: { profileId: string }) => a.profileId === currentProfileId);
+  const myPassengerDelayedAt = myAck?.passengerDelayedAt ?? null;
+  const passengerDelayedByMeActive = Boolean(myPassengerDelayedAt)
+    && !isPastWorkingDay(myPassengerDelayedAt, delayNow)
+    && myAck?.passengerDelayMinutes != null
+    && myAck.passengerDelayMinutes > 0;
+  const driverDelayedAtActive = journey.driverDelayedAt
+    && !isPastWorkingDay(journey.driverDelayedAt, delayNow)
+    ? journey.driverDelayedAt
+    : null;
+  const driverDelayMinutesActive = driverDelayedAtActive
+    ? (journey.driverDelayMinutes ?? null)
+    : null;
+  const delayWorkingDayNote = (Boolean(driverDelayedAtActive) || passengerDelayedByMeActive)
+    ? 'Delay marks clear after the working day (UTC).'
+    : null;
   const myMembership = journey.circle.memberships?.find(
     (member: { profileId: string; role: MembershipRole; paused?: boolean }) =>
       member.profileId === currentProfileId,
@@ -6839,7 +6863,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
   const canClearDriverDelayed =
     isDriverActor
     && !journey.driverArrivedAtWorksiteAt
-    && Boolean(journey.driverDelayedAt || journey.driverDelayMinutes != null);
+    && Boolean(driverDelayedAtActive || driverDelayMinutesActive != null);
   const canMarkWaitingAtPickup =
     Boolean(myMembership)
     && !myMembership?.paused
@@ -6900,12 +6924,13 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     && !myAck?.walkingToPickupAt
     && !myAck?.waitingAtPickupAt
     && !myAck?.boardedAt
+    && !passengerDelayedByMeActive
     && !journey.driverArrivedAtWorksiteAt;
   const canClearPassengerDelayed =
     Boolean(myMembership)
     && !myMembership?.paused
     && !journey.driverArrivedAtWorksiteAt
-    && Boolean(myAck?.passengerDelayedAt || myAck?.passengerDelayMinutes != null);
+    && passengerDelayedByMeActive;
   const canSkipToday =
     Boolean(myMembership)
     && !myMembership?.paused
@@ -7118,9 +7143,12 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     canClearWalkingToPickup,
     walkingToPickupMembers,
     passengerDelayedCount,
-    passengerDelayedByMe: Boolean(myAck?.passengerDelayedAt),
-    passengerDelayedAt: myAck?.passengerDelayedAt ?? null,
-    passengerDelayMinutes: myAck?.passengerDelayMinutes ?? null,
+    passengerDelayedByMe: passengerDelayedByMeActive,
+    passengerDelayedAt: passengerDelayedByMeActive ? myPassengerDelayedAt : null,
+    passengerDelayMinutes: passengerDelayedByMeActive
+      ? (myAck?.passengerDelayMinutes ?? null)
+      : null,
+    delayWorkingDayNote,
     passengerDelayedMembers: passengerDelayedAttendances.map(
       (a: {
         profileId: string;
@@ -7183,8 +7211,8 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     driverReadyToBoardAt: journey.driverReadyToBoardAt ?? null,
     driverUnderwayToWorksiteAt: journey.driverUnderwayToWorksiteAt ?? null,
     driverArrivedAtWorksiteAt: journey.driverArrivedAtWorksiteAt ?? null,
-    driverDelayedAt: journey.driverDelayedAt ?? null,
-    driverDelayMinutes: journey.driverDelayMinutes ?? null,
+    driverDelayedAt: driverDelayedAtActive,
+    driverDelayMinutes: driverDelayMinutesActive,
     canMarkDriverEnRoute,
     canClearDriverEnRoute,
     canMarkDriverArrived,

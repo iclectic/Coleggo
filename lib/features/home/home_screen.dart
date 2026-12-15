@@ -1050,6 +1050,15 @@ class _NextJourneyCard extends ConsumerWidget {
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
+          if ((journey?.tripCard?.delayWorkingDayNote ?? '')
+              .trim()
+              .isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              journey!.tripCard!.delayWorkingDayNote!,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
           if (journey?.tripCard?.canMarkDriverEnRoute == true) ...[
             const SizedBox(height: 8),
             FilledButton(

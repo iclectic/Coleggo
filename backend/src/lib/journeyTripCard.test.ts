@@ -766,6 +766,19 @@ describe('buildJourneyTripCard', () => {
     );
   });
 
+  it('surfaces working-day expiry note for delay marks', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverDelayedAt: '2026-12-15T07:05:00.000Z',
+      driverDelayMinutes: 10,
+      canClearDriverDelayed: true,
+    });
+    expect(card.delayWorkingDayNote).toMatch(/working day/i);
+  });
+
   it('surfaces workplace window expiry note for completed journeys', () => {
     const card = buildJourneyTripCard({
       departureWindow: '07:10-07:25',
