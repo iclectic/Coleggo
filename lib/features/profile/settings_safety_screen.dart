@@ -52,6 +52,21 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
           ),
+          const SizedBox(height: 12),
+          Card(
+            child: SwitchListTile(
+              secondary: const Icon(Icons.motion_photos_off_outlined),
+              title: const Text('Reduce map motion'),
+              subtitle: const Text(
+                'Keep city-map meeting pins still instead of pulsing after you set a pickup',
+              ),
+              value: ref.watch(reduceMapMotionProvider),
+              onChanged: (value) async {
+                await ref.read(mapMotionPrefsProvider).save(value);
+                ref.read(mapMotionRevisionProvider.notifier).bump();
+              },
+            ),
+          ),
           const SizedBox(height: 24),
           Text(
             'Prototype',

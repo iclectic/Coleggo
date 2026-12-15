@@ -354,6 +354,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
           alignment: Alignment.bottomCenter,
           child: PulsingMeetingPin(
             pulsing: _pulseHighlightedPin,
+            reduceMotion: ref.watch(reduceMapMotionProvider),
             tooltip: _highlightedCircleName == null
                 ? 'Circle meeting point · ${highlighted.label}'
                 : '$_highlightedCircleName meeting point · ${highlighted.label}',
