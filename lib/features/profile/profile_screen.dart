@@ -146,10 +146,21 @@ class ProfileScreen extends ConsumerWidget {
                       .read(appControllerProvider.notifier)
                       .loadPreferredCity()
                       .name;
-                  return OutlinedButton.icon(
-                    onPressed: () => context.push('/city'),
-                    icon: const Icon(Icons.public),
-                    label: Text('Your city · $cityName'),
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: () => context.push('/city'),
+                        icon: const Icon(Icons.public),
+                        label: Text('Your city · $cityName'),
+                      ),
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: () => context.push('/map'),
+                        icon: const Icon(Icons.map),
+                        label: Text('City map · $cityName'),
+                      ),
+                    ],
                   );
                 },
               ),

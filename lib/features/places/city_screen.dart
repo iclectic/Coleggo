@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/utils/open_city_maps.dart';
@@ -118,14 +119,20 @@ class _CityScreenState extends ConsumerState<CityScreen> {
                       ),
                       const SizedBox(height: 12),
                       FilledButton.icon(
+                        onPressed: () => context.push('/map'),
+                        icon: const Icon(Icons.map),
+                        label: Text('Open ${_selected.name} city map'),
+                      ),
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
                         onPressed: () => openCityInMaps(
                           context,
                           latitude: _selected.latitude,
                           longitude: _selected.longitude,
                           label: _selected.name,
                         ),
-                        icon: const Icon(Icons.map_outlined),
-                        label: Text('Open ${_selected.name} in Maps'),
+                        icon: const Icon(Icons.open_in_new),
+                        label: Text('Open ${_selected.name} in external Maps'),
                       ),
                       const SizedBox(height: 8),
                       OutlinedButton.icon(

@@ -28,7 +28,7 @@ Let Circle colleagues see each other’s approximate location during an active c
 
 ## Deferred
 
-Device GPS refresh (roadmap 372), embedded interactive map with live peer markers.
+Device GPS refresh (roadmap 372). **Done.** Embedded interactive map with live peer markers (roadmap 373). **Done** (`docs/pilot_city_map_execution_report.md`).
 
 ## Proof
 
