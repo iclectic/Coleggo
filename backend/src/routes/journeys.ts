@@ -765,6 +765,119 @@ router.post('/:id/spotted-vehicle', requireAuth, withIdempotency, async (req: Au
 });
 
 /**
+ * Clear a previous can-see-the-vehicle signal before worksite arrival.
+ */
+router.post('/:id/clear-spotted-vehicle', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`spot-vehicle:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many spotted-vehicle signals. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'spot-vehicle' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_SPOTTED_VEHICLE_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (journey.driverArrivedAtWorksiteAt) {
+    res.status(409).json({
+      error: 'Cannot clear spotted vehicle after arrival at worksite.',
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  if (!membership || membership.paused) {
+    res.status(403).json({ error: 'Only active Circle members can clear spotted vehicle.' });
+    return;
+  }
+  const existing = await prisma.attendance.findUnique({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+  });
+  if (!existing?.spottedVehicleAt) {
+    res.json({
+      spotted: false,
+      alreadyCleared: true,
+      spottedVehicleAt: null,
+      meetingPointLabel: journey.circle.meetingPointLabel,
+    });
+    return;
+  }
+  const attendance = await prisma.attendance.update({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+    data: {
+      spottedVehicleAt: null,
+    },
+  });
+  await recordEvent({
+    type: 'journey_passenger_spotted_vehicle_cleared',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      attendanceId: attendance.id,
+      meetingPointLabel: journey.circle.meetingPointLabel,
+      previousSpottedVehicleAt: existing.spottedVehicleAt.toISOString(),
+    },
+  });
+  const leadMembership = journey.circle.memberships.find(
+    (member) =>
+      member.role === MembershipRole.organiser || member.role === MembershipRole.driver,
+  );
+  const driverProfileId = journey.driverId ?? leadMembership?.profileId ?? null;
+  for (const member of journey.circle.memberships) {
+    if (member.profileId === profile.id || member.paused) continue;
+    const isDriverRecipient =
+      member.profileId === driverProfileId
+      || member.role === MembershipRole.organiser
+      || member.role === MembershipRole.driver
+      || member.role === MembershipRole.backupDriver;
+    if (!isDriverRecipient) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: NotificationType.system,
+      title: 'Spotted vehicle cleared',
+      body: `${profile.firstName} cleared the can-see-the-vehicle signal at pickup. This is a manual signal, not live GPS.`,
+      priority: NotificationPriority.normal,
+    });
+  }
+  res.json({
+    spotted: false,
+    alreadyCleared: false,
+    spottedVehicleAt: attendance.spottedVehicleAt,
+    meetingPointLabel: journey.circle.meetingPointLabel,
+  });
+});
+
+/**
  * Manual passenger/member signal: boarded the shared commute at pickup.
  * Not live GPS; driver and colleagues see who has got in without continuous location sharing.
  */
@@ -3312,6 +3425,11 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     && !myAck?.spottedVehicleAt
     && !myAck?.boardedAt
     && !journey.driverArrivedAtWorksiteAt;
+  const canClearSpottedVehicle =
+    Boolean(myMembership)
+    && !myMembership?.paused
+    && Boolean(myAck?.spottedVehicleAt)
+    && !journey.driverArrivedAtWorksiteAt;
   const canMarkWalkingToPickup =
     Boolean(myMembership)
     && !myMembership?.paused
@@ -3400,6 +3518,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     spottedVehicleCount,
     spottedVehicleByMe: Boolean(myAck?.spottedVehicleAt),
     canMarkSpottedVehicle,
+    canClearSpottedVehicle,
     spottedVehicleMembers,
     walkingToPickupCount,
     walkingToPickupByMe: Boolean(myAck?.walkingToPickupAt),

@@ -438,6 +438,7 @@ describe('buildJourneyTripCard', () => {
       spottedVehicleCount: 2,
       spottedVehicleByMe: true,
       canMarkSpottedVehicle: true,
+      canClearSpottedVehicle: true,
       spottedVehicleMembers: [
         { profileId: 'p1', firstName: 'Alex' },
         { profileId: 'p2', firstName: 'Jordan' },
@@ -446,6 +447,7 @@ describe('buildJourneyTripCard', () => {
     expect(card.spottedVehicleCount).toBe(2);
     expect(card.spottedVehicleByMe).toBe(true);
     expect(card.canMarkSpottedVehicle).toBe(false);
+    expect(card.canClearSpottedVehicle).toBe(true);
     expect(card.spottedVehicleLabel).toBe('Alex and Jordan can see the vehicle');
     expect(card.summaryCopy).toMatch(/Spotted vehicle: Alex and Jordan can see the vehicle/);
   });

@@ -258,6 +258,7 @@
 | Clear looking at pickup | Done | `docs/pilot_clear_looking_execution_report.md` |
 | Pickup-acknowledged roster | Done | `docs/pilot_ack_roster_execution_report.md` |
 | Spotted vehicle at pickup | Done | `docs/pilot_spot_vehicle_execution_report.md` |
+| Clear spotted vehicle | Done | `docs/pilot_clear_spot_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

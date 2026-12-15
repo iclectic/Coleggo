@@ -524,6 +524,15 @@ class _NextJourneyCard extends ConsumerWidget {
                 child: const Text('I can see the vehicle'),
               ),
             ],
+            if (journey!.tripCard!.canClearSpottedVehicle) ...[
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => ref
+                    .read(appControllerProvider.notifier)
+                    .clearSpottedVehicle(journey!.id),
+                child: const Text('Clear can see the vehicle'),
+              ),
+            ],
             if (journey!.tripCard!.canMarkBoarded) ...[
               const SizedBox(height: 8),
               OutlinedButton(
