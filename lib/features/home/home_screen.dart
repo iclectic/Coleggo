@@ -587,6 +587,17 @@ class _NextJourneyCard extends ConsumerWidget {
               child: const Text('Mark arrived at worksite'),
             ),
           ],
+          if (journey?.tripCard != null &&
+              (journey!.tripCard!.canLeaveFeedback ||
+                  journey!.tripCard!.feedbackTargets
+                      .any((target) => target.alreadySubmitted))) ...[
+            const SizedBox(height: 12),
+            _CommuteFeedbackPanel(
+              journeyId: journey!.id,
+              targets: journey!.tripCard!.feedbackTargets,
+              tagOptions: journey!.tripCard!.feedbackTagOptions,
+            ),
+          ],
           if (journey?.tripCard?.vehicleDisplay != null ||
               journey?.tripCard?.vehicleSummary != null) ...[
             const SizedBox(height: 4),
@@ -691,6 +702,124 @@ class _ActionCentre extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _CommuteFeedbackPanel extends ConsumerStatefulWidget {
+  const _CommuteFeedbackPanel({
+    required this.journeyId,
+    required this.targets,
+    required this.tagOptions,
+  });
+
+  final String journeyId;
+  final List<CommuteFeedbackTarget> targets;
+  final List<CommuteFeedbackTagOption> tagOptions;
+
+  @override
+  ConsumerState<_CommuteFeedbackPanel> createState() =>
+      _CommuteFeedbackPanelState();
+}
+
+class _CommuteFeedbackPanelState
+    extends ConsumerState<_CommuteFeedbackPanel> {
+  String? _selectedProfileId;
+  final Set<String> _selectedTags = <String>{};
+
+  @override
+  Widget build(BuildContext context) {
+    final pending = widget.targets
+        .where((target) => !target.alreadySubmitted)
+        .toList();
+    final done = widget.targets
+        .where((target) => target.alreadySubmitted)
+        .toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Commute feedback',
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        Text(
+          'Leave behavioural tags for colleagues after arrival. This is not a star rating.',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        if (done.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(
+            'Feedback sent for ${done.map((target) => target.firstName).join(', ')}',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
+        if (pending.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final target in pending)
+                ChoiceChip(
+                  label: Text(target.firstName),
+                  selected: _selectedProfileId == target.profileId,
+                  onSelected: (selected) {
+                    setState(() {
+                      _selectedProfileId =
+                          selected ? target.profileId : null;
+                      _selectedTags.clear();
+                    });
+                  },
+                ),
+            ],
+          ),
+        ],
+        if (_selectedProfileId != null) ...[
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final option in widget.tagOptions)
+                FilterChip(
+                  label: Text(option.label),
+                  selected: _selectedTags.contains(option.id),
+                  onSelected: (selected) {
+                    setState(() {
+                      if (selected) {
+                        if (_selectedTags.length >= 3) return;
+                        _selectedTags.add(option.id);
+                      } else {
+                        _selectedTags.remove(option.id);
+                      }
+                    });
+                  },
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          FilledButton(
+            onPressed: _selectedTags.isEmpty
+                ? null
+                : () async {
+                    final aboutProfileId = _selectedProfileId!;
+                    await ref
+                        .read(appControllerProvider.notifier)
+                        .submitCommuteFeedback(
+                          journeyId: widget.journeyId,
+                          aboutProfileId: aboutProfileId,
+                          tags: _selectedTags.toList(),
+                        );
+                    if (!mounted) return;
+                    setState(() {
+                      _selectedProfileId = null;
+                      _selectedTags.clear();
+                    });
+                  },
+            child: const Text('Send feedback'),
+          ),
+        ],
+      ],
     );
   }
 }

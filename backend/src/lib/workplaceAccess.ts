@@ -140,3 +140,7 @@ export const WORKPLACE_VERIFICATION_REQUIRED_FOR_BOARDED_MESSAGE =
 /** Driver-delayed trust: current workplace verification is required before signalling a running-late estimate. */
 export const WORKPLACE_VERIFICATION_REQUIRED_FOR_DELAYED_MESSAGE =
   'Verify your workplace email before marking that you are running late.';
+
+/** Commute feedback trust: current workplace verification is required before leaving peer commute feedback. */
+export const WORKPLACE_VERIFICATION_REQUIRED_FOR_FEEDBACK_MESSAGE =
+  'Verify your workplace email before leaving commute feedback.';

@@ -151,6 +151,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Trip card progress includes passenger boarded stage
 - Flutter workplace catalogue exposes worksite public coordinates
 - Driver running-late estimate on trip card (manual minutes, not live traffic ETA)
+- Post-trip peer commute feedback for drivers and passengers (behavioural tags, not star ratings)
 
 ## Remaining (deferred)
 

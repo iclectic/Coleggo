@@ -212,6 +212,28 @@ class BackendJourneyRepository implements JourneyRepository {
     }
   }
 
+  @override
+  Future<RepositoryResult<void>> submitCommuteFeedback({
+    required String journeyId,
+    required String aboutProfileId,
+    required List<String> tags,
+    String? idempotencyKey,
+  }) async {
+    try {
+      await _client.post<Map<String, dynamic>>(
+        '/journeys/$journeyId/feedback',
+        data: <String, dynamic>{
+          'aboutProfileId': aboutProfileId,
+          'tags': tags,
+        },
+        idempotencyKey: idempotencyKey,
+      );
+      return const RepositoryResult.data(null);
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
   String _apiAttendanceStatus(JourneyAttendanceStatus status) => switch (status) {
         JourneyAttendanceStatus.confirmed => 'travelling',
         JourneyAttendanceStatus.notTravelling => 'notTravelling',

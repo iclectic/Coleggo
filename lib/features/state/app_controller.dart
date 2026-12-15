@@ -1973,6 +1973,9 @@ class AppController extends Notifier<AppState> {
           driverDelayed: card.driverDelayed,
           canMarkDriverDelayed: card.canMarkDriverDelayed,
           driverDelayLabel: card.driverDelayLabel,
+          feedbackTargets: card.feedbackTargets,
+          canLeaveFeedback: card.canLeaveFeedback,
+          feedbackTagOptions: card.feedbackTagOptions,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
           plannedDestinationLabel: card.plannedDestinationLabel,
@@ -2052,6 +2055,9 @@ class AppController extends Notifier<AppState> {
           driverDelayed: card.driverDelayed,
           canMarkDriverDelayed: card.canMarkDriverDelayed,
           driverDelayLabel: card.driverDelayLabel,
+          feedbackTargets: card.feedbackTargets,
+          canLeaveFeedback: card.canLeaveFeedback,
+          feedbackTagOptions: card.feedbackTagOptions,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
           plannedDestinationLabel: card.plannedDestinationLabel,
@@ -2125,6 +2131,9 @@ class AppController extends Notifier<AppState> {
           driverDelayed: card.driverDelayed,
           canMarkDriverDelayed: card.canMarkDriverDelayed,
           driverDelayLabel: card.driverDelayLabel,
+          feedbackTargets: card.feedbackTargets,
+          canLeaveFeedback: card.canLeaveFeedback,
+          feedbackTagOptions: card.feedbackTagOptions,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
           plannedDestinationLabel: card.plannedDestinationLabel,
@@ -2201,6 +2210,9 @@ class AppController extends Notifier<AppState> {
           driverDelayed: true,
           canMarkDriverDelayed: true,
           driverDelayLabel: delayLabel,
+          feedbackTargets: card.feedbackTargets,
+          canLeaveFeedback: card.canLeaveFeedback,
+          feedbackTagOptions: card.feedbackTagOptions,
           progressPhase: card.progressPhase,
           progressLabel: card.progressLabel,
           progressSteps: card.progressSteps,
@@ -2279,6 +2291,9 @@ class AppController extends Notifier<AppState> {
           driverDelayed: card.driverDelayed,
           canMarkDriverDelayed: card.canMarkDriverDelayed,
           driverDelayLabel: card.driverDelayLabel,
+          feedbackTargets: card.feedbackTargets,
+          canLeaveFeedback: card.canLeaveFeedback,
+          feedbackTagOptions: card.feedbackTagOptions,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
           plannedDestinationLabel: card.plannedDestinationLabel,
@@ -2354,6 +2369,9 @@ class AppController extends Notifier<AppState> {
           driverDelayed: card.driverDelayed,
           canMarkDriverDelayed: card.canMarkDriverDelayed,
           driverDelayLabel: card.driverDelayLabel,
+          feedbackTargets: card.feedbackTargets,
+          canLeaveFeedback: card.canLeaveFeedback,
+          feedbackTagOptions: card.feedbackTagOptions,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
           plannedDestinationLabel: card.plannedDestinationLabel,
@@ -2368,6 +2386,102 @@ class AppController extends Notifier<AppState> {
           worksiteApproxLongitude: card.worksiteApproxLongitude,
           timingNote:
               'Commute to worksite is underway. Planned worksite arrival is still the Circle timetable, not live traffic ETA.',
+        ),
+      );
+    }).toList();
+    await _setAndPersist(state.copyWith(journeys: optimistic));
+  }
+
+  Future<void> submitCommuteFeedback({
+    required String journeyId,
+    required String aboutProfileId,
+    required List<String> tags,
+  }) async {
+    final journeyRepo = ref.read(journeyRepositoryProvider);
+    final result = await journeyRepo.submitCommuteFeedback(
+      journeyId: journeyId,
+      aboutProfileId: aboutProfileId,
+      tags: tags,
+      idempotencyKey:
+          'commute-feedback-$journeyId-$aboutProfileId-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'Could not submit commute feedback.',
+      );
+      return;
+    }
+    final journeys = await journeyRepo.getJourneys();
+    if (!journeys.hasError && journeys.value != null) {
+      await _setAndPersist(state.copyWith(journeys: journeys.value!));
+      return;
+    }
+    final optimistic = state.journeys.map((journey) {
+      if (journey.id != journeyId) return journey;
+      final card = journey.tripCard;
+      if (card == null) return journey;
+      final targets = card.feedbackTargets
+          .map(
+            (target) => target.profileId == aboutProfileId
+                ? CommuteFeedbackTarget(
+                    profileId: target.profileId,
+                    firstName: target.firstName,
+                    alreadySubmitted: true,
+                  )
+                : target,
+          )
+          .toList();
+      return journey.copyWith(
+        tripCard: JourneyTripCard(
+          meetingPointLabel: card.meetingPointLabel,
+          meetingPlaceId: card.meetingPlaceId,
+          meetingPlaceApproxLatitude: card.meetingPlaceApproxLatitude,
+          meetingPlaceApproxLongitude: card.meetingPlaceApproxLongitude,
+          meetingPointAcknowledgedCount: card.meetingPointAcknowledgedCount,
+          meetingPointAcknowledgedByMe: card.meetingPointAcknowledgedByMe,
+          waitingAtPickupCount: card.waitingAtPickupCount,
+          waitingAtPickupByMe: card.waitingAtPickupByMe,
+          canMarkWaitingAtPickup: card.canMarkWaitingAtPickup,
+          boardedCount: card.boardedCount,
+          boardedByMe: card.boardedByMe,
+          canMarkBoarded: card.canMarkBoarded,
+          driverDepartedForPickupAt: card.driverDepartedForPickupAt,
+          driverArrivedAtPickupAt: card.driverArrivedAtPickupAt,
+          driverUnderwayToWorksiteAt: card.driverUnderwayToWorksiteAt,
+          driverArrivedAtWorksiteAt: card.driverArrivedAtWorksiteAt,
+          driverEnRouteToPickup: card.driverEnRouteToPickup,
+          driverArrivedAtPickup: card.driverArrivedAtPickup,
+          driverUnderwayToWorksite: card.driverUnderwayToWorksite,
+          driverArrivedAtWorksite: card.driverArrivedAtWorksite,
+          canMarkDriverEnRoute: card.canMarkDriverEnRoute,
+          canMarkDriverArrived: card.canMarkDriverArrived,
+          canMarkJourneyUnderway: card.canMarkJourneyUnderway,
+          canMarkArrivedAtWorksite: card.canMarkArrivedAtWorksite,
+          driverDelayedAt: card.driverDelayedAt,
+          driverDelayMinutes: card.driverDelayMinutes,
+          driverDelayed: card.driverDelayed,
+          canMarkDriverDelayed: card.canMarkDriverDelayed,
+          driverDelayLabel: card.driverDelayLabel,
+          feedbackTargets: targets,
+          canLeaveFeedback: targets.any((target) => !target.alreadySubmitted),
+          feedbackTagOptions: card.feedbackTagOptions,
+          progressPhase: card.progressPhase,
+          progressLabel: card.progressLabel,
+          progressSteps: card.progressSteps,
+          departureWindow: card.departureWindow,
+          plannedPickupLabel: card.plannedPickupLabel,
+          plannedDestinationLabel: card.plannedDestinationLabel,
+          vehicleSummary: card.vehicleSummary,
+          vehicleColour: card.vehicleColour,
+          vehicleRegistration: card.vehicleRegistration,
+          vehicleDisplay: card.vehicleDisplay,
+          driverFirstName: card.driverFirstName,
+          worksiteName: card.worksiteName,
+          workplaceName: card.workplaceName,
+          worksiteApproxLatitude: card.worksiteApproxLatitude,
+          worksiteApproxLongitude: card.worksiteApproxLongitude,
+          timingNote: card.timingNote,
         ),
       );
     }).toList();
@@ -2429,6 +2543,9 @@ class AppController extends Notifier<AppState> {
           driverDelayed: card.driverDelayed,
           canMarkDriverDelayed: false,
           driverDelayLabel: card.driverDelayLabel,
+          feedbackTargets: card.feedbackTargets,
+          canLeaveFeedback: card.canLeaveFeedback,
+          feedbackTagOptions: card.feedbackTagOptions,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
           plannedDestinationLabel: card.plannedDestinationLabel,

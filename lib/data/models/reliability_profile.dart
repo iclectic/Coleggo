@@ -5,6 +5,7 @@ enum ReliabilitySignalType {
   noShow,
   responseConsistency,
   profileCompletion,
+  peerCommuteFeedback,
 }
 
 class ReliabilitySignal {

@@ -1,5 +1,6 @@
 import {
   AttendanceStatus,
+  CommuteFeedbackTag,
   JourneyState,
   MembershipRole,
   NotificationPriority,
@@ -9,6 +10,10 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
 import { assertAttendanceTransition } from '../lib/attendanceStates';
+import {
+  buildCommuteFeedbackTargets,
+  listCommuteFeedbackTagOptions,
+} from '../lib/commuteFeedback';
 import { withIdempotency } from '../lib/idempotency';
 import {
   DRIVER_DELAY_MINUTE_PRESETS,
@@ -24,6 +29,7 @@ import {
   WORKPLACE_VERIFICATION_REQUIRED_FOR_BACKUP_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_DELAYED_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_ENROUTE_MESSAGE,
+  WORKPLACE_VERIFICATION_REQUIRED_FOR_FEEDBACK_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_JOURNEY_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_PICKUP_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_UNDERWAY_MESSAGE,
@@ -41,6 +47,14 @@ const driverDelayBodySchema = z.object({
     (value) => (DRIVER_DELAY_MINUTE_PRESETS as readonly number[]).includes(value),
     { message: 'Delay minutes must be one of 5, 10, 15, 20 or 30.' },
   ),
+});
+
+const commuteFeedbackBodySchema = z.object({
+  aboutProfileId: z.string().min(1),
+  tags: z
+    .array(z.nativeEnum(CommuteFeedbackTag))
+    .min(1, 'Choose at least one feedback tag.')
+    .max(3, 'Choose at most three feedback tags.'),
 });
 
 /**
@@ -88,6 +102,9 @@ router.get('/next', requireAuth, async (req: AuthRequest, res) => {
       },
       attendances: { include: { profile: true } },
       cancellations: true,
+      feedback: {
+        select: { fromProfileId: true, aboutProfileId: true },
+      },
     },
   });
   if (!journey) {
@@ -1244,6 +1261,154 @@ router.post('/:id/arrive-at-worksite', requireAuth, withIdempotency, async (req:
   });
 });
 
+/**
+ * Peer commute feedback after arrival at worksite.
+ * Behavioural tags for drivers and passengers, not marketplace star ratings.
+ */
+router.post('/:id/feedback', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const parsed = commuteFeedbackBodySchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({
+      error: parsed.error.issues[0]?.message ?? 'Invalid commute feedback.',
+    });
+    return;
+  }
+  const rate = checkRateLimit(`commute-feedback:${req.userId ?? 'unknown'}`, 30, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many commute feedback submissions. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'commute-feedback' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_FEEDBACK_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+      feedback: {
+        where: { fromProfileId: profile.id },
+        select: { aboutProfileId: true },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (!journey.driverArrivedAtWorksiteAt) {
+    res.status(409).json({
+      error: 'Leave commute feedback after the driver marks arrival at worksite.',
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  if (!membership || membership.paused) {
+    res.status(403).json({ error: 'Only active Circle members can leave commute feedback.' });
+    return;
+  }
+  if (parsed.data.aboutProfileId === profile.id) {
+    res.status(400).json({ error: 'You cannot leave commute feedback about yourself.' });
+    return;
+  }
+  const aboutMembership = journey.circle.memberships.find(
+    (member) => member.profileId === parsed.data.aboutProfileId,
+  );
+  if (!aboutMembership) {
+    res.status(404).json({ error: 'Colleague not found on this journey Circle.' });
+    return;
+  }
+  const uniqueTags = [...new Set(parsed.data.tags)];
+  const existing = journey.feedback.find(
+    (row) => row.aboutProfileId === parsed.data.aboutProfileId,
+  );
+  if (existing) {
+    const updated = await prisma.journeyFeedback.update({
+      where: {
+        journeyId_fromProfileId_aboutProfileId: {
+          journeyId: id,
+          fromProfileId: profile.id,
+          aboutProfileId: parsed.data.aboutProfileId,
+        },
+      },
+      data: { tags: uniqueTags },
+    });
+    await recordEvent({
+      type: 'journey_commute_feedback',
+      actorUserId: req.userId,
+      subjectType: 'journey',
+      subjectId: id,
+      payload: {
+        aboutProfileId: parsed.data.aboutProfileId,
+        tags: uniqueTags,
+        updated: true,
+      },
+    });
+    res.json({
+      submitted: true,
+      alreadySubmitted: true,
+      aboutProfileId: updated.aboutProfileId,
+      tags: updated.tags,
+      tagOptions: listCommuteFeedbackTagOptions(),
+    });
+    return;
+  }
+  const created = await prisma.journeyFeedback.create({
+    data: {
+      journeyId: id,
+      fromProfileId: profile.id,
+      aboutProfileId: parsed.data.aboutProfileId,
+      tags: uniqueTags,
+    },
+  });
+  await recordEvent({
+    type: 'journey_commute_feedback',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      aboutProfileId: parsed.data.aboutProfileId,
+      tags: uniqueTags,
+      updated: false,
+    },
+  });
+  await notifyUser({
+    userId: aboutMembership.profile.userId,
+    type: NotificationType.system,
+    title: 'Commute feedback received',
+    body: `${profile.firstName} left behavioural commute feedback after today's journey. This is not a star rating.`,
+    priority: NotificationPriority.normal,
+  });
+  res.json({
+    submitted: true,
+    alreadySubmitted: false,
+    aboutProfileId: created.aboutProfileId,
+    tags: created.tags,
+    tagOptions: listCommuteFeedbackTagOptions(),
+  });
+});
+
 router.post('/:id/cancel', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`journey-cancel:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
@@ -1508,6 +1673,28 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     && Boolean(journey.circle.meetingPointLabel)
     && !myAck?.boardedAt
     && !journey.driverArrivedAtWorksiteAt;
+  const feedbackRows = journey.feedback
+    ?? await prisma.journeyFeedback.findMany({
+      where: { journeyId: journey.id },
+      select: { fromProfileId: true, aboutProfileId: true },
+    });
+  const feedbackTargets = buildCommuteFeedbackTargets({
+    currentProfileId,
+    members: (journey.circle.memberships ?? []).map(
+      (member: { profileId: string; profile?: { firstName?: string } }) => ({
+        profileId: member.profileId,
+        firstName: member.profile?.firstName ?? 'Colleague',
+      }),
+    ),
+    submittedAboutIds: feedbackRows
+      .filter((row: { fromProfileId: string }) => row.fromProfileId === currentProfileId)
+      .map((row: { aboutProfileId: string }) => row.aboutProfileId),
+  });
+  const canLeaveFeedback =
+    Boolean(myMembership)
+    && !myMembership?.paused
+    && Boolean(journey.driverArrivedAtWorksiteAt)
+    && feedbackTargets.some((target) => !target.alreadySubmitted);
   const tripCard = buildJourneyTripCard({
     departureWindow: journey.circle.departureWindow,
     meetingPointLabel: journey.circle.meetingPointLabel,
@@ -1542,6 +1729,9 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     canMarkJourneyUnderway,
     canMarkArrivedAtWorksite,
     canMarkDriverDelayed,
+    feedbackTargets,
+    canLeaveFeedback,
+    feedbackTagOptions: listCommuteFeedbackTagOptions(),
   });
   return {
     id: journey.id,

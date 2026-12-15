@@ -130,6 +130,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     description: 'Driver running-late signals',
   },
   {
+    keyPrefix: 'commute-feedback:',
+    limit: 30,
+    windowMs: 60_000,
+    description: 'Post-trip peer commute feedback',
+  },
+  {
     keyPrefix: 'message:',
     limit: 20,
     windowMs: 60_000,

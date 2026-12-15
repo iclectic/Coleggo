@@ -46,6 +46,18 @@ export type JourneyTripCard = {
   canMarkDriverDelayed: boolean;
   /** Human-readable delay line, for example "Running about 10 minutes late". */
   driverDelayLabel: string | null;
+  /** Peer commute feedback targets after arrival (behavioural tags, not stars). */
+  feedbackTargets: Array<{
+    profileId: string;
+    firstName: string;
+    alreadySubmitted: boolean;
+  }>;
+  canLeaveFeedback: boolean;
+  feedbackTagOptions: Array<{
+    id: string;
+    label: string;
+    warning: boolean;
+  }>;
   /** Current commute stage from manual signals, not live GPS. */
   progressPhase: TripProgressPhase;
   progressLabel: string;
@@ -202,6 +214,17 @@ export function buildJourneyTripCard(input: {
   canMarkJourneyUnderway?: boolean;
   canMarkArrivedAtWorksite?: boolean;
   canMarkDriverDelayed?: boolean;
+  feedbackTargets?: Array<{
+    profileId: string;
+    firstName: string;
+    alreadySubmitted: boolean;
+  }>;
+  canLeaveFeedback?: boolean;
+  feedbackTagOptions?: Array<{
+    id: string;
+    label: string;
+    warning: boolean;
+  }>;
 }): JourneyTripCard {
   const window = parseDepartureWindow(input.departureWindow);
   const arrival = input.plannedWorksiteArrivalMinutes ?? null;
@@ -331,6 +354,12 @@ export function buildJourneyTripCard(input: {
     canMarkDriverDelayed:
       Boolean(input.canMarkDriverDelayed) && !arrivedWorksiteAt,
     driverDelayLabel,
+    feedbackTargets: input.feedbackTargets ?? [],
+    canLeaveFeedback:
+      Boolean(input.canLeaveFeedback)
+      && arrivedWorksite
+      && (input.feedbackTargets ?? []).some((target) => !target.alreadySubmitted),
+    feedbackTagOptions: input.feedbackTagOptions ?? [],
     progressPhase: progress.progressPhase,
     progressLabel: progress.progressLabel,
     progressSteps: progress.progressSteps,
