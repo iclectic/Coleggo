@@ -33,7 +33,15 @@ function checkManualJobRate(req: AuthRequest, res: import('express').Response): 
  * Manual job triggers for staging/dev and integration tests.
  * In production these should run from a scheduler, not public clients.
  */
-router.get('/catalog', requireAuth, async (_req: AuthRequest, res) => {
+router.get('/catalog', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`jobs-catalog:${req.userId ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many job catalogue reads. Try again shortly.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const allowed =
     process.env.NODE_ENV !== 'production' || process.env.ALLOW_MANUAL_JOBS === 'true';
   res.json({
