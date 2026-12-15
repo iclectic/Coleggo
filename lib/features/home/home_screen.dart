@@ -601,6 +601,15 @@ class _NextJourneyCard extends ConsumerWidget {
                 child: const Text('I have arrived at worksite'),
               ),
             ],
+            if (journey!.tripCard!.canClearPassengerArrivedAtWorksite) ...[
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => ref
+                    .read(appControllerProvider.notifier)
+                    .clearPassengerArrivedAtWorksite(journey!.id),
+                child: const Text('Clear arrived at worksite'),
+              ),
+            ],
           ],
           if (journey?.tripCard?.progressLabel != null) ...[
             const SizedBox(height: 8),

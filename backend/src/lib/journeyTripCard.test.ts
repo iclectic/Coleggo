@@ -389,12 +389,25 @@ describe('buildJourneyTripCard', () => {
     expect(card.passengerArrivedAtWorksiteCount).toBe(2);
     expect(card.passengerArrivedAtWorksiteByMe).toBe(true);
     expect(card.canMarkPassengerArrivedAtWorksite).toBe(false);
+    expect(card.canClearPassengerArrivedAtWorksite).toBe(false);
     expect(card.passengerArrivedAtWorksiteLabel).toBe(
       'Alex and Jordan have arrived at worksite',
     );
     expect(card.summaryCopy).toMatch(
       /At worksite: Alex and Jordan have arrived at worksite/,
     );
+  });
+
+  it('allows clear passenger arrived-at-worksite when already marked', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      passengerArrivedAtWorksiteByMe: true,
+      canClearPassengerArrivedAtWorksite: true,
+    });
+    expect(card.canClearPassengerArrivedAtWorksite).toBe(true);
   });
 
   it('names colleagues who have boarded on the trip card', () => {
