@@ -242,4 +242,44 @@ void main() {
     );
     expect(kPeerPinAgeRefreshInterval, const Duration(seconds: 30));
   });
+
+  test('shouldPollJourneyLocationShares requires backend journey context', () {
+    expect(
+      shouldPollJourneyLocationShares(
+        backendEnabled: false,
+        hasJourney: true,
+      ),
+      isFalse,
+    );
+    expect(
+      shouldPollJourneyLocationShares(
+        backendEnabled: true,
+        hasJourney: false,
+      ),
+      isFalse,
+    );
+    expect(
+      shouldPollJourneyLocationShares(
+        backendEnabled: true,
+        hasJourney: true,
+      ),
+      isTrue,
+    );
+    expect(
+      shouldRunPeerPinRefreshTimer(
+        backendEnabled: true,
+        hasJourney: true,
+        pins: const [],
+      ),
+      isTrue,
+    );
+    expect(
+      shouldRunPeerPinRefreshTimer(
+        backendEnabled: false,
+        hasJourney: false,
+        pins: const [],
+      ),
+      isFalse,
+    );
+  });
 }

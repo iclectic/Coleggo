@@ -60,7 +60,11 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
   }
 
   void _syncAgeRefreshTimer() {
-    final needsRefresh = shouldRefreshPeerPinAgeLabels(_shares.pins);
+    final needsRefresh = shouldRunPeerPinRefreshTimer(
+      backendEnabled: ref.read(backendModeEnabledProvider),
+      hasJourney: _journey != null,
+      pins: _shares.pins,
+    );
     if (!needsRefresh) {
       _ageTimer?.cancel();
       _ageTimer = null;
@@ -69,8 +73,29 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
     if (_ageTimer != null) return;
     _ageTimer = Timer.periodic(kPeerPinAgeRefreshInterval, (_) {
       if (!mounted) return;
-      setState(() => _ageNow = DateTime.now());
+      unawaited(_onPeerPinRefreshTick());
     });
+  }
+
+  Future<void> _onPeerPinRefreshTick() async {
+    final shouldPoll = shouldPollJourneyLocationShares(
+      backendEnabled: ref.read(backendModeEnabledProvider),
+      hasJourney: _journey != null,
+    );
+    if (shouldPoll) {
+      final journeyId = _journey!.id;
+      final shares = await ref
+          .read(appControllerProvider.notifier)
+          .loadJourneyLocationShares(journeyId);
+      if (!mounted) return;
+      setState(() {
+        _shares = shares;
+        _ageNow = DateTime.now();
+      });
+      _syncAgeRefreshTimer();
+      return;
+    }
+    setState(() => _ageNow = DateTime.now());
   }
 
   void _settleOnMeetingPin(MeetingPlaceSuggestion place) {
