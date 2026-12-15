@@ -46,6 +46,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
   bool _pulseHighlightedPin = false;
   Timer? _pulseTimer;
   Timer? _ageTimer;
+  Timer? _landmarkFilterSaveTimer;
   DateTime _ageNow = DateTime.now();
   WorldCity? _suggestedCity;
   bool _appInForeground = true;
@@ -82,9 +83,22 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
     WidgetsBinding.instance.removeObserver(this);
     _pulseTimer?.cancel();
     _ageTimer?.cancel();
+    _landmarkFilterSaveTimer?.cancel();
     _landmarkSearchController.dispose();
     _mapController.dispose();
     super.dispose();
+  }
+
+  void _scheduleLandmarkFilterSave(String cityId, String query) {
+    _landmarkFilterSaveTimer?.cancel();
+    _landmarkFilterSaveTimer = Timer(const Duration(milliseconds: 400), () {
+      unawaited(
+        ref.read(landmarkFilterPrefsProvider).save(
+              cityId: cityId,
+              query: query,
+            ),
+      );
+    });
   }
 
   @override
@@ -292,6 +306,8 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
       places: places,
       preserveBoundId: _highlightedPlaceId,
     );
+    final savedFilter =
+        ref.read(landmarkFilterPrefsProvider).load(city.id);
     setState(() {
       _city = city;
       _journey = journey;
@@ -301,6 +317,11 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
       _highlightedPlaceId = highlight.placeId;
       _highlightedCircleName = highlight.circleName;
       _suggestedCity = suggestedCity;
+      _landmarkQuery = savedFilter;
+      _landmarkSearchController.value = TextEditingValue(
+        text: savedFilter,
+        selection: TextSelection.collapsed(offset: savedFilter.length),
+      );
       _ageNow = DateTime.now();
       _loading = false;
     });
@@ -760,12 +781,16 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
                         onPressed: () {
                           _landmarkSearchController.clear();
                           setState(() => _landmarkQuery = '');
+                          _scheduleLandmarkFilterSave(_city.id, '');
                         },
                         icon: const Icon(Icons.clear),
                       ),
               ),
               textInputAction: TextInputAction.search,
-              onChanged: (value) => setState(() => _landmarkQuery = value),
+              onChanged: (value) {
+                setState(() => _landmarkQuery = value);
+                _scheduleLandmarkFilterSave(_city.id, value);
+              },
             ),
           ),
           Expanded(
