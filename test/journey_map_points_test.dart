@@ -391,4 +391,19 @@ void main() {
       ],
     );
   });
+
+  test('landmarkFilterEmptyLabel is quiet when the filter misses', () {
+    expect(
+      landmarkFilterEmptyLabel(query: '', filtered: const []),
+      isNull,
+    );
+    expect(
+      landmarkFilterEmptyLabel(query: 'haupt', filtered: const [hbf]),
+      isNull,
+    );
+    expect(
+      landmarkFilterEmptyLabel(query: 'xyz', filtered: const []),
+      'No matching public pickups',
+    );
+  });
 }

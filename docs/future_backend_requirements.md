@@ -161,6 +161,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Filter curated pickup chips by landmark search on the city map
 - Persist the last city-map landmark filter per preferred city
 - Fit the city-map camera to filtered landmark results when the query changes
+- Show a quiet empty state when the landmark filter matches no public pickups
 - Driver journey-underway-to-worksite signal on trip card (manual, not live GPS)
 - Driver arrived-at-worksite signal on trip card (manual, not live GPS)
 - Open worksite destination in external Maps (Google Maps URL; no embedded SDK)
