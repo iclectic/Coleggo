@@ -687,22 +687,43 @@ export function composeFeedbackPendingLabel(input: {
   return `${head} and ${tail} still need your feedback`;
 }
 
+/** Soft threshold before a manual trip signal is treated as possibly out of date. */
+export const SIGNAL_STALE_AFTER_MINUTES = 20;
+
+export type ComposeSignalAgeOptions = {
+  /** When true, ages at or past the soft threshold append a stale warning. */
+  warnIfStale?: boolean;
+  /** Override soft threshold in minutes. Defaults to SIGNAL_STALE_AFTER_MINUTES. */
+  staleAfterMinutes?: number;
+};
+
 /** Relative age for a manual trip signal timestamp. Not live GPS freshness. */
 export function composeSignalAgeLabel(
   at: Date | string | null | undefined,
   now: Date = new Date(),
+  options?: ComposeSignalAgeOptions,
 ): string | null {
   if (at == null) return null;
   const then = typeof at === 'string' ? new Date(at) : at;
   if (Number.isNaN(then.getTime())) return null;
   const mins = Math.max(0, Math.round((now.getTime() - then.getTime()) / 60_000));
-  if (mins < 1) return 'just now';
-  if (mins === 1) return 'about 1 minute ago';
-  if (mins < 60) return `about ${mins} minutes ago`;
-  const hours = Math.round(mins / 60);
-  if (hours === 1) return 'about 1 hour ago';
-  if (hours < 24) return `about ${hours} hours ago`;
-  return 'earlier today';
+  let label: string;
+  if (mins < 1) label = 'just now';
+  else if (mins === 1) label = 'about 1 minute ago';
+  else if (mins < 60) label = `about ${mins} minutes ago`;
+  else {
+    const hours = Math.round(mins / 60);
+    if (hours === 1) label = 'about 1 hour ago';
+    else if (hours < 24) label = `about ${hours} hours ago`;
+    else label = 'earlier today';
+  }
+  if (options?.warnIfStale) {
+    const threshold = options.staleAfterMinutes ?? SIGNAL_STALE_AFTER_MINUTES;
+    if (mins >= threshold) {
+      return `${label} · may be out of date`;
+    }
+  }
+  return label;
 }
 
 export function composeThanksPendingLabel(input: {
@@ -1681,41 +1702,42 @@ export function buildJourneyTripCard(input: {
     : typeof input.now === 'string'
       ? new Date(input.now)
       : input.now;
+  const activeAgeOptions: ComposeSignalAgeOptions = { warnIfStale: true };
   const driverEnRouteAgeLabel = enRoute
-    ? composeSignalAgeLabel(input.driverDepartedForPickupAt, signalNow)
+    ? composeSignalAgeLabel(input.driverDepartedForPickupAt, signalNow, activeAgeOptions)
     : null;
   const driverArrivedAtPickupAgeLabel = arrived
-    ? composeSignalAgeLabel(input.driverArrivedAtPickupAt, signalNow)
+    ? composeSignalAgeLabel(input.driverArrivedAtPickupAt, signalNow, activeAgeOptions)
     : null;
   const driverLookingAgeLabel = looking
-    ? composeSignalAgeLabel(input.driverLookingAtPickupAt, signalNow)
+    ? composeSignalAgeLabel(input.driverLookingAtPickupAt, signalNow, activeAgeOptions)
     : null;
   const driverLastCallAgeLabel = lastCall
-    ? composeSignalAgeLabel(input.driverLastCallAt, signalNow)
+    ? composeSignalAgeLabel(input.driverLastCallAt, signalNow, activeAgeOptions)
     : null;
   const driverReadyToBoardAgeLabel = readyToBoard
-    ? composeSignalAgeLabel(input.driverReadyToBoardAt, signalNow)
+    ? composeSignalAgeLabel(input.driverReadyToBoardAt, signalNow, activeAgeOptions)
     : null;
   const walkingToPickupAgeLabel = input.walkingToPickupByMe
-    ? composeSignalAgeLabel(input.walkingToPickupAt, signalNow)
+    ? composeSignalAgeLabel(input.walkingToPickupAt, signalNow, activeAgeOptions)
     : null;
   const waitingAtPickupAgeLabel = input.waitingAtPickupByMe
-    ? composeSignalAgeLabel(input.waitingAtPickupAt, signalNow)
+    ? composeSignalAgeLabel(input.waitingAtPickupAt, signalNow, activeAgeOptions)
     : null;
   const spottedVehicleAgeLabel = input.spottedVehicleByMe
-    ? composeSignalAgeLabel(input.spottedVehicleAt, signalNow)
+    ? composeSignalAgeLabel(input.spottedVehicleAt, signalNow, activeAgeOptions)
     : null;
   const boardedAgeLabel = input.boardedByMe
-    ? composeSignalAgeLabel(input.boardedAt, signalNow)
+    ? composeSignalAgeLabel(input.boardedAt, signalNow, activeAgeOptions)
     : null;
   const passengerArrivedAtWorksiteAgeLabel = input.passengerArrivedAtWorksiteByMe
-    ? composeSignalAgeLabel(input.passengerArrivedAtWorksiteAt, signalNow)
+    ? composeSignalAgeLabel(input.passengerArrivedAtWorksiteAt, signalNow, activeAgeOptions)
     : null;
   const passengerDelayedAgeLabel = passengerDelayedByMe
-    ? composeSignalAgeLabel(input.passengerDelayedAt, signalNow)
+    ? composeSignalAgeLabel(input.passengerDelayedAt, signalNow, activeAgeOptions)
     : null;
   const driverDelayedAgeLabel = driverDelayed
-    ? composeSignalAgeLabel(input.driverDelayedAt, signalNow)
+    ? composeSignalAgeLabel(input.driverDelayedAt, signalNow, activeAgeOptions)
     : null;
   const meetingPointAcknowledgedAgeLabel = input.meetingPointAcknowledgedByMe
     ? composeSignalAgeLabel(input.meetingPointAcknowledgedAt, signalNow)
@@ -1730,10 +1752,10 @@ export function buildJourneyTripCard(input: {
     ? composeSignalAgeLabel(input.feedbackSubmittedAt, signalNow)
     : null;
   const driverUnderwayAgeLabel = underway
-    ? composeSignalAgeLabel(input.driverUnderwayToWorksiteAt, signalNow)
+    ? composeSignalAgeLabel(input.driverUnderwayToWorksiteAt, signalNow, activeAgeOptions)
     : null;
   const driverArrivedAtWorksiteAgeLabel = arrivedWorksite
-    ? composeSignalAgeLabel(input.driverArrivedAtWorksiteAt, signalNow)
+    ? composeSignalAgeLabel(input.driverArrivedAtWorksiteAt, signalNow, activeAgeOptions)
     : null;
   const journeyCompletedAgeLabel = journeyCompleted
     ? composeSignalAgeLabel(input.driverMarkedCompleteAt, signalNow)

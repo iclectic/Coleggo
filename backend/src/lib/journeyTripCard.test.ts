@@ -41,6 +41,22 @@ describe('composeSignalAgeLabel', () => {
       'about 1 hour ago',
     );
   });
+
+  it('appends a soft stale warning when asked and age clears the threshold', () => {
+    const now = new Date('2026-12-15T08:30:00.000Z');
+    expect(
+      composeSignalAgeLabel('2026-12-15T08:15:00.000Z', now, { warnIfStale: true }),
+    ).toBe('about 15 minutes ago');
+    expect(
+      composeSignalAgeLabel('2026-12-15T08:10:00.000Z', now, { warnIfStale: true }),
+    ).toBe('about 20 minutes ago · may be out of date');
+    expect(
+      composeSignalAgeLabel('2026-12-15T07:30:00.000Z', now, { warnIfStale: true }),
+    ).toBe('about 1 hour ago · may be out of date');
+    expect(composeSignalAgeLabel('2026-12-15T07:30:00.000Z', now)).toBe(
+      'about 1 hour ago',
+    );
+  });
 });
 
 describe('composeThanksPendingLabel', () => {
@@ -1341,6 +1357,26 @@ describe('buildJourneyTripCard', () => {
     expect(card.driverEnRouteAgeLabel).toBe('about 7 minutes ago');
     expect(card.progressLabel).toMatch(/heading to pickup · about 7 minutes ago/i);
     expect(card.timingNote).toMatch(/heading to the agreed pickup/i);
+  });
+
+  it('warns when an active manual trip signal may be out of date', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverDepartedForPickupAt: '2026-12-15T06:40:00.000Z',
+      canClearDriverEnRoute: true,
+      canMarkDriverArrived: true,
+      now: '2026-12-15T07:05:00.000Z',
+    });
+    expect(card.driverEnRouteToPickup).toBe(true);
+    expect(card.driverEnRouteAgeLabel).toBe(
+      'about 25 minutes ago · may be out of date',
+    );
+    expect(card.progressLabel).toMatch(
+      /heading to pickup · about 25 minutes ago · may be out of date/i,
+    );
   });
 
   it('hides clear heading-to-pickup after arrival at pickup', () => {
