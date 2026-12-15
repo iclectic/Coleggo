@@ -3348,6 +3348,126 @@ router.post('/:id/underway-to-worksite', requireAuth, withIdempotency, async (re
 });
 
 /**
+ * Clear a previous underway-to-worksite signal before worksite arrival.
+ * Manual only; not live GPS.
+ */
+router.post('/:id/clear-underway-to-worksite', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`journey-underway:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many underway-to-worksite signals. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'journey-underway' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_UNDERWAY_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+          worksite: true,
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (journey.driverArrivedAtWorksiteAt) {
+    res.status(409).json({
+      error: 'Cannot clear underway after arrival at worksite.',
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  const leadMembership = journey.circle.memberships.find(
+    (member) =>
+      member.role === MembershipRole.organiser || member.role === MembershipRole.driver,
+  );
+  const assignedDriverId = journey.driverId ?? leadMembership?.profileId ?? null;
+  const canSignal =
+    Boolean(membership)
+    && !membership?.paused
+    && (
+      assignedDriverId === profile.id
+      || membership?.role === MembershipRole.organiser
+      || membership?.role === MembershipRole.driver
+      || membership?.role === MembershipRole.backupDriver
+    );
+  if (!canSignal) {
+    res.status(403).json({
+      error: 'Only the journey driver or Circle organiser can clear commute underway.',
+    });
+    return;
+  }
+  if (!journey.driverUnderwayToWorksiteAt) {
+    res.json({
+      underway: false,
+      alreadyCleared: true,
+      driverUnderwayToWorksiteAt: null,
+      meetingPointLabel: journey.circle.meetingPointLabel,
+      worksiteName: journey.circle.worksite.name,
+    });
+    return;
+  }
+  const updated = await prisma.journeyOccurrence.update({
+    where: { id },
+    data: {
+      driverUnderwayToWorksiteAt: null,
+    },
+  });
+  await recordEvent({
+    type: 'journey_underway_to_worksite_cleared',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      meetingPointLabel: journey.circle.meetingPointLabel,
+      worksiteName: journey.circle.worksite.name,
+      driverProfileId: profile.id,
+      previousDriverUnderwayToWorksiteAt: journey.driverUnderwayToWorksiteAt.toISOString(),
+    },
+  });
+  for (const member of journey.circle.memberships) {
+    if (member.profileId === profile.id || member.paused) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: NotificationType.system,
+      title: 'Commute underway cleared',
+      body: `${profile.firstName} cleared the commute-underway signal. Planned Circle times still apply; this is not live GPS.`,
+      priority: NotificationPriority.normal,
+    });
+  }
+  res.json({
+    underway: false,
+    alreadyCleared: false,
+    driverUnderwayToWorksiteAt: updated.driverUnderwayToWorksiteAt,
+    meetingPointLabel: journey.circle.meetingPointLabel,
+    worksiteName: journey.circle.worksite.name,
+  });
+});
+
+/**
  * Manual driver signal: arrived at worksite after the shared commute.
  * Backfills earlier pickup/underway timestamps if previous steps were skipped.
  */
@@ -4014,6 +4134,10 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     isDriverActor
     && !journey.driverUnderwayToWorksiteAt
     && !journey.driverArrivedAtWorksiteAt;
+  const canClearJourneyUnderway =
+    isDriverActor
+    && Boolean(journey.driverUnderwayToWorksiteAt)
+    && !journey.driverArrivedAtWorksiteAt;
   const canMarkArrivedAtWorksite =
     isDriverActor && !journey.driverArrivedAtWorksiteAt;
   const canMarkDriverDelayed =
@@ -4208,6 +4332,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     canMarkDriverLastCall,
     canClearDriverLastCall,
     canMarkJourneyUnderway,
+    canClearJourneyUnderway,
     canMarkArrivedAtWorksite,
     canMarkDriverDelayed,
     canClearDriverDelayed,
