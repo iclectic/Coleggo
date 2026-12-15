@@ -3039,6 +3039,121 @@ class AppController extends Notifier<AppState> {
     await _setAndPersist(state.copyWith(journeys: optimistic));
   }
 
+  Future<void> markDriverLastCall(String journeyId) async {
+    final journeyRepo = ref.read(journeyRepositoryProvider);
+    final result = await journeyRepo.markDriverLastCall(
+      journeyId: journeyId,
+      idempotencyKey:
+          'last-call-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'Could not send last call at pickup.',
+      );
+      return;
+    }
+    final journeys = await journeyRepo.getJourneys();
+    if (!journeys.hasError && journeys.value != null) {
+      await _setAndPersist(state.copyWith(journeys: journeys.value!));
+      return;
+    }
+    final now = DateTime.now();
+    final optimistic = state.journeys.map((journey) {
+      if (journey.id != journeyId) return journey;
+      final card = journey.tripCard;
+      if (card == null) return journey;
+      return journey.copyWith(
+        tripCard: JourneyTripCard(
+          meetingPointLabel: card.meetingPointLabel,
+          pickupRecognitionNote: card.pickupRecognitionNote,
+          meetingPlaceId: card.meetingPlaceId,
+          meetingPlaceApproxLatitude: card.meetingPlaceApproxLatitude,
+          meetingPlaceApproxLongitude: card.meetingPlaceApproxLongitude,
+          meetingPointAcknowledgedCount: card.meetingPointAcknowledgedCount,
+          meetingPointAcknowledgedByMe: card.meetingPointAcknowledgedByMe,
+          waitingAtPickupCount: card.waitingAtPickupCount,
+          waitingAtPickupByMe: card.waitingAtPickupByMe,
+          canMarkWaitingAtPickup: card.canMarkWaitingAtPickup,
+          waitingAtPickupMembers: card.waitingAtPickupMembers,
+          waitingAtPickupLabel: card.waitingAtPickupLabel,
+          walkingToPickupCount: card.walkingToPickupCount,
+          walkingToPickupByMe: card.walkingToPickupByMe,
+          canMarkWalkingToPickup: card.canMarkWalkingToPickup,
+          walkingToPickupMembers: card.walkingToPickupMembers,
+          walkingToPickupLabel: card.walkingToPickupLabel,
+          boardedCount: card.boardedCount,
+          boardedByMe: card.boardedByMe,
+          canMarkBoarded: card.canMarkBoarded,
+          boardedMembers: card.boardedMembers,
+          boardedLabel: card.boardedLabel,
+          seatCapacity: card.seatCapacity,
+          confirmedCount: card.confirmedCount,
+          seatFillLabel: card.seatFillLabel,
+          driverDepartedForPickupAt: card.driverDepartedForPickupAt ?? now,
+          driverArrivedAtPickupAt: card.driverArrivedAtPickupAt ?? now,
+          driverLookingAtPickupAt: card.driverLookingAtPickupAt ?? now,
+          driverLookingAtPickup: true,
+          driverLastCallAt: now,
+          driverLastCall: true,
+          driverUnderwayToWorksiteAt: card.driverUnderwayToWorksiteAt,
+          driverArrivedAtWorksiteAt: card.driverArrivedAtWorksiteAt,
+          driverEnRouteToPickup: card.driverEnRouteToPickup,
+          driverArrivedAtPickup: true,
+          driverUnderwayToWorksite: card.driverUnderwayToWorksite,
+          driverArrivedAtWorksite: card.driverArrivedAtWorksite,
+          canMarkDriverEnRoute: false,
+          canMarkDriverArrived: false,
+          canMarkDriverLooking: false,
+          canMarkDriverLastCall: false,
+          canMarkJourneyUnderway: card.canMarkJourneyUnderway,
+          canMarkArrivedAtWorksite: card.canMarkArrivedAtWorksite,
+          driverDelayedAt: card.driverDelayedAt,
+          driverDelayMinutes: card.driverDelayMinutes,
+          driverDelayed: card.driverDelayed,
+          canMarkDriverDelayed: card.canMarkDriverDelayed,
+          canClearDriverDelayed: card.canClearDriverDelayed,
+          driverDelayLabel: card.driverDelayLabel,
+          passengerDelayedCount: card.passengerDelayedCount,
+          passengerDelayedByMe: card.passengerDelayedByMe,
+          passengerDelayMinutes: card.passengerDelayMinutes,
+          passengerDelayLabel: card.passengerDelayLabel,
+          passengerDelaySummaryLabel: card.passengerDelaySummaryLabel,
+          canMarkPassengerDelayed: card.canMarkPassengerDelayed,
+          canClearPassengerDelayed: card.canClearPassengerDelayed,
+          skippedTodayCount: card.skippedTodayCount,
+          skippedTodayByMe: card.skippedTodayByMe,
+          canSkipToday: card.canSkipToday,
+          canClearSkipToday: card.canClearSkipToday,
+          skippedTodayMembers: card.skippedTodayMembers,
+          skippedTodayLabel: card.skippedTodayLabel,
+          feedbackTargets: card.feedbackTargets,
+          canLeaveFeedback: card.canLeaveFeedback,
+          feedbackTagOptions: card.feedbackTagOptions,
+          progressPhase: card.progressPhase,
+          progressLabel: card.progressLabel,
+          progressSteps: card.progressSteps,
+          departureWindow: card.departureWindow,
+          plannedPickupLabel: card.plannedPickupLabel,
+          plannedDestinationLabel: card.plannedDestinationLabel,
+          vehicleSummary: card.vehicleSummary,
+          vehicleColour: card.vehicleColour,
+          vehicleRegistration: card.vehicleRegistration,
+          vehicleDisplay: card.vehicleDisplay,
+          driverFirstName: card.driverFirstName,
+          worksiteName: card.worksiteName,
+          workplaceName: card.workplaceName,
+          worksiteApproxLatitude: card.worksiteApproxLatitude,
+          worksiteApproxLongitude: card.worksiteApproxLongitude,
+          timingNote:
+              'Driver has given last call at the agreed pickup. Board now if you are travelling. This is a manual signal, not live GPS.',
+          summaryCopy: card.summaryCopy,
+        ),
+      );
+    }).toList();
+    await _setAndPersist(state.copyWith(journeys: optimistic));
+  }
+
   Future<void> markDriverLookingAtPickup(String journeyId) async {
     final journeyRepo = ref.read(journeyRepositoryProvider);
     final result = await journeyRepo.markDriverLookingAtPickup(

@@ -29,6 +29,7 @@ import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import {
   WORKPLACE_VERIFICATION_REQUIRED_FOR_ARRIVED_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_LOOKING_PICKUP_MESSAGE,
+  WORKPLACE_VERIFICATION_REQUIRED_FOR_LAST_CALL_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_BACKUP_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_DELAYED_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_PASSENGER_DELAYED_MESSAGE,
@@ -1964,6 +1965,151 @@ router.post('/:id/looking-at-pickup', requireAuth, withIdempotency, async (req: 
 });
 
 /**
+ * Manual driver signal: last call at the agreed public pickup before leaving.
+ * Backfills looking/arrival/en-route timestamps if earlier steps were skipped.
+ */
+router.post('/:id/last-call-pickup', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`last-call:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many last-call signals. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'last-call' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_LAST_CALL_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+      attendances: true,
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (!journey.circle.meetingPointLabel) {
+    res.status(409).json({
+      error: 'Set an agreed pickup point before sending last call.',
+    });
+    return;
+  }
+  if (
+    journey.state !== JourneyState.scheduled
+    && journey.state !== JourneyState.awaitingConfirmation
+    && journey.state !== JourneyState.confirmed
+  ) {
+    res.status(409).json({
+      error: `Cannot send last call while the journey is ${journey.state}.`,
+    });
+    return;
+  }
+  if (journey.driverUnderwayToWorksiteAt || journey.driverArrivedAtWorksiteAt) {
+    res.status(409).json({
+      error: 'Cannot send last call after the commute has left for worksite.',
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  const leadMembership = journey.circle.memberships.find(
+    (member) =>
+      member.role === MembershipRole.organiser || member.role === MembershipRole.driver,
+  );
+  const assignedDriverId = journey.driverId ?? leadMembership?.profileId ?? null;
+  const canSignal =
+    Boolean(membership)
+    && !membership?.paused
+    && (
+      assignedDriverId === profile.id
+      || membership?.role === MembershipRole.organiser
+      || membership?.role === MembershipRole.driver
+      || membership?.role === MembershipRole.backupDriver
+    );
+  if (!canSignal) {
+    res.status(403).json({
+      error: 'Only the journey driver or Circle organiser can send last call at pickup.',
+    });
+    return;
+  }
+  if (journey.driverLastCallAt) {
+    res.json({
+      lastCall: true,
+      alreadyMarked: true,
+      driverLastCallAt: journey.driverLastCallAt,
+      driverLookingAtPickupAt: journey.driverLookingAtPickupAt,
+      driverArrivedAtPickupAt: journey.driverArrivedAtPickupAt,
+      meetingPointLabel: journey.circle.meetingPointLabel,
+    });
+    return;
+  }
+  const lastCallAt = new Date();
+  const updated = await prisma.journeyOccurrence.update({
+    where: { id },
+    data: {
+      driverLastCallAt: lastCallAt,
+      driverLookingAtPickupAt: journey.driverLookingAtPickupAt ?? lastCallAt,
+      driverArrivedAtPickupAt: journey.driverArrivedAtPickupAt ?? lastCallAt,
+      driverDepartedForPickupAt: journey.driverDepartedForPickupAt ?? lastCallAt,
+      driverId: journey.driverId ?? profile.id,
+    },
+  });
+  await recordEvent({
+    type: 'journey_driver_last_call',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      meetingPointLabel: journey.circle.meetingPointLabel,
+      driverProfileId: profile.id,
+      driverLastCallAt: lastCallAt.toISOString(),
+    },
+  });
+  for (const member of journey.circle.memberships) {
+    if (member.profileId === profile.id || member.paused) continue;
+    const attendance = journey.attendances.find((row) => row.profileId === member.profileId);
+    if (attendance?.status === AttendanceStatus.notTravelling) continue;
+    if (attendance?.boardedAt) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: NotificationType.system,
+      title: 'Last call at pickup',
+      body: `${profile.firstName} has given last call at ${journey.circle.meetingPointLabel}. Board now if you are travelling. This is a manual signal, not live GPS.`,
+      priority: NotificationPriority.actionRequired,
+    });
+  }
+  res.json({
+    lastCall: true,
+    alreadyMarked: false,
+    driverLastCallAt: updated.driverLastCallAt,
+    driverLookingAtPickupAt: updated.driverLookingAtPickupAt,
+    driverArrivedAtPickupAt: updated.driverArrivedAtPickupAt,
+    meetingPointLabel: journey.circle.meetingPointLabel,
+  });
+});
+
+/**
  * Manual driver signal: shared commute underway toward worksite after pickup.
  * Backfills pickup arrival/en-route timestamps if earlier steps were skipped.
  */
@@ -2693,6 +2839,11 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     && !journey.driverLookingAtPickupAt
     && !journey.driverUnderwayToWorksiteAt
     && !journey.driverArrivedAtWorksiteAt;
+  const canMarkDriverLastCall =
+    isDriverActor
+    && !journey.driverLastCallAt
+    && !journey.driverUnderwayToWorksiteAt
+    && !journey.driverArrivedAtWorksiteAt;
   const canMarkJourneyUnderway =
     isDriverActor
     && !journey.driverUnderwayToWorksiteAt
@@ -2819,6 +2970,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     driverDepartedForPickupAt: journey.driverDepartedForPickupAt ?? null,
     driverArrivedAtPickupAt: journey.driverArrivedAtPickupAt ?? null,
     driverLookingAtPickupAt: journey.driverLookingAtPickupAt ?? null,
+    driverLastCallAt: journey.driverLastCallAt ?? null,
     driverUnderwayToWorksiteAt: journey.driverUnderwayToWorksiteAt ?? null,
     driverArrivedAtWorksiteAt: journey.driverArrivedAtWorksiteAt ?? null,
     driverDelayedAt: journey.driverDelayedAt ?? null,
@@ -2826,6 +2978,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     canMarkDriverEnRoute,
     canMarkDriverArrived,
     canMarkDriverLooking,
+    canMarkDriverLastCall,
     canMarkJourneyUnderway,
     canMarkArrivedAtWorksite,
     canMarkDriverDelayed,

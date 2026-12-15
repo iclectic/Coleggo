@@ -351,7 +351,7 @@ describe('rateLimit diagnostics', () => {
     expect(driverDelayed?.remaining).toBe(19);
     expect(commuteFeedback?.used).toBe(1);
     expect(commuteFeedback?.remaining).toBe(29);
-    expect(snapshot).toHaveLength(71);
+    expect(snapshot).toHaveLength(72);
   });
 
   it('snapshots remaining capacity for known IP policies', () => {
