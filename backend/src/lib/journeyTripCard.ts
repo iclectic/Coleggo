@@ -74,6 +74,10 @@ export type JourneyTripCard = {
   boardedCount: number;
   boardedByMe: boolean;
   canMarkBoarded: boolean;
+  /** True when the passenger should board after driver ready/last call. */
+  suggestMarkBoarded: boolean;
+  /** Prompt copy when suggestMarkBoarded is true. */
+  suggestMarkBoardedLabel: string | null;
   canClearBoarded: boolean;
   /** First names of colleagues who have boarded for this pickup. */
   boardedMembers: Array<{
@@ -1141,6 +1145,7 @@ export function composeTripSummaryCopy(input: {
   waitingAtPickupLabel?: string | null;
   spottedVehicleLabel?: string | null;
   boardedLabel?: string | null;
+  suggestMarkBoardedLabel?: string | null;
   allTravellingBoardedLabel?: string | null;
   suggestMarkJourneyUnderwayLabel?: string | null;
   passengerArrivedAtWorksiteLabel?: string | null;
@@ -1229,6 +1234,9 @@ export function composeTripSummaryCopy(input: {
       : null,
     input.boardedLabel?.trim()
       ? `Boarded: ${input.boardedLabel.trim()}`
+      : null,
+    input.suggestMarkBoardedLabel?.trim()
+      ? `Board now: ${input.suggestMarkBoardedLabel.trim()}`
       : null,
     input.allTravellingBoardedLabel?.trim()
       ? `Boarded check: ${input.allTravellingBoardedLabel.trim()}`
@@ -1848,6 +1856,15 @@ export function buildJourneyTripCard(input: {
     Boolean(lastCallAt) && !underwayAt && !arrivedWorksite && !passengersAtWorksite;
   const readyToBoard =
     Boolean(readyToBoardAt) && !underwayAt && !arrivedWorksite && !passengersAtWorksite;
+  const canMarkBoarded =
+    Boolean(input.canMarkBoarded) && !input.boardedByMe && !arrivedWorksite;
+  const suggestMarkBoarded =
+    canMarkBoarded && (lastCall || readyToBoard) && !underwayAt;
+  const suggestMarkBoardedLabel = suggestMarkBoarded
+    ? (lastCall
+      ? 'Driver has given last call. Mark that you have boarded when ready.'
+      : 'Driver is ready for boarding. Mark that you have boarded when ready.')
+    : null;
   const arrived =
     Boolean(arrivedAt) && !underwayAt && !arrivedWorksite && !passengersAtWorksite;
   const enRoute =
@@ -1903,12 +1920,18 @@ export function buildJourneyTripCard(input: {
   } else if (boarded) {
     timingNote =
       'One or more colleagues have boarded. Planned worksite arrival is still the Circle timetable, not live traffic ETA.';
+  } else if (lastCall && suggestMarkBoarded) {
+    timingNote =
+      'Driver has given last call at the agreed pickup. Mark that you have boarded when ready. This is a manual signal, not live GPS.';
   } else if (lastCall) {
     timingNote =
       'Driver has given last call at the agreed pickup. Board now if you are travelling. This is a manual signal, not live GPS.';
   } else if (looking) {
     timingNote =
       'Driver is looking for a colleague at the agreed pickup. This is a manual signal, not live GPS.';
+  } else if (readyToBoard && suggestMarkBoarded) {
+    timingNote =
+      'Driver is ready for boarding at the agreed pickup. Mark that you have boarded when ready. This is a manual signal, not live GPS.';
   } else if (readyToBoard) {
     timingNote =
       'Driver is ready for boarding at the agreed pickup. This is a manual signal, not live GPS.';
@@ -2410,8 +2433,9 @@ export function buildJourneyTripCard(input: {
     }),
     boardedCount: input.boardedCount ?? 0,
     boardedByMe: input.boardedByMe ?? false,
-    canMarkBoarded:
-      Boolean(input.canMarkBoarded) && !input.boardedByMe && !arrivedWorksite,
+    canMarkBoarded,
+    suggestMarkBoarded,
+    suggestMarkBoardedLabel,
     canClearBoarded:
       Boolean(input.canClearBoarded) && Boolean(input.boardedByMe) && !arrivedWorksite,
     boardedMembers: (input.boardedMembers ?? [])
@@ -2893,6 +2917,7 @@ export function buildJourneyTripCard(input: {
         boardedCount: input.boardedCount,
         boardedByMe: input.boardedByMe,
       }),
+      suggestMarkBoardedLabel,
       allTravellingBoardedLabel,
       suggestMarkJourneyUnderwayLabel,
       passengerArrivedAtWorksiteLabel: composePassengerArrivedAtWorksiteLabel({

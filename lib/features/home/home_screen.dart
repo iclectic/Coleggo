@@ -847,12 +847,30 @@ class _NextJourneyCard extends ConsumerWidget {
               ),
             ],
             if (journey!.tripCard!.canMarkBoarded) ...[
+              if ((journey!.tripCard!.suggestMarkBoardedLabel ?? '')
+                      .trim()
+                      .isNotEmpty ||
+                  journey!.tripCard!.suggestMarkBoarded) ...[
+                const SizedBox(height: 8),
+                Text(
+                  (journey!.tripCard!.suggestMarkBoardedLabel ?? '')
+                          .trim()
+                          .isNotEmpty
+                      ? journey!.tripCard!.suggestMarkBoardedLabel!
+                      : 'Driver is ready for boarding. Mark that you have boarded when ready.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
               const SizedBox(height: 8),
               OutlinedButton(
                 onPressed: () => ref
                     .read(appControllerProvider.notifier)
                     .markBoarded(journey!.id),
-                child: const Text('I have boarded'),
+                child: Text(
+                  journey!.tripCard!.suggestMarkBoarded
+                      ? 'Confirm I have boarded'
+                      : 'I have boarded',
+                ),
               ),
             ],
             if (journey!.tripCard!.canClearBoarded) ...[

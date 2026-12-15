@@ -608,6 +608,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 365. Auto-mark commute underway when all travelling passengers have boarded. **Done** (`docs/pilot_auto_underway_execution_report.md`).
 366. Combined journey history filter presets with last-used restore. **Done** (`docs/pilot_history_presets_execution_report.md`).
 367. Filter journey history by scheduled date range. **Done** (`docs/pilot_history_date_range_execution_report.md`).
+368. Suggest mark boarded when the driver is ready or gives last call. **Done** (`docs/pilot_suggest_boarded_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
