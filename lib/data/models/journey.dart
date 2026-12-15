@@ -287,6 +287,7 @@ class JourneyTripCard {
     this.waitingAtPickupCount = 0,
     this.waitingAtPickupByMe = false,
     this.canMarkWaitingAtPickup = false,
+    this.canClearWaitingAtPickup = false,
     this.waitingAtPickupMembers = const [],
     this.waitingAtPickupLabel,
     this.spottedVehicleCount = 0,
@@ -387,6 +388,7 @@ class JourneyTripCard {
   final int waitingAtPickupCount;
   final bool waitingAtPickupByMe;
   final bool canMarkWaitingAtPickup;
+  final bool canClearWaitingAtPickup;
   final List<WaitingAtPickupMember> waitingAtPickupMembers;
   final String? waitingAtPickupLabel;
   final int spottedVehicleCount;
@@ -505,6 +507,7 @@ class JourneyTripCard {
         waitingAtPickupCount: json['waitingAtPickupCount'] as int? ?? 0,
         waitingAtPickupByMe: json['waitingAtPickupByMe'] == true,
         canMarkWaitingAtPickup: json['canMarkWaitingAtPickup'] == true,
+        canClearWaitingAtPickup: json['canClearWaitingAtPickup'] == true,
         waitingAtPickupMembers: (json['waitingAtPickupMembers'] as List<dynamic>? ?? const [])
             .map((item) => WaitingAtPickupMember.fromJson(item as Map<String, dynamic>))
             .toList(),

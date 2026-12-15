@@ -509,6 +509,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 266. Passenger can-see-the-vehicle signal on trip card (manual, not live GPS). **Done** (`docs/pilot_spot_vehicle_execution_report.md`).
 267. Clear can-see-the-vehicle signal on the trip card. **Done** (`docs/pilot_clear_spot_execution_report.md`).
 268. Clear on-the-way-to-pickup signal on the trip card. **Done** (`docs/pilot_clear_walking_execution_report.md`).
+269. Clear waiting-at-pickup signal on the trip card. **Done** (`docs/pilot_clear_waiting_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

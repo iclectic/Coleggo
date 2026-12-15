@@ -524,6 +524,15 @@ class _NextJourneyCard extends ConsumerWidget {
                 child: const Text('I am waiting at pickup'),
               ),
             ],
+            if (journey!.tripCard!.canClearWaitingAtPickup) ...[
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => ref
+                    .read(appControllerProvider.notifier)
+                    .clearWaitingAtPickup(journey!.id),
+                child: const Text('Clear waiting at pickup'),
+              ),
+            ],
             if (journey!.tripCard!.canMarkSpottedVehicle) ...[
               const SizedBox(height: 8),
               OutlinedButton(

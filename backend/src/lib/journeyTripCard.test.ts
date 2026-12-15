@@ -461,6 +461,7 @@ describe('buildJourneyTripCard', () => {
       waitingAtPickupCount: 2,
       waitingAtPickupByMe: true,
       canMarkWaitingAtPickup: true,
+      canClearWaitingAtPickup: true,
       boardedCount: 1,
       boardedByMe: true,
       canMarkBoarded: true,
@@ -468,6 +469,7 @@ describe('buildJourneyTripCard', () => {
     expect(card.waitingAtPickupCount).toBe(2);
     expect(card.waitingAtPickupByMe).toBe(true);
     expect(card.canMarkWaitingAtPickup).toBe(false);
+    expect(card.canClearWaitingAtPickup).toBe(false);
     expect(card.canMarkWalkingToPickup).toBe(false);
     expect(card.boardedCount).toBe(1);
     expect(card.boardedByMe).toBe(true);
@@ -475,6 +477,18 @@ describe('buildJourneyTripCard', () => {
     expect(card.progressPhase).toBe('passengers_boarded');
     expect(card.progressLabel).toBe('Colleagues boarded');
     expect(card.timingNote).toMatch(/have boarded/i);
+  });
+
+  it('allows clear waiting-at-pickup before boarding', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      waitingAtPickupByMe: true,
+      canClearWaitingAtPickup: true,
+    });
+    expect(card.canClearWaitingAtPickup).toBe(true);
   });
 
   it('exposes on-the-way-to-pickup readiness without claiming live GPS', () => {
