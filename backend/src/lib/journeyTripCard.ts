@@ -1426,7 +1426,9 @@ export function buildJourneyTripCard(input: {
   const suggestMarkJourneyComplete = canMarkJourneyComplete;
   const suggestMarkJourneyCompleteLabel = suggestMarkJourneyComplete
     ? (feedbackPendingCount === 0
-      ? 'Peer feedback is up to date. Mark this commute complete when ready.'
+      ? (Boolean(input.allEligibleThanked)
+        ? 'Every eligible colleague has thanked you. Mark this commute complete when ready.'
+        : 'Peer feedback is up to date. Mark this commute complete when ready.')
       : 'You still have pending peer feedback. Mark this commute complete when ready.')
     : null;
   const suggestCopyTripSummary = journeyCompleted;

@@ -759,6 +759,25 @@ describe('buildJourneyTripCard', () => {
     );
   });
 
+  it('notes all-thanked state when suggesting journey complete', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
+      canMarkJourneyComplete: true,
+      allEligibleThanked: true,
+    });
+    expect(card.suggestMarkJourneyComplete).toBe(true);
+    expect(card.suggestMarkJourneyCompleteLabel).toMatch(
+      /every eligible colleague has thanked you/i,
+    );
+    expect(card.summaryCopy).toMatch(
+      /Complete: Every eligible colleague has thanked you/,
+    );
+  });
+
   it('marks journey complete without claiming live GPS confirmation', () => {
     const card = buildJourneyTripCard({
       departureWindow: '07:10-07:25',
