@@ -163,11 +163,26 @@ describe('buildJourneyTripCard', () => {
       workplaceName: 'Green Corridor',
       driverLastCallAt: '2026-12-15T07:12:00.000Z',
       canMarkDriverLastCall: true,
+      canClearDriverLastCall: true,
     });
     expect(card.driverLastCall).toBe(true);
     expect(card.canMarkDriverLastCall).toBe(false);
+    expect(card.canClearDriverLastCall).toBe(true);
     expect(card.timingNote).toMatch(/last call/i);
     expect(card.timingNote).toMatch(/not live GPS/i);
+
+    const cleared = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverLookingAtPickupAt: '2026-12-15T07:10:00.000Z',
+      canMarkDriverLastCall: true,
+      canClearDriverLastCall: true,
+    });
+    expect(cleared.driverLastCall).toBe(false);
+    expect(cleared.canMarkDriverLastCall).toBe(true);
+    expect(cleared.canClearDriverLastCall).toBe(false);
   });
 
   it('names colleagues on the way to pickup on the trip card', () => {

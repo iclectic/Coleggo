@@ -552,6 +552,13 @@ class MockJourneyRepository implements JourneyRepository {
       const RepositoryResult.data(null);
 
   @override
+  Future<RepositoryResult<void>> clearDriverLastCall({
+    required String journeyId,
+    String? idempotencyKey,
+  }) async =>
+      const RepositoryResult.data(null);
+
+  @override
   Future<RepositoryResult<void>> markJourneyUnderway({
     required String journeyId,
     String? idempotencyKey,

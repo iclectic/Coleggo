@@ -729,6 +729,15 @@ class _NextJourneyCard extends ConsumerWidget {
               child: const Text('Last call at pickup'),
             ),
           ],
+          if (journey?.tripCard?.canClearDriverLastCall == true) ...[
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => ref
+                  .read(appControllerProvider.notifier)
+                  .clearDriverLastCall(journey!.id),
+              child: const Text('Clear last call'),
+            ),
+          ],
           if (journey?.tripCard?.canMarkJourneyUnderway == true) ...[
             const SizedBox(height: 8),
             FilledButton(
