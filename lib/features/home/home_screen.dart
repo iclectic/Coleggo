@@ -439,9 +439,11 @@ class _NextJourneyCard extends ConsumerWidget {
               style: Theme.of(context).textTheme.bodySmall,
             ),
             Text(
-              journey!.tripCard!.waitingAtPickupByMe
-                  ? 'You are waiting at pickup · ${journey!.tripCard!.waitingAtPickupCount} member(s) waiting'
-                  : '${journey!.tripCard!.waitingAtPickupCount} member(s) waiting at pickup',
+              (journey!.tripCard!.waitingAtPickupLabel ?? '').trim().isNotEmpty
+                  ? journey!.tripCard!.waitingAtPickupLabel!
+                  : (journey!.tripCard!.waitingAtPickupByMe
+                      ? 'You are waiting at pickup · ${journey!.tripCard!.waitingAtPickupCount} member(s) waiting'
+                      : '${journey!.tripCard!.waitingAtPickupCount} member(s) waiting at pickup'),
               style: Theme.of(context).textTheme.bodySmall,
             ),
             Text(

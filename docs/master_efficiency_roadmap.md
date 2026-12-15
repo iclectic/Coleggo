@@ -497,6 +497,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 254. Short public pickup recognition tip on the Circle and trip card. **Done** (`docs/pilot_pickup_note_execution_report.md`).
 255. Named skip roster on the trip card for today’s pickup. **Done** (`docs/pilot_skip_roster_execution_report.md`).
 256. Clear cannot-make-this-pickup skip on the trip card. **Done** (`docs/pilot_clear_skip_execution_report.md`).
+257. Named waiting-at-pickup roster on the trip card. **Done** (`docs/pilot_waiting_roster_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

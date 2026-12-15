@@ -104,6 +104,22 @@ class TripProgressStep {
       );
 }
 
+class WaitingAtPickupMember {
+  const WaitingAtPickupMember({
+    required this.profileId,
+    required this.firstName,
+  });
+
+  final String profileId;
+  final String firstName;
+
+  factory WaitingAtPickupMember.fromJson(Map<String, dynamic> json) =>
+      WaitingAtPickupMember(
+        profileId: json['profileId'] as String? ?? '',
+        firstName: json['firstName'] as String? ?? 'Colleague',
+      );
+}
+
 class SkippedTodayMember {
   const SkippedTodayMember({
     required this.profileId,
@@ -170,6 +186,8 @@ class JourneyTripCard {
     this.waitingAtPickupCount = 0,
     this.waitingAtPickupByMe = false,
     this.canMarkWaitingAtPickup = false,
+    this.waitingAtPickupMembers = const [],
+    this.waitingAtPickupLabel,
     this.walkingToPickupCount = 0,
     this.walkingToPickupByMe = false,
     this.canMarkWalkingToPickup = false,
@@ -245,6 +263,8 @@ class JourneyTripCard {
   final int waitingAtPickupCount;
   final bool waitingAtPickupByMe;
   final bool canMarkWaitingAtPickup;
+  final List<WaitingAtPickupMember> waitingAtPickupMembers;
+  final String? waitingAtPickupLabel;
   final int walkingToPickupCount;
   final bool walkingToPickupByMe;
   final bool canMarkWalkingToPickup;
@@ -332,6 +352,10 @@ class JourneyTripCard {
         waitingAtPickupCount: json['waitingAtPickupCount'] as int? ?? 0,
         waitingAtPickupByMe: json['waitingAtPickupByMe'] == true,
         canMarkWaitingAtPickup: json['canMarkWaitingAtPickup'] == true,
+        waitingAtPickupMembers: (json['waitingAtPickupMembers'] as List<dynamic>? ?? const [])
+            .map((item) => WaitingAtPickupMember.fromJson(item as Map<String, dynamic>))
+            .toList(),
+        waitingAtPickupLabel: json['waitingAtPickupLabel'] as String?,
         walkingToPickupCount: json['walkingToPickupCount'] as int? ?? 0,
         walkingToPickupByMe: json['walkingToPickupByMe'] == true,
         canMarkWalkingToPickup: json['canMarkWalkingToPickup'] == true,

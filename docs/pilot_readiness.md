@@ -248,6 +248,7 @@
 | Pickup recognition tip | Done | `docs/pilot_pickup_note_execution_report.md` |
 | Skip roster on trip card | Done | `docs/pilot_skip_roster_execution_report.md` |
 | Clear skip today | Done | `docs/pilot_clear_skip_execution_report.md` |
+| Waiting-at-pickup roster | Done | `docs/pilot_waiting_roster_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
