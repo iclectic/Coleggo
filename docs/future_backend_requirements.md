@@ -116,6 +116,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - IP rate-limit policy catalogue aligned with route prefixes
 - Facilitator IP rate-limit snapshot (`ipLimits`) on metrics and Flutter reliability screen
 - Facilitator demo script for Retry-After and rate-limit snapshots
+- Hardening probes assert Retry-After headers on every HTTP 429
 
 ## Remaining (deferred)
 

@@ -202,6 +202,7 @@
 | IP rate-limit policy catalogue | Done | `docs/pilot_ip_rate_policies_execution_report.md` |
 | IP rate-limit snapshot | Done | `docs/pilot_ip_rate_snapshot_execution_report.md` |
 | Rate-limits facilitator demo | Done | `docs/pilot_rate_limits_demo_execution_report.md` |
+| Hardening Retry-After headers | Done | `docs/pilot_hardening_retry_after_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
