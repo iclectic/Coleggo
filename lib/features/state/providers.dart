@@ -19,6 +19,7 @@ import '../../data/services/local_storage_service.dart';
 import '../../data/services/matching_service.dart';
 import '../../data/services/offline_outbox_service.dart';
 import '../../data/services/device_location_service.dart';
+import '../../data/services/city_mismatch_dismiss_prefs.dart';
 import '../../data/services/map_motion_prefs.dart';
 import '../../data/services/preferred_city_prefs.dart';
 import '../../data/services/token_storage_service.dart';
@@ -47,6 +48,10 @@ final preferredCityPrefsProvider = Provider(
 
 final mapMotionPrefsProvider = Provider(
   (ref) => MapMotionPrefs(ref.watch(sharedPreferencesProvider)),
+);
+
+final cityMismatchDismissPrefsProvider = Provider(
+  (ref) => CityMismatchDismissPrefs(ref.watch(sharedPreferencesProvider)),
 );
 
 final deviceLocationServiceProvider = Provider(
