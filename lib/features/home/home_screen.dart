@@ -1781,6 +1781,18 @@ class _CommuteFeedbackPanelState
                   'Confirm still accurate for ${target.firstName}',
                 ),
               ),
+            ],
+            if (target.canClear) ...[
+              const SizedBox(height: 4),
+              OutlinedButton(
+                onPressed: () => ref
+                    .read(appControllerProvider.notifier)
+                    .clearFeedback(
+                      journeyId: widget.journeyId,
+                      aboutProfileId: target.profileId,
+                    ),
+                child: Text('Clear feedback for ${target.firstName}'),
+              ),
               const SizedBox(height: 4),
             ],
           ],

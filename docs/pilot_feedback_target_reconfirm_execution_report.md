@@ -18,7 +18,7 @@ When several colleague feedback rows are stale, let the passenger reconfirm each
 
 ## Deferred
 
-None from this slice.
+Clear mistaken peer commute feedback for one colleague. **Done** in item 334 (`docs/pilot_clear_feedback_execution_report.md`).
 
 ## Proof
 

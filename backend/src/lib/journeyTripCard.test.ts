@@ -1570,6 +1570,7 @@ describe('buildJourneyTripCard', () => {
       workplaceName: 'Green Corridor',
       driverArrivedAtWorksiteAt: '2026-12-15T08:00:00.000Z',
       feedbackSubmittedAt: '2026-12-15T08:05:00.000Z',
+      canClearFeedback: true,
       feedbackTargets: [
         {
           profileId: 'p-driver',
@@ -1582,12 +1583,15 @@ describe('buildJourneyTripCard', () => {
     });
     expect(card.feedbackSubmittedAgeLabel).toBe('about 25 minutes ago');
     expect(card.feedbackSubmittedMayBeStale).toBe(true);
+    expect(card.canClearFeedback).toBe(true);
+    expect(card.feedbackTargets[0]?.canClear).toBe(true);
     expect(card.suggestRefreshStaleFeedback).toBe(true);
     expect(card.feedbackTargets[0]?.submittedMayBeStale).toBe(true);
     expect(card.feedbackTargets[0]?.suggestRefreshStale).toBe(true);
     expect(card.suggestRefreshStaleFeedbackLabel).toMatch(
       /confirm each stale colleague mark/i,
     );
+    expect(card.suggestRefreshStaleFeedbackLabel).toMatch(/or clear it if not/i);
   });
 
   it('suggests per-target reconfirm when only one feedback row is stale', () => {
@@ -1598,6 +1602,7 @@ describe('buildJourneyTripCard', () => {
       workplaceName: 'Green Corridor',
       driverArrivedAtWorksiteAt: '2026-12-15T08:00:00.000Z',
       feedbackSubmittedAt: '2026-12-15T08:20:00.000Z',
+      canClearFeedback: true,
       feedbackTargets: [
         {
           profileId: 'p-driver',
@@ -1615,8 +1620,38 @@ describe('buildJourneyTripCard', () => {
       now: '2026-12-15T08:30:00.000Z',
     });
     expect(card.feedbackTargets[0]?.suggestRefreshStale).toBe(true);
+    expect(card.feedbackTargets[0]?.canClear).toBe(true);
     expect(card.feedbackTargets[1]?.suggestRefreshStale).toBe(false);
+    expect(card.feedbackTargets[1]?.canClear).toBe(true);
     expect(card.suggestRefreshStaleFeedback).toBe(true);
+  });
+
+  it('exposes clearable feedback targets after submission', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverArrivedAtWorksiteAt: '2026-12-15T08:00:00.000Z',
+      canClearFeedback: true,
+      feedbackTargets: [
+        {
+          profileId: 'p-driver',
+          firstName: 'Amina',
+          alreadySubmitted: true,
+          submittedAt: '2026-12-15T08:05:00.000Z',
+        },
+        {
+          profileId: 'p-colleague',
+          firstName: 'Jordan',
+          alreadySubmitted: false,
+        },
+      ],
+      now: '2026-12-15T08:10:00.000Z',
+    });
+    expect(card.canClearFeedback).toBe(true);
+    expect(card.feedbackTargets[0]?.canClear).toBe(true);
+    expect(card.feedbackTargets[1]?.canClear).toBe(false);
   });
 
   it('uses a longer stale threshold for boarded and worksite arrivals', () => {

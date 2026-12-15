@@ -318,8 +318,11 @@ export type JourneyTripCard = {
     submittedAgeLabel?: string | null;
     submittedMayBeStale?: boolean;
     suggestRefreshStale?: boolean;
+    canClear?: boolean;
   }>;
   canLeaveFeedback: boolean;
+  /** True when the viewer can clear at least one of their commute feedback rows. */
+  canClearFeedback: boolean;
   feedbackTagOptions: Array<{
     id: string;
     label: string;
@@ -1493,10 +1496,12 @@ export function buildJourneyTripCard(input: {
     submittedAgeLabel?: string | null;
     submittedMayBeStale?: boolean;
     suggestRefreshStale?: boolean;
+    canClear?: boolean;
   }>;
   /** When the viewer last submitted commute feedback for this journey, if known. */
   feedbackSubmittedAt?: Date | string | null;
   canLeaveFeedback?: boolean;
+  canClearFeedback?: boolean;
   feedbackTagOptions?: Array<{
     id: string;
     label: string;
@@ -2069,18 +2074,26 @@ export function buildJourneyTripCard(input: {
   const suggestRefreshStaleThanksLabel = suggestRefreshStaleThanks
     ? 'This thank-you mark may be out of date. Confirm it is still accurate, or clear it if not.'
     : null;
+  const canClearFeedbackAllowed = Boolean(input.canClearFeedback) && arrivedWorksite;
   const feedbackTargetsWithStale = (input.feedbackTargets ?? []).map((target) => {
     const alreadySubmitted = Boolean(target.alreadySubmitted);
     const submittedMayBeStale = alreadySubmitted
       ? Boolean(composeSignalStaleHint(target.submittedAt, signalNow, activeAgeOptions))
       : false;
+    const canClear = alreadySubmitted
+      && (
+        typeof target.canClear === 'boolean'
+          ? target.canClear
+          : canClearFeedbackAllowed
+      );
     const suggestRefreshStale =
-      alreadySubmitted && submittedMayBeStale && arrivedWorksite;
+      alreadySubmitted && submittedMayBeStale && arrivedWorksite && canClear;
     return {
       ...target,
       alreadySubmitted,
       submittedMayBeStale,
       suggestRefreshStale,
+      canClear,
       submittedAgeLabel: alreadySubmitted
         ? (target.submittedAgeLabel
           ?? composeSignalAgeLabel(target.submittedAt, signalNow))
@@ -2089,15 +2102,19 @@ export function buildJourneyTripCard(input: {
   });
   const hasSubmittedFeedback = Boolean(input.feedbackSubmittedAt)
     || feedbackTargetsWithStale.some((target) => target.alreadySubmitted);
+  const canClearFeedback =
+    canClearFeedbackAllowed
+    && feedbackTargetsWithStale.some((target) => target.canClear);
   const suggestRefreshStaleFeedback =
     arrivedWorksite
     && (
       feedbackSubmittedMayBeStale
       || feedbackTargetsWithStale.some((target) => target.suggestRefreshStale)
     )
-    && hasSubmittedFeedback;
+    && hasSubmittedFeedback
+    && canClearFeedback;
   const suggestRefreshStaleFeedbackLabel = suggestRefreshStaleFeedback
-    ? 'Your commute feedback may be out of date. Confirm each stale colleague mark is still accurate.'
+    ? 'Your commute feedback may be out of date. Confirm each stale colleague mark is still accurate, or clear it if not.'
     : null;
   const progressLabelWithAge = progressAgePure
     ? `${progress.progressLabel} · ${progressAgePure}`
@@ -2527,7 +2544,9 @@ export function buildJourneyTripCard(input: {
       submittedAgeLabel: target.submittedAgeLabel ?? null,
       submittedMayBeStale: Boolean(target.submittedMayBeStale),
       suggestRefreshStale: Boolean(target.suggestRefreshStale),
+      canClear: Boolean(target.canClear),
     })),
+    canClearFeedback,
     canLeaveFeedback,
     feedbackTagOptions: input.feedbackTagOptions ?? [],
     feedbackPendingCount,

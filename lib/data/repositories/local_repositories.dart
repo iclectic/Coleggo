@@ -758,6 +758,14 @@ class MockJourneyRepository implements JourneyRepository {
       const RepositoryResult.data(null);
 
   @override
+  Future<RepositoryResult<void>> clearFeedback({
+    required String journeyId,
+    required String aboutProfileId,
+    String? idempotencyKey,
+  }) async =>
+      const RepositoryResult.data(null);
+
+  @override
   Future<RepositoryResult<void>> submitCommuteFeedback({
     required String journeyId,
     required String aboutProfileId,

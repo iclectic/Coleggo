@@ -356,6 +356,7 @@ class CommuteFeedbackTarget {
     this.submittedAgeLabel,
     this.submittedMayBeStale = false,
     this.suggestRefreshStale = false,
+    this.canClear = false,
   });
 
   final String profileId;
@@ -365,6 +366,7 @@ class CommuteFeedbackTarget {
   final String? submittedAgeLabel;
   final bool submittedMayBeStale;
   final bool suggestRefreshStale;
+  final bool canClear;
 
   factory CommuteFeedbackTarget.fromJson(Map<String, dynamic> json) =>
       CommuteFeedbackTarget(
@@ -377,6 +379,7 @@ class CommuteFeedbackTarget {
         submittedAgeLabel: json['submittedAgeLabel'] as String?,
         submittedMayBeStale: json['submittedMayBeStale'] == true,
         suggestRefreshStale: json['suggestRefreshStale'] == true,
+        canClear: json['canClear'] == true,
       );
 }
 
@@ -574,6 +577,7 @@ class JourneyTripCard {
     this.travellingToWorksiteLabel,
     this.feedbackTargets = const [],
     this.canLeaveFeedback = false,
+    this.canClearFeedback = false,
     this.feedbackTagOptions = const [],
     this.feedbackPendingCount = 0,
     this.feedbackPendingMembers = const [],
@@ -791,6 +795,7 @@ class JourneyTripCard {
   final String? travellingToWorksiteLabel;
   final List<CommuteFeedbackTarget> feedbackTargets;
   final bool canLeaveFeedback;
+  final bool canClearFeedback;
   final List<CommuteFeedbackTagOption> feedbackTagOptions;
   final int feedbackPendingCount;
   final List<FeedbackPendingMember> feedbackPendingMembers;
@@ -1114,6 +1119,7 @@ class JourneyTripCard {
             .map(CommuteFeedbackTarget.fromJson)
             .toList(),
         canLeaveFeedback: json['canLeaveFeedback'] == true,
+        canClearFeedback: json['canClearFeedback'] == true,
         feedbackTagOptions:
             (json['feedbackTagOptions'] as List<dynamic>? ?? const [])
                 .whereType<Map<String, dynamic>>()
