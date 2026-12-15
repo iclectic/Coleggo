@@ -380,6 +380,8 @@ class JourneyTripCard {
     this.canClearPassengerArrivedAtWorksite = false,
     this.passengerArrivedAtWorksiteMembers = const [],
     this.passengerArrivedAtWorksiteLabel,
+    this.allBoardedArrivedAtWorksite = false,
+    this.allBoardedArrivedAtWorksiteLabel,
     this.seatCapacity,
     this.confirmedCount = 0,
     this.confirmedByMe = false,
@@ -509,6 +511,8 @@ class JourneyTripCard {
   final bool canClearPassengerArrivedAtWorksite;
   final List<PassengerArrivedAtWorksiteMember> passengerArrivedAtWorksiteMembers;
   final String? passengerArrivedAtWorksiteLabel;
+  final bool allBoardedArrivedAtWorksite;
+  final String? allBoardedArrivedAtWorksiteLabel;
   final int? seatCapacity;
   final int confirmedCount;
   final bool confirmedByMe;
@@ -677,6 +681,10 @@ class JourneyTripCard {
                 .toList(),
         passengerArrivedAtWorksiteLabel:
             json['passengerArrivedAtWorksiteLabel'] as String?,
+        allBoardedArrivedAtWorksite:
+            json['allBoardedArrivedAtWorksite'] == true,
+        allBoardedArrivedAtWorksiteLabel:
+            json['allBoardedArrivedAtWorksiteLabel'] as String?,
         seatCapacity: json['seatCapacity'] as int?,
         confirmedCount: json['confirmedCount'] as int? ?? 0,
         confirmedByMe: json['confirmedByMe'] == true,

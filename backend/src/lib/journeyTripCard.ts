@@ -88,6 +88,10 @@ export type JourneyTripCard = {
   }>;
   /** Human-readable passenger worksite roster, for example "Alex and Jordan have arrived at worksite". */
   passengerArrivedAtWorksiteLabel: string | null;
+  /** True when every boarded colleague has marked worksite arrival and the driver has not. */
+  allBoardedArrivedAtWorksite: boolean;
+  /** Banner when all boarded colleagues have marked worksite arrival. */
+  allBoardedArrivedAtWorksiteLabel: string | null;
   /** Circle seat capacity for this journey. */
   seatCapacity: number | null;
   /** Members confirmed travelling for this occurrence. */
@@ -685,6 +689,7 @@ export function composeTripSummaryCopy(input: {
   spottedVehicleLabel?: string | null;
   boardedLabel?: string | null;
   passengerArrivedAtWorksiteLabel?: string | null;
+  allBoardedArrivedAtWorksiteLabel?: string | null;
   walkingToPickupLabel?: string | null;
 }): string {
   const lines = [
@@ -739,6 +744,9 @@ export function composeTripSummaryCopy(input: {
       : null,
     input.passengerArrivedAtWorksiteLabel?.trim()
       ? `At worksite: ${input.passengerArrivedAtWorksiteLabel.trim()}`
+      : null,
+    input.allBoardedArrivedAtWorksiteLabel?.trim()
+      ? `Worksite check: ${input.allBoardedArrivedAtWorksiteLabel.trim()}`
       : null,
     input.walkingToPickupLabel?.trim()
       ? `On the way: ${input.walkingToPickupLabel.trim()}`
@@ -1115,8 +1123,21 @@ export function buildJourneyTripCard(input: {
     members: passengerDelayedMembers,
   });
   const arrivedWorksite = Boolean(arrivedWorksiteAt);
+  const passengerArrivedCount = Math.max(
+    0,
+    Math.round(input.passengerArrivedAtWorksiteCount ?? 0),
+  );
+  const travellingCount = Math.max(
+    0,
+    Math.round(input.travellingToWorksiteCount ?? 0),
+  );
+  const allBoardedArrivedAtWorksite =
+    passengerArrivedCount > 0 && travellingCount === 0 && !arrivedWorksite;
+  const allBoardedArrivedAtWorksiteLabel = allBoardedArrivedAtWorksite
+    ? 'All boarded colleagues have marked arrival at worksite'
+    : null;
   const passengersAtWorksite =
-    (input.passengerArrivedAtWorksiteCount ?? 0) > 0 && !arrivedWorksite;
+    passengerArrivedCount > 0 && !arrivedWorksite;
   const underway = Boolean(underwayAt) && !arrivedWorksite && !passengersAtWorksite;
   const boarded =
     (input.boardedCount ?? 0) > 0
@@ -1142,6 +1163,9 @@ export function buildJourneyTripCard(input: {
   if (arrivedWorksite) {
     timingNote =
       'Driver has marked arrival at worksite. This is a manual signal, not live GPS confirmation.';
+  } else if (allBoardedArrivedAtWorksite) {
+    timingNote =
+      'All boarded colleagues have marked arrival at worksite. This is a manual signal, not live GPS confirmation.';
   } else if (passengersAtWorksite) {
     timingNote =
       'One or more colleagues have marked arrival at worksite. This is a manual signal, not live GPS confirmation.';
@@ -1357,6 +1381,8 @@ export function buildJourneyTripCard(input: {
       passengerArrivedAtWorksiteCount: input.passengerArrivedAtWorksiteCount,
       passengerArrivedAtWorksiteByMe: input.passengerArrivedAtWorksiteByMe,
     }),
+    allBoardedArrivedAtWorksite,
+    allBoardedArrivedAtWorksiteLabel,
     seatCapacity:
       input.seatCapacity != null && Number.isFinite(input.seatCapacity) && input.seatCapacity > 0
         ? Math.round(input.seatCapacity)
@@ -1638,6 +1664,7 @@ export function buildJourneyTripCard(input: {
         passengerArrivedAtWorksiteCount: input.passengerArrivedAtWorksiteCount,
         passengerArrivedAtWorksiteByMe: input.passengerArrivedAtWorksiteByMe,
       }),
+      allBoardedArrivedAtWorksiteLabel,
       walkingToPickupLabel: composeWalkingToPickupLabel({
         members: input.walkingToPickupMembers,
         walkingToPickupCount: input.walkingToPickupCount,
