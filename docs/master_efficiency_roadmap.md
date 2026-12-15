@@ -2,8 +2,8 @@
 
 **Audience:** Product and engineering leads building Coleggo into a company-scale workplace commuting network.  
 **Lens:** Senior platform engineering for an in-house mobility product (Uber-grade reliability and matching discipline, without becoming a public taxi marketplace).  
-**Date:** 25 November 2026  
-**Status:** Planning synthesis. Does not replace existing slice plans; it ranks what to do next.
+**Date:** 15 December 2026  
+**Status:** Engineering pilot stack complete through rate-limit hardening. Next gate is moderated human validation (`docs/pilot_readiness.md`). Live IdP/FCM/OTEL/payments remain deferred.
 
 ## What Coleggo is for
 
@@ -37,7 +37,7 @@ If a feature increases marketplace theatre (dynamic fares, live tracking spectac
 | `docs/staging_deployment.md` | Staging host runbook |
 | `docs/v4_migration.md` | Local-to-server migration contract |
 
-**Verdict on the plan set:** Strong product identity and a coherent vertical slice. Weaknesses are fragmentation, incomplete server parity with the Flutter domain, and missing company-scale operating metrics. This roadmap closes those gaps.
+**Verdict on the plan set:** Strong product identity and a coherent vertical slice. Phase 1–3 plus pilot slices closed server parity, operating metrics and rate-limit hardening. Remaining company-scale blockers are live identity/push credentials and human validation, not mock domain truth.
 
 ## Honest baseline
 
@@ -52,14 +52,16 @@ If a feature increases marketplace theatre (dynamic fares, live tracking spectac
 
 ### Critical gaps for a company-grade product
 
-1. **Split-brain client.** With `COLEGGO_USE_BACKEND=true`, only circles, journeys, notifications and auth hit the API. Matching, reliability, messaging, workplaces and verification remain mock. That is unsafe for a pilot: users will think the system is coordinated when it is not.
-2. **Matching lives on the device.** Company-scale matching must be server-authoritative so scoring, eligibility and worksite boundaries cannot be bypassed, and so ops can measure match quality.
-3. **No journey generation job.** Recurring Circles need scheduled occurrence creation, confirmation windows and expiry. Manual or seed-only journeys will not survive a real workplace week.
-4. **Enterprise identity is incomplete.** Email/password plus simulated domain verification is fine for demos. In-house deployment needs SSO (OIDC/SAML), invitation codes or HRIS-backed worksite membership, and verification renewal.
-5. **Stringly-typed domain states.** Prisma stores circle, journey and request states as free strings. Enums, transition tables and audit events are required before multi-writer clients exist.
-6. **No operating metrics.** Without confirmation rate, late-cancellation rate, backup coverage and seat utilisation, the product cannot prove it is efficient at its job.
-7. **Messaging and moderation are local placeholders.** Acceptable for demos; not acceptable once colleagues coordinate real journeys.
-8. **README under-describes the plan.** Contributors cannot see the product north star, phase order or efficiency metrics from the root README alone.
+Historical planning gaps and their current state:
+
+1. **Split-brain client.** **Closed** for pilot: backend mode uses server repositories for Circles, journeys, matching, reliability, messaging, workplaces and verification. Local mocks remain an explicit demo toggle only.
+2. **Matching lives on the device.** **Closed** for pilot: matching is server-authoritative with explainable scores and worksite bounds.
+3. **No journey generation job.** **Closed:** generate-journeys, confirmation-window and request-expiry jobs ship with facilitator manual triggers.
+4. **Enterprise identity is incomplete.** **Open / deferred after validation:** mock OIDC and social OAuth seams are ready; live Entra/Okta/Auth0 and FCM/APNs credentials wait on human validation (roadmap item 62).
+5. **Stringly-typed domain states.** **Closed** for pilot-critical fields: Prisma enums and transition guards cover circle, journey, request, moderation, attendance and related domain states.
+6. **No operating metrics.** **Closed** for pilot: efficiency metrics, SLO/error-budget snapshot, capacity hints and rate-limit diagnostics are facilitator-visible.
+7. **Messaging and moderation are local placeholders.** **Closed** for pilot: server-backed threads, reports, review transitions and quiet hours (mock push delivery until live FCM).
+8. **README under-describes the plan.** **Closed:** root README indexes phases, pilot slices and docs map; keep it truthful as slices land.
 
 ## Efficiency model (optimise for these outcomes)
 
@@ -451,6 +453,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 210. Facilitator demo script for Retry-After and rate-limit snapshots. **Done** (`docs/pilot_rate_limits_demo_execution_report.md`).
 211. Hardening probes assert Retry-After headers on every HTTP 429. **Done** (`docs/pilot_hardening_retry_after_execution_report.md`).
 212. Phase and feature integration suites assert Retry-After headers on HTTP 429. **Done** (`docs/pilot_integration_retry_after_execution_report.md`).
+213. Roadmap critical-gaps truth-up for closed pilot seams vs deferred live credentials. **Done** (`docs/pilot_roadmap_truth_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
