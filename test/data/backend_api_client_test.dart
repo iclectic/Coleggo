@@ -46,6 +46,30 @@ void main() {
     });
   });
 
+  group('outboxRetryDelaySeconds', () {
+    test('parses wait copy and caps the delay', () {
+      expect(
+        parseWaitSecondsFromMessage(
+          'Too many metrics requests. Please wait 15 seconds.',
+        ),
+        15,
+      );
+      expect(
+        outboxRetryDelaySeconds(
+          'Too many metrics requests. Please wait 15 seconds.',
+        ),
+        15,
+      );
+      expect(
+        outboxRetryDelaySeconds(
+          'Too many metrics requests. Please wait 90 seconds.',
+        ),
+        60,
+      );
+      expect(outboxRetryDelaySeconds('Could not reach the Coleggo server.'), 30);
+    });
+  });
+
   group('handleDioError', () {
     test('appends wait guidance for HTTP 429', () {
       final error = DioException(
