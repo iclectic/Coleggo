@@ -18,7 +18,7 @@ import { withIdempotency } from '../lib/idempotency';
 import { parseDepartureWindow } from '../lib/jobs/generateJourneys';
 import { notifyUser } from '../lib/notifyUser';
 import { prisma } from '../lib/prisma';
-import { checkRateLimit } from '../lib/rateLimit';
+import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import {
   assertCanLeaveCircle,
   assertCanNominateAsBackup,
@@ -33,7 +33,7 @@ const router = Router();
 router.get('/', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`circles-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({ error: 'Too many circle read requests. Try again shortly.' });
+    respondRateLimited(res, rate, 'Too many circle read requests. Try again shortly.');
     return;
   }
   const profile = await prisma.profile.findUnique({
@@ -120,7 +120,7 @@ router.get('/:id', requireAuth, async (req: AuthRequest, res) => {
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
   const rate = checkRateLimit(`circles-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({ error: 'Too many circle read requests. Try again shortly.' });
+    respondRateLimited(res, rate, 'Too many circle read requests. Try again shortly.');
     return;
   }
   const circle = await prisma.commuteCircle.findUnique({
@@ -193,10 +193,7 @@ router.get('/:id', requireAuth, async (req: AuthRequest, res) => {
 router.post('/:id/pause', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`circle-pause:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many circle pause or resume attempts. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many circle pause or resume attempts. Please wait a minute.');
     return;
   }
   const id = paramId(req, 'id');
@@ -240,10 +237,7 @@ router.post('/:id/pause', requireAuth, withIdempotency, async (req: AuthRequest,
 router.post('/:id/resume', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`circle-pause:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many circle pause or resume attempts. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many circle pause or resume attempts. Please wait a minute.');
     return;
   }
   const id = paramId(req, 'id');
@@ -295,7 +289,7 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
     60_000,
   );
   if (!settingsRate.allowed) {
-    res.status(429).json({ error: 'Too many circle settings updates. Try again shortly.' });
+    respondRateLimited(res, settingsRate, 'Too many circle settings updates. Try again shortly.');
     return;
   }
   const schema = z.object({
@@ -436,7 +430,7 @@ router.get('/:id/cost-share-suggestion', requireAuth, async (req: AuthRequest, r
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
   const rate = checkRateLimit(`circles-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({ error: 'Too many circle read requests. Try again shortly.' });
+    respondRateLimited(res, rate, 'Too many circle read requests. Try again shortly.');
     return;
   }
   const circle = await prisma.commuteCircle.findUnique({
@@ -468,7 +462,7 @@ router.post('/:id/cost-share/apply', requireAuth, withIdempotency, async (req: A
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
   const rate = checkRateLimit(`cost-share-apply:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({ error: 'Too many cost-share updates. Try again shortly.' });
+    respondRateLimited(res, rate, 'Too many cost-share updates. Try again shortly.');
     return;
   }
   const schema = z.object({
@@ -551,7 +545,7 @@ router.post('/:id/backup-driver', requireAuth, withIdempotency, async (req: Auth
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
   const rate = checkRateLimit(`backup-driver:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({ error: 'Too many backup driver updates. Try again shortly.' });
+    respondRateLimited(res, rate, 'Too many backup driver updates. Try again shortly.');
     return;
   }
   const schema = z.object({ profileId: z.string().min(1) });
@@ -645,7 +639,7 @@ router.post('/:id/transfer-organiser', requireAuth, withIdempotency, async (req:
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
   const rate = checkRateLimit(`transfer-organiser:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({ error: 'Too many organiser transfers. Try again shortly.' });
+    respondRateLimited(res, rate, 'Too many organiser transfers. Try again shortly.');
     return;
   }
   const schema = z.object({ profileId: z.string().min(1) });
@@ -734,7 +728,7 @@ router.get('/:id/attendance-summary', requireAuth, async (req: AuthRequest, res)
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
   const rate = checkRateLimit(`circles-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({ error: 'Too many circle read requests. Try again shortly.' });
+    respondRateLimited(res, rate, 'Too many circle read requests. Try again shortly.');
     return;
   }
   const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
@@ -776,7 +770,7 @@ router.post('/:id/pause-participation', requireAuth, withIdempotency, async (req
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
   const rate = checkRateLimit(`pause-participation:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({ error: 'Too many participation pause updates. Try again shortly.' });
+    respondRateLimited(res, rate, 'Too many participation pause updates. Try again shortly.');
     return;
   }
   const schema = z.object({ paused: z.boolean() });
@@ -826,10 +820,7 @@ router.post('/:id/pause-participation', requireAuth, withIdempotency, async (req
 router.post('/:id/leave', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`circle-leave:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many circle leave attempts. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many circle leave attempts. Please wait a minute.');
     return;
   }
   const id = paramId(req, 'id');
@@ -910,7 +901,7 @@ router.post('/:id/join', requireAuth, withIdempotency, async (req: AuthRequest, 
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
   const rate = checkRateLimit(`join:${req.userId}`, 10, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({ error: 'Too many join attempts. Please wait a minute.' });
+    respondRateLimited(res, rate, 'Too many join attempts. Please wait a minute.');
     return;
   }
   const circle = await prisma.commuteCircle.findUnique({
@@ -983,10 +974,7 @@ router.post('/:id/join', requireAuth, withIdempotency, async (req: AuthRequest, 
 router.post('/:id/accept', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`circle-accept:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many circle accept attempts. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many circle accept attempts. Please wait a minute.');
     return;
   }
   const id = paramId(req, 'id');
@@ -1072,10 +1060,7 @@ router.post('/:id/accept', requireAuth, withIdempotency, async (req: AuthRequest
 router.post('/:id/decline', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`circle-decline:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many circle decline attempts. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many circle decline attempts. Please wait a minute.');
     return;
   }
   const id = paramId(req, 'id');

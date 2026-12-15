@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma';
-import { checkRateLimit } from '../lib/rateLimit';
+import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
 
 const router = Router();
@@ -8,7 +8,7 @@ const router = Router();
 router.get('/', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`notif-list:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({ error: 'Too many notification list requests. Try again shortly.' });
+    respondRateLimited(res, rate, 'Too many notification list requests. Try again shortly.');
     return;
   }
   const notifications = await prisma.notification.findMany({
@@ -21,7 +21,7 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
 router.post('/read-all', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`notif-read:${req.userId ?? 'unknown'}`, 30, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({ error: 'Too many notification updates. Try again shortly.' });
+    respondRateLimited(res, rate, 'Too many notification updates. Try again shortly.');
     return;
   }
   await prisma.notification.updateMany({
@@ -34,7 +34,7 @@ router.post('/read-all', requireAuth, async (req: AuthRequest, res) => {
 router.post('/:id/read', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`notif-read:${req.userId ?? 'unknown'}`, 30, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({ error: 'Too many notification updates. Try again shortly.' });
+    respondRateLimited(res, rate, 'Too many notification updates. Try again shortly.');
     return;
   }
   const id = paramId(req, 'id');

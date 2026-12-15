@@ -12,7 +12,7 @@ import {
   getPushDeliveryProvider,
   getPushProviderStatus,
 } from '../lib/pushDelivery';
-import { checkRateLimit } from '../lib/rateLimit';
+import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import { requireAuth, type AuthRequest } from '../middleware/auth';
 
 const router = Router();
@@ -25,10 +25,7 @@ function tokenSuffix(token: string): string {
 router.get('/provider', requireAuth, (req: AuthRequest, res) => {
   const rate = checkRateLimit(`push-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many push status reads. Try again shortly.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many push status reads. Try again shortly.');
     return;
   }
   res.json(getPushProviderStatus());
@@ -37,10 +34,7 @@ router.get('/provider', requireAuth, (req: AuthRequest, res) => {
 router.post('/devices', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`push-device:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many push device updates. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many push device updates. Please wait a minute.');
     return;
   }
   const schema = z.object({
@@ -96,10 +90,7 @@ router.post('/devices', requireAuth, async (req: AuthRequest, res) => {
 router.get('/devices', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`push-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many push status reads. Try again shortly.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many push status reads. Try again shortly.');
     return;
   }
   const devices = await prisma.devicePushToken.findMany({
@@ -119,10 +110,7 @@ router.get('/devices', requireAuth, async (req: AuthRequest, res) => {
 router.delete('/devices/:token', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`push-device:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many push device updates. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many push device updates. Please wait a minute.');
     return;
   }
   const token = String(req.params.token);
@@ -154,10 +142,7 @@ router.delete('/devices/:token', requireAuth, async (req: AuthRequest, res) => {
 router.get('/deliveries', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`push-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many push status reads. Try again shortly.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many push status reads. Try again shortly.');
     return;
   }
   if (process.env.NODE_ENV === 'production' && process.env.ALLOW_PUSH_INSPECTION !== 'true') {
@@ -180,10 +165,7 @@ router.get('/deliveries', requireAuth, async (req: AuthRequest, res) => {
 router.post('/test', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`push-test:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many test push attempts. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many test push attempts. Please wait a minute.');
     return;
   }
   const schema = z.object({

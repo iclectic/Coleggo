@@ -1,3 +1,5 @@
+import type { Response } from 'express';
+
 type Bucket = { count: number; resetAt: number };
 
 const buckets = new Map<string, Bucket>();
@@ -21,6 +23,17 @@ export function checkRateLimit(
   }
   existing.count += 1;
   return { allowed: true, retryAfterSeconds: 0 };
+}
+
+/** Standard HTTP 429 body plus Retry-After header for clients and proxies. */
+export function respondRateLimited(
+  res: Response,
+  rate: { retryAfterSeconds: number },
+  error: string,
+): void {
+  const retryAfterSeconds = Math.max(1, rate.retryAfterSeconds || 60);
+  res.setHeader('Retry-After', String(retryAfterSeconds));
+  res.status(429).json({ error, retryAfterSeconds });
 }
 
 export type RateLimitPolicy = {

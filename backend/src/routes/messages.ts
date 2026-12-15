@@ -11,7 +11,7 @@ import { withIdempotency } from '../lib/idempotency';
 import { assessMessageBody } from '../lib/messageSafety';
 import { notifyUser } from '../lib/notifyUser';
 import { prisma } from '../lib/prisma';
-import { checkRateLimit } from '../lib/rateLimit';
+import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
 
 const router = Router();
@@ -48,10 +48,7 @@ async function getOrCreateThread(circleId: string) {
 router.get('/circles/:id/messages', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`messages-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many message inbox reads. Try again shortly.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many message inbox reads. Try again shortly.');
     return;
   }
   const circleId = paramId(req, 'id');
@@ -101,7 +98,7 @@ router.post('/circles/:id/messages', requireAuth, withIdempotency, async (req: A
 
   const sharedLimit = checkRateLimit(`message:${profile.id}`, MESSAGE_RATE_LIMIT, MESSAGE_RATE_WINDOW_MS);
   if (!sharedLimit.allowed) {
-    res.status(429).json({ error: 'Message rate limit exceeded. Please wait a minute.' });
+    respondRateLimited(res, sharedLimit, 'Message rate limit exceeded. Please wait a minute.');
     return;
   }
   const recentCount = await prisma.message.count({
@@ -111,7 +108,11 @@ router.post('/circles/:id/messages', requireAuth, withIdempotency, async (req: A
     },
   });
   if (recentCount >= MESSAGE_RATE_LIMIT) {
-    res.status(429).json({ error: 'Message rate limit exceeded. Please wait a minute.' });
+    respondRateLimited(
+      res,
+      { retryAfterSeconds: Math.ceil(MESSAGE_RATE_WINDOW_MS / 1000) },
+      'Message rate limit exceeded. Please wait a minute.',
+    );
     return;
   }
 
@@ -174,10 +175,7 @@ router.post('/circles/:id/messages', requireAuth, withIdempotency, async (req: A
 router.post('/messages/:id/report', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`message-report:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many message reports. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many message reports. Please wait a minute.');
     return;
   }
   const messageId = paramId(req, 'id');

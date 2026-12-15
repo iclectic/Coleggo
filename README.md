@@ -131,6 +131,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot jobs catalog limit | Per-user rate limit for manual job catalogue reads | `docs/pilot_jobs_catalog_limit_execution_report.md` |
 | Pilot workplaces public limit | Shared per-IP rate limit for public workplace catalogue and area list | `docs/pilot_workplaces_public_limit_execution_report.md` |
 | Pilot auth status limit | Shared per-IP rate limit for OIDC and social provider status reads | `docs/pilot_auth_status_limit_execution_report.md` |
+| Pilot rate-limit Retry-After | Shared helper sets Retry-After on every in-process HTTP 429 | `docs/pilot_rate_limit_retry_after_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |

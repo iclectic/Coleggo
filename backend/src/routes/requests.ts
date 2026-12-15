@@ -8,7 +8,7 @@ import { Router } from 'express';
 import { recordEvent } from '../lib/audit';
 import { withIdempotency } from '../lib/idempotency';
 import { notifyUser } from '../lib/notifyUser';
-import { checkRateLimit } from '../lib/rateLimit';
+import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import { prisma } from '../lib/prisma';
 import { requestExpiresAt } from '../lib/requestExpiry';
 import { assertRequestTransition } from '../lib/requestStates';
@@ -20,10 +20,7 @@ const router = Router();
 router.get('/mine', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`requests-mine:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many request inbox reads. Try again shortly.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many request inbox reads. Try again shortly.');
     return;
   }
   const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
@@ -79,10 +76,7 @@ router.get('/mine', requireAuth, async (req: AuthRequest, res) => {
 router.post('/:id/cancel', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`request-cancel:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many request cancellations. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many request cancellations. Please wait a minute.');
     return;
   }
   const id = paramId(req, 'id');

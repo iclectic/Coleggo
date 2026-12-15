@@ -6,7 +6,7 @@ import {
   mergeAreaCatalog,
 } from '../lib/areaCatalog';
 import { prisma } from '../lib/prisma';
-import { checkRateLimit } from '../lib/rateLimit';
+import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import {
   canRotateWorkplaceInvitation,
   isVerificationCurrent,
@@ -20,10 +20,7 @@ const router = Router();
 router.get('/areas', async (req, res) => {
   const rate = checkRateLimit(`workplaces-public:${req.ip ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many workplace catalogue reads. Try again shortly.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many workplace catalogue reads. Try again shortly.');
     return;
   }
   res.json({
@@ -37,10 +34,7 @@ router.get('/areas', async (req, res) => {
 router.get('/me/areas', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`workplaces-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many workplace reads. Try again shortly.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many workplace reads. Try again shortly.');
     return;
   }
   const profile = await prisma.profile.findUnique({
@@ -65,10 +59,7 @@ router.get('/me/areas', requireAuth, async (req: AuthRequest, res) => {
 router.get('/', async (req, res) => {
   const rate = checkRateLimit(`workplaces-public:${req.ip ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many workplace catalogue reads. Try again shortly.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many workplace catalogue reads. Try again shortly.');
     return;
   }
   const workplaces = await prisma.workplace.findMany({
@@ -95,10 +86,7 @@ router.get('/', async (req, res) => {
 router.get('/me', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`workplaces-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many workplace reads. Try again shortly.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many workplace reads. Try again shortly.');
     return;
   }
   const profile = await prisma.profile.findUnique({
@@ -138,10 +126,7 @@ router.get('/me', requireAuth, async (req: AuthRequest, res) => {
 router.post('/invite/resolve', async (req, res) => {
   const rate = checkRateLimit(`invite-resolve:${req.ip ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many invitation lookups. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many invitation lookups. Please wait a minute.');
     return;
   }
   const schema = z.object({ invitationCode: z.string().min(4) });
@@ -215,10 +200,7 @@ router.post('/invite/resolve', async (req, res) => {
 router.get('/me/invitation', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`workplaces-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many workplace reads. Try again shortly.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many workplace reads. Try again shortly.');
     return;
   }
   const profile = await prisma.profile.findUnique({
@@ -243,10 +225,7 @@ router.get('/me/invitation', requireAuth, async (req: AuthRequest, res) => {
 router.post('/me/invitation/rotate', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`invite-rotate:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many invitation rotations. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many invitation rotations. Please wait a minute.');
     return;
   }
   const profile = await prisma.profile.findUnique({

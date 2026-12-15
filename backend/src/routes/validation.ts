@@ -7,7 +7,7 @@ import {
 import { Router } from 'express';
 import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
-import { checkRateLimit } from '../lib/rateLimit';
+import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import { prisma } from '../lib/prisma';
 import { toTelemetryPlatform } from '../lib/telemetryPlatform';
 import {
@@ -37,10 +37,7 @@ function taskOutcomeCount(taskOutcomes: unknown): number {
 router.get('/checklist', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`validation-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many validation pack reads. Try again shortly.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many validation pack reads. Try again shortly.');
     return;
   }
   res.json({
@@ -66,10 +63,7 @@ router.get('/checklist', requireAuth, async (req: AuthRequest, res) => {
 router.post('/sessions', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`validation-session:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many validation session writes. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many validation session writes. Please wait a minute.');
     return;
   }
   const parsed = sessionBodySchema.safeParse(req.body);
@@ -109,10 +103,7 @@ router.post('/sessions', requireAuth, async (req: AuthRequest, res) => {
 router.patch('/sessions/:id', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`validation-session-update:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many validation session updates. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many validation session updates. Please wait a minute.');
     return;
   }
   const parsed = sessionBodySchema.partial().safeParse(req.body);
@@ -178,10 +169,7 @@ router.patch('/sessions/:id', requireAuth, async (req: AuthRequest, res) => {
 router.get('/sessions', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`validation-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many validation pack reads. Try again shortly.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many validation pack reads. Try again shortly.');
     return;
   }
   const sessions = await prisma.validationSession.findMany({
@@ -194,10 +182,7 @@ router.get('/sessions', requireAuth, async (req: AuthRequest, res) => {
 router.get('/summary', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`validation-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many validation pack reads. Try again shortly.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many validation pack reads. Try again shortly.');
     return;
   }
   const sessions = await prisma.validationSession.findMany({
@@ -210,10 +195,7 @@ router.get('/summary', requireAuth, async (req: AuthRequest, res) => {
 router.get('/export', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`validation-export:${req.userId ?? 'unknown'}`, 5, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many validation exports. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many validation exports. Please wait a minute.');
     return;
   }
   const format = String(req.query.format ?? 'markdown');

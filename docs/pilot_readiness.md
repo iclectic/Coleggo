@@ -178,6 +178,7 @@
 | Manual job catalogue rate limit | Done | `docs/pilot_jobs_catalog_limit_execution_report.md` |
 | Public workplace catalogue rate limit | Done | `docs/pilot_workplaces_public_limit_execution_report.md` |
 | Auth provider status rate limit | Done | `docs/pilot_auth_status_limit_execution_report.md` |
+| Rate-limit Retry-After header | Done | `docs/pilot_rate_limit_retry_after_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
