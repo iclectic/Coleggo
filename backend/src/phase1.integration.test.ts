@@ -969,6 +969,8 @@ describe('Phase 1 production seam', () => {
     expect(nextAfterWorksite.status).toBe(200);
     expect(nextAfterWorksite.body.journey.tripCard.driverArrivedAtWorksite).toBe(true);
     expect(nextAfterWorksite.body.journey.tripCard.driverUnderwayToWorksite).toBe(false);
+    expect(nextAfterWorksite.body.journey.tripCard.progressPhase).toBe('arrived_at_worksite');
+    expect(nextAfterWorksite.body.journey.tripCard.progressLabel).toMatch(/arrived at worksite/i);
     expect(nextAfterWorksite.body.journey.tripCard.timingNote).toMatch(/arrival at worksite/i);
 
     resetRateLimits();

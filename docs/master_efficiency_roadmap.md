@@ -477,6 +477,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 234. Open worksite destination in external Maps from trip card and Circle details. **Done** (`docs/pilot_worksite_maps_link_execution_report.md`).
 235. Open pickup-to-worksite driving directions in external Maps. **Done** (`docs/pilot_commute_directions_execution_report.md`).
 236. Passenger waiting-at-pickup signal on trip card (manual, not live GPS). **Done** (`docs/pilot_waiting_pickup_execution_report.md`).
+237. Trip card progress phase from manual commute signals. **Done** (`docs/pilot_trip_progress_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

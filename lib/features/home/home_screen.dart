@@ -408,7 +408,29 @@ class _NextJourneyCard extends ConsumerWidget {
               ),
             ],
           ],
-          if (journey?.tripCard?.driverArrivedAtWorksite == true) ...[
+          if (journey?.tripCard?.progressLabel != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              journey!.tripCard!.progressLabel!,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            if (journey!.tripCard!.progressSteps.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(
+                journey!.tripCard!.progressSteps
+                    .map(
+                      (step) =>
+                          '${step.done || step.current ? '●' : '○'} ${step.label}',
+                    )
+                    .join('\n'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              Text(
+                'Manual commute stages, not live map tracking',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ] else if (journey?.tripCard?.driverArrivedAtWorksite == true) ...[
             const SizedBox(height: 8),
             Text(
               journey!.tripCard!.worksiteName == null
