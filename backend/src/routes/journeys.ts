@@ -1561,6 +1561,136 @@ router.post('/:id/skip-today', requireAuth, withIdempotency, async (req: AuthReq
 });
 
 /**
+ * Manual passenger/member signal: undo cannot-make-this-pickup for today.
+ * Restores attendance to travelling so the colleague can rejoin pickup signals.
+ */
+router.post('/:id/clear-skip-today', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`passenger-skip:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many skip signals. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'passenger-skip' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_PASSENGER_SKIP_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (
+    journey.state !== JourneyState.scheduled
+    && journey.state !== JourneyState.awaitingConfirmation
+    && journey.state !== JourneyState.confirmed
+  ) {
+    res.status(409).json({
+      error: `Cannot clear a skip while the journey is ${journey.state}.`,
+    });
+    return;
+  }
+  if (journey.driverArrivedAtWorksiteAt) {
+    res.status(409).json({
+      error: 'Cannot clear a skip after arrival at worksite.',
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  if (!membership || membership.paused) {
+    res.status(403).json({ error: 'Only active Circle members can clear a skip.' });
+    return;
+  }
+  const existing = await prisma.attendance.findUnique({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+  });
+  if (!existing || existing.status !== AttendanceStatus.notTravelling) {
+    res.json({
+      skipped: false,
+      alreadyCleared: true,
+      status: existing?.status ?? null,
+    });
+    return;
+  }
+  try {
+    assertAttendanceTransition(existing.status, AttendanceStatus.travelling);
+  } catch {
+    res.status(409).json({
+      error: `Cannot move attendance from ${existing.status} to travelling.`,
+    });
+    return;
+  }
+  const attendance = await prisma.attendance.update({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+    data: {
+      status: AttendanceStatus.travelling,
+    },
+  });
+  await recordEvent({
+    type: 'journey_passenger_skip_cleared',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      attendanceId: attendance.id,
+      meetingPointLabel: journey.circle.meetingPointLabel,
+      status: attendance.status,
+    },
+  });
+  const leadMembership = journey.circle.memberships.find(
+    (member) =>
+      member.role === MembershipRole.organiser || member.role === MembershipRole.driver,
+  );
+  const driverProfileId = journey.driverId ?? leadMembership?.profileId ?? null;
+  for (const member of journey.circle.memberships) {
+    if (member.profileId === profile.id || member.paused) continue;
+    const isDriverRecipient =
+      member.profileId === driverProfileId
+      || member.role === MembershipRole.organiser
+      || member.role === MembershipRole.driver
+      || member.role === MembershipRole.backupDriver;
+    if (!isDriverRecipient) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: NotificationType.system,
+      title: 'Colleague can make this pickup again',
+      body: `${profile.firstName} cleared their cannot-make-this-pickup signal and is travelling again.`,
+      priority: NotificationPriority.actionRequired,
+    });
+  }
+  res.json({
+    skipped: false,
+    alreadyCleared: false,
+    status: attendance.status,
+  });
+});
+
+/**
  * Manual driver signal: arrived at the agreed public pickup.
  * If heading-to-pickup was skipped, it is set at the same time.
  */
@@ -2580,6 +2710,11 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     && myAck?.status !== AttendanceStatus.notTravelling
     && !myAck?.boardedAt
     && !journey.driverArrivedAtWorksiteAt;
+  const canClearSkipToday =
+    Boolean(myMembership)
+    && !myMembership?.paused
+    && myAck?.status === AttendanceStatus.notTravelling
+    && !journey.driverArrivedAtWorksiteAt;
   const canMarkBoarded =
     Boolean(myMembership)
     && !myMembership?.paused
@@ -2641,6 +2776,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     skippedTodayCount,
     skippedTodayByMe: myAck?.status === AttendanceStatus.notTravelling,
     canSkipToday,
+    canClearSkipToday,
     skippedTodayMembers,
     boardedCount,
     boardedByMe: Boolean(myAck?.boardedAt),

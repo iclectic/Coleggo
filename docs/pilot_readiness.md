@@ -247,6 +247,7 @@
 | Driver looking at pickup | Done | `docs/pilot_looking_pickup_execution_report.md` |
 | Pickup recognition tip | Done | `docs/pilot_pickup_note_execution_report.md` |
 | Skip roster on trip card | Done | `docs/pilot_skip_roster_execution_report.md` |
+| Clear skip today | Done | `docs/pilot_clear_skip_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

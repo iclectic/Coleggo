@@ -2798,6 +2798,7 @@ class AppController extends Notifier<AppState> {
               : card.skippedTodayCount + 1,
           skippedTodayByMe: true,
           canSkipToday: false,
+          canClearSkipToday: true,
           skippedTodayMembers: card.skippedTodayMembers,
           skippedTodayLabel: card.skippedTodayByMe
               ? card.skippedTodayLabel
@@ -2824,6 +2825,115 @@ class AppController extends Notifier<AppState> {
           worksiteApproxLongitude: card.worksiteApproxLongitude,
           timingNote: card.timingNote,
           summaryCopy: card.summaryCopy,
+        ),
+      );
+    }).toList();
+    await _setAndPersist(state.copyWith(journeys: optimistic));
+  }
+
+  Future<void> clearSkipToday(String journeyId) async {
+    final journeyRepo = ref.read(journeyRepositoryProvider);
+    final result = await journeyRepo.clearSkipToday(
+      journeyId: journeyId,
+      idempotencyKey:
+          'clear-skip-today-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'Could not clear this pickup skip.',
+      );
+      return;
+    }
+    final journeys = await journeyRepo.getJourneys();
+    if (!journeys.hasError && journeys.value != null) {
+      await _setAndPersist(state.copyWith(journeys: journeys.value!));
+      return;
+    }
+    final optimistic = state.journeys.map((journey) {
+      if (journey.id != journeyId) return journey;
+      final card = journey.tripCard;
+      if (card == null) return journey;
+      final nextCount = card.skippedTodayByMe && card.skippedTodayCount > 0
+          ? card.skippedTodayCount - 1
+          : card.skippedTodayCount;
+      return journey.copyWith(
+        tripCard: JourneyTripCard(
+          meetingPointLabel: card.meetingPointLabel,
+          meetingPlaceId: card.meetingPlaceId,
+          meetingPlaceApproxLatitude: card.meetingPlaceApproxLatitude,
+          meetingPlaceApproxLongitude: card.meetingPlaceApproxLongitude,
+          meetingPointAcknowledgedCount: card.meetingPointAcknowledgedCount,
+          meetingPointAcknowledgedByMe: card.meetingPointAcknowledgedByMe,
+          waitingAtPickupCount: card.waitingAtPickupCount,
+          waitingAtPickupByMe: card.waitingAtPickupByMe,
+          canMarkWaitingAtPickup: card.canMarkWaitingAtPickup,
+          walkingToPickupCount: card.walkingToPickupCount,
+          walkingToPickupByMe: card.walkingToPickupByMe,
+          canMarkWalkingToPickup: card.canMarkWalkingToPickup,
+          boardedCount: card.boardedCount,
+          boardedByMe: card.boardedByMe,
+          canMarkBoarded: card.canMarkBoarded,
+          seatCapacity: card.seatCapacity,
+          confirmedCount: card.confirmedCount,
+          seatFillLabel: card.seatFillLabel,
+          driverDepartedForPickupAt: card.driverDepartedForPickupAt,
+          driverArrivedAtPickupAt: card.driverArrivedAtPickupAt,
+          driverUnderwayToWorksiteAt: card.driverUnderwayToWorksiteAt,
+          driverArrivedAtWorksiteAt: card.driverArrivedAtWorksiteAt,
+          driverEnRouteToPickup: card.driverEnRouteToPickup,
+          driverArrivedAtPickup: card.driverArrivedAtPickup,
+          driverUnderwayToWorksite: card.driverUnderwayToWorksite,
+          driverArrivedAtWorksite: card.driverArrivedAtWorksite,
+          canMarkDriverEnRoute: card.canMarkDriverEnRoute,
+          canMarkDriverArrived: card.canMarkDriverArrived,
+          driverLookingAtPickupAt: card.driverLookingAtPickupAt,
+          driverLookingAtPickup: card.driverLookingAtPickup,
+          canMarkDriverLooking: card.canMarkDriverLooking,
+          canMarkJourneyUnderway: card.canMarkJourneyUnderway,
+          canMarkArrivedAtWorksite: card.canMarkArrivedAtWorksite,
+          driverDelayedAt: card.driverDelayedAt,
+          driverDelayMinutes: card.driverDelayMinutes,
+          driverDelayed: card.driverDelayed,
+          canMarkDriverDelayed: card.canMarkDriverDelayed,
+          canClearDriverDelayed: card.canClearDriverDelayed,
+          driverDelayLabel: card.driverDelayLabel,
+          passengerDelayedCount: card.passengerDelayedCount,
+          passengerDelayedByMe: card.passengerDelayedByMe,
+          passengerDelayMinutes: card.passengerDelayMinutes,
+          passengerDelayLabel: card.passengerDelayLabel,
+          passengerDelaySummaryLabel: card.passengerDelaySummaryLabel,
+          canMarkPassengerDelayed: card.canMarkPassengerDelayed,
+          canClearPassengerDelayed: card.canClearPassengerDelayed,
+          skippedTodayCount: nextCount,
+          skippedTodayByMe: false,
+          canSkipToday: true,
+          canClearSkipToday: false,
+          skippedTodayMembers: card.skippedTodayMembers
+              .where((member) => member.profileId != state.profile?.id)
+              .toList(),
+          skippedTodayLabel: nextCount > 0 ? card.skippedTodayLabel : null,
+          feedbackTargets: card.feedbackTargets,
+          canLeaveFeedback: card.canLeaveFeedback,
+          feedbackTagOptions: card.feedbackTagOptions,
+          progressPhase: card.progressPhase,
+          progressLabel: card.progressLabel,
+          progressSteps: card.progressSteps,
+          departureWindow: card.departureWindow,
+          plannedPickupLabel: card.plannedPickupLabel,
+          plannedDestinationLabel: card.plannedDestinationLabel,
+          vehicleSummary: card.vehicleSummary,
+          vehicleColour: card.vehicleColour,
+          vehicleRegistration: card.vehicleRegistration,
+          vehicleDisplay: card.vehicleDisplay,
+          driverFirstName: card.driverFirstName,
+          worksiteName: card.worksiteName,
+          workplaceName: card.workplaceName,
+          worksiteApproxLatitude: card.worksiteApproxLatitude,
+          worksiteApproxLongitude: card.worksiteApproxLongitude,
+          timingNote: card.timingNote,
+          summaryCopy: card.summaryCopy,
+          pickupRecognitionNote: card.pickupRecognitionNote,
         ),
       );
     }).toList();

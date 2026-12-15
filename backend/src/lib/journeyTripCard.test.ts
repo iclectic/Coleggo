@@ -155,6 +155,22 @@ describe('buildJourneyTripCard', () => {
     expect(card.canSkipToday).toBe(false);
   });
 
+  it('exposes clear-skip when the member already skipped today', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      skippedTodayCount: 1,
+      skippedTodayByMe: true,
+      canSkipToday: true,
+      canClearSkipToday: true,
+    });
+    expect(card.skippedTodayByMe).toBe(true);
+    expect(card.canSkipToday).toBe(false);
+    expect(card.canClearSkipToday).toBe(true);
+  });
+
   it('names colleagues who cannot make this pickup on the trip card', () => {
     const card = buildJourneyTripCard({
       departureWindow: '07:10-07:25',

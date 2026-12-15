@@ -203,6 +203,7 @@ enum DomainEventType {
   journey_passenger_delayed
   journey_passenger_delay_cleared
   journey_passenger_skipped
+  journey_passenger_skip_cleared
   journey_driver_looking_pickup
   journey_commute_feedback
   moderation_reported
