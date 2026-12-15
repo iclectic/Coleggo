@@ -681,6 +681,10 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
       now: _ageNow,
       backoffUntil: _sharePollBackoffUntil,
     );
+    final emptyFilterLabel = landmarkFilterEmptyLabel(
+      query: _landmarkQuery,
+      filtered: mapPlaces,
+    );
     final chips = <Widget>[
       if (backoffChipLabel != null)
         Padding(
@@ -700,6 +704,19 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
                 ),
               );
             },
+          ),
+        ),
+      if (emptyFilterLabel != null)
+        Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: Chip(
+            avatar: Icon(
+              Icons.search_off,
+              color: Theme.of(context).colorScheme.outline,
+            ),
+            label: Text(emptyFilterLabel),
+            backgroundColor:
+                Theme.of(context).colorScheme.surfaceContainerHighest,
           ),
         ),
       if (highlighted != null)

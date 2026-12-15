@@ -637,7 +637,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 394. Filter curated pickup chips by landmark search on the city map. **Done** (`docs/pilot_map_landmark_filter_execution_report.md`).
 395. Persist the last city-map landmark filter per preferred city. **Done** (`docs/pilot_map_landmark_filter_persist_execution_report.md`).
 396. Fit the city-map camera to filtered landmark results when the query changes. **Done** (`docs/pilot_map_landmark_filter_fit_execution_report.md`).
-397. Show a quiet empty state when the landmark filter matches no public pickups.
+397. Show a quiet empty state when the landmark filter matches no public pickups. **Done** (`docs/pilot_map_landmark_filter_empty_execution_report.md`).
+398. Clear the landmark filter from the empty-state chip in one tap.
 
 ## Critique of earlier plans (keep / change / drop)
 

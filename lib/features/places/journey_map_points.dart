@@ -195,6 +195,15 @@ bool shouldFitLandmarkFilterCamera({
   return query.trim().isNotEmpty && filtered.isNotEmpty;
 }
 
+/// Quiet copy when a landmark filter is active but matches no public pickups.
+String? landmarkFilterEmptyLabel({
+  required String query,
+  required List<MeetingPlaceSuggestion> filtered,
+}) {
+  if (query.trim().isEmpty || filtered.isNotEmpty) return null;
+  return 'No matching public pickups';
+}
+
 /// Map points for a landmark-filter camera fit (filtered public pickups only).
 List<LatLng> landmarkFilterCameraPoints(
   List<MeetingPlaceSuggestion> filtered,
