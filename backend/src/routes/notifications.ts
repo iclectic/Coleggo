@@ -21,7 +21,12 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
 router.post('/read-all', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`notif-read:${req.userId ?? 'unknown'}`, 30, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many notification updates. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many notification updates. Try again shortly.',
+      { actorUserId: req.userId, keyPrefix: 'notif-read' },
+    );
     return;
   }
   await prisma.notification.updateMany({
@@ -34,7 +39,12 @@ router.post('/read-all', requireAuth, async (req: AuthRequest, res) => {
 router.post('/:id/read', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`notif-read:${req.userId ?? 'unknown'}`, 30, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many notification updates. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many notification updates. Try again shortly.',
+      { actorUserId: req.userId, keyPrefix: 'notif-read' },
+    );
     return;
   }
   const id = paramId(req, 'id');

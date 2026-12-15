@@ -91,7 +91,12 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
 router.post('/', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`legal-hold:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many legal hold changes. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many legal hold changes. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'legal-hold' },
+    );
     return;
   }
   const profile = await requireLegalHoldManager(req, res);
@@ -152,7 +157,12 @@ router.post('/', requireAuth, async (req: AuthRequest, res) => {
 router.post('/:id/release', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`legal-hold:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many legal hold changes. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many legal hold changes. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'legal-hold' },
+    );
     return;
   }
   const profile = await requireLegalHoldManager(req, res);
