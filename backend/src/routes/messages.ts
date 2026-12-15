@@ -46,6 +46,14 @@ async function getOrCreateThread(circleId: string) {
 }
 
 router.get('/circles/:id/messages', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`messages-read:${req.userId ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many message inbox reads. Try again shortly.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const circleId = paramId(req, 'id');
   if (!circleId) { res.status(400).json({ error: 'Invalid id' }); return; }
   const access = await requireCircleMember(req.userId!, circleId);

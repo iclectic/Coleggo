@@ -119,6 +119,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot circles read limit | Shared per-user rate limit for circle list and detail reads | `docs/pilot_circles_read_limit_execution_report.md` |
 | Pilot journeys next limit | Per-user rate limit for next journey reads | `docs/pilot_journeys_next_limit_execution_report.md` |
 | Pilot requests mine limit | Per-user rate limit for request inbox reads | `docs/pilot_requests_mine_limit_execution_report.md` |
+| Pilot messages read limit | Per-user rate limit for circle message inbox reads | `docs/pilot_messages_read_limit_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |
