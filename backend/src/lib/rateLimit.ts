@@ -124,6 +124,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     description: 'Driver heading-to-pickup signals',
   },
   {
+    keyPrefix: 'refresh-progress:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Refresh stale trip progress marks',
+  },
+  {
     keyPrefix: 'driver-arrived:',
     limit: 20,
     windowMs: 60_000,
