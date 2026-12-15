@@ -16,7 +16,7 @@ Let colleagues see a short list of recent completed and archived Circle journeys
 
 ## Deferred
 
-Tappable history detail / re-open completed trip card. **Done** in item 355 (`docs/pilot_history_detail_execution_report.md`). Paginated full history beyond the recent window remains deferred.
+Tappable history detail / re-open completed trip card. **Done** in item 355 (`docs/pilot_history_detail_execution_report.md`). Paginated full history beyond the recent window. **Done** in item 357 (`docs/pilot_history_paging_execution_report.md`).
 
 ## Proof
 

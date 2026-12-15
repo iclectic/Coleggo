@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../models/cancellation_record.dart';
 import '../models/journey.dart';
 import '../models/recent_journey.dart';
+import '../models/recent_journey_page.dart';
 import '../services/backend_api_client.dart';
 import 'repository_interfaces.dart';
 
@@ -36,18 +37,30 @@ class BackendJourneyRepository implements JourneyRepository {
   Future<RepositoryResult<List<RecentJourneySummary>>> getRecentJourneys({
     int limit = 10,
   }) async {
+    final page = await getRecentJourneyPage(limit: limit);
+    if (page.hasError || page.value == null) {
+      return RepositoryResult.failure(
+        page.errorMessage ?? 'Could not load recent journeys',
+      );
+    }
+    return RepositoryResult.data(page.value!.journeys);
+  }
+
+  @override
+  Future<RepositoryResult<RecentJourneyPage>> getRecentJourneyPage({
+    int limit = 10,
+    int offset = 0,
+  }) async {
     try {
       final response = await _client.get<Map<String, dynamic>>(
         '/journeys/recent',
-        queryParameters: {'limit': limit},
+        queryParameters: {'limit': limit, 'offset': offset},
       );
-      final listed = response.data?['journeys'] as List<dynamic>? ?? const [];
-      return RepositoryResult.data(
-        listed
-            .whereType<Map<String, dynamic>>()
-            .map(RecentJourneySummary.fromJson)
-            .toList(),
-      );
+      final data = response.data;
+      if (data == null) {
+        return const RepositoryResult.failure('Journey history was empty');
+      }
+      return RepositoryResult.data(RecentJourneyPage.fromJson(data));
     } on DioException catch (e) {
       return RepositoryResult.failure(handleDioError(e));
     }

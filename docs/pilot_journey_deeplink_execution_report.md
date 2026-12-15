@@ -16,7 +16,7 @@ Point complete, all-thanks, and auto-complete notifications (and completed trip 
 
 ## Deferred
 
-Paginated full history beyond the recent window.
+Paginated full history beyond the recent window. **Done** in item 357 (`docs/pilot_history_paging_execution_report.md`).
 
 ## Proof
 
