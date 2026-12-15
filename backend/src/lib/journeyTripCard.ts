@@ -50,6 +50,7 @@ export type JourneyTripCard = {
   driverDelayMinutes: number | null;
   driverDelayed: boolean;
   canMarkDriverDelayed: boolean;
+  canClearDriverDelayed: boolean;
   /** Human-readable delay line, for example "Running about 10 minutes late". */
   driverDelayLabel: string | null;
   /** Peer commute feedback targets after arrival (behavioural tags, not stars). */
@@ -295,6 +296,7 @@ export function buildJourneyTripCard(input: {
   canMarkJourneyUnderway?: boolean;
   canMarkArrivedAtWorksite?: boolean;
   canMarkDriverDelayed?: boolean;
+  canClearDriverDelayed?: boolean;
   feedbackTargets?: Array<{
     profileId: string;
     firstName: string;
@@ -460,6 +462,10 @@ export function buildJourneyTripCard(input: {
     driverDelayed,
     canMarkDriverDelayed:
       Boolean(input.canMarkDriverDelayed) && !arrivedWorksiteAt,
+    canClearDriverDelayed:
+      Boolean(input.canClearDriverDelayed)
+      && driverDelayed
+      && !arrivedWorksiteAt,
     driverDelayLabel,
     feedbackTargets: input.feedbackTargets ?? [],
     canLeaveFeedback:

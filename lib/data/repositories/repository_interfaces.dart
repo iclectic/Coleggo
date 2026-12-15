@@ -227,6 +227,10 @@ abstract interface class JourneyRepository {
     required int minutes,
     String? idempotencyKey,
   });
+  Future<RepositoryResult<void>> clearDriverDelayed({
+    required String journeyId,
+    String? idempotencyKey,
+  });
   Future<RepositoryResult<void>> markDriverArrivedAtPickup({
     required String journeyId,
     String? idempotencyKey,

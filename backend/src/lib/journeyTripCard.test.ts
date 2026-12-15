@@ -110,9 +110,21 @@ describe('buildJourneyTripCard', () => {
     expect(card.driverDelayMinutes).toBe(10);
     expect(card.driverDelayLabel).toBe('Running about 10 minutes late');
     expect(card.canMarkDriverDelayed).toBe(true);
+    expect(card.canClearDriverDelayed).toBe(false);
     expect(card.driverEnRouteToPickup).toBe(true);
     expect(card.timingNote).toMatch(/running about 10 minutes late/i);
     expect(card.timingNote).toMatch(/not live traffic ETA/i);
+
+    const clearable = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverDelayedAt: '2026-12-15T07:05:00.000Z',
+      driverDelayMinutes: 10,
+      canClearDriverDelayed: true,
+    });
+    expect(clearable.canClearDriverDelayed).toBe(true);
   });
 
   it('exposes waiting-at-pickup readiness without claiming live GPS', () => {

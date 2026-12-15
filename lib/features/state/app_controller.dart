@@ -1975,6 +1975,7 @@ class AppController extends Notifier<AppState> {
           driverDelayMinutes: card.driverDelayMinutes,
           driverDelayed: card.driverDelayed,
           canMarkDriverDelayed: card.canMarkDriverDelayed,
+          canClearDriverDelayed: card.canClearDriverDelayed,
           driverDelayLabel: card.driverDelayLabel,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
@@ -2058,6 +2059,7 @@ class AppController extends Notifier<AppState> {
           driverDelayMinutes: card.driverDelayMinutes,
           driverDelayed: card.driverDelayed,
           canMarkDriverDelayed: card.canMarkDriverDelayed,
+          canClearDriverDelayed: card.canClearDriverDelayed,
           driverDelayLabel: card.driverDelayLabel,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
@@ -2138,6 +2140,7 @@ class AppController extends Notifier<AppState> {
           driverDelayMinutes: card.driverDelayMinutes,
           driverDelayed: card.driverDelayed,
           canMarkDriverDelayed: card.canMarkDriverDelayed,
+          canClearDriverDelayed: card.canClearDriverDelayed,
           driverDelayLabel: card.driverDelayLabel,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
@@ -2221,6 +2224,7 @@ class AppController extends Notifier<AppState> {
           driverDelayMinutes: minutes,
           driverDelayed: true,
           canMarkDriverDelayed: true,
+          canClearDriverDelayed: true,
           driverDelayLabel: delayLabel,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
@@ -2242,6 +2246,91 @@ class AppController extends Notifier<AppState> {
           worksiteApproxLongitude: card.worksiteApproxLongitude,
           timingNote:
               'Driver marked ${delayLabel.toLowerCase()}. Planned times are still the Circle timetable, not live traffic ETA.',
+          summaryCopy: card.summaryCopy,
+        ),
+      );
+    }).toList();
+    await _setAndPersist(state.copyWith(journeys: optimistic));
+  }
+
+  Future<void> clearDriverDelayed(String journeyId) async {
+    final journeyRepo = ref.read(journeyRepositoryProvider);
+    final result = await journeyRepo.clearDriverDelayed(
+      journeyId: journeyId,
+      idempotencyKey:
+          'clear-driver-delay-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'Could not clear running-late estimate.',
+      );
+      return;
+    }
+    final journeys = await journeyRepo.getJourneys();
+    if (!journeys.hasError && journeys.value != null) {
+      await _setAndPersist(state.copyWith(journeys: journeys.value!));
+      return;
+    }
+    final optimistic = state.journeys.map((journey) {
+      if (journey.id != journeyId) return journey;
+      final card = journey.tripCard;
+      if (card == null) return journey;
+      return journey.copyWith(
+        tripCard: JourneyTripCard(
+          meetingPointLabel: card.meetingPointLabel,
+          meetingPlaceId: card.meetingPlaceId,
+          meetingPlaceApproxLatitude: card.meetingPlaceApproxLatitude,
+          meetingPlaceApproxLongitude: card.meetingPlaceApproxLongitude,
+          meetingPointAcknowledgedCount: card.meetingPointAcknowledgedCount,
+          meetingPointAcknowledgedByMe: card.meetingPointAcknowledgedByMe,
+          waitingAtPickupCount: card.waitingAtPickupCount,
+          waitingAtPickupByMe: card.waitingAtPickupByMe,
+          canMarkWaitingAtPickup: card.canMarkWaitingAtPickup,
+          boardedCount: card.boardedCount,
+          boardedByMe: card.boardedByMe,
+          canMarkBoarded: card.canMarkBoarded,
+          seatCapacity: card.seatCapacity,
+          confirmedCount: card.confirmedCount,
+          seatFillLabel: card.seatFillLabel,
+          driverDepartedForPickupAt: card.driverDepartedForPickupAt,
+          driverArrivedAtPickupAt: card.driverArrivedAtPickupAt,
+          driverUnderwayToWorksiteAt: card.driverUnderwayToWorksiteAt,
+          driverArrivedAtWorksiteAt: card.driverArrivedAtWorksiteAt,
+          driverEnRouteToPickup: card.driverEnRouteToPickup,
+          driverArrivedAtPickup: card.driverArrivedAtPickup,
+          driverUnderwayToWorksite: card.driverUnderwayToWorksite,
+          driverArrivedAtWorksite: card.driverArrivedAtWorksite,
+          canMarkDriverEnRoute: card.canMarkDriverEnRoute,
+          canMarkDriverArrived: card.canMarkDriverArrived,
+          canMarkJourneyUnderway: card.canMarkJourneyUnderway,
+          canMarkArrivedAtWorksite: card.canMarkArrivedAtWorksite,
+          driverDelayedAt: null,
+          driverDelayMinutes: null,
+          driverDelayed: false,
+          canMarkDriverDelayed: true,
+          canClearDriverDelayed: false,
+          driverDelayLabel: null,
+          feedbackTargets: card.feedbackTargets,
+          canLeaveFeedback: card.canLeaveFeedback,
+          feedbackTagOptions: card.feedbackTagOptions,
+          progressPhase: card.progressPhase,
+          progressLabel: card.progressLabel,
+          progressSteps: card.progressSteps,
+          departureWindow: card.departureWindow,
+          plannedPickupLabel: card.plannedPickupLabel,
+          plannedDestinationLabel: card.plannedDestinationLabel,
+          vehicleSummary: card.vehicleSummary,
+          vehicleColour: card.vehicleColour,
+          vehicleRegistration: card.vehicleRegistration,
+          vehicleDisplay: card.vehicleDisplay,
+          driverFirstName: card.driverFirstName,
+          worksiteName: card.worksiteName,
+          workplaceName: card.workplaceName,
+          worksiteApproxLatitude: card.worksiteApproxLatitude,
+          worksiteApproxLongitude: card.worksiteApproxLongitude,
+          timingNote:
+              'Times are the Circle plan for this journey, not live traffic ETA. Live map tracking comes later.',
           summaryCopy: card.summaryCopy,
         ),
       );
@@ -2306,6 +2395,7 @@ class AppController extends Notifier<AppState> {
           driverDelayMinutes: card.driverDelayMinutes,
           driverDelayed: card.driverDelayed,
           canMarkDriverDelayed: card.canMarkDriverDelayed,
+          canClearDriverDelayed: card.canClearDriverDelayed,
           driverDelayLabel: card.driverDelayLabel,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
@@ -2388,6 +2478,7 @@ class AppController extends Notifier<AppState> {
           driverDelayMinutes: card.driverDelayMinutes,
           driverDelayed: card.driverDelayed,
           canMarkDriverDelayed: card.canMarkDriverDelayed,
+          canClearDriverDelayed: card.canClearDriverDelayed,
           driverDelayLabel: card.driverDelayLabel,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
@@ -2486,6 +2577,7 @@ class AppController extends Notifier<AppState> {
           driverDelayMinutes: card.driverDelayMinutes,
           driverDelayed: card.driverDelayed,
           canMarkDriverDelayed: card.canMarkDriverDelayed,
+          canClearDriverDelayed: card.canClearDriverDelayed,
           driverDelayLabel: card.driverDelayLabel,
           feedbackTargets: targets,
           canLeaveFeedback: targets.any((target) => !target.alreadySubmitted),
@@ -2570,6 +2662,7 @@ class AppController extends Notifier<AppState> {
           driverDelayMinutes: card.driverDelayMinutes,
           driverDelayed: card.driverDelayed,
           canMarkDriverDelayed: false,
+          canClearDriverDelayed: false,
           driverDelayLabel: card.driverDelayLabel,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,

@@ -175,6 +175,7 @@ class JourneyTripCard {
     this.driverDelayMinutes,
     this.driverDelayed = false,
     this.canMarkDriverDelayed = false,
+    this.canClearDriverDelayed = false,
     this.driverDelayLabel,
     this.feedbackTargets = const [],
     this.canLeaveFeedback = false,
@@ -229,6 +230,7 @@ class JourneyTripCard {
   final int? driverDelayMinutes;
   final bool driverDelayed;
   final bool canMarkDriverDelayed;
+  final bool canClearDriverDelayed;
   final String? driverDelayLabel;
   final List<CommuteFeedbackTarget> feedbackTargets;
   final bool canLeaveFeedback;
@@ -305,6 +307,7 @@ class JourneyTripCard {
         driverDelayMinutes: json['driverDelayMinutes'] as int?,
         driverDelayed: json['driverDelayed'] == true,
         canMarkDriverDelayed: json['canMarkDriverDelayed'] == true,
+        canClearDriverDelayed: json['canClearDriverDelayed'] == true,
         driverDelayLabel: json['driverDelayLabel'] as String?,
         feedbackTargets: (json['feedbackTargets'] as List<dynamic>? ?? const [])
             .whereType<Map<String, dynamic>>()
