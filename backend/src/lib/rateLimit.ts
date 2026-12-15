@@ -272,6 +272,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Colleague profile directory',
   },
+  {
+    keyPrefix: 'reliability:',
+    limit: 30,
+    windowMs: 60_000,
+    description: 'Reliability profile reads',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{
