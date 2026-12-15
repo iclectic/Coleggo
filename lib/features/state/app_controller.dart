@@ -4903,7 +4903,7 @@ class AppController extends Notifier<AppState> {
             idempotencyKey:
                 'location-share-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
           );
-      return loadJourneyLocationShares(journeyId);
+      return await loadJourneyLocationShares(journeyId);
     } on DioException catch (error) {
       state = state.copyWith(
         errorMessage: error.response?.data is Map
@@ -4924,7 +4924,7 @@ class AppController extends Notifier<AppState> {
             idempotencyKey:
                 'clear-location-share-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
           );
-      return loadJourneyLocationShares(journeyId);
+      return await loadJourneyLocationShares(journeyId);
     } on DioException catch (error) {
       state = state.copyWith(
         errorMessage: error.response?.data is Map
