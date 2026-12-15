@@ -3,10 +3,12 @@ import {
   normalizeRecentJourneyCursor,
   normalizeRecentJourneyLimit,
   normalizeRecentJourneyOffset,
+  normalizeRecentJourneyCircleId,
   normalizeRecentJourneyStateFilter,
   nextRecentJourneyCursor,
   pickRecentMemberJourneys,
   recentJourneyStatesForFilter,
+  resolveRecentJourneyCircleIds,
   toRecentJourneySummary,
   trimRecentJourneyOverfetch,
 } from './recentJourneys';
@@ -40,6 +42,20 @@ describe('recentJourneys', () => {
     expect(recentJourneyStatesForFilter('archived')).toEqual([
       JourneyState.archived,
     ]);
+  });
+
+  it('resolves an optional Circle history filter for members only', () => {
+    expect(normalizeRecentJourneyCircleId('  circle-1 ')).toBe('circle-1');
+    expect(normalizeRecentJourneyCircleId('')).toBeNull();
+    expect(
+      resolveRecentJourneyCircleIds(['c1', 'c2'], null),
+    ).toEqual({ circleIds: ['c1', 'c2'], circleId: null });
+    expect(
+      resolveRecentJourneyCircleIds(['c1', 'c2'], 'c2'),
+    ).toEqual({ circleIds: ['c2'], circleId: 'c2' });
+    expect(
+      resolveRecentJourneyCircleIds(['c1', 'c2'], 'other'),
+    ).toEqual({ circleIds: [], circleId: 'other' });
   });
 
   it('returns the next keyset cursor from the last page item', () => {

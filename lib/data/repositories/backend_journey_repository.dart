@@ -52,6 +52,7 @@ class BackendJourneyRepository implements JourneyRepository {
     int offset = 0,
     String? cursor,
     String state = 'all',
+    String? circleId,
   }) async {
     try {
       final response = await _client.get<Map<String, dynamic>>(
@@ -59,6 +60,8 @@ class BackendJourneyRepository implements JourneyRepository {
         queryParameters: {
           'limit': limit,
           'state': state,
+          if (circleId != null && circleId.trim().isNotEmpty)
+            'circleId': circleId.trim(),
           if (cursor != null && cursor.trim().isNotEmpty)
             'cursor': cursor.trim()
           else

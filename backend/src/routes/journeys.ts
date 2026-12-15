@@ -52,6 +52,7 @@ import {
   normalizeRecentJourneyStateFilter,
   nextRecentJourneyCursor,
   recentJourneyStatesForFilter,
+  resolveRecentJourneyCircleIds,
   toRecentJourneySummary,
   trimRecentJourneyOverfetch,
 } from '../lib/recentJourneys';
@@ -289,7 +290,11 @@ router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
     where: { profileId: profile.id },
     select: { circleId: true },
   });
-  const circleIds = [...new Set(memberships.map((member) => member.circleId))];
+  const memberCircleIds = [...new Set(memberships.map((member) => member.circleId))];
+  const { circleIds, circleId: requestedCircleId } = resolveRecentJourneyCircleIds(
+    memberCircleIds,
+    typeof req.query.circleId === 'string' ? req.query.circleId : null,
+  );
   if (circleIds.length === 0) {
     res.json({
       journeys: [],
@@ -297,10 +302,11 @@ router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
       offset,
       cursor: null,
       state: stateFilter,
+      circleId: requestedCircleId,
       hasMore: false,
       nextOffset: null,
       nextCursor: null,
-      circleCount: 0,
+      circleCount: memberCircleIds.length,
     });
     return;
   }
@@ -376,10 +382,11 @@ router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
     offset: page.offset,
     cursor: pageCursor,
     state: stateFilter,
+    circleId: requestedCircleId,
     hasMore: page.hasMore,
     nextOffset: page.hasMore && !pageCursor ? page.offset + page.limit : null,
     nextCursor,
-    circleCount: circleIds.length,
+    circleCount: memberCircleIds.length,
   });
 });
 

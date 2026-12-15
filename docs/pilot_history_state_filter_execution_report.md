@@ -16,7 +16,7 @@ Let colleagues filter completed and archived Circle journey history by state, wi
 
 ## Deferred
 
-Filter history by Circle.
+Filter history by Circle. **Done** in item 363 (`docs/pilot_history_circle_filter_execution_report.md`).
 
 ## Proof
 

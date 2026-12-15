@@ -60,6 +60,32 @@ export function recentJourneyStatesForFilter(
   return [JourneyState.completed, JourneyState.archived];
 }
 
+/** Optional Circle id filter; null means all member Circles. */
+export function normalizeRecentJourneyCircleId(
+  raw?: string | null,
+): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+/**
+ * Narrow member Circle ids to an optional requested Circle the member belongs to.
+ */
+export function resolveRecentJourneyCircleIds(
+  memberCircleIds: string[],
+  requestedCircleId?: string | null,
+): { circleIds: string[]; circleId: string | null } {
+  const requested = normalizeRecentJourneyCircleId(requestedCircleId);
+  if (!requested) {
+    return { circleIds: [...memberCircleIds], circleId: null };
+  }
+  if (!memberCircleIds.includes(requested)) {
+    return { circleIds: [], circleId: requested };
+  }
+  return { circleIds: [requested], circleId: requested };
+}
+
 export function nextRecentJourneyCursor<T extends { id: string }>(
   items: T[],
   hasMore: boolean,
