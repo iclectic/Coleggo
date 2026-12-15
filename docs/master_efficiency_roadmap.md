@@ -598,6 +598,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 355. Tappable journey history detail with shareable trip summary. **Done** (`docs/pilot_history_detail_execution_report.md`).
 356. Deep-link complete and thanks notifications to `/journeys/:id`. **Done** (`docs/pilot_journey_deeplink_execution_report.md`).
 357. Paginated journey history beyond the home recent preview. **Done** (`docs/pilot_history_paging_execution_report.md`).
+358. Database-backed journey history paging beyond the former fetch window. **Done** (`docs/pilot_history_db_page_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

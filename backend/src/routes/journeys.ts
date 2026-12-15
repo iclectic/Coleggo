@@ -46,8 +46,8 @@ import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import {
   normalizeRecentJourneyLimit,
   normalizeRecentJourneyOffset,
-  pickRecentMemberJourneys,
   toRecentJourneySummary,
+  trimRecentJourneyOverfetch,
 } from '../lib/recentJourneys';
 import {
   WORKPLACE_VERIFICATION_REQUIRED_FOR_ARRIVED_MESSAGE,
@@ -146,8 +146,6 @@ const journeyDetailInclude = {
     },
   },
 } as const;
-
-const MAX_RECENT_JOURNEY_FETCH = 50;
 
 router.get('/next', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`journeys-next:${req.userId ?? 'unknown'}`, 60, 60_000);
@@ -288,13 +286,19 @@ router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
     });
     return;
   }
-  const candidates = await prisma.journeyOccurrence.findMany({
+  // Page at the database so history is not capped by an in-memory fetch window.
+  const rows = await prisma.journeyOccurrence.findMany({
     where: {
       circleId: { in: circleIds },
       state: { in: [JourneyState.completed, JourneyState.archived] },
     },
-    orderBy: [{ driverMarkedCompleteAt: 'desc' }, { scheduledFor: 'desc' }],
-    take: MAX_RECENT_JOURNEY_FETCH,
+    orderBy: [
+      { driverMarkedCompleteAt: 'desc' },
+      { scheduledFor: 'desc' },
+      { id: 'desc' },
+    ],
+    skip: offset,
+    take: limit + 1,
     include: {
       circle: {
         include: {
@@ -303,7 +307,7 @@ router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
       },
     },
   });
-  const page = pickRecentMemberJourneys(candidates, limit, offset);
+  const page = trimRecentJourneyOverfetch(rows, limit, offset);
   const recent = page.items.map((journey) =>
     toRecentJourneySummary({
       id: journey.id,

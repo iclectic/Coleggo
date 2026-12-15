@@ -292,6 +292,7 @@
 | Journey history detail | Done | `docs/pilot_history_detail_execution_report.md` |
 | Journey-specific complete deep-link | Done | `docs/pilot_journey_deeplink_execution_report.md` |
 | Paginated journey history | Done | `docs/pilot_history_paging_execution_report.md` |
+| Database-backed history paging | Done | `docs/pilot_history_db_page_execution_report.md` |
 | Complete nudge from feedback state | Done | `docs/pilot_complete_nudge_execution_report.md` |
 | Prefer active next journey | Done | `docs/pilot_next_prefer_active_execution_report.md` |
 | Completed next-journey window | Done | `docs/pilot_complete_window_execution_report.md` |

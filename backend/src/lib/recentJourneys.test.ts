@@ -4,6 +4,7 @@ import {
   normalizeRecentJourneyOffset,
   pickRecentMemberJourneys,
   toRecentJourneySummary,
+  trimRecentJourneyOverfetch,
 } from './recentJourneys';
 
 describe('recentJourneys', () => {
@@ -15,6 +16,38 @@ describe('recentJourneys', () => {
     expect(normalizeRecentJourneyOffset(undefined)).toBe(0);
     expect(normalizeRecentJourneyOffset(-4)).toBe(0);
     expect(normalizeRecentJourneyOffset(12)).toBe(12);
+  });
+
+  it('trims a database over-fetch into a page beyond a former in-memory window', () => {
+    // Simulate Prisma skip:50, take:11 after the old 50-row fetch cap.
+    const overfetch = Array.from({ length: 11 }, (_, index) => ({
+      id: `past-window-${50 + index}`,
+    }));
+    const page = trimRecentJourneyOverfetch(overfetch, 10, 50);
+    expect(page.items.map((item) => item.id)).toEqual([
+      'past-window-50',
+      'past-window-51',
+      'past-window-52',
+      'past-window-53',
+      'past-window-54',
+      'past-window-55',
+      'past-window-56',
+      'past-window-57',
+      'past-window-58',
+      'past-window-59',
+    ]);
+    expect(page.hasMore).toBe(true);
+    expect(page.offset).toBe(50);
+    expect(page.limit).toBe(10);
+
+    const last = trimRecentJourneyOverfetch(
+      [{ id: 'past-window-60' }],
+      10,
+      60,
+    );
+    expect(last.items.map((item) => item.id)).toEqual(['past-window-60']);
+    expect(last.hasMore).toBe(false);
+    expect(last.offset).toBe(60);
   });
 
   it('orders completed and archived journeys newest first with paging', () => {
