@@ -289,6 +289,18 @@ describe('Pilot hardening steps', () => {
       });
     expect(sessionLimited.status).toBe(429);
     expect(sessionLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'validation-session';
+      }),
+    ).toBe(true);
     resetRateLimits();
 
     const sessionId = session.body.session.id as string;
@@ -305,6 +317,42 @@ describe('Pilot hardening steps', () => {
       .send({ participantAlias: 'x' });
     expect(sessionUpdateLimited.status).toBe(429);
     expect(sessionUpdateLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'validation-session-update';
+      }),
+    ).toBe(true);
+    resetRateLimits();
+
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const response = await request(app)
+        .get('/validation/export')
+        .set('Authorization', `Bearer ${token}`);
+      expect([200, 429]).toContain(response.status);
+    }
+    const exportLimited = await request(app)
+      .get('/validation/export')
+      .set('Authorization', `Bearer ${token}`);
+    expect(exportLimited.status).toBe(429);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'validation-export';
+      }),
+    ).toBe(true);
     resetRateLimits();
 
     const listed = await request(app)

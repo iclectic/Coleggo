@@ -187,6 +187,7 @@
 | Membership rate-limit audit | Done | `docs/pilot_membership_rate_audit_execution_report.md` |
 | Incident rate-limit audit | Done | `docs/pilot_incident_rate_audit_execution_report.md` |
 | Moderation rate-limit audit | Done | `docs/pilot_moderation_rate_audit_execution_report.md` |
+| Validation rate-limit audit | Done | `docs/pilot_validation_rate_audit_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
