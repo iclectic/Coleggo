@@ -115,7 +115,12 @@ async function authPayload(userId: string) {
 router.post('/register', async (req, res) => {
   const rate = checkRateLimit(`register:${req.ip ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many registration attempts. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many registration attempts. Please wait a minute.',
+      { actorUserId: null, keyPrefix: 'register' },
+    );
     return;
   }
   const parsed = registerSchema.safeParse(req.body);
@@ -235,7 +240,12 @@ router.post('/register', async (req, res) => {
 router.post('/redeem-invite', async (req, res) => {
   const rate = checkRateLimit(`invite-resolve:${req.ip ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many invitation lookups. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many invitation lookups. Please wait a minute.',
+      { actorUserId: null, keyPrefix: 'invite-resolve' },
+    );
     return;
   }
   const schema = z.object({ invitationCode: z.string().min(4) });
@@ -308,7 +318,12 @@ router.post('/redeem-invite', async (req, res) => {
 router.post('/login', async (req, res) => {
   const rate = checkRateLimit(`login:${req.ip ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many sign-in attempts. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many sign-in attempts. Please wait a minute.',
+      { actorUserId: null, keyPrefix: 'login' },
+    );
     return;
   }
   const parsed = loginSchema.safeParse(req.body);
@@ -384,7 +399,12 @@ router.get('/oidc/status', async (req, res) => {
 router.get('/oidc/start', async (req, res) => {
   const rate = checkRateLimit(`oidc-start:${req.ip ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many workplace SSO start attempts. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many workplace SSO start attempts. Please wait a minute.',
+      { actorUserId: null, keyPrefix: 'oidc-start' },
+    );
     return;
   }
   const config = getRuntimeConfig();
@@ -408,7 +428,12 @@ router.get('/oidc/start', async (req, res) => {
 router.post('/oidc/callback', async (req, res) => {
   const rate = checkRateLimit(`oidc-callback:${req.ip ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many workplace SSO attempts. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many workplace SSO attempts. Please wait a minute.',
+      { actorUserId: null, keyPrefix: 'oidc-callback' },
+    );
     return;
   }
   const schema = z.object({
@@ -557,7 +582,12 @@ router.get('/oauth/:provider/status', async (req, res) => {
 router.get('/oauth/:provider/start', async (req, res) => {
   const rate = checkRateLimit(`social-oauth-start:${req.ip ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many social sign-in start attempts. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many social sign-in start attempts. Please wait a minute.',
+      { actorUserId: null, keyPrefix: 'social-oauth-start' },
+    );
     return;
   }
   const provider = String(req.params.provider ?? '');
@@ -587,7 +617,12 @@ router.get('/oauth/:provider/start', async (req, res) => {
 router.post('/oauth/:provider/callback', async (req, res) => {
   const rate = checkRateLimit(`social-oauth:${req.ip ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many social sign-in attempts. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many social sign-in attempts. Please wait a minute.',
+      { actorUserId: null, keyPrefix: 'social-oauth' },
+    );
     return;
   }
   const provider = String(req.params.provider ?? '');
@@ -1055,7 +1090,12 @@ const registerAccountSchema = z.object({
 router.post('/register-account', async (req, res) => {
   const rate = checkRateLimit(`register-account:${req.ip ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many registration attempts. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many registration attempts. Please wait a minute.',
+      { actorUserId: null, keyPrefix: 'register-account' },
+    );
     return;
   }
   const parsed = registerAccountSchema.safeParse(req.body);
@@ -1168,7 +1208,12 @@ router.post('/register-account', async (req, res) => {
 router.post('/refresh', async (req, res) => {
   const rate = checkRateLimit(`refresh:${req.ip ?? 'unknown'}`, 30, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many token refresh attempts. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many token refresh attempts. Please wait a minute.',
+      { actorUserId: null, keyPrefix: 'refresh' },
+    );
     return;
   }
   const schema = z.object({ refreshToken: z.string().min(1) });
@@ -1225,7 +1270,12 @@ router.post('/refresh', async (req, res) => {
 router.post('/logout', async (req, res) => {
   const rate = checkRateLimit(`logout:${req.ip ?? 'unknown'}`, 30, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many sign-out attempts. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many sign-out attempts. Please wait a minute.',
+      { actorUserId: null, keyPrefix: 'logout' },
+    );
     return;
   }
   const schema = z.object({ refreshToken: z.string().min(1) });
