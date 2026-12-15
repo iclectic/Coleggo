@@ -155,6 +155,26 @@ describe('buildJourneyTripCard', () => {
     expect(card.canSkipToday).toBe(false);
   });
 
+  it('names colleagues waiting at pickup on the trip card', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      waitingAtPickupCount: 2,
+      waitingAtPickupMembers: [
+        { profileId: 'p1', firstName: 'Alex' },
+        { profileId: 'p2', firstName: 'Jordan' },
+      ],
+    });
+    expect(card.waitingAtPickupMembers).toEqual([
+      { profileId: 'p1', firstName: 'Alex' },
+      { profileId: 'p2', firstName: 'Jordan' },
+    ]);
+    expect(card.waitingAtPickupLabel).toBe('Alex and Jordan are waiting at pickup');
+    expect(card.summaryCopy).toContain('Waiting: Alex and Jordan are waiting at pickup');
+  });
+
   it('exposes clear-skip when the member already skipped today', () => {
     const card = buildJourneyTripCard({
       departureWindow: '07:10-07:25',

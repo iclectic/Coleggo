@@ -27,6 +27,13 @@ export type JourneyTripCard = {
   waitingAtPickupCount: number;
   waitingAtPickupByMe: boolean;
   canMarkWaitingAtPickup: boolean;
+  /** First names of colleagues waiting at the agreed public pickup. */
+  waitingAtPickupMembers: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
+  /** Human-readable waiting roster, for example "Alex and Jordan are waiting at pickup". */
+  waitingAtPickupLabel: string | null;
   walkingToPickupCount: number;
   walkingToPickupByMe: boolean;
   canMarkWalkingToPickup: boolean;
@@ -191,6 +198,39 @@ export function composeSkippedTodayLabel(input: {
   return `${head} and ${tail} cannot make this pickup`;
 }
 
+
+export function composeWaitingAtPickupLabel(input: {
+  members?: Array<{ firstName?: string | null }> | null;
+  waitingAtPickupCount?: number | null;
+  waitingAtPickupByMe?: boolean;
+}): string | null {
+  const names = (input.members ?? [])
+    .map((member) => member.firstName?.trim())
+    .filter((name): name is string => Boolean(name));
+  const uniqueNames = [...new Set(names)];
+  const count = Math.max(
+    Math.round(input.waitingAtPickupCount ?? 0),
+    uniqueNames.length,
+  );
+  if (count <= 0) return null;
+  if (uniqueNames.length === 0) {
+    return input.waitingAtPickupByMe
+      ? (count === 1
+        ? 'You are waiting at pickup'
+        : `You and ${count - 1} colleague(s) are waiting at pickup`)
+      : `${count} member(s) waiting at pickup`;
+  }
+  if (uniqueNames.length === 1) {
+    return `${uniqueNames[0]} is waiting at pickup`;
+  }
+  if (uniqueNames.length === 2) {
+    return `${uniqueNames[0]} and ${uniqueNames[1]} are waiting at pickup`;
+  }
+  const head = uniqueNames.slice(0, -1).join(', ');
+  const tail = uniqueNames[uniqueNames.length - 1];
+  return `${head} and ${tail} are waiting at pickup`;
+}
+
 export function composeTripSummaryCopy(input: {
   workplaceName?: string | null;
   worksiteName?: string | null;
@@ -204,6 +244,7 @@ export function composeTripSummaryCopy(input: {
   progressLabel?: string | null;
   seatFillLabel?: string | null;
   skippedTodayLabel?: string | null;
+  waitingAtPickupLabel?: string | null;
 }): string {
   const lines = [
     'Coleggo journey summary',
@@ -230,6 +271,9 @@ export function composeTripSummaryCopy(input: {
     input.seatFillLabel?.trim() ? `Seats: ${input.seatFillLabel.trim()}` : null,
     input.skippedTodayLabel?.trim()
       ? `Skipped: ${input.skippedTodayLabel.trim()}`
+      : null,
+    input.waitingAtPickupLabel?.trim()
+      ? `Waiting: ${input.waitingAtPickupLabel.trim()}`
       : null,
     input.progressLabel?.trim() ? `Progress: ${input.progressLabel.trim()}` : null,
     input.driverDelayLabel?.trim()
@@ -378,6 +422,10 @@ export function buildJourneyTripCard(input: {
   waitingAtPickupCount?: number;
   waitingAtPickupByMe?: boolean;
   canMarkWaitingAtPickup?: boolean;
+  waitingAtPickupMembers?: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
   walkingToPickupCount?: number;
   walkingToPickupByMe?: boolean;
   canMarkWalkingToPickup?: boolean;
@@ -563,6 +611,17 @@ export function buildJourneyTripCard(input: {
     waitingAtPickupByMe: input.waitingAtPickupByMe ?? false,
     canMarkWaitingAtPickup:
       Boolean(input.canMarkWaitingAtPickup) && !input.waitingAtPickupByMe && !arrivedWorksite,
+    waitingAtPickupMembers: (input.waitingAtPickupMembers ?? [])
+      .map((member) => ({
+        profileId: member.profileId,
+        firstName: member.firstName?.trim() || 'Colleague',
+      }))
+      .filter((member) => Boolean(member.profileId)),
+    waitingAtPickupLabel: composeWaitingAtPickupLabel({
+      members: input.waitingAtPickupMembers,
+      waitingAtPickupCount: input.waitingAtPickupCount,
+      waitingAtPickupByMe: input.waitingAtPickupByMe,
+    }),
     walkingToPickupCount: input.walkingToPickupCount ?? 0,
     walkingToPickupByMe: input.walkingToPickupByMe ?? false,
     canMarkWalkingToPickup:
@@ -698,6 +757,11 @@ export function buildJourneyTripCard(input: {
         members: input.skippedTodayMembers,
         skippedTodayCount: input.skippedTodayCount,
         skippedTodayByMe: input.skippedTodayByMe,
+      }),
+      waitingAtPickupLabel: composeWaitingAtPickupLabel({
+        members: input.waitingAtPickupMembers,
+        waitingAtPickupCount: input.waitingAtPickupCount,
+        waitingAtPickupByMe: input.waitingAtPickupByMe,
       }),
     }),
   };
