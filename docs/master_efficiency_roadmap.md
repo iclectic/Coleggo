@@ -636,7 +636,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 393. Show a quiet chip when city-map share polling is in rate-limit backoff. **Done** (`docs/pilot_map_poll_backoff_chip_execution_report.md`).
 394. Filter curated pickup chips by landmark search on the city map. **Done** (`docs/pilot_map_landmark_filter_execution_report.md`).
 395. Persist the last city-map landmark filter per preferred city. **Done** (`docs/pilot_map_landmark_filter_persist_execution_report.md`).
-396. Fit the city-map camera to filtered landmark results when the query changes.
+396. Fit the city-map camera to filtered landmark results when the query changes. **Done** (`docs/pilot_map_landmark_filter_fit_execution_report.md`).
+397. Show a quiet empty state when the landmark filter matches no public pickups.
 
 ## Critique of earlier plans (keep / change / drop)
 

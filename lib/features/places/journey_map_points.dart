@@ -187,6 +187,25 @@ List<MeetingPlaceSuggestion> filterPlacesByLandmarkQuery(
       .toList();
 }
 
+/// Whether the city-map camera should tighten onto landmark filter hits.
+bool shouldFitLandmarkFilterCamera({
+  required String query,
+  required List<MeetingPlaceSuggestion> filtered,
+}) {
+  return query.trim().isNotEmpty && filtered.isNotEmpty;
+}
+
+/// Map points for a landmark-filter camera fit (filtered public pickups only).
+List<LatLng> landmarkFilterCameraPoints(
+  List<MeetingPlaceSuggestion> filtered,
+) {
+  return filtered
+      .map(
+        (place) => LatLng(place.approxLatitude, place.approxLongitude),
+      )
+      .toList();
+}
+
 /// Collects map centres for the city map camera fit.
 List<LatLng> buildJourneyMapPoints({
   required WorldCity city,
