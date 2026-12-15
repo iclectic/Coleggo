@@ -27,6 +27,14 @@ router.get('/areas', async (_req, res) => {
 
 /** Worksite-aware catalog: pilot areas plus colleague home areas at the caller's worksite. */
 router.get('/me/areas', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`workplaces-read:${req.userId ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many workplace reads. Try again shortly.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const profile = await prisma.profile.findUnique({
     where: { userId: req.userId },
   });
@@ -69,6 +77,14 @@ router.get('/', async (_req, res) => {
 });
 
 router.get('/me', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`workplaces-read:${req.userId ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many workplace reads. Try again shortly.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const profile = await prisma.profile.findUnique({
     where: { userId: req.userId },
     include: { worksite: { include: { workplace: { include: { worksites: true } } } } },
@@ -181,6 +197,14 @@ router.post('/invite/resolve', async (req, res) => {
 
 /** Facilitator view of the current workplace invitation code. */
 router.get('/me/invitation', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`workplaces-read:${req.userId ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many workplace reads. Try again shortly.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const profile = await prisma.profile.findUnique({
     where: { userId: req.userId },
     include: { worksite: { include: { workplace: true } } },

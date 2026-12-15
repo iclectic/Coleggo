@@ -637,6 +637,20 @@ describe('Phase 2 workplace operating system', () => {
     expect(current.body.invitationCode).toBeTruthy();
     expect(current.body.canRotate).toBe(true);
 
+    resetRateLimits();
+    for (let i = 0; i < 60; i += 1) {
+      const ok = await request(app)
+        .get('/workplaces/me/invitation')
+        .set('Authorization', `Bearer ${organiserToken}`);
+      expect(ok.status).toBe(200);
+    }
+    const workplacesReadLimited = await request(app)
+      .get('/workplaces/me/invitation')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(workplacesReadLimited.status).toBe(429);
+    expect(workplacesReadLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
+
     const rotated = await request(app)
       .post('/workplaces/me/invitation/rotate')
       .set('Authorization', `Bearer ${organiserToken}`);
