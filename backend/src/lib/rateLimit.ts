@@ -296,6 +296,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Circle list and detail reads',
   },
+  {
+    keyPrefix: 'journeys-next:',
+    limit: 60,
+    windowMs: 60_000,
+    description: 'Next journey reads',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{

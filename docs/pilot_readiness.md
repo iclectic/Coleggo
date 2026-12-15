@@ -164,6 +164,7 @@
 | Quiet-hours all-day boundary | Done | `docs/pilot_quiet_hours_allday_execution_report.md` |
 | Notification inbox list rate limit | Done | `docs/pilot_notif_list_limit_execution_report.md` |
 | Circle list and detail rate limit | Done | `docs/pilot_circles_read_limit_execution_report.md` |
+| Next journey read rate limit | Done | `docs/pilot_journeys_next_limit_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
