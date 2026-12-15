@@ -43,22 +43,37 @@ export function completedNextJourneyWindowStart(
   return new Date(now.getTime() - normalizedHours * 60 * 60 * 1000);
 }
 
+/** Default hours after complete before a journey becomes archive-eligible. */
+export const DEFAULT_COMPLETED_JOURNEY_ARCHIVE_WINDOW_HOURS =
+  DEFAULT_COMPLETED_NEXT_JOURNEY_WINDOW_HOURS;
+
+/** Allowed workplace presets for the completed-journey archive window. */
+export const COMPLETED_JOURNEY_ARCHIVE_WINDOW_HOUR_PRESETS =
+  COMPLETED_NEXT_JOURNEY_WINDOW_HOUR_PRESETS;
+
+/** Clamp workplace archive hours to a known preset, defaulting to four hours. */
+export function normalizeCompletedJourneyArchiveWindowHours(
+  hours?: number | null,
+): number {
+  return normalizeCompletedNextJourneyWindowHours(hours);
+}
+
 /** When a completed mark should leave clear-complete and become archive-eligible. */
 export function completedJourneyArchiveAt(
   markedCompleteAt: Date | string,
-  hours: number = DEFAULT_COMPLETED_NEXT_JOURNEY_WINDOW_HOURS,
+  hours: number = DEFAULT_COMPLETED_JOURNEY_ARCHIVE_WINDOW_HOURS,
 ): Date {
   const at = markedCompleteAt instanceof Date
     ? markedCompleteAt
     : new Date(markedCompleteAt);
-  const normalizedHours = normalizeCompletedNextJourneyWindowHours(hours);
+  const normalizedHours = normalizeCompletedJourneyArchiveWindowHours(hours);
   return new Date(at.getTime() + normalizedHours * 60 * 60 * 1000);
 }
 
 /** True when a completed mark is past the workplace archive window. */
 export function isCompletedJourneyPastArchiveWindow(
   markedCompleteAt: Date | string | null | undefined,
-  hours: number = DEFAULT_COMPLETED_NEXT_JOURNEY_WINDOW_HOURS,
+  hours: number = DEFAULT_COMPLETED_JOURNEY_ARCHIVE_WINDOW_HOURS,
   now: Date = new Date(),
 ): boolean {
   if (markedCompleteAt == null) return false;

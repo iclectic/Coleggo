@@ -102,7 +102,7 @@ router.get('/catalog', requireAuth, async (req: AuthRequest, res) => {
         path: '/jobs/archive-completed-journeys',
         title: 'Archive completed journeys',
         description:
-          'Archive completed journeys once their workplace completed-window hours elapse.',
+          'Archive completed journeys once their workplace archive-window hours elapse.',
       },
       {
         id: 'expire-delay-signals',

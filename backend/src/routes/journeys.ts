@@ -32,6 +32,7 @@ import {
   completedJourneyArchiveAt,
   completedNextJourneyWindowStart,
   isCompletedJourneyPastArchiveWindow,
+  normalizeCompletedJourneyArchiveWindowHours,
   normalizeCompletedNextJourneyWindowHours,
   pickEarliestActiveNextJourney,
   pickEarliestCompletedNextJourney,
@@ -5405,15 +5406,15 @@ router.post('/:id/clear-complete', requireAuth, withIdempotency, async (req: Aut
     });
     return;
   }
-  const archiveHours = normalizeCompletedNextJourneyWindowHours(
-    journey.circle.worksite.workplace.completedNextJourneyWindowHours,
+  const archiveHours = normalizeCompletedJourneyArchiveWindowHours(
+    journey.circle.worksite.workplace.completedJourneyArchiveWindowHours,
   );
   if (isCompletedJourneyPastArchiveWindow(
     journey.driverMarkedCompleteAt,
     archiveHours,
   )) {
     res.status(409).json({
-      error: 'Completed journeys cannot be cleared after the workplace window.',
+      error: 'Completed journeys cannot be cleared after the workplace archive window.',
     });
     return;
   }
@@ -6847,8 +6848,8 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     isDriverActor
     && Boolean(journey.driverArrivedAtWorksiteAt)
     && !journeyCompleted;
-  const archiveWindowHours = normalizeCompletedNextJourneyWindowHours(
-    journey.circle?.worksite?.workplace?.completedNextJourneyWindowHours,
+  const archiveWindowHours = normalizeCompletedJourneyArchiveWindowHours(
+    journey.circle?.worksite?.workplace?.completedJourneyArchiveWindowHours,
   );
   const completedWithinArchiveWindow = journeyCompleted
     && !isCompletedJourneyPastArchiveWindow(

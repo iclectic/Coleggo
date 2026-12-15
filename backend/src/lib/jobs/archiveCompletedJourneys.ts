@@ -7,12 +7,12 @@ import {
 import { assertTransition } from '../journeyStates';
 import {
   isCompletedJourneyPastArchiveWindow,
-  normalizeCompletedNextJourneyWindowHours,
+  normalizeCompletedJourneyArchiveWindowHours,
 } from '../nextJourney';
 
 /**
- * Archive completed journeys once their workplace completed-window hours elapse.
- * Keeps clear-complete aligned with the next-journey board window.
+ * Archive completed journeys once their workplace archive-window hours elapse.
+ * Uses the archive preset, separate from next-journey board visibility.
  */
 export async function archiveCompletedJourneys(
   prisma: PrismaClient,
@@ -36,7 +36,7 @@ export async function archiveCompletedJourneys(
           worksite: {
             select: {
               workplace: {
-                select: { completedNextJourneyWindowHours: true },
+                select: { completedJourneyArchiveWindowHours: true },
               },
             },
           },
@@ -46,8 +46,8 @@ export async function archiveCompletedJourneys(
   });
 
   const stale = candidates.filter((journey) => {
-    const hours = normalizeCompletedNextJourneyWindowHours(
-      journey.circle.worksite.workplace.completedNextJourneyWindowHours,
+    const hours = normalizeCompletedJourneyArchiveWindowHours(
+      journey.circle.worksite.workplace.completedJourneyArchiveWindowHours,
     );
     return isCompletedJourneyPastArchiveWindow(
       journey.driverMarkedCompleteAt,

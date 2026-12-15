@@ -67,15 +67,42 @@ class _InvitationScreenState extends ConsumerState<InvitationScreen> {
         });
   }
 
+  Future<void> _updateArchiveWindow(int hours) async {
+    final updated = await ref
+        .read(appControllerProvider.notifier)
+        .updateCompletedJourneyArchiveWindow(hours);
+    if (!mounted) return;
+    if (updated == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Archive window could not be updated.'),
+        ),
+      );
+      return;
+    }
+    setState(() => _invite = {
+          ...?_invite,
+          ...updated,
+        });
+  }
+
   @override
   Widget build(BuildContext context) {
     final code = _invite?['invitationCode'] as String?;
     final canRotate = _invite?['canRotate'] == true;
     final verified = _invite?['workplaceVerified'] == true;
     final canUpdateWindow = _invite?['canUpdateCompletedWindow'] == true;
+    final canUpdateArchiveWindow = _invite?['canUpdateArchiveWindow'] == true;
     final windowHours =
         (_invite?['completedNextJourneyWindowHours'] as num?)?.toInt() ?? 4;
+    final archiveHours =
+        (_invite?['completedJourneyArchiveWindowHours'] as num?)?.toInt() ?? 4;
     final presets = (_invite?['completedNextJourneyWindowHourPresets']
+                as List<dynamic>? ??
+            const [2, 4, 6, 8, 12])
+        .map((item) => (item as num).toInt())
+        .toList();
+    final archivePresets = (_invite?['completedJourneyArchiveWindowHourPresets']
                 as List<dynamic>? ??
             const [2, 4, 6, 8, 12])
         .map((item) => (item as num).toInt())
@@ -134,12 +161,12 @@ class _InvitationScreenState extends ConsumerState<InvitationScreen> {
                   ),
                 const SizedBox(height: 24),
                 Text(
-                  'Completed journey window',
+                  'Next-journey board window',
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'How long a completed commute stays on the next-journey board for clear-complete, and when it archives.',
+                  'How long a completed commute stays on the next-journey board for clear-complete.',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 8),
@@ -164,6 +191,41 @@ class _InvitationScreenState extends ConsumerState<InvitationScreen> {
                   const SizedBox(height: 8),
                   Text(
                     'Only Circle organisers can change this window. Current setting: $windowHours hours.',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+                const SizedBox(height: 24),
+                Text(
+                  'Archive window',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'How long after complete before the journey becomes archive-eligible.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final hours in archivePresets)
+                      ChoiceChip(
+                        label: Text('$hours hours'),
+                        selected: hours == archiveHours,
+                        onSelected: !canUpdateArchiveWindow
+                            ? null
+                            : (selected) {
+                                if (!selected || hours == archiveHours) return;
+                                _updateArchiveWindow(hours);
+                              },
+                      ),
+                  ],
+                ),
+                if (!canUpdateArchiveWindow && verified) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'Only Circle organisers can change this window. Current setting: $archiveHours hours.',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
