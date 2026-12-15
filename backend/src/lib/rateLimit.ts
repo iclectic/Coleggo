@@ -320,6 +320,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Incident queue reads',
   },
+  {
+    keyPrefix: 'moderation-read:',
+    limit: 60,
+    windowMs: 60_000,
+    description: 'Moderation queue reads',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{
