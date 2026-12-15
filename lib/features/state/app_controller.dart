@@ -17,6 +17,7 @@ import '../../data/models/notification_record.dart';
 import '../../data/models/ride_request.dart';
 import '../../data/repositories/backend_domain_repositories.dart';
 import '../../data/repositories/repository_interfaces.dart';
+import '../../data/services/backend_api_client.dart';
 import '../../data/services/client_telemetry_service.dart';
 import '../../data/services/offline_outbox_service.dart';
 import 'providers.dart';
@@ -2134,7 +2135,8 @@ class AppController extends Notifier<AppState> {
     if (_isConflictOrGone(result.errorMessage)) {
       return OutboxFlushOutcome.discarded;
     }
-    if (_isConnectivityFailure(result.errorMessage)) {
+    if (_isConnectivityFailure(result.errorMessage) ||
+        isRateLimitedFailure(result.errorMessage)) {
       return OutboxFlushOutcome.retry;
     }
     // Non-retryable domain errors are discarded so the queue cannot stall.

@@ -148,7 +148,7 @@ class _OfflineOutboxScreenState extends ConsumerState<OfflineOutboxScreen> {
             padding: const EdgeInsets.all(24),
             children: [
               Text(
-                'Queued writes wait here until connectivity returns. Server state wins on conflict; 404/409 entries are discarded on flush.',
+                'Queued writes wait here until connectivity returns. Server state wins on conflict; 404/409 entries are discarded on flush. Rate-limited writes stay queued until you try again.',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: 16),
