@@ -148,6 +148,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Passenger boarded signal on journey trip card (manual, not live GPS)
 - Worksite public approximate coordinates for destination map pins
 - Planned pickup and destination ETA labels on the trip card
+- Trip card progress includes passenger boarded stage
 
 ## Remaining (deferred)
 

@@ -39,7 +39,7 @@ describe('buildJourneyTripCard', () => {
     expect(card.canMarkDriverEnRoute).toBe(false);
     expect(card.progressPhase).toBe('planned');
     expect(card.progressLabel).toBe('Planned commute');
-    expect(card.progressSteps).toHaveLength(5);
+    expect(card.progressSteps).toHaveLength(6);
     expect(card.progressSteps[0]?.current).toBe(true);
     expect(card.timingNote).toMatch(/not live traffic ETA/i);
   });
@@ -63,6 +63,9 @@ describe('buildJourneyTripCard', () => {
     expect(card.boardedCount).toBe(1);
     expect(card.boardedByMe).toBe(true);
     expect(card.canMarkBoarded).toBe(false);
+    expect(card.progressPhase).toBe('passengers_boarded');
+    expect(card.progressLabel).toBe('Colleagues boarded');
+    expect(card.timingNote).toMatch(/have boarded/i);
   });
 
   it('notes a mapped public landmark when catalogue coords are present', () => {
