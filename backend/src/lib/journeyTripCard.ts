@@ -79,6 +79,7 @@ export type JourneyTripCard = {
   passengerArrivedAtWorksiteCount: number;
   passengerArrivedAtWorksiteByMe: boolean;
   canMarkPassengerArrivedAtWorksite: boolean;
+  canClearPassengerArrivedAtWorksite: boolean;
   /** First names of colleagues who marked arrival at worksite. */
   passengerArrivedAtWorksiteMembers: Array<{
     profileId: string;
@@ -874,6 +875,7 @@ export function buildJourneyTripCard(input: {
   passengerArrivedAtWorksiteCount?: number;
   passengerArrivedAtWorksiteByMe?: boolean;
   canMarkPassengerArrivedAtWorksite?: boolean;
+  canClearPassengerArrivedAtWorksite?: boolean;
   passengerArrivedAtWorksiteMembers?: Array<{
     profileId: string;
     firstName: string;
@@ -1221,6 +1223,9 @@ export function buildJourneyTripCard(input: {
     canMarkPassengerArrivedAtWorksite:
       Boolean(input.canMarkPassengerArrivedAtWorksite)
       && !input.passengerArrivedAtWorksiteByMe,
+    canClearPassengerArrivedAtWorksite:
+      Boolean(input.canClearPassengerArrivedAtWorksite)
+      && Boolean(input.passengerArrivedAtWorksiteByMe),
     passengerArrivedAtWorksiteMembers: (input.passengerArrivedAtWorksiteMembers ?? [])
       .map((member) => ({
         profileId: member.profileId,

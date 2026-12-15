@@ -1634,6 +1634,112 @@ router.post('/:id/clear-boarded', requireAuth, withIdempotency, async (req: Auth
 });
 
 /**
+ * Clear a previous passenger arrived-at-worksite signal.
+ * Manual only; not live GPS.
+ */
+router.post('/:id/clear-passenger-arrive-at-worksite', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`passenger-worksite:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many worksite arrival signals. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'passenger-worksite' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_PASSENGER_WORKSITE_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  if (!membership || membership.paused) {
+    res.status(403).json({ error: 'Only active Circle members can clear worksite arrival.' });
+    return;
+  }
+  const existing = await prisma.attendance.findUnique({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+  });
+  if (!existing?.passengerArrivedAtWorksiteAt) {
+    res.json({
+      arrivedAtWorksite: false,
+      alreadyCleared: true,
+      passengerArrivedAtWorksiteAt: null,
+    });
+    return;
+  }
+  const attendance = await prisma.attendance.update({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+    data: {
+      passengerArrivedAtWorksiteAt: null,
+    },
+  });
+  await recordEvent({
+    type: 'journey_passenger_arrived_worksite_cleared',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      attendanceId: attendance.id,
+      previousPassengerArrivedAtWorksiteAt:
+        existing.passengerArrivedAtWorksiteAt.toISOString(),
+    },
+  });
+  const leadMembership = journey.circle.memberships.find(
+    (member) =>
+      member.role === MembershipRole.organiser || member.role === MembershipRole.driver,
+  );
+  const driverProfileId = journey.driverId ?? leadMembership?.profileId ?? null;
+  for (const member of journey.circle.memberships) {
+    if (member.profileId === profile.id || member.paused) continue;
+    const isDriverRecipient =
+      member.profileId === driverProfileId
+      || member.role === MembershipRole.organiser
+      || member.role === MembershipRole.driver
+      || member.role === MembershipRole.backupDriver;
+    if (!isDriverRecipient) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: NotificationType.system,
+      title: 'Worksite arrival cleared',
+      body: `${profile.firstName} cleared arrival at worksite. This is a manual signal, not live GPS.`,
+      priority: NotificationPriority.normal,
+    });
+  }
+  res.json({
+    arrivedAtWorksite: false,
+    alreadyCleared: false,
+    passengerArrivedAtWorksiteAt: attendance.passengerArrivedAtWorksiteAt,
+  });
+});
+
+/**
  * Manual driver signal: heading to the agreed public pickup.
  * Not live GPS; colleagues see plan times plus this status on the trip card.
  */
@@ -4932,6 +5038,10 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
       || Boolean(journey.driverUnderwayToWorksiteAt)
       || Boolean(journey.driverArrivedAtWorksiteAt)
     );
+  const canClearPassengerArrivedAtWorksite =
+    Boolean(myMembership)
+    && !myMembership?.paused
+    && Boolean(myAck?.passengerArrivedAtWorksiteAt);
   const feedbackRows = journey.feedback
     ?? await prisma.journeyFeedback.findMany({
       where: { journeyId: journey.id },
@@ -5025,6 +5135,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     passengerArrivedAtWorksiteCount,
     passengerArrivedAtWorksiteByMe: Boolean(myAck?.passengerArrivedAtWorksiteAt),
     canMarkPassengerArrivedAtWorksite,
+    canClearPassengerArrivedAtWorksite,
     passengerArrivedAtWorksiteMembers,
     seatCapacity: journey.circle.seats ?? null,
     confirmedCount: confirmed,

@@ -361,6 +361,7 @@ class JourneyTripCard {
     this.passengerArrivedAtWorksiteCount = 0,
     this.passengerArrivedAtWorksiteByMe = false,
     this.canMarkPassengerArrivedAtWorksite = false,
+    this.canClearPassengerArrivedAtWorksite = false,
     this.passengerArrivedAtWorksiteMembers = const [],
     this.passengerArrivedAtWorksiteLabel,
     this.seatCapacity,
@@ -484,6 +485,7 @@ class JourneyTripCard {
   final int passengerArrivedAtWorksiteCount;
   final bool passengerArrivedAtWorksiteByMe;
   final bool canMarkPassengerArrivedAtWorksite;
+  final bool canClearPassengerArrivedAtWorksite;
   final List<PassengerArrivedAtWorksiteMember> passengerArrivedAtWorksiteMembers;
   final String? passengerArrivedAtWorksiteLabel;
   final int? seatCapacity;
@@ -639,6 +641,8 @@ class JourneyTripCard {
             json['passengerArrivedAtWorksiteByMe'] == true,
         canMarkPassengerArrivedAtWorksite:
             json['canMarkPassengerArrivedAtWorksite'] == true,
+        canClearPassengerArrivedAtWorksite:
+            json['canClearPassengerArrivedAtWorksite'] == true,
         passengerArrivedAtWorksiteMembers:
             (json['passengerArrivedAtWorksiteMembers'] as List<dynamic>? ??
                     const [])
