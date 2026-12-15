@@ -486,10 +486,36 @@ describe('buildJourneyTripCard', () => {
       walkingToPickupCount: 2,
       walkingToPickupByMe: true,
       canMarkWalkingToPickup: true,
+      canClearWalkingToPickup: true,
     });
     expect(card.walkingToPickupCount).toBe(2);
     expect(card.walkingToPickupByMe).toBe(true);
     expect(card.canMarkWalkingToPickup).toBe(false);
+    expect(card.canClearWalkingToPickup).toBe(true);
+  });
+
+  it('hides clear on-the-way once waiting or boarded', () => {
+    const waiting = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      walkingToPickupByMe: true,
+      waitingAtPickupByMe: true,
+      canClearWalkingToPickup: true,
+    });
+    expect(waiting.canClearWalkingToPickup).toBe(false);
+
+    const boarded = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      walkingToPickupByMe: true,
+      boardedByMe: true,
+      canClearWalkingToPickup: true,
+    });
+    expect(boarded.canClearWalkingToPickup).toBe(false);
   });
 
   it('notes a mapped public landmark when catalogue coords are present', () => {
