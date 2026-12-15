@@ -695,6 +695,16 @@ class _NextJourneyCard extends ConsumerWidget {
               journey!.tripCard!.progressLabel!,
               style: Theme.of(context).textTheme.titleSmall,
             ),
+            if ((journey!.tripCard!.lastRefreshedLabel ?? '').trim().isNotEmpty)
+              Text(
+                journey!.tripCard!.lastRefreshedLabel!,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            if ((journey!.tripCard!.progressStaleHint ?? '').trim().isNotEmpty)
+              Text(
+                'This manual signal ${journey!.tripCard!.progressStaleHint}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             if (journey!.tripCard!.progressSteps.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(

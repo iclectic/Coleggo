@@ -316,6 +316,10 @@ export type JourneyTripCard = {
   /** Current commute stage from manual signals, not live GPS. */
   progressPhase: TripProgressPhase;
   progressLabel: string;
+  /** Distinct last-refreshed copy for the primary progress signal. */
+  lastRefreshedLabel: string | null;
+  /** Soft stale hint for the primary progress signal, separate from age copy. */
+  progressStaleHint: string | null;
   progressSteps: TripProgressStep[];
   departureWindow: string;
   departureWindowStartMinutes: number | null;
@@ -730,6 +734,32 @@ export function composeSignalAgeLabel(
     }
   }
   return label;
+}
+
+/** Soft stale hint for a manual trip signal. Separate from the age label copy. */
+export function composeSignalStaleHint(
+  at: Date | string | null | undefined,
+  now: Date = new Date(),
+  options?: Omit<ComposeSignalAgeOptions, 'warnIfStale'> & { warnIfStale?: boolean },
+): string | null {
+  if (!options?.warnIfStale) return null;
+  if (at == null) return null;
+  const then = typeof at === 'string' ? new Date(at) : at;
+  if (Number.isNaN(then.getTime())) return null;
+  const mins = Math.max(0, Math.round((now.getTime() - then.getTime()) / 60_000));
+  const threshold = options.staleAfterMinutes ?? SIGNAL_STALE_AFTER_MINUTES;
+  if (mins < threshold) return null;
+  return 'may be out of date';
+}
+
+/** Distinct last-refreshed copy for the primary progress signal. Not live GPS. */
+export function composeSignalLastRefreshedLabel(
+  at: Date | string | null | undefined,
+  now: Date = new Date(),
+): string | null {
+  const age = composeSignalAgeLabel(at, now);
+  if (age == null) return null;
+  return `Last refreshed ${age}`;
 }
 
 export function composeThanksPendingLabel(input: {
@@ -1778,28 +1808,43 @@ export function buildJourneyTripCard(input: {
   const journeyCompletedAgeLabel = journeyCompleted
     ? composeSignalAgeLabel(input.driverMarkedCompleteAt, signalNow)
     : null;
-  const pickupMicroAgeLabel = lastCall
-    ? driverLastCallAgeLabel
-    : looking
-      ? driverLookingAgeLabel
-      : readyToBoard
-        ? driverReadyToBoardAgeLabel
-        : null;
-  const progressAgeLabel = journeyCompleted
-    ? journeyCompletedAgeLabel
+  const progressSignal: {
+    at: Date | string | null | undefined;
+    options?: ComposeSignalAgeOptions;
+  } = journeyCompleted
+    ? { at: input.driverMarkedCompleteAt }
     : arrivedWorksite
-      ? driverArrivedAtWorksiteAgeLabel
+      ? { at: input.driverArrivedAtWorksiteAt, options: arrivalAgeOptions }
       : passengersAtWorksite
-        ? passengerArrivedAtWorksiteAgeLabel
+        ? { at: input.passengerArrivedAtWorksiteAt, options: arrivalAgeOptions }
         : underway
-          ? driverUnderwayAgeLabel
+          ? { at: input.driverUnderwayToWorksiteAt, options: activeAgeOptions }
           : arrived
-            ? (pickupMicroAgeLabel ?? driverArrivedAtPickupAgeLabel)
+            ? lastCall
+              ? { at: input.driverLastCallAt, options: microAgeOptions }
+              : looking
+                ? { at: input.driverLookingAtPickupAt, options: microAgeOptions }
+                : readyToBoard
+                  ? { at: input.driverReadyToBoardAt, options: microAgeOptions }
+                  : { at: input.driverArrivedAtPickupAt, options: activeAgeOptions }
             : enRoute
-              ? driverEnRouteAgeLabel
-              : null;
-  const progressLabelWithAge = progressAgeLabel
-    ? `${progress.progressLabel} · ${progressAgeLabel}`
+              ? { at: input.driverDepartedForPickupAt, options: activeAgeOptions }
+              : { at: null };
+  // Progress line uses a pure age; individual *AgeLabel fields keep baked stale.
+  const progressAgePure = progressSignal.at
+    ? composeSignalAgeLabel(progressSignal.at, signalNow)
+    : null;
+  const lastRefreshedLabel = composeSignalLastRefreshedLabel(
+    progressSignal.at,
+    signalNow,
+  );
+  const progressStaleHint = composeSignalStaleHint(
+    progressSignal.at,
+    signalNow,
+    progressSignal.options,
+  );
+  const progressLabelWithAge = progressAgePure
+    ? `${progress.progressLabel} · ${progressAgePure}`
     : progress.progressLabel;
   const plannedPickupLabel = composePlannedPickupLabel(
     window?.start ?? null,
@@ -2217,6 +2262,8 @@ export function buildJourneyTripCard(input: {
     feedbackPendingLabel,
     progressPhase: progress.progressPhase,
     progressLabel: progressLabelWithAge,
+    lastRefreshedLabel,
+    progressStaleHint,
     progressSteps: progress.progressSteps,
     departureWindow: input.departureWindow,
     departureWindowStartMinutes: window?.start ?? null,

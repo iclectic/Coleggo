@@ -15,7 +15,7 @@ Give boarded and worksite-arrival marks a longer soft stale window than pickup m
 
 ## Deferred
 
-Surface a distinct “last refreshed” hint separate from the age label copy.
+None for this slice.
 
 ## Proof
 
