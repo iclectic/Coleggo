@@ -6,7 +6,12 @@ import {
   renderEfficiencyMarkdown,
 } from '../lib/efficiencyReport';
 import { prisma } from '../lib/prisma';
-import { checkRateLimit, respondRateLimited, snapshotUserRateLimits } from '../lib/rateLimit';
+import {
+  checkRateLimit,
+  respondRateLimited,
+  snapshotIpRateLimits,
+  snapshotUserRateLimits,
+} from '../lib/rateLimit';
 import { getSloSnapshot } from '../lib/requestMetrics';
 import { requireAuth, type AuthRequest } from '../middleware/auth';
 
@@ -140,7 +145,7 @@ router.get('/slo', requireAuth, async (req: AuthRequest, res) => {
   res.json({ slo: getSloSnapshot() });
 });
 
-/** In-process per-user rate-limit remaining for facilitator diagnosis. */
+/** In-process per-user and per-IP rate-limit remaining for facilitator diagnosis. */
 router.get('/rate-limits', requireAuth, async (req: AuthRequest, res) => {
   if (!(await allowMetrics(req, res))) return;
   const profile = await prisma.profile.findUnique({
@@ -151,6 +156,7 @@ router.get('/rate-limits', requireAuth, async (req: AuthRequest, res) => {
     note:
       'In-process staging counters only. Not a cross-instance production quota dashboard.',
     limits: snapshotUserRateLimits(req.userId!, profile?.id),
+    ipLimits: snapshotIpRateLimits(req.ip ?? 'unknown'),
   });
 });
 

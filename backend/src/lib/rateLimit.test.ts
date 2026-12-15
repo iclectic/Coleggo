@@ -3,6 +3,7 @@ import {
   checkRateLimit,
   resetRateLimits,
   respondRateLimited,
+  snapshotIpRateLimits,
   snapshotUserRateLimits,
 } from './rateLimit';
 
@@ -293,5 +294,20 @@ describe('rateLimit diagnostics', () => {
     expect(jobsCatalog?.used).toBe(1);
     expect(jobsCatalog?.remaining).toBe(59);
     expect(snapshot).toHaveLength(56);
+  });
+
+  it('snapshots remaining capacity for known IP policies', () => {
+    checkRateLimit('login:127.0.0.1', 20, 60_000);
+    checkRateLimit('login:127.0.0.1', 20, 60_000);
+    checkRateLimit('workplaces-public:127.0.0.1', 60, 60_000);
+
+    const snapshot = snapshotIpRateLimits('127.0.0.1');
+    const login = snapshot.find((item) => item.key === 'login');
+    const workplacesPublic = snapshot.find((item) => item.key === 'workplaces-public');
+    expect(login?.used).toBe(2);
+    expect(login?.remaining).toBe(18);
+    expect(workplacesPublic?.used).toBe(1);
+    expect(workplacesPublic?.remaining).toBe(59);
+    expect(snapshot).toHaveLength(12);
   });
 });

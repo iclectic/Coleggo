@@ -483,7 +483,7 @@ export const IP_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
   },
 ];
 
-export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{
+type RateLimitSnapshotRow = {
   key: string;
   description: string;
   limit: number;
@@ -491,12 +491,14 @@ export function snapshotUserRateLimits(userId: string, profileId?: string): Arra
   used: number;
   remaining: number;
   resetsInSeconds: number;
-}> {
+};
+
+function snapshotPolicies(
+  policies: RateLimitPolicy[],
+  suffix: string,
+): RateLimitSnapshotRow[] {
   const now = Date.now();
-  return USER_RATE_LIMIT_POLICIES.map((policy) => {
-    const suffix = policy.keyPrefix === 'message:' && profileId
-      ? profileId
-      : userId;
+  return policies.map((policy) => {
     const key = `${policy.keyPrefix}${suffix}`;
     const bucket = buckets.get(key);
     const active = bucket && bucket.resetAt > now ? bucket : null;
@@ -513,6 +515,23 @@ export function snapshotUserRateLimits(userId: string, profileId?: string): Arra
         : 0,
     };
   });
+}
+
+export function snapshotUserRateLimits(
+  userId: string,
+  profileId?: string,
+): RateLimitSnapshotRow[] {
+  return USER_RATE_LIMIT_POLICIES.map((policy) => {
+    const suffix = policy.keyPrefix === 'message:' && profileId
+      ? profileId
+      : userId;
+    return snapshotPolicies([policy], suffix)[0];
+  });
+}
+
+/** In-process per-IP remaining counters for facilitator diagnosis. */
+export function snapshotIpRateLimits(ip: string): RateLimitSnapshotRow[] {
+  return snapshotPolicies(IP_RATE_LIMIT_POLICIES, ip);
 }
 
 /** Test helper to clear buckets between suites. */
