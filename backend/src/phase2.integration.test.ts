@@ -306,6 +306,23 @@ describe('Phase 2 workplace operating system', () => {
       .send({ profileId: passengerProfileId });
     expect(backupLimited.status).toBe(429);
 
+    resetRateLimits();
+    for (let i = 0; i < 20; i += 1) {
+      const ok = await request(app)
+        .post(`/circles/${circleId}/pause-participation`)
+        .set('Authorization', `Bearer ${passengerToken}`)
+        .set('Idempotency-Key', `pause-participation-limit-${i}`)
+        .send({});
+      expect(ok.status).toBe(400);
+    }
+    const pauseParticipationLimited = await request(app)
+      .post(`/circles/${circleId}/pause-participation`)
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .set('Idempotency-Key', 'pause-participation-limit-blocked')
+      .send({});
+    expect(pauseParticipationLimited.status).toBe(429);
+    resetRateLimits();
+
     const soleLeadLeave = await request(app)
       .post(`/circles/${circleId}/leave`)
       .set('Authorization', `Bearer ${organiserToken}`)

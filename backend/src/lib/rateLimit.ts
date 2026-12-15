@@ -248,6 +248,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Circle organiser transfer',
   },
+  {
+    keyPrefix: 'pause-participation:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Membership pause participation',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{
