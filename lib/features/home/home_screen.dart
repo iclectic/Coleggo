@@ -1020,6 +1020,15 @@ class _NextJourneyCard extends ConsumerWidget {
               child: const Text('Thank the driver'),
             ),
           ],
+          if (journey?.tripCard?.canClearThanks == true) ...[
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => ref
+                  .read(appControllerProvider.notifier)
+                  .clearThanks(journey!.id),
+              child: const Text('Clear thank-you'),
+            ),
+          ],
           if (journey?.tripCard?.canMarkJourneyComplete == true) ...[
             if ((journey!.tripCard!.suggestMarkJourneyCompleteLabel ?? '')
                     .trim()

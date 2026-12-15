@@ -4691,6 +4691,109 @@ router.post('/:id/thanks', requireAuth, withIdempotency, async (req: AuthRequest
 });
 
 /**
+ * Clear a previous thank-you to the driver.
+ * Manual only; not live GPS and not a tip or payment.
+ */
+router.post('/:id/clear-thanks', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`passenger-thanks:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many thank-you signals. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'passenger-thanks' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_THANKS_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  if (!membership || membership.paused) {
+    res.status(403).json({ error: 'Only active Circle members can clear thank-you.' });
+    return;
+  }
+  const existing = await prisma.attendance.findUnique({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+  });
+  if (!existing?.thankedDriverAt) {
+    res.json({
+      thanked: false,
+      alreadyCleared: true,
+      thankedDriverAt: null,
+    });
+    return;
+  }
+  const attendance = await prisma.attendance.update({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+    data: { thankedDriverAt: null },
+  });
+  await recordEvent({
+    type: 'journey_passenger_thanked_cleared',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      attendanceId: attendance.id,
+      previousThankedDriverAt: existing.thankedDriverAt.toISOString(),
+    },
+  });
+  const leadMembership = journey.circle.memberships.find(
+    (member) =>
+      member.role === MembershipRole.organiser || member.role === MembershipRole.driver,
+  );
+  const driverProfileId = journey.driverId ?? leadMembership?.profileId ?? null;
+  for (const member of journey.circle.memberships) {
+    if (member.profileId === profile.id || member.paused) continue;
+    const isDriverRecipient =
+      member.profileId === driverProfileId
+      || member.role === MembershipRole.organiser
+      || member.role === MembershipRole.driver
+      || member.role === MembershipRole.backupDriver;
+    if (!isDriverRecipient) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: NotificationType.system,
+      title: 'Thank-you cleared',
+      body: `${profile.firstName} cleared their thank-you for this commute. This is a courtesy signal, not a tip or payment.`,
+      priority: NotificationPriority.normal,
+    });
+  }
+  res.json({
+    thanked: false,
+    alreadyCleared: false,
+    thankedDriverAt: attendance.thankedDriverAt,
+  });
+});
+
+/**
  * Clear a previous arrived-at-worksite signal.
  * Manual only; not live GPS. Does not delete any commute feedback already left.
  */
@@ -5584,6 +5687,10 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     && driverProfileId !== currentProfileId
     && myAck?.status !== AttendanceStatus.notTravelling
     && !thankedByMe;
+  const canClearThanks =
+    Boolean(myMembership)
+    && !myMembership?.paused
+    && thankedByMe;
   const tripCard = buildJourneyTripCard({
     departureWindow: journey.circle.departureWindow,
     meetingPointLabel: journey.circle.meetingPointLabel,
@@ -5701,6 +5808,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     thanksCount,
     thankedByMe,
     canThankDriver,
+    canClearThanks,
     thanksMembers,
     canMarkDriverDelayed,
     canClearDriverDelayed,

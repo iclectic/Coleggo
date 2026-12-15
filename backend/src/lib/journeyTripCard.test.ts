@@ -759,6 +759,20 @@ describe('buildJourneyTripCard', () => {
     });
     expect(afterThanks.canThankDriver).toBe(false);
     expect(afterThanks.thankedByMe).toBe(true);
+    expect(afterThanks.canClearThanks).toBe(false);
+
+    const clearable = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
+      thanksCount: 1,
+      thankedByMe: true,
+      canClearThanks: true,
+      thanksMembers: [{ profileId: 'p2', firstName: 'Alex' }],
+    });
+    expect(clearable.canClearThanks).toBe(true);
   });
 
   it('allows clear passenger arrived-at-worksite when already marked', () => {
