@@ -572,6 +572,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 329. One-tap reconfirm that refreshes a stale skip-today mark. **Done** (`docs/pilot_skip_reconfirm_execution_report.md`).
 330. One-tap reconfirm that refreshes a stale pickup acknowledgement. **Done** (`docs/pilot_ack_reconfirm_execution_report.md`).
 331. One-tap reconfirm that refreshes a stale thank-you mark. **Done** (`docs/pilot_thanks_reconfirm_execution_report.md`).
+332. One-tap reconfirm that refreshes stale commute feedback. **Done** (`docs/pilot_feedback_reconfirm_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

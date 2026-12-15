@@ -6012,6 +6012,97 @@ router.post('/:id/feedback', requireAuth, withIdempotency, async (req: AuthReque
   });
 });
 
+/**
+ * One-tap reconfirm of commute feedback timestamps.
+ * Re-stamps updatedAt on the viewer's feedback rows without inventing live GPS.
+ */
+router.post('/:id/refresh-feedback-signal', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`refresh-feedback:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many feedback refreshes. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'refresh-feedback' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_FEEDBACK_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (!journey.driverArrivedAtWorksiteAt) {
+    res.status(409).json({
+      error: 'Cannot refresh commute feedback before arrival at worksite.',
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  if (!membership || membership.paused) {
+    res.status(403).json({
+      error: 'Only an active Circle member can refresh their commute feedback.',
+    });
+    return;
+  }
+  const existing = await prisma.journeyFeedback.findMany({
+    where: { journeyId: id, fromProfileId: profile.id },
+    select: { id: true, aboutProfileId: true },
+  });
+  if (existing.length === 0) {
+    res.status(409).json({
+      error: 'No commute feedback is available to refresh.',
+    });
+    return;
+  }
+  const refreshedAt = new Date();
+  await prisma.journeyFeedback.updateMany({
+    where: { journeyId: id, fromProfileId: profile.id },
+    data: { updatedAt: refreshedAt },
+  });
+  await recordEvent({
+    type: 'journey_feedback_signal_refreshed',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      refreshedAt: refreshedAt.toISOString(),
+      aboutProfileIds: existing.map((row) => row.aboutProfileId),
+      count: existing.length,
+    },
+  });
+  res.json({
+    refreshed: true,
+    refreshedAt: refreshedAt.toISOString(),
+    count: existing.length,
+  });
+});
+
 router.post('/:id/cancel', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`journey-cancel:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
@@ -6597,21 +6688,21 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
   const feedbackRows = journey.feedback
     ?? await prisma.journeyFeedback.findMany({
       where: { journeyId: journey.id },
-      select: { fromProfileId: true, aboutProfileId: true, createdAt: true },
+      select: { fromProfileId: true, aboutProfileId: true, updatedAt: true },
     });
   const myFeedbackRows = feedbackRows.filter(
     (row: { fromProfileId: string }) => row.fromProfileId === currentProfileId,
   ) as Array<{
     fromProfileId: string;
     aboutProfileId: string;
-    createdAt?: Date | string | null;
+    updatedAt?: Date | string | null;
   }>;
   const submittedAtByProfileId: Record<string, string> = {};
   let feedbackSubmittedAt: Date | null = null;
   for (const row of myFeedbackRows) {
-    const createdAt = row.createdAt;
-    if (!createdAt) continue;
-    const next = createdAt instanceof Date ? createdAt : new Date(createdAt);
+    const updatedAt = row.updatedAt;
+    if (!updatedAt) continue;
+    const next = updatedAt instanceof Date ? updatedAt : new Date(updatedAt);
     if (Number.isNaN(next.getTime())) continue;
     submittedAtByProfileId[row.aboutProfileId] = next.toISOString();
     if (!feedbackSubmittedAt || next.getTime() > feedbackSubmittedAt.getTime()) {

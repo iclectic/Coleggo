@@ -160,6 +160,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     description: 'Refresh stale thank-you marks',
   },
   {
+    keyPrefix: 'refresh-feedback:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Refresh stale commute feedback marks',
+  },
+  {
     keyPrefix: 'driver-arrived:',
     limit: 20,
     windowMs: 60_000,

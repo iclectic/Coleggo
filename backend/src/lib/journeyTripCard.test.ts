@@ -1562,6 +1562,32 @@ describe('buildJourneyTripCard', () => {
     );
   });
 
+  it('suggests reconfirming stale commute feedback', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverArrivedAtWorksiteAt: '2026-12-15T08:00:00.000Z',
+      feedbackSubmittedAt: '2026-12-15T08:05:00.000Z',
+      feedbackTargets: [
+        {
+          profileId: 'p-driver',
+          firstName: 'Amina',
+          alreadySubmitted: true,
+          submittedAt: '2026-12-15T08:05:00.000Z',
+        },
+      ],
+      now: '2026-12-15T08:30:00.000Z',
+    });
+    expect(card.feedbackSubmittedAgeLabel).toBe('about 25 minutes ago');
+    expect(card.feedbackSubmittedMayBeStale).toBe(true);
+    expect(card.suggestRefreshStaleFeedback).toBe(true);
+    expect(card.suggestRefreshStaleFeedbackLabel).toMatch(
+      /confirm it is still accurate/i,
+    );
+  });
+
   it('uses a longer stale threshold for boarded and worksite arrivals', () => {
     const boarded = buildJourneyTripCard({
       departureWindow: '07:10-07:25',

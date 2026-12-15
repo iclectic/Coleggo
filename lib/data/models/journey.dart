@@ -512,6 +512,7 @@ class JourneyTripCard {
     this.thankedDriverAgeLabel,
     this.thankedDriverMayBeStale = false,
     this.feedbackSubmittedAgeLabel,
+    this.feedbackSubmittedMayBeStale = false,
     this.driverUnderwayAgeLabel,
     this.driverUnderwayMayBeStale = false,
     this.driverArrivedAtWorksiteAgeLabel,
@@ -592,6 +593,8 @@ class JourneyTripCard {
     this.suggestRefreshStaleMeetingPointAckLabel,
     this.suggestRefreshStaleThanks = false,
     this.suggestRefreshStaleThanksLabel,
+    this.suggestRefreshStaleFeedback = false,
+    this.suggestRefreshStaleFeedbackLabel,
     this.progressSteps = const [],
     this.departureWindow,
     this.plannedPickupLabel,
@@ -726,6 +729,7 @@ class JourneyTripCard {
   final String? thankedDriverAgeLabel;
   final bool thankedDriverMayBeStale;
   final String? feedbackSubmittedAgeLabel;
+  final bool feedbackSubmittedMayBeStale;
   final String? driverUnderwayAgeLabel;
   final bool driverUnderwayMayBeStale;
   final String? driverArrivedAtWorksiteAgeLabel;
@@ -806,6 +810,8 @@ class JourneyTripCard {
   final String? suggestRefreshStaleMeetingPointAckLabel;
   final bool suggestRefreshStaleThanks;
   final String? suggestRefreshStaleThanksLabel;
+  final bool suggestRefreshStaleFeedback;
+  final String? suggestRefreshStaleFeedbackLabel;
   final List<TripProgressStep> progressSteps;
   final String? departureWindow;
   final String? plannedPickupLabel;
@@ -1014,6 +1020,8 @@ class JourneyTripCard {
         thankedDriverMayBeStale: json['thankedDriverMayBeStale'] == true,
         feedbackSubmittedAgeLabel:
             json['feedbackSubmittedAgeLabel'] as String?,
+        feedbackSubmittedMayBeStale:
+            json['feedbackSubmittedMayBeStale'] == true,
         driverUnderwayAgeLabel: json['driverUnderwayAgeLabel'] as String?,
         driverUnderwayMayBeStale: json['driverUnderwayMayBeStale'] == true,
         driverArrivedAtWorksiteAgeLabel:
@@ -1147,6 +1155,10 @@ class JourneyTripCard {
         suggestRefreshStaleThanks: json['suggestRefreshStaleThanks'] == true,
         suggestRefreshStaleThanksLabel:
             json['suggestRefreshStaleThanksLabel'] as String?,
+        suggestRefreshStaleFeedback:
+            json['suggestRefreshStaleFeedback'] == true,
+        suggestRefreshStaleFeedbackLabel:
+            json['suggestRefreshStaleFeedbackLabel'] as String?,
         progressSteps: (json['progressSteps'] as List<dynamic>? ?? const [])
             .whereType<Map<String, dynamic>>()
             .map(TripProgressStep.fromJson)
