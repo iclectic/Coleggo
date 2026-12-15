@@ -18,7 +18,7 @@ When every active Circle member has left peer feedback about every other active 
 
 ## Deferred
 
-Auto-complete only after both thanks and feedback are settled.
+Auto-complete only after both thanks and feedback are settled. **Done** in item 350 (`docs/pilot_thanks_feedback_complete_execution_report.md`).
 
 ## Proof
 

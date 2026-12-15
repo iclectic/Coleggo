@@ -15,7 +15,7 @@ When the driver can mark the commute complete and every eligible colleague has t
 
 ## Deferred
 
-Auto-complete after all thanks and feedback are settled.
+Auto-complete after all thanks and feedback are settled. **Done** in item 350 (`docs/pilot_thanks_feedback_complete_execution_report.md`).
 
 ## Proof
 
