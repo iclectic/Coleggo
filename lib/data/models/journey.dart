@@ -326,6 +326,7 @@ class JourneyTripCard {
     this.canMarkDriverEnRoute = false,
     this.canClearDriverEnRoute = false,
     this.canMarkDriverArrived = false,
+    this.canClearDriverArrived = false,
     this.canMarkDriverLooking = false,
     this.canClearDriverLooking = false,
     this.canMarkDriverLastCall = false,
@@ -429,6 +430,7 @@ class JourneyTripCard {
   final bool canMarkDriverEnRoute;
   final bool canClearDriverEnRoute;
   final bool canMarkDriverArrived;
+  final bool canClearDriverArrived;
   final bool canMarkDriverLooking;
   final bool canClearDriverLooking;
   final bool canMarkDriverLastCall;
@@ -572,6 +574,7 @@ class JourneyTripCard {
         canMarkDriverEnRoute: json['canMarkDriverEnRoute'] == true,
         canClearDriverEnRoute: json['canClearDriverEnRoute'] == true,
         canMarkDriverArrived: json['canMarkDriverArrived'] == true,
+        canClearDriverArrived: json['canClearDriverArrived'] == true,
         canMarkDriverLooking: json['canMarkDriverLooking'] == true,
         canClearDriverLooking: json['canClearDriverLooking'] == true,
         canMarkDriverLastCall: json['canMarkDriverLastCall'] == true,

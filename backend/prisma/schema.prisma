@@ -194,6 +194,7 @@ enum DomainEventType {
   journey_driver_enroute
   journey_driver_enroute_cleared
   journey_driver_arrived_pickup
+  journey_driver_arrived_pickup_cleared
   journey_underway_to_worksite
   journey_arrived_at_worksite
   journey_waiting_at_pickup
