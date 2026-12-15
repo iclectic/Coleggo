@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -629,6 +630,26 @@ class _NextJourneyCard extends ConsumerWidget {
             const SizedBox(height: 8),
             Text(
               '${journey!.confirmedCount} of ${journey!.memberIds.length} members confirmed for tomorrow',
+            ),
+          ],
+          if (journey?.tripCard?.summaryCopy != null &&
+              journey!.tripCard!.summaryCopy!.trim().isNotEmpty) ...[
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () async {
+                await Clipboard.setData(
+                  ClipboardData(text: journey!.tripCard!.summaryCopy!),
+                );
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Trip summary copied. Times remain the Circle plan, not live traffic ETA.',
+                    ),
+                  ),
+                );
+              },
+              child: const Text('Copy trip summary'),
             ),
           ],
         ],

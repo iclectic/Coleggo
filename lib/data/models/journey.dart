@@ -195,6 +195,7 @@ class JourneyTripCard {
     this.worksiteApproxLatitude,
     this.worksiteApproxLongitude,
     this.timingNote,
+    this.summaryCopy,
   });
 
   final String? meetingPointLabel;
@@ -248,6 +249,7 @@ class JourneyTripCard {
   final double? worksiteApproxLatitude;
   final double? worksiteApproxLongitude;
   final String? timingNote;
+  final String? summaryCopy;
 
   bool get hasMappedPublicLandmark =>
       meetingPlaceId != null &&
@@ -335,6 +337,7 @@ class JourneyTripCard {
         worksiteApproxLongitude:
             (json['worksiteApproxLongitude'] as num?)?.toDouble(),
         timingNote: json['timingNote'] as String?,
+        summaryCopy: json['summaryCopy'] as String?,
       );
 }
 

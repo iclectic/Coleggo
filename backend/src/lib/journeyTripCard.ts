@@ -88,6 +88,8 @@ export type JourneyTripCard = {
   vehicleDisplay: string | null;
   /** Honest copy: planned timetable, not live GPS traffic ETA. */
   timingNote: string;
+  /** Plain-text trip summary for clipboard sharing with Circle colleagues. */
+  summaryCopy: string;
 };
 
 /** Allowed whole-minute presets for a manual running-late estimate. */
@@ -97,6 +99,47 @@ export function composeDriverDelayLabel(minutes: number | null | undefined): str
   if (minutes == null || !Number.isFinite(minutes) || minutes <= 0) return null;
   const rounded = Math.round(minutes);
   return `Running about ${rounded} minutes late`;
+}
+
+export function composeTripSummaryCopy(input: {
+  workplaceName?: string | null;
+  worksiteName?: string | null;
+  meetingPointLabel?: string | null;
+  plannedPickupLabel?: string | null;
+  plannedDestinationLabel?: string | null;
+  vehicleDisplay?: string | null;
+  driverFirstName?: string | null;
+  driverDelayLabel?: string | null;
+  progressLabel?: string | null;
+  seatFillLabel?: string | null;
+}): string {
+  const lines = [
+    'Coleggo journey summary',
+    input.workplaceName?.trim() ? `Workplace: ${input.workplaceName.trim()}` : null,
+    input.worksiteName?.trim() ? `Worksite: ${input.worksiteName.trim()}` : null,
+    input.meetingPointLabel?.trim()
+      ? `Agreed pickup: ${input.meetingPointLabel.trim()}`
+      : null,
+    input.plannedPickupLabel?.trim()
+      ? `Planned pickup: ${input.plannedPickupLabel.trim()}`
+      : null,
+    input.plannedDestinationLabel?.trim()
+      ? `Planned worksite arrival: ${input.plannedDestinationLabel.trim()}`
+      : null,
+    input.vehicleDisplay?.trim()
+      ? `Vehicle: ${input.vehicleDisplay.trim()}`
+      : null,
+    input.driverFirstName?.trim()
+      ? `Driver: ${input.driverFirstName.trim()}`
+      : null,
+    input.seatFillLabel?.trim() ? `Seats: ${input.seatFillLabel.trim()}` : null,
+    input.progressLabel?.trim() ? `Progress: ${input.progressLabel.trim()}` : null,
+    input.driverDelayLabel?.trim()
+      ? `Delay: ${input.driverDelayLabel.trim()}`
+      : null,
+    'Times are the Circle plan, not live traffic ETA.',
+  ].filter((line): line is string => Boolean(line));
+  return lines.join('\n');
 }
 
 export function composeSeatFillLabel(input: {
@@ -348,8 +391,25 @@ export function buildJourneyTripCard(input: {
     underway,
     arrivedWorksite,
   });
+  const plannedPickupLabel = composePlannedPickupLabel(
+    window?.start ?? null,
+    window?.end ?? null,
+  );
+  const plannedDestinationLabel = composePlannedDestinationLabel(arrival);
+  const vehicleDisplay = composeVehicleDisplay({
+    vehicleSummary: input.vehicleSummary,
+    vehicleColour: input.vehicleColour,
+    vehicleRegistration: input.vehicleRegistration,
+  });
+  const seatFillLabel = composeSeatFillLabel({
+    seatCapacity: input.seatCapacity,
+    confirmedCount: input.confirmedCount,
+    boardedCount: input.boardedCount,
+  });
+  const meetingPointLabel = input.meetingPointLabel?.trim() || null;
+  const driverFirstName = input.driverFirstName ?? null;
   return {
-    meetingPointLabel: input.meetingPointLabel?.trim() || null,
+    meetingPointLabel,
     meetingPlaceId: input.meetingPlaceId ?? null,
     meetingPlaceApproxLatitude: input.meetingPlaceApproxLatitude ?? null,
     meetingPlaceApproxLongitude: input.meetingPlaceApproxLongitude ?? null,
@@ -371,11 +431,7 @@ export function buildJourneyTripCard(input: {
       input.confirmedCount != null && Number.isFinite(input.confirmedCount)
         ? Math.max(0, Math.round(input.confirmedCount))
         : 0,
-    seatFillLabel: composeSeatFillLabel({
-      seatCapacity: input.seatCapacity,
-      confirmedCount: input.confirmedCount,
-      boardedCount: input.boardedCount,
-    }),
+    seatFillLabel,
     driverDepartedForPickupAt: departedAt,
     driverArrivedAtPickupAt: arrivedAt,
     driverUnderwayToWorksiteAt: underwayAt,
@@ -418,24 +474,29 @@ export function buildJourneyTripCard(input: {
     departureWindowStartMinutes: window?.start ?? null,
     departureWindowEndMinutes: window?.end ?? null,
     plannedWorksiteArrivalMinutes: arrival,
-    plannedPickupLabel: composePlannedPickupLabel(
-      window?.start ?? null,
-      window?.end ?? null,
-    ),
-    plannedDestinationLabel: composePlannedDestinationLabel(arrival),
+    plannedPickupLabel,
+    plannedDestinationLabel,
     worksiteName: input.worksiteName,
     workplaceName: input.workplaceName,
     worksiteApproxLatitude: input.worksiteApproxLatitude ?? null,
     worksiteApproxLongitude: input.worksiteApproxLongitude ?? null,
-    driverFirstName: input.driverFirstName ?? null,
+    driverFirstName,
     vehicleSummary: input.vehicleSummary?.trim() || null,
     vehicleColour: input.vehicleColour?.trim() || null,
     vehicleRegistration: input.vehicleRegistration?.trim().toUpperCase() || null,
-    vehicleDisplay: composeVehicleDisplay({
-      vehicleSummary: input.vehicleSummary,
-      vehicleColour: input.vehicleColour,
-      vehicleRegistration: input.vehicleRegistration,
-    }),
+    vehicleDisplay,
     timingNote,
+    summaryCopy: composeTripSummaryCopy({
+      workplaceName: input.workplaceName,
+      worksiteName: input.worksiteName,
+      meetingPointLabel,
+      plannedPickupLabel,
+      plannedDestinationLabel,
+      vehicleDisplay,
+      driverFirstName,
+      driverDelayLabel,
+      progressLabel: progress.progressLabel,
+      seatFillLabel,
+    }),
   };
 }

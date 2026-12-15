@@ -153,6 +153,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Driver running-late estimate on trip card (manual minutes, not live traffic ETA)
 - Post-trip peer commute feedback for drivers and passengers (behavioural tags, not star ratings)
 - Trip card seat fill from Circle capacity, confirmations and boarding
+- Copyable plain-text trip summary from the next-journey card
 
 ## Remaining (deferred)
 
