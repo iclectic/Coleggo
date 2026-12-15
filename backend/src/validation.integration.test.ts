@@ -105,6 +105,9 @@ describe('Pilot validation pack', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(validationReadLimited.status).toBe(429);
     expect(validationReadLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(validationReadLimited.headers['retry-after']).toBe(
+      String(validationReadLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const rejected = await request(app)
@@ -193,6 +196,9 @@ describe('Pilot validation pack', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(exportLimited.status).toBe(429);
     expect(exportLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(exportLimited.headers['retry-after']).toBe(
+      String(exportLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
   });
 });

@@ -180,6 +180,9 @@ describe('Phase 3 hard reliability', () => {
       .send({ reason: 'x' });
     expect(cancelLimited.status).toBe(429);
     expect(cancelLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(cancelLimited.headers['retry-after']).toBe(
+      String(cancelLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const sent = await request(app)
@@ -212,6 +215,9 @@ describe('Phase 3 hard reliability', () => {
       .send({ reason: 'x' });
     expect(reportLimited.status).toBe(429);
     expect(reportLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(reportLimited.headers['retry-after']).toBe(
+      String(reportLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const escalated = await request(app)
@@ -239,6 +245,9 @@ describe('Phase 3 hard reliability', () => {
       .send({ status: 'reviewed' });
     expect(reviewLimited.status).toBe(429);
     expect(reviewLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(reviewLimited.headers['retry-after']).toBe(
+      String(reviewLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const events = await request(app)
@@ -298,6 +307,9 @@ describe('Phase 3 hard reliability', () => {
     expect(exportLimited.status).toBe(429);
     expect(exportLimited.body.error).toMatch(/account exports/i);
     expect(exportLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(exportLimited.headers['retry-after']).toBe(
+      String(exportLimited.body.retryAfterSeconds),
+    );
 
     const capacity = await request(app)
       .get('/metrics/capacity-hints')
@@ -344,6 +356,9 @@ describe('Phase 3 hard reliability', () => {
       .set('Authorization', `Bearer ${organiserToken}`);
     expect(legalHoldsReadLimited.status).toBe(429);
     expect(legalHoldsReadLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(legalHoldsReadLimited.headers['retry-after']).toBe(
+      String(legalHoldsReadLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const passengerDenied = await request(app)
@@ -369,6 +384,9 @@ describe('Phase 3 hard reliability', () => {
     expect(deleteLimited.status).toBe(429);
     expect(deleteLimited.body.error).toMatch(/account deletion/i);
     expect(deleteLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(deleteLimited.headers['retry-after']).toBe(
+      String(deleteLimited.body.retryAfterSeconds),
+    );
 
     const privacy = await request(app)
       .get('/auth/privacy-status')
@@ -448,6 +466,9 @@ describe('Phase 3 hard reliability', () => {
       });
     expect(holdLimited.status).toBe(429);
     expect(holdLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(holdLimited.headers['retry-after']).toBe(
+      String(holdLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
   });
 });

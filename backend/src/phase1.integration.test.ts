@@ -71,6 +71,9 @@ describe('Phase 1 production seam', () => {
     const workplacesPublicLimited = await request(app).get('/workplaces');
     expect(workplacesPublicLimited.status).toBe(429);
     expect(workplacesPublicLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(workplacesPublicLimited.headers['retry-after']).toBe(
+      String(workplacesPublicLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
   });
 
@@ -317,6 +320,9 @@ describe('Phase 1 production seam', () => {
       .send({ refreshToken: 'probe-token' });
     expect(limited.status).toBe(429);
     expect(limited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(limited.headers['retry-after']).toBe(
+      String(limited.body.retryAfterSeconds),
+    );
     resetRateLimits();
   });
 
@@ -349,6 +355,10 @@ describe('Phase 1 production seam', () => {
       .get('/matches')
       .set('Authorization', `Bearer ${passengerToken}`);
     expect(matchLimited.status).toBe(429);
+    expect(matchLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(matchLimited.headers['retry-after']).toBe(
+      String(matchLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
   });
 
@@ -459,6 +469,9 @@ describe('Phase 1 production seam', () => {
       .send({});
     expect(cancelLimited.status).toBe(429);
     expect(cancelLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(cancelLimited.headers['retry-after']).toBe(
+      String(cancelLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const joinForDecline = await request(app)
@@ -493,6 +506,9 @@ describe('Phase 1 production seam', () => {
       .send({ requestId: declineRequestId });
     expect(declineLimited.status).toBe(429);
     expect(declineLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(declineLimited.headers['retry-after']).toBe(
+      String(declineLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const declineAudit = await request(app)
@@ -554,6 +570,9 @@ describe('Phase 1 production seam', () => {
       .send({ requestId: freshRequestId });
     expect(acceptLimited.status).toBe(429);
     expect(acceptLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(acceptLimited.headers['retry-after']).toBe(
+      String(acceptLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const catalog = await request(app)
@@ -577,6 +596,9 @@ describe('Phase 1 production seam', () => {
       .set('Authorization', `Bearer ${organiserToken}`);
     expect(jobsCatalogLimited.status).toBe(429);
     expect(jobsCatalogLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(jobsCatalogLimited.headers['retry-after']).toBe(
+      String(jobsCatalogLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const jobs = await request(app)
@@ -612,6 +634,9 @@ describe('Phase 1 production seam', () => {
       .set('Authorization', `Bearer ${organiserToken}`);
     expect(jobLimited.status).toBe(429);
     expect(jobLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(jobLimited.headers['retry-after']).toBe(
+      String(jobLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const next = await request(app)
@@ -632,6 +657,10 @@ describe('Phase 1 production seam', () => {
       .get('/journeys/next')
       .set('Authorization', `Bearer ${passengerToken}`);
     expect(journeysNextLimited.status).toBe(429);
+    expect(journeysNextLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(journeysNextLimited.headers['retry-after']).toBe(
+      String(journeysNextLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     // System jobs record null actorUserId, so they are not in /metrics/audit-events.
@@ -731,6 +760,9 @@ describe('Phase 1 production seam', () => {
       .send({});
     expect(backupLimited.status).toBe(429);
     expect(backupLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(backupLimited.headers['retry-after']).toBe(
+      String(backupLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const backupNotes = await request(app)
@@ -762,6 +794,10 @@ describe('Phase 1 production seam', () => {
       .get('/reliability/me')
       .set('Authorization', `Bearer ${passengerToken}`);
     expect(reliabilityLimited.status).toBe(429);
+    expect(reliabilityLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(reliabilityLimited.headers['retry-after']).toBe(
+      String(reliabilityLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const metrics = await request(app)
@@ -782,6 +818,10 @@ describe('Phase 1 production seam', () => {
       .get('/metrics/efficiency')
       .set('Authorization', `Bearer ${organiserToken}`);
     expect(metricsLimited.status).toBe(429);
+    expect(metricsLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(metricsLimited.headers['retry-after']).toBe(
+      String(metricsLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
   });
 });
