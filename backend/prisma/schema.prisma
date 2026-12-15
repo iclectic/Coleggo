@@ -215,6 +215,7 @@ enum DomainEventType {
   circle_departure_window_updated
   circle_days_updated
   circle_meeting_point_updated
+  circle_pickup_note_updated
   circle_cost_share_cleared
   circle_cost_share_updated
   circle_backup_nominated
@@ -449,6 +450,8 @@ model CommuteCircle {
   meetingPlaceApproxLatitude  Float?
   /// Approximate public landmark longitude (never a home address).
   meetingPlaceApproxLongitude Float?
+  /// Short public recognition tip for pickup (clothing/vehicle cue; never a home address).
+  pickupRecognitionNote String?
   /// Optional peer cost-share note (fuel/parking share), not a marketplace fare.
   costShareAgreement   String?
   costShareAmountPence Int?

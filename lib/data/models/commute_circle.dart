@@ -83,6 +83,7 @@ class CommuteCircle {
     this.meetingPlaceId,
     this.meetingPlaceApproxLatitude,
     this.meetingPlaceApproxLongitude,
+    this.pickupRecognitionNote,
     required this.availableSeats,
     required this.rules,
     required this.shiftPattern,
@@ -107,6 +108,7 @@ class CommuteCircle {
   final String? meetingPlaceId;
   final double? meetingPlaceApproxLatitude;
   final double? meetingPlaceApproxLongitude;
+  final String? pickupRecognitionNote;
   final int availableSeats;
   final List<String> rules;
   final ShiftPattern shiftPattern;
@@ -133,6 +135,8 @@ class CommuteCircle {
     String? meetingPlaceId,
     double? meetingPlaceApproxLatitude,
     double? meetingPlaceApproxLongitude,
+    String? pickupRecognitionNote,
+    bool clearPickupRecognitionNote = false,
     Set<int>? days,
     int? departureWindowStartMinutes,
     int? departureWindowEndMinutes,
@@ -164,6 +168,9 @@ class CommuteCircle {
     meetingPlaceApproxLongitude: clearMeetingPlaceBind
         ? null
         : (meetingPlaceApproxLongitude ?? this.meetingPlaceApproxLongitude),
+    pickupRecognitionNote: clearPickupRecognitionNote
+        ? null
+        : (pickupRecognitionNote ?? this.pickupRecognitionNote),
     availableSeats: availableSeats ?? this.availableSeats,
     rules: rules,
     shiftPattern: shiftPattern,
@@ -193,6 +200,7 @@ class CommuteCircle {
     'meetingPlaceId': meetingPlaceId,
     'meetingPlaceApproxLatitude': meetingPlaceApproxLatitude,
     'meetingPlaceApproxLongitude': meetingPlaceApproxLongitude,
+    'pickupRecognitionNote': pickupRecognitionNote,
     'availableSeats': availableSeats,
     'rules': rules,
     'shiftPattern': shiftPattern.toJson(),
@@ -226,6 +234,7 @@ class CommuteCircle {
         (json['meetingPlaceApproxLatitude'] as num?)?.toDouble(),
     meetingPlaceApproxLongitude:
         (json['meetingPlaceApproxLongitude'] as num?)?.toDouble(),
+    pickupRecognitionNote: json['pickupRecognitionNote'] as String?,
     availableSeats: json['availableSeats'] as int,
     rules: (json['rules'] as List<dynamic>).cast<String>(),
     shiftPattern: ShiftPattern.fromJson(

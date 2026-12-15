@@ -95,6 +95,10 @@ class CircleDetailsScreen extends ConsumerWidget {
                     ? '$worksiteName · ${circle.meetingPointArea} (mapped public landmark)'
                     : '$worksiteName · ${circle.meetingPointArea}',
               ),
+              if ((circle.pickupRecognitionNote ?? '').trim().isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text('Pickup tip: ${circle.pickupRecognitionNote}'),
+              ],
               if ((worksiteName.trim().isNotEmpty &&
                       worksiteName != 'Worksite') ||
                   circle.hasMappedPublicLandmark) ...[
@@ -459,6 +463,105 @@ class CircleDetailsScreen extends ConsumerWidget {
                             );
                       },
                       child: const Text('Edit meeting point'),
+                    ),
+                    OutlinedButton(
+                      onPressed: () async {
+                        final controller = TextEditingController(
+                          text: circle.pickupRecognitionNote ?? '',
+                        );
+                        final decision = await showDialog<String>(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: const Text('Pickup recognition tip'),
+                            content: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  'Short public cue so colleagues recognise the right person or vehicle at pickup. Do not include a home address.',
+                                ),
+                                const SizedBox(height: 12),
+                                TextField(
+                                  controller: controller,
+                                  decoration: const InputDecoration(
+                                    hintText:
+                                        'Grey hatchback near the ticket hall',
+                                  ),
+                                  autofocus: true,
+                                  maxLength: 120,
+                                  textCapitalization:
+                                      TextCapitalization.sentences,
+                                ),
+                              ],
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context),
+                                child: const Text('Cancel'),
+                              ),
+                              if ((circle.pickupRecognitionNote ?? '')
+                                  .trim()
+                                  .isNotEmpty)
+                                TextButton(
+                                  onPressed: () =>
+                                      Navigator.pop(context, 'clear'),
+                                  child: const Text('Clear'),
+                                ),
+                              FilledButton(
+                                onPressed: () =>
+                                    Navigator.pop(context, 'save'),
+                                child: const Text('Save'),
+                              ),
+                            ],
+                          ),
+                        );
+                        final note = controller.text.trim();
+                        controller.dispose();
+                        if (decision == null) return;
+                        if (decision == 'clear') {
+                          await ref
+                              .read(appControllerProvider.notifier)
+                              .updateCircleDetails(
+                                circleId: circle.id,
+                                clearPickupRecognitionNote: true,
+                              );
+                          return;
+                        }
+                        if (note.length < 3) {
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Pickup tip needs at least three characters.',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+                        final lower = note.toLowerCase();
+                        final looksPrivate = RegExp(
+                              r'\b(flat|apartment|apt\.?|house|driveway|door|postcode)\b',
+                            ).hasMatch(lower) ||
+                            RegExp(r'^\d+\s').hasMatch(note);
+                        if (looksPrivate) {
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Use a public recognition tip, not a private address detail.',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+                        await ref
+                            .read(appControllerProvider.notifier)
+                            .updateCircleDetails(
+                              circleId: circle.id,
+                              pickupRecognitionNote: note,
+                            );
+                      },
+                      child: const Text('Edit pickup tip'),
                     ),
                     OutlinedButton(
                       onPressed: () async {

@@ -79,6 +79,7 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
       meetingPlaceId: circle.meetingPlaceId,
       meetingPlaceApproxLatitude: circle.meetingPlaceApproxLatitude,
       meetingPlaceApproxLongitude: circle.meetingPlaceApproxLongitude,
+      pickupRecognitionNote: circle.pickupRecognitionNote,
       costShareAgreement: circle.costShareAgreement,
       costShareAmountPence: circle.costShareAmountPence,
       corridorBand: circle.corridorBand,
@@ -204,6 +205,7 @@ router.get('/:id', requireAuth, async (req: AuthRequest, res) => {
     meetingPlaceId: circle.meetingPlaceId,
     meetingPlaceApproxLatitude: circle.meetingPlaceApproxLatitude,
     meetingPlaceApproxLongitude: circle.meetingPlaceApproxLongitude,
+    pickupRecognitionNote: circle.pickupRecognitionNote,
     costShareAgreement: circle.costShareAgreement,
     costShareAmountPence: circle.costShareAmountPence,
     corridorBand: circle.corridorBand,
@@ -336,6 +338,7 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
     departureWindow: z.string().min(3).optional(),
     meetingPointLabel: z.string().min(3).max(120).nullable().optional(),
     meetingPlaceId: z.string().min(3).max(64).nullable().optional(),
+    pickupRecognitionNote: z.string().min(3).max(120).nullable().optional(),
     costShareAgreement: z.string().min(3).max(500).nullable().optional(),
     costShareAmountPence: z.number().int().min(0).max(5000).nullable().optional(),
   });
@@ -395,6 +398,25 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
   const clearsCostShare =
     parsed.data.costShareAgreement === null
     && (parsed.data.costShareAmountPence === null || parsed.data.costShareAmountPence === undefined);
+  if (parsed.data.pickupRecognitionNote !== undefined && parsed.data.pickupRecognitionNote != null) {
+    const note = parsed.data.pickupRecognitionNote.trim();
+    if (note.length < 3 || note.length > 120) {
+      res.status(400).json({
+        error: 'Pickup tip must be between 3 and 120 characters.',
+      });
+      return;
+    }
+    const lower = note.toLowerCase();
+    const looksPrivate =
+      /\b(flat|apartment|apt\.?|house|driveway|door|postcode)\b/.test(lower)
+      || /^\d+\s/.test(note);
+    if (looksPrivate) {
+      res.status(400).json({
+        error: 'Use a public recognition tip, not a private address detail.',
+      });
+      return;
+    }
+  }
   const circle = await prisma.commuteCircle.update({
     where: { id },
     data: {
@@ -402,6 +424,9 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
       days: uniqueDays,
       departureWindow: parsed.data.departureWindow,
       ...(meetingPlaceData ?? {}),
+      pickupRecognitionNote: parsed.data.pickupRecognitionNote === undefined
+        ? undefined
+        : parsed.data.pickupRecognitionNote?.trim() || null,
       costShareAgreement: parsed.data.costShareAgreement,
       costShareAmountPence: parsed.data.costShareAmountPence,
       ...(clearsCostShare ? { corridorBand: null } : {}),
@@ -444,6 +469,24 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
         meetingPointLabel: meetingPlaceData.meetingPointLabel,
         meetingPlaceId: meetingPlaceData.meetingPlaceId,
       },
+    });
+  }
+  if (parsed.data.pickupRecognitionNote !== undefined) {
+    await recordEvent({
+      type: 'circle_pickup_note_updated',
+      actorUserId: req.userId,
+      subjectType: 'circle',
+      subjectId: id,
+      payload: {
+        pickupRecognitionNote: circle.pickupRecognitionNote,
+      },
+    });
+    await notifyCircleMembersExcept(id, [req.userId], {
+      title: 'Pickup tip updated',
+      body: circle.pickupRecognitionNote
+        ? `Pickup recognition tip: ${circle.pickupRecognitionNote}`
+        : 'The pickup recognition tip was cleared.',
+      priority: NotificationPriority.normal,
     });
   }
   const costShareTouched =

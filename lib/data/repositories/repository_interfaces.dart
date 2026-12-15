@@ -165,6 +165,8 @@ abstract interface class CommuteCircleRepository {
     List<int>? days,
     String? meetingPointLabel,
     String? meetingPlaceId,
+    String? pickupRecognitionNote,
+    bool clearPickupRecognitionNote = false,
     String? departureWindow,
     String? costShareAgreement,
     int? costShareAmountPence,

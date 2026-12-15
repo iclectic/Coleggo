@@ -17,6 +17,8 @@ export type TripProgressStep = {
 
 export type JourneyTripCard = {
   meetingPointLabel: string | null;
+  /** Short public recognition tip at pickup (never a home address). */
+  pickupRecognitionNote: string | null;
   meetingPlaceId: string | null;
   meetingPlaceApproxLatitude: number | null;
   meetingPlaceApproxLongitude: number | null;
@@ -151,6 +153,7 @@ export function composeTripSummaryCopy(input: {
   workplaceName?: string | null;
   worksiteName?: string | null;
   meetingPointLabel?: string | null;
+  pickupRecognitionNote?: string | null;
   plannedPickupLabel?: string | null;
   plannedDestinationLabel?: string | null;
   vehicleDisplay?: string | null;
@@ -165,6 +168,9 @@ export function composeTripSummaryCopy(input: {
     input.worksiteName?.trim() ? `Worksite: ${input.worksiteName.trim()}` : null,
     input.meetingPointLabel?.trim()
       ? `Agreed pickup: ${input.meetingPointLabel.trim()}`
+      : null,
+    input.pickupRecognitionNote?.trim()
+      ? `Pickup tip: ${input.pickupRecognitionNote.trim()}`
       : null,
     input.plannedPickupLabel?.trim()
       ? `Planned pickup: ${input.plannedPickupLabel.trim()}`
@@ -308,6 +314,7 @@ function buildProgress(input: {
 export function buildJourneyTripCard(input: {
   departureWindow: string;
   meetingPointLabel: string | null | undefined;
+  pickupRecognitionNote?: string | null;
   meetingPlaceId?: string | null;
   meetingPlaceApproxLatitude?: number | null;
   meetingPlaceApproxLongitude?: number | null;
@@ -491,9 +498,11 @@ export function buildJourneyTripCard(input: {
     boardedCount: input.boardedCount,
   });
   const meetingPointLabel = input.meetingPointLabel?.trim() || null;
+  const pickupRecognitionNote = input.pickupRecognitionNote?.trim() || null;
   const driverFirstName = input.driverFirstName ?? null;
   return {
     meetingPointLabel,
+    pickupRecognitionNote,
     meetingPlaceId: input.meetingPlaceId ?? null,
     meetingPlaceApproxLatitude: input.meetingPlaceApproxLatitude ?? null,
     meetingPlaceApproxLongitude: input.meetingPlaceApproxLongitude ?? null,
@@ -611,6 +620,7 @@ export function buildJourneyTripCard(input: {
       workplaceName: input.workplaceName,
       worksiteName: input.worksiteName,
       meetingPointLabel,
+      pickupRecognitionNote,
       plannedPickupLabel,
       plannedDestinationLabel,
       vehicleDisplay,

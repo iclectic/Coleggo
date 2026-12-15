@@ -2594,6 +2594,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
   const tripCard = buildJourneyTripCard({
     departureWindow: journey.circle.departureWindow,
     meetingPointLabel: journey.circle.meetingPointLabel,
+    pickupRecognitionNote: journey.circle.pickupRecognitionNote ?? null,
     meetingPlaceId: journey.circle.meetingPlaceId,
     meetingPlaceApproxLatitude: journey.circle.meetingPlaceApproxLatitude,
     meetingPlaceApproxLongitude: journey.circle.meetingPlaceApproxLongitude,
