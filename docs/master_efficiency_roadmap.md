@@ -627,7 +627,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 384. Detect preferred city from the city map screen. **Done** (`docs/pilot_map_detect_city_execution_report.md`).
 385. Prompt when device location is far from the preferred city. **Done** (`docs/pilot_city_mismatch_prompt_execution_report.md`).
 386. Persist city-mismatch dismiss across app restarts. **Done** (`docs/pilot_city_mismatch_dismiss_execution_report.md`).
-387. Show peer pin freshness age on the city map chips.
+387. Show peer pin freshness age on the city map chips. **Done** (`docs/pilot_map_peer_age_execution_report.md`).
+388. Auto-refresh peer pin age labels while the city map stays open.
 
 ## Critique of earlier plans (keep / change / drop)
 

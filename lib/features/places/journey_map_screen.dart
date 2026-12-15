@@ -476,9 +476,13 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
           point: LatLng(pin.approxLatitude, pin.approxLongitude),
           color: pin.isMe ? Colors.teal : Colors.purple,
           icon: Icons.person_pin_circle,
-          label: pin.isMe
-              ? '${pin.firstName} (you, approximate)'
-              : '${pin.firstName} (approximate)',
+          label:
+              '${peerMapPinChipLabel(
+                firstName: pin.firstName,
+                isMe: pin.isMe,
+                sharedAt: pin.sharedAt,
+                stale: pin.stale,
+              )} (approximate)',
         ),
     ];
 
@@ -514,7 +518,12 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
               color: pin.isMe ? Colors.teal : Colors.purple,
             ),
             label: Text(
-              pin.isMe ? '${pin.firstName} (you)' : pin.firstName,
+              peerMapPinChipLabel(
+                firstName: pin.firstName,
+                isMe: pin.isMe,
+                sharedAt: pin.sharedAt,
+                stale: pin.stale,
+              ),
             ),
             onPressed: () => _mapController.move(
               LatLng(pin.approxLatitude, pin.approxLongitude),
