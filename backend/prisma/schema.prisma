@@ -192,6 +192,7 @@ enum DomainEventType {
   journeys_generated
   journey_meeting_point_acknowledged
   journey_driver_enroute
+  journey_driver_enroute_cleared
   journey_driver_arrived_pickup
   journey_underway_to_worksite
   journey_arrived_at_worksite

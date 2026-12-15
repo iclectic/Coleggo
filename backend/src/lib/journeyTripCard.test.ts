@@ -584,12 +584,27 @@ describe('buildJourneyTripCard', () => {
       workplaceName: 'Green Corridor',
       driverDepartedForPickupAt: '2026-12-15T07:05:00.000Z',
       canMarkDriverEnRoute: true,
+      canClearDriverEnRoute: true,
       canMarkDriverArrived: true,
     });
     expect(card.driverEnRouteToPickup).toBe(true);
     expect(card.canMarkDriverEnRoute).toBe(false);
+    expect(card.canClearDriverEnRoute).toBe(true);
     expect(card.canMarkDriverArrived).toBe(true);
     expect(card.timingNote).toMatch(/heading to the agreed pickup/i);
+  });
+
+  it('hides clear heading-to-pickup after arrival at pickup', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverDepartedForPickupAt: '2026-12-15T07:05:00.000Z',
+      driverArrivedAtPickupAt: '2026-12-15T07:12:00.000Z',
+      canClearDriverEnRoute: true,
+    });
+    expect(card.canClearDriverEnRoute).toBe(false);
   });
 
   it('marks driver arrived at pickup without claiming live traffic ETA', () => {

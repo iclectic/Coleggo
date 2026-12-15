@@ -94,6 +94,7 @@ export type JourneyTripCard = {
   driverUnderwayToWorksite: boolean;
   driverArrivedAtWorksite: boolean;
   canMarkDriverEnRoute: boolean;
+  canClearDriverEnRoute: boolean;
   canMarkDriverArrived: boolean;
   canMarkDriverLooking: boolean;
   canClearDriverLooking: boolean;
@@ -736,6 +737,7 @@ export function buildJourneyTripCard(input: {
   driverDelayedAt?: Date | string | null;
   driverDelayMinutes?: number | null;
   canMarkDriverEnRoute?: boolean;
+  canClearDriverEnRoute?: boolean;
   canMarkDriverArrived?: boolean;
   canMarkDriverLooking?: boolean;
   canClearDriverLooking?: boolean;
@@ -1051,6 +1053,14 @@ export function buildJourneyTripCard(input: {
       Boolean(input.canMarkDriverEnRoute)
       && !departedAt
       && !arrivedAt
+      && !underwayAt
+      && !arrivedWorksiteAt,
+    canClearDriverEnRoute:
+      Boolean(input.canClearDriverEnRoute)
+      && Boolean(departedAt)
+      && !arrivedAt
+      && !lookingAt
+      && !lastCallAt
       && !underwayAt
       && !arrivedWorksiteAt,
     canMarkDriverArrived:
