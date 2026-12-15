@@ -145,6 +145,7 @@ class CommuteFeedbackTagOption {
 class JourneyTripCard {
   const JourneyTripCard({
     this.meetingPointLabel,
+    this.pickupRecognitionNote,
     this.meetingPlaceId,
     this.meetingPlaceApproxLatitude,
     this.meetingPlaceApproxLongitude,
@@ -216,6 +217,7 @@ class JourneyTripCard {
   });
 
   final String? meetingPointLabel;
+  final String? pickupRecognitionNote;
   final String? meetingPlaceId;
   final double? meetingPlaceApproxLatitude;
   final double? meetingPlaceApproxLongitude;
@@ -295,6 +297,7 @@ class JourneyTripCard {
 
   factory JourneyTripCard.fromJson(Map<String, dynamic> json) => JourneyTripCard(
         meetingPointLabel: json['meetingPointLabel'] as String?,
+        pickupRecognitionNote: json['pickupRecognitionNote'] as String?,
         meetingPlaceId: json['meetingPlaceId'] as String?,
         meetingPlaceApproxLatitude:
             (json['meetingPlaceApproxLatitude'] as num?)?.toDouble(),

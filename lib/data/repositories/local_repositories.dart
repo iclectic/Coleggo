@@ -292,6 +292,8 @@ class MockCommuteCircleRepository implements CommuteCircleRepository {
     List<int>? days,
     String? meetingPointLabel,
     String? meetingPlaceId,
+    String? pickupRecognitionNote,
+    bool clearPickupRecognitionNote = false,
     String? departureWindow,
     String? costShareAgreement,
     int? costShareAmountPence,
@@ -318,6 +320,8 @@ class MockCommuteCircleRepository implements CommuteCircleRepository {
               meetingPlaceApproxLongitude: matched?.approxLongitude,
               clearMeetingPlaceBind:
                   meetingPointLabel != null && meetingPlaceId == null,
+              pickupRecognitionNote: pickupRecognitionNote,
+              clearPickupRecognitionNote: clearPickupRecognitionNote,
               departureWindowStartMinutes: parsed?.start,
               departureWindowEndMinutes: parsed?.end,
               costShareAgreement: costShareAgreement,

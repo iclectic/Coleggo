@@ -374,6 +374,15 @@ class _NextJourneyCard extends ConsumerWidget {
           if (journey?.tripCard?.meetingPointLabel != null) ...[
             const SizedBox(height: 8),
             Text('Pickup: ${journey!.tripCard!.meetingPointLabel}'),
+            if ((journey!.tripCard!.pickupRecognitionNote ?? '')
+                .trim()
+                .isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Pickup tip: ${journey!.tripCard!.pickupRecognitionNote}',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ],
             if (journey!.tripCard!.hasMappedPublicLandmark) ...[
               Text(
                 'Public landmark linked for Maps (not live tracking)',

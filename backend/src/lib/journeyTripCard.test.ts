@@ -22,6 +22,7 @@ describe('buildJourneyTripCard', () => {
     });
 
     expect(card.meetingPointLabel).toBe('Station forecourt bay 2');
+    expect(card.pickupRecognitionNote).toBeNull();
     expect(card.vehicleSummary).toBe('hatchback');
     expect(card.vehicleColour).toBe('Grey');
     expect(card.vehicleRegistration).toBe('AB12 CDE');
@@ -109,6 +110,18 @@ describe('buildJourneyTripCard', () => {
     expect(card.seatCapacity).toBe(4);
     expect(card.confirmedCount).toBe(3);
     expect(card.seatFillLabel).toBe('3 of 4 seats confirmed · 2 boarded');
+  });
+
+  it('exposes a public pickup recognition tip on the trip card', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      pickupRecognitionNote: 'Grey hatchback near the ticket hall',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+    });
+    expect(card.pickupRecognitionNote).toBe('Grey hatchback near the ticket hall');
+    expect(card.summaryCopy).toContain('Pickup tip: Grey hatchback near the ticket hall');
   });
 
   it('exposes driver looking-for-passenger without claiming live GPS', () => {

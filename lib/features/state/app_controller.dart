@@ -1333,6 +1333,8 @@ class AppController extends Notifier<AppState> {
     List<int>? days,
     String? meetingPointLabel,
     String? meetingPlaceId,
+    String? pickupRecognitionNote,
+    bool clearPickupRecognitionNote = false,
     String? departureWindow,
     String? costShareAgreement,
     int? costShareAmountPence,
@@ -1343,6 +1345,10 @@ class AppController extends Notifier<AppState> {
       if (days != null) 'days': days,
       if (meetingPointLabel != null) 'meetingPointLabel': meetingPointLabel,
       if (meetingPlaceId != null) 'meetingPlaceId': meetingPlaceId,
+      if (clearPickupRecognitionNote)
+        'clearPickupRecognitionNote': true
+      else if (pickupRecognitionNote != null)
+        'pickupRecognitionNote': pickupRecognitionNote,
       if (departureWindow != null) 'departureWindow': departureWindow,
       if (costShareAgreement != null) 'costShareAgreement': costShareAgreement,
       if (costShareAmountPence != null)
@@ -1359,6 +1365,8 @@ class AppController extends Notifier<AppState> {
           days: days,
           meetingPointLabel: meetingPointLabel,
           meetingPlaceId: meetingPlaceId,
+          pickupRecognitionNote: pickupRecognitionNote,
+          clearPickupRecognitionNote: clearPickupRecognitionNote,
           departureWindow: departureWindow,
           costShareAgreement: costShareAgreement,
           costShareAmountPence: costShareAmountPence,
@@ -1390,6 +1398,8 @@ class AppController extends Notifier<AppState> {
             meetingPlaceApproxLongitude: matched?.approxLongitude,
             clearMeetingPlaceBind:
                 meetingPointLabel != null && meetingPlaceId == null,
+            pickupRecognitionNote: pickupRecognitionNote,
+            clearPickupRecognitionNote: clearPickupRecognitionNote,
             departureWindowStartMinutes: parsed?.start,
             departureWindowEndMinutes: parsed?.end,
             costShareAgreement: costShareAgreement,
@@ -3635,6 +3645,9 @@ class AppController extends Notifier<AppState> {
           days: rawDays?.map((day) => (day as num).toInt()).toList(),
           meetingPointLabel: payload['meetingPointLabel'] as String?,
           meetingPlaceId: payload['meetingPlaceId'] as String?,
+          pickupRecognitionNote: payload['pickupRecognitionNote'] as String?,
+          clearPickupRecognitionNote:
+              payload['clearPickupRecognitionNote'] as bool? ?? false,
           departureWindow: payload['departureWindow'] as String?,
           costShareAgreement: payload['costShareAgreement'] as String?,
           costShareAmountPence: payload['costShareAmountPence'] as int?,

@@ -245,6 +245,7 @@
 | Passenger late-to-pickup estimate | Done | `docs/pilot_passenger_delay_execution_report.md` |
 | Passenger skip today | Done | `docs/pilot_passenger_skip_execution_report.md` |
 | Driver looking at pickup | Done | `docs/pilot_looking_pickup_execution_report.md` |
+| Pickup recognition tip | Done | `docs/pilot_pickup_note_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
