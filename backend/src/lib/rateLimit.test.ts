@@ -44,6 +44,7 @@ describe('rateLimit diagnostics', () => {
     checkRateLimit('circle-settings:user-1', 20, 60_000);
     checkRateLimit('cost-share-apply:user-1', 10, 60_000);
     checkRateLimit('backup-driver:user-1', 10, 60_000);
+    checkRateLimit('transfer-organiser:user-1', 10, 60_000);
 
     const snapshot = snapshotUserRateLimits('user-1', 'profile-1');
     const join = snapshot.find((item) => item.key === 'join');
@@ -80,6 +81,7 @@ describe('rateLimit diagnostics', () => {
     const circleSettings = snapshot.find((item) => item.key === 'circle-settings');
     const costShareApply = snapshot.find((item) => item.key === 'cost-share-apply');
     const backupDriver = snapshot.find((item) => item.key === 'backup-driver');
+    const transferOrganiser = snapshot.find((item) => item.key === 'transfer-organiser');
 
     expect(join?.used).toBe(2);
     expect(join?.remaining).toBe(8);
@@ -148,6 +150,8 @@ describe('rateLimit diagnostics', () => {
     expect(costShareApply?.remaining).toBe(9);
     expect(backupDriver?.used).toBe(1);
     expect(backupDriver?.remaining).toBe(9);
-    expect(snapshot).toHaveLength(35);
+    expect(transferOrganiser?.used).toBe(1);
+    expect(transferOrganiser?.remaining).toBe(9);
+    expect(snapshot).toHaveLength(36);
   });
 });

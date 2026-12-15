@@ -628,6 +628,11 @@ router.post('/:id/backup-driver', requireAuth, withIdempotency, async (req: Auth
 router.post('/:id/transfer-organiser', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const id = paramId(req, 'id');
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`transfer-organiser:${req.userId ?? 'unknown'}`, 10, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({ error: 'Too many organiser transfers. Try again shortly.' });
+    return;
+  }
   const schema = z.object({ profileId: z.string().min(1) });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
