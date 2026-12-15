@@ -19,10 +19,28 @@ describe('buildJourneyTripCard', () => {
     expect(card.plannedWorksiteArrivalMinutes).toBe(510);
     expect(card.meetingPointAcknowledgedCount).toBe(0);
     expect(card.meetingPointAcknowledgedByMe).toBe(false);
+    expect(card.waitingAtPickupCount).toBe(0);
+    expect(card.waitingAtPickupByMe).toBe(false);
+    expect(card.canMarkWaitingAtPickup).toBe(false);
     expect(card.meetingPlaceId).toBeNull();
     expect(card.driverEnRouteToPickup).toBe(false);
     expect(card.canMarkDriverEnRoute).toBe(false);
     expect(card.timingNote).toMatch(/not live traffic ETA/i);
+  });
+
+  it('exposes waiting-at-pickup readiness without claiming live GPS', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      waitingAtPickupCount: 2,
+      waitingAtPickupByMe: true,
+      canMarkWaitingAtPickup: true,
+    });
+    expect(card.waitingAtPickupCount).toBe(2);
+    expect(card.waitingAtPickupByMe).toBe(true);
+    expect(card.canMarkWaitingAtPickup).toBe(false);
   });
 
   it('notes a mapped public landmark when catalogue coords are present', () => {

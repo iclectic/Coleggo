@@ -185,6 +185,7 @@ enum DomainEventType {
   journey_driver_arrived_pickup
   journey_underway_to_worksite
   journey_arrived_at_worksite
+  journey_waiting_at_pickup
   moderation_reported
   moderation_reviewed
   moderation_escalated
@@ -495,6 +496,8 @@ model Attendance {
   profileId                  String
   status                     AttendanceStatus
   meetingPointAcknowledgedAt DateTime?
+  /// When this member marked themselves waiting at the agreed public pickup (manual, not live GPS).
+  waitingAtPickupAt          DateTime?
   updatedAt                  DateTime          @updatedAt
   journey                    JourneyOccurrence @relation(fields: [journeyId], references: [id], onDelete: Cascade)
   profile                    Profile           @relation(fields: [profileId], references: [id], onDelete: Cascade)

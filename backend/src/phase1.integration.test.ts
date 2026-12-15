@@ -880,6 +880,23 @@ describe('Phase 1 production seam', () => {
     expect(nextAfterAck.body.journey.tripCard.meetingPointAcknowledgedByMe).toBe(true);
     expect(nextAfterAck.body.journey.tripCard.meetingPointAcknowledgedCount).toBeGreaterThanOrEqual(1);
 
+    const passengerWaiting = await request(app)
+      .post(`/journeys/${journeyId}/waiting-at-pickup`)
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .set('Idempotency-Key', 'waiting-passenger-1')
+      .send({});
+    expect(passengerWaiting.status).toBe(200);
+    expect(passengerWaiting.body.waiting).toBe(true);
+    expect(passengerWaiting.body.waitingAtPickupAt).toBeTruthy();
+
+    const nextAfterWaiting = await request(app)
+      .get('/journeys/next')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(nextAfterWaiting.status).toBe(200);
+    expect(nextAfterWaiting.body.journey.tripCard.waitingAtPickupByMe).toBe(true);
+    expect(nextAfterWaiting.body.journey.tripCard.waitingAtPickupCount).toBeGreaterThanOrEqual(1);
+    expect(nextAfterWaiting.body.journey.tripCard.canMarkWaitingAtPickup).toBe(false);
+
     const passengerEnrouteDenied = await request(app)
       .post(`/journeys/${journeyId}/depart-for-pickup`)
       .set('Authorization', `Bearer ${passengerToken}`)

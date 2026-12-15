@@ -7,6 +7,9 @@ export type JourneyTripCard = {
   meetingPlaceApproxLongitude: number | null;
   meetingPointAcknowledgedCount: number;
   meetingPointAcknowledgedByMe: boolean;
+  waitingAtPickupCount: number;
+  waitingAtPickupByMe: boolean;
+  canMarkWaitingAtPickup: boolean;
   driverDepartedForPickupAt: string | null;
   driverArrivedAtPickupAt: string | null;
   driverUnderwayToWorksiteAt: string | null;
@@ -44,6 +47,9 @@ export function buildJourneyTripCard(input: {
   plannedWorksiteArrivalMinutes?: number | null;
   meetingPointAcknowledgedCount?: number;
   meetingPointAcknowledgedByMe?: boolean;
+  waitingAtPickupCount?: number;
+  waitingAtPickupByMe?: boolean;
+  canMarkWaitingAtPickup?: boolean;
   driverDepartedForPickupAt?: Date | string | null;
   driverArrivedAtPickupAt?: Date | string | null;
   driverUnderwayToWorksiteAt?: Date | string | null;
@@ -100,6 +106,10 @@ export function buildJourneyTripCard(input: {
     meetingPlaceApproxLongitude: input.meetingPlaceApproxLongitude ?? null,
     meetingPointAcknowledgedCount: input.meetingPointAcknowledgedCount ?? 0,
     meetingPointAcknowledgedByMe: input.meetingPointAcknowledgedByMe ?? false,
+    waitingAtPickupCount: input.waitingAtPickupCount ?? 0,
+    waitingAtPickupByMe: input.waitingAtPickupByMe ?? false,
+    canMarkWaitingAtPickup:
+      Boolean(input.canMarkWaitingAtPickup) && !input.waitingAtPickupByMe && !arrivedWorksite,
     driverDepartedForPickupAt: departedAt,
     driverArrivedAtPickupAt: arrivedAt,
     driverUnderwayToWorksiteAt: underwayAt,
