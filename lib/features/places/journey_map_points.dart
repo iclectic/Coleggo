@@ -65,6 +65,39 @@ String preferredCityMismatchMessage({
 }) =>
     'You appear nearer to $nearerCityName than $preferredCityName. Switch the map?';
 
+/// Relative age for a journey location-share pin.
+String? locationShareAgeLabel(
+  DateTime? sharedAt, {
+  DateTime? now,
+  bool stale = false,
+}) {
+  if (sharedAt == null) return stale ? 'stale' : null;
+  final delta = (now ?? DateTime.now()).toUtc().difference(sharedAt.toUtc());
+  if (delta.isNegative || delta.inSeconds < 45) {
+    return stale ? 'stale · just now' : 'just now';
+  }
+  final age = delta.inMinutes < 60
+      ? '${delta.inMinutes} min ago'
+      : delta.inHours < 24
+          ? '${delta.inHours} h ago'
+          : '${delta.inDays} d ago';
+  return stale ? 'stale · $age' : age;
+}
+
+/// Chip label for a peer (or self) location pin on the city map.
+String peerMapPinChipLabel({
+  required String firstName,
+  required bool isMe,
+  DateTime? sharedAt,
+  bool stale = false,
+  DateTime? now,
+}) {
+  final name = isMe ? '$firstName (you)' : firstName;
+  final age = locationShareAgeLabel(sharedAt, now: now, stale: stale);
+  if (age == null || age.isEmpty) return name;
+  return '$name · $age';
+}
+
 /// Collects map centres for the city map camera fit.
 List<LatLng> buildJourneyMapPoints({
   required WorldCity city,

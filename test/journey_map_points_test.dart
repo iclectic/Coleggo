@@ -182,4 +182,31 @@ void main() {
       'You appear nearer to Berlin than London. Switch the map?',
     );
   });
+
+  test('peerMapPinChipLabel includes share freshness age', () {
+    final now = DateTime.utc(2026, 12, 15, 12);
+    expect(
+      peerMapPinChipLabel(
+        firstName: 'Alex',
+        isMe: false,
+        sharedAt: now.subtract(const Duration(minutes: 3)),
+        now: now,
+      ),
+      'Alex · 3 min ago',
+    );
+    expect(
+      peerMapPinChipLabel(
+        firstName: 'Sam',
+        isMe: true,
+        sharedAt: now.subtract(const Duration(hours: 2)),
+        stale: true,
+        now: now,
+      ),
+      'Sam (you) · stale · 2 h ago',
+    );
+    expect(
+      locationShareAgeLabel(null, stale: true),
+      'stale',
+    );
+  });
 }
