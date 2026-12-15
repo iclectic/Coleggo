@@ -112,6 +112,30 @@ describe('buildJourneyTripCard', () => {
     expect(card.seatFillLabel).toBe('3 of 4 seats confirmed · 2 boarded');
   });
 
+  it('includes worksite arrivals in seat fill without claiming live occupancy', () => {
+    expect(
+      composeSeatFillLabel({
+        seatCapacity: 4,
+        confirmedCount: 3,
+        boardedCount: 2,
+        passengerArrivedAtWorksiteCount: 1,
+      }),
+    ).toBe('3 of 4 seats confirmed · 2 boarded · 1 at worksite');
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      seatCapacity: 4,
+      confirmedCount: 3,
+      boardedCount: 2,
+      passengerArrivedAtWorksiteCount: 2,
+    });
+    expect(card.seatFillLabel).toBe(
+      '3 of 4 seats confirmed · 2 boarded · 2 at worksite',
+    );
+  });
+
   it('exposes a public pickup recognition tip on the trip card', () => {
     const card = buildJourneyTripCard({
       departureWindow: '07:10-07:25',

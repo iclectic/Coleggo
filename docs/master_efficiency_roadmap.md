@@ -524,6 +524,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 281. Clear passenger arrived-at-worksite signal on the trip card. **Done** (`docs/pilot_clear_passenger_worksite_execution_report.md`).
 282. Trip card progress includes passenger arrived-at-worksite stage. **Done** (`docs/pilot_worksite_progress_execution_report.md`).
 283. Named still-travelling-to-worksite roster on the trip card. **Done** (`docs/pilot_enroute_roster_execution_report.md`).
+284. Seat fill includes passenger worksite arrivals on the trip card. **Done** (`docs/pilot_seat_worksite_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
