@@ -206,6 +206,7 @@ describe('buildJourneyTripCard', () => {
       workplaceName: 'Green Corridor',
       meetingPointAcknowledgedCount: 2,
       meetingPointAcknowledgedByMe: true,
+      canClearMeetingPointAcknowledged: true,
       meetingPointAcknowledgedMembers: [
         { profileId: 'p1', firstName: 'Alex' },
         { profileId: 'p2', firstName: 'Jordan' },
@@ -213,6 +214,7 @@ describe('buildJourneyTripCard', () => {
     });
     expect(card.meetingPointAcknowledgedCount).toBe(2);
     expect(card.meetingPointAcknowledgedByMe).toBe(true);
+    expect(card.canClearMeetingPointAcknowledged).toBe(true);
     expect(card.meetingPointAcknowledgedMembers.map((m) => m.firstName)).toEqual([
       'Alex',
       'Jordan',
@@ -223,6 +225,19 @@ describe('buildJourneyTripCard', () => {
     expect(card.summaryCopy).toMatch(
       /Acknowledged: Alex and Jordan acknowledged this pickup/,
     );
+  });
+
+  it('hides clear pickup acknowledgement after later passenger signals', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      meetingPointAcknowledgedByMe: true,
+      waitingAtPickupByMe: true,
+      canClearMeetingPointAcknowledged: true,
+    });
+    expect(card.canClearMeetingPointAcknowledged).toBe(false);
   });
 
   it('names colleagues still expected at pickup on the trip card', () => {

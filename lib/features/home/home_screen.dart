@@ -497,6 +497,15 @@ class _NextJourneyCard extends ConsumerWidget {
                 child: const Text('Acknowledge pickup point'),
               ),
             ],
+            if (journey!.tripCard!.canClearMeetingPointAcknowledged) ...[
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => ref
+                    .read(appControllerProvider.notifier)
+                    .clearAcknowledgeMeetingPoint(journey!.id),
+                child: const Text('Clear pickup acknowledgement'),
+              ),
+            ],
             if (journey!.tripCard!.canMarkWalkingToPickup) ...[
               const SizedBox(height: 8),
               OutlinedButton(

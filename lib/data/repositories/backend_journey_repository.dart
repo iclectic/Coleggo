@@ -93,6 +93,23 @@ class BackendJourneyRepository implements JourneyRepository {
   }
 
   @override
+  Future<RepositoryResult<void>> clearAcknowledgeMeetingPoint({
+    required String journeyId,
+    String? idempotencyKey,
+  }) async {
+    try {
+      await _client.post<Map<String, dynamic>>(
+        '/journeys/$journeyId/clear-acknowledge-meeting-point',
+        data: const <String, dynamic>{},
+        idempotencyKey: idempotencyKey,
+      );
+      return const RepositoryResult.data(null);
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  @override
   Future<RepositoryResult<void>> markWaitingAtPickup({
     required String journeyId,
     String? idempotencyKey,

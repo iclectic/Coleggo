@@ -515,6 +515,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 272. Clear arrived-at-pickup signal on the trip card. **Done** (`docs/pilot_clear_arrived_execution_report.md`).
 273. Clear commute-underway signal on the trip card. **Done** (`docs/pilot_clear_underway_execution_report.md`).
 274. Clear arrived-at-worksite signal on the trip card. **Done** (`docs/pilot_clear_worksite_execution_report.md`).
+275. Clear pickup acknowledgement on the trip card. **Done** (`docs/pilot_clear_ack_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
