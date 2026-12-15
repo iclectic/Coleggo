@@ -488,6 +488,18 @@ class _NextJourneyCard extends ConsumerWidget {
                         : '${journey!.tripCard!.passengerArrivedAtWorksiteCount} member(s) arrived at worksite'),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
+            if ((journey!.tripCard!.allBoardedArrivedAtWorksiteLabel ?? '')
+                    .trim()
+                    .isNotEmpty ||
+                journey!.tripCard!.allBoardedArrivedAtWorksite)
+              Text(
+                (journey!.tripCard!.allBoardedArrivedAtWorksiteLabel ?? '')
+                        .trim()
+                        .isNotEmpty
+                    ? journey!.tripCard!.allBoardedArrivedAtWorksiteLabel!
+                    : 'All boarded colleagues have marked arrival at worksite',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             if ((journey!.tripCard!.travellingToWorksiteLabel ?? '')
                     .trim()
                     .isNotEmpty ||

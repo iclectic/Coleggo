@@ -493,6 +493,29 @@ describe('buildJourneyTripCard', () => {
     expect(card.progressPhase).toBe('arrived_at_worksite');
     expect(card.progressSteps.find((step) => step.id === 'passengers_at_worksite')?.done)
       .toBe(true);
+    expect(card.allBoardedArrivedAtWorksite).toBe(false);
+  });
+
+  it('flags when all boarded colleagues have marked worksite arrival', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      boardedCount: 2,
+      passengerArrivedAtWorksiteCount: 2,
+      travellingToWorksiteCount: 0,
+    });
+    expect(card.allBoardedArrivedAtWorksite).toBe(true);
+    expect(card.allBoardedArrivedAtWorksiteLabel).toBe(
+      'All boarded colleagues have marked arrival at worksite',
+    );
+    expect(card.timingNote).toMatch(
+      /all boarded colleagues have marked arrival at worksite/i,
+    );
+    expect(card.summaryCopy).toMatch(
+      /Worksite check: All boarded colleagues have marked arrival at worksite/,
+    );
   });
 
   it('allows clear passenger arrived-at-worksite when already marked', () => {
