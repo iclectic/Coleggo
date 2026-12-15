@@ -7,6 +7,7 @@ import '../models/commute_circle.dart';
 import '../models/commute_request.dart';
 import '../models/commuter_profile.dart';
 import '../models/journey.dart';
+import '../models/meeting_place.dart';
 import '../models/message_thread.dart';
 import '../models/notification_record.dart';
 import '../models/match_result.dart';
@@ -290,6 +291,7 @@ class MockCommuteCircleRepository implements CommuteCircleRepository {
     int? seats,
     List<int>? days,
     String? meetingPointLabel,
+    String? meetingPlaceId,
     String? departureWindow,
     String? costShareAgreement,
     int? costShareAmountPence,
@@ -302,10 +304,20 @@ class MockCommuteCircleRepository implements CommuteCircleRepository {
             final parsed = departureWindow == null
                 ? null
                 : parseDepartureWindow(departureWindow);
+            final matched = meetingPlaceId == null
+                ? null
+                : localUkMeetingPlaces
+                    .where((place) => place.id == meetingPlaceId)
+                    .firstOrNull;
             return circle.copyWith(
               availableSeats: seats,
               days: days?.toSet(),
-              meetingPointArea: meetingPointLabel,
+              meetingPointArea: meetingPointLabel ?? matched?.label,
+              meetingPlaceId: meetingPlaceId ?? matched?.id,
+              meetingPlaceApproxLatitude: matched?.approxLatitude,
+              meetingPlaceApproxLongitude: matched?.approxLongitude,
+              clearMeetingPlaceBind:
+                  meetingPointLabel != null && meetingPlaceId == null,
               departureWindowStartMinutes: parsed?.start,
               departureWindowEndMinutes: parsed?.end,
               costShareAgreement: costShareAgreement,

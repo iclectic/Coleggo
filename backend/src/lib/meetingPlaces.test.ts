@@ -1,4 +1,9 @@
-import { searchMeetingPlaces, UK_MEETING_PLACE_CATALOG } from './meetingPlaces';
+import {
+  findMeetingPlaceById,
+  resolveCircleMeetingPlace,
+  searchMeetingPlaces,
+  UK_MEETING_PLACE_CATALOG,
+} from './meetingPlaces';
 
 describe('meetingPlaces', () => {
   it('lists curated UK public pickup landmarks', () => {
@@ -12,5 +17,23 @@ describe('meetingPlaces', () => {
     const solihull = searchMeetingPlaces({ query: 'solihull', region: 'GB' });
     expect(solihull.some((place) => place.label.toLowerCase().includes('solihull'))).toBe(true);
     expect(searchMeetingPlaces({ query: 'zzzz-none', region: 'GB' })).toEqual([]);
+  });
+
+  it('binds catalogue id to label and approximate public coordinates', () => {
+    const place = findMeetingPlaceById('gb-sol-station');
+    expect(place?.label.toLowerCase()).toContain('solihull');
+    const resolved = resolveCircleMeetingPlace({ meetingPlaceId: 'gb-sol-station' });
+    expect(resolved).toMatchObject({
+      meetingPlaceId: 'gb-sol-station',
+      meetingPointLabel: place?.label,
+      meetingPlaceApproxLatitude: place?.approxLatitude,
+      meetingPlaceApproxLongitude: place?.approxLongitude,
+    });
+  });
+
+  it('rejects unknown catalogue ids', () => {
+    expect(resolveCircleMeetingPlace({ meetingPlaceId: 'gb-not-real' })).toEqual({
+      error: 'Unknown meeting-place catalogue id.',
+    });
   });
 });

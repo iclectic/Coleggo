@@ -409,6 +409,12 @@ model CommuteCircle {
   backupDriverId       String?
   /// Privacy-preserving public meeting label (never an exact home address).
   meetingPointLabel    String?
+  /// Curated UK catalogue id when the organiser picked a known public landmark.
+  meetingPlaceId       String?
+  /// Approximate public landmark latitude (never a home address).
+  meetingPlaceApproxLatitude  Float?
+  /// Approximate public landmark longitude (never a home address).
+  meetingPlaceApproxLongitude Float?
   /// Optional peer cost-share note (fuel/parking share), not a marketplace fare.
   costShareAgreement   String?
   costShareAmountPence Int?

@@ -219,6 +219,7 @@
 | Journey trip card | Done | `docs/pilot_trip_card_execution_report.md` |
 | Journey pickup acknowledgement | Done | `docs/pilot_pickup_ack_execution_report.md` |
 | UK meeting-place search seam | Done | `docs/pilot_meeting_places_execution_report.md` |
+| Meeting-place catalogue bind | Done | `docs/pilot_meeting_place_bind_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

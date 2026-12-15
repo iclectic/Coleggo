@@ -19,7 +19,22 @@ describe('buildJourneyTripCard', () => {
     expect(card.plannedWorksiteArrivalMinutes).toBe(510);
     expect(card.meetingPointAcknowledgedCount).toBe(0);
     expect(card.meetingPointAcknowledgedByMe).toBe(false);
+    expect(card.meetingPlaceId).toBeNull();
     expect(card.timingNote).toMatch(/not live traffic ETA/i);
+  });
+
+  it('notes a mapped public landmark when catalogue coords are present', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      meetingPlaceId: 'gb-sol-station',
+      meetingPlaceApproxLatitude: 52.4144,
+      meetingPlaceApproxLongitude: -1.7559,
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+    });
+    expect(card.meetingPlaceId).toBe('gb-sol-station');
+    expect(card.timingNote).toMatch(/public landmark pin/i);
   });
 
   it('tolerates a missing meeting point and invalid window', () => {

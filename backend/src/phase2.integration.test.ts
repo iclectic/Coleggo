@@ -332,6 +332,29 @@ describe('Phase 2 workplace operating system', () => {
     expect(days.status).toBe(200);
     expect(days.body.circle.days).toEqual([1, 2, 4]);
 
+    const meetingPlace = await request(app)
+      .patch(`/circles/${circleId}`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .send({ meetingPlaceId: 'gb-sol-station' });
+    expect(meetingPlace.status).toBe(200);
+    expect(meetingPlace.body.circle.meetingPlaceId).toBe('gb-sol-station');
+    expect(meetingPlace.body.circle.meetingPointLabel.toLowerCase()).toContain(
+      'solihull',
+    );
+    expect(meetingPlace.body.circle.meetingPlaceApproxLatitude).toBeCloseTo(
+      52.4144,
+      3,
+    );
+    expect(meetingPlace.body.circle.meetingPlaceApproxLongitude).toBeCloseTo(
+      -1.7559,
+      3,
+    );
+    const unknownPlace = await request(app)
+      .patch(`/circles/${circleId}`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .send({ meetingPlaceId: 'gb-not-real' });
+    expect(unknownPlace.status).toBe(400);
+
     resetRateLimits();
     for (let i = 0; i < 20; i += 1) {
       const ok = await request(app)

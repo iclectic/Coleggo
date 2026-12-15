@@ -191,6 +191,7 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
     int? seats,
     List<int>? days,
     String? meetingPointLabel,
+    String? meetingPlaceId,
     String? departureWindow,
     String? costShareAgreement,
     int? costShareAmountPence,
@@ -203,6 +204,7 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
           if (seats != null) 'seats': seats,
           if (days != null) 'days': days,
           if (meetingPointLabel != null) 'meetingPointLabel': meetingPointLabel,
+          if (meetingPlaceId != null) 'meetingPlaceId': meetingPlaceId,
           if (departureWindow != null) 'departureWindow': departureWindow,
           if (costShareAgreement != null)
             'costShareAgreement': costShareAgreement,
@@ -321,6 +323,11 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
       meetingPointArea: json['meetingPointLabel'] as String? ??
           json['meetingPointArea'] as String? ??
           'Public meeting point',
+      meetingPlaceId: json['meetingPlaceId'] as String?,
+      meetingPlaceApproxLatitude:
+          (json['meetingPlaceApproxLatitude'] as num?)?.toDouble(),
+      meetingPlaceApproxLongitude:
+          (json['meetingPlaceApproxLongitude'] as num?)?.toDouble(),
       availableSeats: (json['seats'] as int?) ?? 0,
       rules: const [],
       shiftPattern: shift,

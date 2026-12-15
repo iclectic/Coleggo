@@ -130,3 +130,81 @@ export function searchMeetingPlaces(options: {
     )
     .slice(0, limit);
 }
+
+export function findMeetingPlaceById(id: string): MeetingPlaceSuggestion | null {
+  const needle = id.trim();
+  if (!needle) return null;
+  return UK_MEETING_PLACE_CATALOG.find((place) => place.id === needle) ?? null;
+}
+
+export function findMeetingPlaceByLabel(label: string): MeetingPlaceSuggestion | null {
+  const needle = label.trim().toLowerCase();
+  if (!needle) return null;
+  return (
+    UK_MEETING_PLACE_CATALOG.find((place) => place.label.toLowerCase() === needle) ?? null
+  );
+}
+
+/** Resolve Circle meeting-point fields from catalogue id and/or free-text label. */
+export function resolveCircleMeetingPlace(input: {
+  meetingPlaceId?: string | null;
+  meetingPointLabel?: string | null;
+}): {
+  meetingPointLabel: string | null;
+  meetingPlaceId: string | null;
+  meetingPlaceApproxLatitude: number | null;
+  meetingPlaceApproxLongitude: number | null;
+} | { error: string } {
+  if (input.meetingPlaceId !== undefined && input.meetingPlaceId !== null) {
+    const place = findMeetingPlaceById(input.meetingPlaceId);
+    if (!place) {
+      return { error: 'Unknown meeting-place catalogue id.' };
+    }
+    return {
+      meetingPointLabel: place.label,
+      meetingPlaceId: place.id,
+      meetingPlaceApproxLatitude: place.approxLatitude,
+      meetingPlaceApproxLongitude: place.approxLongitude,
+    };
+  }
+
+  if (input.meetingPlaceId === null) {
+    const label = input.meetingPointLabel?.trim() || null;
+    if (!label) {
+      return {
+        meetingPointLabel: null,
+        meetingPlaceId: null,
+        meetingPlaceApproxLatitude: null,
+        meetingPlaceApproxLongitude: null,
+      };
+    }
+    const matched = findMeetingPlaceByLabel(label);
+    return {
+      meetingPointLabel: label,
+      meetingPlaceId: matched?.id ?? null,
+      meetingPlaceApproxLatitude: matched?.approxLatitude ?? null,
+      meetingPlaceApproxLongitude: matched?.approxLongitude ?? null,
+    };
+  }
+
+  if (input.meetingPointLabel !== undefined) {
+    const label = input.meetingPointLabel?.trim() || null;
+    if (!label) {
+      return {
+        meetingPointLabel: null,
+        meetingPlaceId: null,
+        meetingPlaceApproxLatitude: null,
+        meetingPlaceApproxLongitude: null,
+      };
+    }
+    const matched = findMeetingPlaceByLabel(label);
+    return {
+      meetingPointLabel: label,
+      meetingPlaceId: matched?.id ?? null,
+      meetingPlaceApproxLatitude: matched?.approxLatitude ?? null,
+      meetingPlaceApproxLongitude: matched?.approxLongitude ?? null,
+    };
+  }
+
+  return { error: 'No meeting-point update provided.' };
+}
