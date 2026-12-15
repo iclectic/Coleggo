@@ -406,4 +406,11 @@ void main() {
       'No matching public pickups · Clear',
     );
   });
+
+  test('landmarkFilterClearedSnackMessage invites undo', () {
+    expect(
+      landmarkFilterClearedSnackMessage(),
+      'Public pickup filter cleared.',
+    );
+  });
 }

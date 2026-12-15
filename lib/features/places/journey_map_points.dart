@@ -204,6 +204,9 @@ String? landmarkFilterEmptyLabel({
   return 'No matching public pickups · Clear';
 }
 
+/// Snackbar copy after the city-map landmark filter is cleared.
+String landmarkFilterClearedSnackMessage() => 'Public pickup filter cleared.';
+
 /// Map points for a landmark-filter camera fit (filtered public pickups only).
 List<LatLng> landmarkFilterCameraPoints(
   List<MeetingPlaceSuggestion> filtered,

@@ -19,7 +19,7 @@ Unchanged: local filter preference only.
 
 ## Deferred
 
-Undo toast after clear; suggested spelling alternatives.
+Suggested spelling alternatives.
 
 ## Proof
 
