@@ -80,6 +80,14 @@ export type JourneyTripCard = {
   seatCapacity: number | null;
   /** Members confirmed travelling for this occurrence. */
   confirmedCount: number;
+  confirmedByMe: boolean;
+  /** First names of colleagues confirmed travelling (privacy-safe given names only). */
+  confirmedMembers: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
+  /** Human-readable confirmed roster, for example "Alex and Jordan are confirmed for this journey". */
+  confirmedLabel: string | null;
   /** Human-readable seat fill, for example "2 of 4 seats confirmed · 1 boarded". */
   seatFillLabel: string | null;
   driverDepartedForPickupAt: string | null;
@@ -482,6 +490,38 @@ export function composeExpectedAtPickupLabel(input: {
   return `${head} and ${tail} are still expected`;
 }
 
+export function composeConfirmedTravellingLabel(input: {
+  members?: Array<{ firstName?: string | null }> | null;
+  confirmedCount?: number | null;
+  confirmedByMe?: boolean;
+}): string | null {
+  const names = (input.members ?? [])
+    .map((member) => member.firstName?.trim())
+    .filter((name): name is string => Boolean(name));
+  const uniqueNames = [...new Set(names)];
+  const count = Math.max(
+    Math.round(input.confirmedCount ?? 0),
+    uniqueNames.length,
+  );
+  if (count <= 0) return null;
+  if (uniqueNames.length === 0) {
+    return input.confirmedByMe
+      ? (count === 1
+        ? 'You are confirmed for this journey'
+        : `You and ${count - 1} colleague(s) are confirmed for this journey`)
+      : `${count} member(s) confirmed for this journey`;
+  }
+  if (uniqueNames.length === 1) {
+    return `${uniqueNames[0]} is confirmed for this journey`;
+  }
+  if (uniqueNames.length === 2) {
+    return `${uniqueNames[0]} and ${uniqueNames[1]} are confirmed for this journey`;
+  }
+  const head = uniqueNames.slice(0, -1).join(', ');
+  const tail = uniqueNames[uniqueNames.length - 1];
+  return `${head} and ${tail} are confirmed for this journey`;
+}
+
 export function composeTripSummaryCopy(input: {
   workplaceName?: string | null;
   worksiteName?: string | null;
@@ -495,6 +535,7 @@ export function composeTripSummaryCopy(input: {
   passengerDelaySummaryLabel?: string | null;
   progressLabel?: string | null;
   seatFillLabel?: string | null;
+  confirmedLabel?: string | null;
   skippedTodayLabel?: string | null;
   expectedAtPickupLabel?: string | null;
   meetingPointAcknowledgedLabel?: string | null;
@@ -529,6 +570,9 @@ export function composeTripSummaryCopy(input: {
       ? `Driver: ${input.driverFirstName.trim()}`
       : null,
     input.seatFillLabel?.trim() ? `Seats: ${input.seatFillLabel.trim()}` : null,
+    input.confirmedLabel?.trim()
+      ? `Confirmed: ${input.confirmedLabel.trim()}`
+      : null,
     input.skippedTodayLabel?.trim()
       ? `Skipped: ${input.skippedTodayLabel.trim()}`
       : null,
@@ -733,6 +777,11 @@ export function buildJourneyTripCard(input: {
   }>;
   seatCapacity?: number | null;
   confirmedCount?: number | null;
+  confirmedByMe?: boolean;
+  confirmedMembers?: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
   driverDepartedForPickupAt?: Date | string | null;
   driverArrivedAtPickupAt?: Date | string | null;
   driverLookingAtPickupAt?: Date | string | null;
@@ -1053,6 +1102,18 @@ export function buildJourneyTripCard(input: {
       input.confirmedCount != null && Number.isFinite(input.confirmedCount)
         ? Math.max(0, Math.round(input.confirmedCount))
         : 0,
+    confirmedByMe: Boolean(input.confirmedByMe),
+    confirmedMembers: (input.confirmedMembers ?? [])
+      .map((member) => ({
+        profileId: member.profileId,
+        firstName: member.firstName?.trim() || 'Colleague',
+      }))
+      .filter((member) => Boolean(member.profileId)),
+    confirmedLabel: composeConfirmedTravellingLabel({
+      members: input.confirmedMembers,
+      confirmedCount: input.confirmedCount,
+      confirmedByMe: input.confirmedByMe,
+    }),
     seatFillLabel,
     driverDepartedForPickupAt: departedAt,
     driverArrivedAtPickupAt: arrivedAt,
@@ -1217,6 +1278,11 @@ export function buildJourneyTripCard(input: {
       passengerDelaySummaryLabel,
       progressLabel: progress.progressLabel,
       seatFillLabel,
+      confirmedLabel: composeConfirmedTravellingLabel({
+        members: input.confirmedMembers,
+        confirmedCount: input.confirmedCount,
+        confirmedByMe: input.confirmedByMe,
+      }),
       meetingPointAcknowledgedLabel: composeMeetingPointAcknowledgedLabel({
         members: input.meetingPointAcknowledgedMembers,
         meetingPointAcknowledgedCount: input.meetingPointAcknowledgedCount,
