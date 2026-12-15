@@ -424,6 +424,12 @@ class _NextJourneyCard extends ConsumerWidget {
               style: Theme.of(context).textTheme.bodySmall,
             ),
             Text(
+              journey!.tripCard!.walkingToPickupByMe
+                  ? 'You are on the way to pickup · ${journey!.tripCard!.walkingToPickupCount} member(s) on the way'
+                  : '${journey!.tripCard!.walkingToPickupCount} member(s) on the way to pickup',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            Text(
               journey!.tripCard!.waitingAtPickupByMe
                   ? 'You are waiting at pickup · ${journey!.tripCard!.waitingAtPickupCount} member(s) waiting'
                   : '${journey!.tripCard!.waitingAtPickupCount} member(s) waiting at pickup',
@@ -442,6 +448,15 @@ class _NextJourneyCard extends ConsumerWidget {
                     .read(appControllerProvider.notifier)
                     .acknowledgeMeetingPoint(journey!.id),
                 child: const Text('Acknowledge pickup point'),
+              ),
+            ],
+            if (journey!.tripCard!.canMarkWalkingToPickup) ...[
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => ref
+                    .read(appControllerProvider.notifier)
+                    .markWalkingToPickup(journey!.id),
+                child: const Text('I am on the way to pickup'),
               ),
             ],
             if (journey!.tripCard!.canMarkWaitingAtPickup) ...[

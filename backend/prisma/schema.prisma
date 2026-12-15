@@ -196,6 +196,7 @@ enum DomainEventType {
   journey_underway_to_worksite
   journey_arrived_at_worksite
   journey_waiting_at_pickup
+  journey_walking_to_pickup
   journey_passenger_boarded
   journey_driver_delayed
   journey_driver_delay_cleared
@@ -543,6 +544,8 @@ model Attendance {
   profileId                  String
   status                     AttendanceStatus
   meetingPointAcknowledgedAt DateTime?
+  /// When this member marked they are on the way to the agreed public pickup (manual, not live GPS).
+  walkingToPickupAt          DateTime?
   /// When this member marked themselves waiting at the agreed public pickup (manual, not live GPS).
   waitingAtPickupAt          DateTime?
   /// When this member marked that they have boarded the shared commute (manual, not live GPS).

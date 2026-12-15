@@ -25,6 +25,9 @@ export type JourneyTripCard = {
   waitingAtPickupCount: number;
   waitingAtPickupByMe: boolean;
   canMarkWaitingAtPickup: boolean;
+  walkingToPickupCount: number;
+  walkingToPickupByMe: boolean;
+  canMarkWalkingToPickup: boolean;
   boardedCount: number;
   boardedByMe: boolean;
   canMarkBoarded: boolean;
@@ -280,6 +283,9 @@ export function buildJourneyTripCard(input: {
   waitingAtPickupCount?: number;
   waitingAtPickupByMe?: boolean;
   canMarkWaitingAtPickup?: boolean;
+  walkingToPickupCount?: number;
+  walkingToPickupByMe?: boolean;
+  canMarkWalkingToPickup?: boolean;
   boardedCount?: number;
   boardedByMe?: boolean;
   canMarkBoarded?: boolean;
@@ -421,6 +427,13 @@ export function buildJourneyTripCard(input: {
     waitingAtPickupByMe: input.waitingAtPickupByMe ?? false,
     canMarkWaitingAtPickup:
       Boolean(input.canMarkWaitingAtPickup) && !input.waitingAtPickupByMe && !arrivedWorksite,
+    walkingToPickupCount: input.walkingToPickupCount ?? 0,
+    walkingToPickupByMe: input.walkingToPickupByMe ?? false,
+    canMarkWalkingToPickup:
+      Boolean(input.canMarkWalkingToPickup)
+      && !input.walkingToPickupByMe
+      && !input.waitingAtPickupByMe
+      && !arrivedWorksite,
     boardedCount: input.boardedCount ?? 0,
     boardedByMe: input.boardedByMe ?? false,
     canMarkBoarded:

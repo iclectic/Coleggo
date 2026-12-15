@@ -490,6 +490,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 247. Trip card seat fill from Circle capacity, confirmations and boarding. **Done** (`docs/pilot_seat_fill_execution_report.md`).
 248. Copyable plain-text trip summary from the next-journey card. **Done** (`docs/pilot_trip_summary_copy_execution_report.md`).
 249. Clear driver running-late estimate on the trip card. **Done** (`docs/pilot_clear_delay_execution_report.md`).
+250. Passenger on-the-way-to-pickup signal on trip card (manual, not live GPS). **Done** (`docs/pilot_walking_pickup_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
