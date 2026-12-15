@@ -92,6 +92,23 @@ class BackendJourneyRepository implements JourneyRepository {
     }
   }
 
+  @override
+  Future<RepositoryResult<void>> markDriverEnRoute({
+    required String journeyId,
+    String? idempotencyKey,
+  }) async {
+    try {
+      await _client.post<Map<String, dynamic>>(
+        '/journeys/$journeyId/depart-for-pickup',
+        data: const <String, dynamic>{},
+        idempotencyKey: idempotencyKey,
+      );
+      return const RepositoryResult.data(null);
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
   String _apiAttendanceStatus(JourneyAttendanceStatus status) => switch (status) {
         JourneyAttendanceStatus.confirmed => 'travelling',
         JourneyAttendanceStatus.notTravelling => 'notTravelling',

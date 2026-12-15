@@ -20,6 +20,8 @@ describe('buildJourneyTripCard', () => {
     expect(card.meetingPointAcknowledgedCount).toBe(0);
     expect(card.meetingPointAcknowledgedByMe).toBe(false);
     expect(card.meetingPlaceId).toBeNull();
+    expect(card.driverEnRouteToPickup).toBe(false);
+    expect(card.canMarkDriverEnRoute).toBe(false);
     expect(card.timingNote).toMatch(/not live traffic ETA/i);
   });
 
@@ -35,6 +37,20 @@ describe('buildJourneyTripCard', () => {
     });
     expect(card.meetingPlaceId).toBe('gb-sol-station');
     expect(card.timingNote).toMatch(/public landmark pin/i);
+  });
+
+  it('marks driver en-route without claiming live traffic ETA', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverDepartedForPickupAt: '2026-12-15T07:05:00.000Z',
+      canMarkDriverEnRoute: true,
+    });
+    expect(card.driverEnRouteToPickup).toBe(true);
+    expect(card.canMarkDriverEnRoute).toBe(false);
+    expect(card.timingNote).toMatch(/heading to the agreed pickup/i);
   });
 
   it('tolerates a missing meeting point and invalid window', () => {

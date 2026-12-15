@@ -181,6 +181,7 @@ enum DomainEventType {
   journey_missed
   journeys_generated
   journey_meeting_point_acknowledged
+  journey_driver_enroute
   moderation_reported
   moderation_reviewed
   moderation_escalated
@@ -467,6 +468,8 @@ model JourneyOccurrence {
   scheduledFor  DateTime
   state         JourneyState         @default(scheduled)
   driverId      String?
+  /// When the driver marked themselves heading to the agreed pickup (manual, not live GPS).
+  driverDepartedForPickupAt DateTime?
   createdAt     DateTime             @default(now())
   circle        CommuteCircle        @relation(fields: [circleId], references: [id], onDelete: Cascade)
   attendances   Attendance[]

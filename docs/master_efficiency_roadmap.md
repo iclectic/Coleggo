@@ -469,6 +469,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 226. Journey pickup acknowledgement by verified Circle members. **Done** (`docs/pilot_pickup_ack_execution_report.md`).
 227. UK public meeting-place search seam (curated catalogue; no live map SDK). **Done** (`docs/pilot_meeting_places_execution_report.md`).
 228. Bind curated meeting-place id and approx public coords to Circle and trip card. **Done** (`docs/pilot_meeting_place_bind_execution_report.md`).
+229. Driver heading-to-pickup signal on journey trip card (manual, not live GPS). **Done** (`docs/pilot_driver_enroute_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

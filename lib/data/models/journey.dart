@@ -90,6 +90,9 @@ class JourneyTripCard {
     this.meetingPlaceApproxLongitude,
     this.meetingPointAcknowledgedCount = 0,
     this.meetingPointAcknowledgedByMe = false,
+    this.driverDepartedForPickupAt,
+    this.driverEnRouteToPickup = false,
+    this.canMarkDriverEnRoute = false,
     this.departureWindow,
     this.vehicleSummary,
     this.driverFirstName,
@@ -104,6 +107,9 @@ class JourneyTripCard {
   final double? meetingPlaceApproxLongitude;
   final int meetingPointAcknowledgedCount;
   final bool meetingPointAcknowledgedByMe;
+  final DateTime? driverDepartedForPickupAt;
+  final bool driverEnRouteToPickup;
+  final bool canMarkDriverEnRoute;
   final String? departureWindow;
   final String? vehicleSummary;
   final String? driverFirstName;
@@ -127,6 +133,11 @@ class JourneyTripCard {
             json['meetingPointAcknowledgedCount'] as int? ?? 0,
         meetingPointAcknowledgedByMe:
             json['meetingPointAcknowledgedByMe'] == true,
+        driverDepartedForPickupAt: json['driverDepartedForPickupAt'] == null
+            ? null
+            : DateTime.tryParse(json['driverDepartedForPickupAt'] as String),
+        driverEnRouteToPickup: json['driverEnRouteToPickup'] == true,
+        canMarkDriverEnRoute: json['canMarkDriverEnRoute'] == true,
         departureWindow: json['departureWindow'] as String?,
         vehicleSummary: json['vehicleSummary'] as String?,
         driverFirstName: json['driverFirstName'] as String?,

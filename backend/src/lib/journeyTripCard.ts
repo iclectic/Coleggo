@@ -7,6 +7,9 @@ export type JourneyTripCard = {
   meetingPlaceApproxLongitude: number | null;
   meetingPointAcknowledgedCount: number;
   meetingPointAcknowledgedByMe: boolean;
+  driverDepartedForPickupAt: string | null;
+  driverEnRouteToPickup: boolean;
+  canMarkDriverEnRoute: boolean;
   departureWindow: string;
   departureWindowStartMinutes: number | null;
   departureWindowEndMinutes: number | null;
@@ -32,6 +35,8 @@ export function buildJourneyTripCard(input: {
   plannedWorksiteArrivalMinutes?: number | null;
   meetingPointAcknowledgedCount?: number;
   meetingPointAcknowledgedByMe?: boolean;
+  driverDepartedForPickupAt?: Date | string | null;
+  canMarkDriverEnRoute?: boolean;
 }): JourneyTripCard {
   const window = parseDepartureWindow(input.departureWindow);
   const arrival = input.plannedWorksiteArrivalMinutes ?? null;
@@ -39,6 +44,19 @@ export function buildJourneyTripCard(input: {
     Boolean(input.meetingPlaceId)
     && input.meetingPlaceApproxLatitude != null
     && input.meetingPlaceApproxLongitude != null;
+  const departedAt = input.driverDepartedForPickupAt
+    ? new Date(input.driverDepartedForPickupAt).toISOString()
+    : null;
+  const enRoute = Boolean(departedAt);
+  let timingNote =
+    'Times are the Circle plan for this journey, not live traffic ETA. Live map tracking comes later.';
+  if (enRoute) {
+    timingNote =
+      'Driver has marked heading to the agreed pickup. Arrival window is still the Circle plan, not live traffic ETA.';
+  } else if (hasMappedLandmark) {
+    timingNote =
+      'Times are the Circle plan for this journey, not live traffic ETA. Pickup has a public landmark pin for a future map view.';
+  }
   return {
     meetingPointLabel: input.meetingPointLabel?.trim() || null,
     meetingPlaceId: input.meetingPlaceId ?? null,
@@ -46,6 +64,9 @@ export function buildJourneyTripCard(input: {
     meetingPlaceApproxLongitude: input.meetingPlaceApproxLongitude ?? null,
     meetingPointAcknowledgedCount: input.meetingPointAcknowledgedCount ?? 0,
     meetingPointAcknowledgedByMe: input.meetingPointAcknowledgedByMe ?? false,
+    driverDepartedForPickupAt: departedAt,
+    driverEnRouteToPickup: enRoute,
+    canMarkDriverEnRoute: Boolean(input.canMarkDriverEnRoute) && !enRoute,
     departureWindow: input.departureWindow,
     departureWindowStartMinutes: window?.start ?? null,
     departureWindowEndMinutes: window?.end ?? null,
@@ -54,8 +75,6 @@ export function buildJourneyTripCard(input: {
     workplaceName: input.workplaceName,
     driverFirstName: input.driverFirstName ?? null,
     vehicleSummary: input.vehicleSummary?.trim() || null,
-    timingNote: hasMappedLandmark
-      ? 'Times are the Circle plan for this journey, not live traffic ETA. Pickup has a public landmark pin for a future map view.'
-      : 'Times are the Circle plan for this journey, not live traffic ETA. Live map tracking comes later.',
+    timingNote,
   };
 }

@@ -1914,6 +1914,53 @@ class AppController extends Notifier<AppState> {
     await _setAndPersist(state.copyWith(journeys: journeys.value!));
   }
 
+  Future<void> markDriverEnRoute(String journeyId) async {
+    final journeyRepo = ref.read(journeyRepositoryProvider);
+    final result = await journeyRepo.markDriverEnRoute(
+      journeyId: journeyId,
+      idempotencyKey:
+          'driver-enroute-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'Could not mark heading to pickup.',
+      );
+      return;
+    }
+    final journeys = await journeyRepo.getJourneys();
+    if (!journeys.hasError && journeys.value != null) {
+      await _setAndPersist(state.copyWith(journeys: journeys.value!));
+      return;
+    }
+    final optimistic = state.journeys.map((journey) {
+      if (journey.id != journeyId) return journey;
+      final card = journey.tripCard;
+      if (card == null) return journey;
+      return journey.copyWith(
+        tripCard: JourneyTripCard(
+          meetingPointLabel: card.meetingPointLabel,
+          meetingPlaceId: card.meetingPlaceId,
+          meetingPlaceApproxLatitude: card.meetingPlaceApproxLatitude,
+          meetingPlaceApproxLongitude: card.meetingPlaceApproxLongitude,
+          meetingPointAcknowledgedCount: card.meetingPointAcknowledgedCount,
+          meetingPointAcknowledgedByMe: card.meetingPointAcknowledgedByMe,
+          driverDepartedForPickupAt: DateTime.now(),
+          driverEnRouteToPickup: true,
+          canMarkDriverEnRoute: false,
+          departureWindow: card.departureWindow,
+          vehicleSummary: card.vehicleSummary,
+          driverFirstName: card.driverFirstName,
+          worksiteName: card.worksiteName,
+          workplaceName: card.workplaceName,
+          timingNote:
+              'Driver has marked heading to the agreed pickup. Arrival window is still the Circle plan, not live traffic ETA.',
+        ),
+      );
+    }).toList();
+    await _setAndPersist(state.copyWith(journeys: optimistic));
+  }
+
   /// Curated UK public pickup landmarks. Live Google/Mapbox search stays deferred.
   Future<List<MeetingPlaceSuggestion>> searchMeetingPlaces({
     String query = '',

@@ -112,3 +112,7 @@ export const WORKPLACE_VERIFICATION_REQUIRED_FOR_BACKUP_MESSAGE =
 /** Pickup trust: current workplace verification is required before acknowledging a meeting point. */
 export const WORKPLACE_VERIFICATION_REQUIRED_FOR_PICKUP_MESSAGE =
   'Verify your workplace email before acknowledging the pickup point.';
+
+/** En-route trust: current workplace verification is required before signalling departure for pickup. */
+export const WORKPLACE_VERIFICATION_REQUIRED_FOR_ENROUTE_MESSAGE =
+  'Verify your workplace email before marking that you are heading to pickup.';
