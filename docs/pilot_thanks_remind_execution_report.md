@@ -18,7 +18,7 @@ Remind eligible passengers to thank the driver a short time after commute comple
 
 ## Deferred
 
-Automatic reminders for pending peer feedback after arrival.
+Automatic reminders for pending peer feedback after arrival. **Done** in item 348 (`docs/pilot_feedback_remind_execution_report.md`).
 
 ## Proof
 

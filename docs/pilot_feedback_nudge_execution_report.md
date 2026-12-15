@@ -17,7 +17,7 @@ After the driver marks arrival at worksite, nudge colleagues who still have pend
 
 ## Deferred
 
-Automatic reminders on a timer after arrival.
+Automatic reminders on a timer after arrival. **Done** in item 348 (`docs/pilot_feedback_remind_execution_report.md`).
 
 ## Proof
 

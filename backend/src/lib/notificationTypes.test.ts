@@ -6,6 +6,7 @@ describe('notification types', () => {
       'backupDriver',
       'cancellation',
       'confirmationReminder',
+      'feedbackReminder',
       'joinRequest',
       'journeyConfirmation',
       'message',

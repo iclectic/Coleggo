@@ -10,6 +10,7 @@ import { expireSkipSignals } from '../lib/jobs/expireSkipSignals';
 import { expireThanksSignals } from '../lib/jobs/expireThanksSignals';
 import { generateUpcomingJourneys } from '../lib/jobs/generateJourneys';
 import { pauseUnverifiedMemberships } from '../lib/jobs/pauseUnverifiedMemberships';
+import { remindPendingFeedback } from '../lib/jobs/remindPendingFeedback';
 import { remindPendingThanks } from '../lib/jobs/remindPendingThanks';
 import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import { requireAuth, type AuthRequest } from '../middleware/auth';
@@ -104,6 +105,13 @@ router.get('/catalog', requireAuth, async (req: AuthRequest, res) => {
         title: 'Remind pending thank-yous',
         description:
           'Remind eligible passengers to thank the driver after commute complete.',
+      },
+      {
+        id: 'remind-pending-feedback',
+        path: '/jobs/remind-pending-feedback',
+        title: 'Remind pending peer feedback',
+        description:
+          'Remind colleagues with pending peer feedback after worksite arrival.',
       },
       {
         id: 'archive-completed-journeys',
@@ -201,6 +209,15 @@ router.post('/remind-pending-thanks', requireAuth, async (req: AuthRequest, res)
   if (!manualJobsAllowed(res)) return;
   if (!(await checkManualJobRate(req, res))) return;
   const result = await remindPendingThanks(prisma, {
+    actorUserId: req.userId ?? null,
+  });
+  res.json(result);
+});
+
+router.post('/remind-pending-feedback', requireAuth, async (req: AuthRequest, res) => {
+  if (!manualJobsAllowed(res)) return;
+  if (!(await checkManualJobRate(req, res))) return;
+  const result = await remindPendingFeedback(prisma, {
     actorUserId: req.userId ?? null,
   });
   res.json(result);
