@@ -505,6 +505,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 262. Named still-expected roster on the trip card. **Done** (`docs/pilot_expected_roster_execution_report.md`).
 263. Named late-to-pickup roster on the trip card. **Done** (`docs/pilot_delayed_roster_execution_report.md`).
 264. Clear driver looking-for-passenger on the trip card. **Done** (`docs/pilot_clear_looking_execution_report.md`).
+265. Named pickup-acknowledged roster on the trip card. **Done** (`docs/pilot_ack_roster_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

@@ -202,6 +202,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot expected roster | Trip card names colleagues still expected who have not boarded | `docs/pilot_expected_roster_execution_report.md` |
 | Pilot delayed roster | Trip card names colleagues running late to pickup with minute estimates | `docs/pilot_delayed_roster_execution_report.md` |
 | Pilot clear looking | Drivers can clear looking-for-passenger on the trip card | `docs/pilot_clear_looking_execution_report.md` |
+| Pilot ack roster | Trip card names colleagues who acknowledged the agreed pickup | `docs/pilot_ack_roster_execution_report.md` |
 | Pilot seat fill | Trip card shows confirmed and boarded seats against Circle capacity | `docs/pilot_seat_fill_execution_report.md` |
 | Pilot trip summary copy | Copy plain-text trip summary from the next-journey card | `docs/pilot_trip_summary_copy_execution_report.md` |
 | Pilot clear delay | Drivers can clear a running-late estimate on the trip card | `docs/pilot_clear_delay_execution_report.md` |

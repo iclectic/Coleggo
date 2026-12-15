@@ -427,9 +427,13 @@ class _NextJourneyCard extends ConsumerWidget {
               ),
             ],
             Text(
-              journey!.tripCard!.meetingPointAcknowledgedByMe
-                  ? 'You acknowledged this pickup · ${journey!.tripCard!.meetingPointAcknowledgedCount} member(s) agreed'
-                  : '${journey!.tripCard!.meetingPointAcknowledgedCount} member(s) acknowledged this pickup',
+              (journey!.tripCard!.meetingPointAcknowledgedLabel ?? '')
+                      .trim()
+                      .isNotEmpty
+                  ? journey!.tripCard!.meetingPointAcknowledgedLabel!
+                  : (journey!.tripCard!.meetingPointAcknowledgedByMe
+                      ? 'You acknowledged this pickup · ${journey!.tripCard!.meetingPointAcknowledgedCount} member(s) agreed'
+                      : '${journey!.tripCard!.meetingPointAcknowledgedCount} member(s) acknowledged this pickup'),
               style: Theme.of(context).textTheme.bodySmall,
             ),
             Text(

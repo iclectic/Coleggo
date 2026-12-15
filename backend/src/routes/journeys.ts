@@ -2980,9 +2980,10 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
   if (!driverProfile && driverProfileId) {
     driverProfile = await prisma.profile.findUnique({ where: { id: driverProfileId } });
   }
-  const meetingPointAcknowledgedCount = journey.attendances.filter(
+  const acknowledgedAttendances = journey.attendances.filter(
     (a: { meetingPointAcknowledgedAt: Date | null }) => Boolean(a.meetingPointAcknowledgedAt),
-  ).length;
+  );
+  const meetingPointAcknowledgedCount = acknowledgedAttendances.length;
   const waitingAttendances = journey.attendances.filter(
     (a: { waitingAtPickupAt: Date | null }) => Boolean(a.waitingAtPickupAt),
   );
@@ -3009,6 +3010,15 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     ),
   );
   const skippedTodayMembers = skippedAttendances.map(
+    (a: { profileId: string; profile?: { firstName?: string } }) => ({
+      profileId: a.profileId,
+      firstName:
+        a.profile?.firstName?.trim()
+        || membershipNameById.get(a.profileId)
+        || 'Colleague',
+    }),
+  );
+  const meetingPointAcknowledgedMembers = acknowledgedAttendances.map(
     (a: { profileId: string; profile?: { firstName?: string } }) => ({
       profileId: a.profileId,
       firstName:
@@ -3207,6 +3217,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     plannedWorksiteArrivalMinutes: driverProfile?.arrivalMinutes ?? null,
     meetingPointAcknowledgedCount,
     meetingPointAcknowledgedByMe: Boolean(myAck?.meetingPointAcknowledgedAt),
+    meetingPointAcknowledgedMembers,
     waitingAtPickupCount,
     waitingAtPickupByMe: Boolean(myAck?.waitingAtPickupAt),
     canMarkWaitingAtPickup,
