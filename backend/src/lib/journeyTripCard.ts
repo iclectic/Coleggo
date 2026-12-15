@@ -693,6 +693,8 @@ export const SIGNAL_STALE_AFTER_MINUTES = 20;
 export const SIGNAL_STALE_MICRO_MINUTES = 10;
 /** Soft threshold for walking / waiting / spotted passenger readiness. */
 export const SIGNAL_STALE_READINESS_MINUTES = 15;
+/** Longer soft threshold for boarded and worksite-arrival marks. */
+export const SIGNAL_STALE_ARRIVAL_MINUTES = 30;
 
 export type ComposeSignalAgeOptions = {
   /** When true, ages at or past the soft threshold append a stale warning. */
@@ -1715,6 +1717,10 @@ export function buildJourneyTripCard(input: {
     warnIfStale: true,
     staleAfterMinutes: SIGNAL_STALE_READINESS_MINUTES,
   };
+  const arrivalAgeOptions: ComposeSignalAgeOptions = {
+    warnIfStale: true,
+    staleAfterMinutes: SIGNAL_STALE_ARRIVAL_MINUTES,
+  };
   const driverEnRouteAgeLabel = enRoute
     ? composeSignalAgeLabel(input.driverDepartedForPickupAt, signalNow, activeAgeOptions)
     : null;
@@ -1740,10 +1746,10 @@ export function buildJourneyTripCard(input: {
     ? composeSignalAgeLabel(input.spottedVehicleAt, signalNow, readinessAgeOptions)
     : null;
   const boardedAgeLabel = input.boardedByMe
-    ? composeSignalAgeLabel(input.boardedAt, signalNow, activeAgeOptions)
+    ? composeSignalAgeLabel(input.boardedAt, signalNow, arrivalAgeOptions)
     : null;
   const passengerArrivedAtWorksiteAgeLabel = input.passengerArrivedAtWorksiteByMe
-    ? composeSignalAgeLabel(input.passengerArrivedAtWorksiteAt, signalNow, activeAgeOptions)
+    ? composeSignalAgeLabel(input.passengerArrivedAtWorksiteAt, signalNow, arrivalAgeOptions)
     : null;
   const passengerDelayedAgeLabel = passengerDelayedByMe
     ? composeSignalAgeLabel(input.passengerDelayedAt, signalNow, activeAgeOptions)
@@ -1767,7 +1773,7 @@ export function buildJourneyTripCard(input: {
     ? composeSignalAgeLabel(input.driverUnderwayToWorksiteAt, signalNow, activeAgeOptions)
     : null;
   const driverArrivedAtWorksiteAgeLabel = arrivedWorksite
-    ? composeSignalAgeLabel(input.driverArrivedAtWorksiteAt, signalNow, activeAgeOptions)
+    ? composeSignalAgeLabel(input.driverArrivedAtWorksiteAt, signalNow, arrivalAgeOptions)
     : null;
   const journeyCompletedAgeLabel = journeyCompleted
     ? composeSignalAgeLabel(input.driverMarkedCompleteAt, signalNow)

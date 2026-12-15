@@ -1426,6 +1426,31 @@ describe('buildJourneyTripCard', () => {
     );
   });
 
+  it('uses a longer stale threshold for boarded and worksite arrivals', () => {
+    const boarded = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      boardedByMe: true,
+      boardedAt: '2026-12-15T07:00:00.000Z',
+      now: '2026-12-15T07:25:00.000Z',
+    });
+    expect(boarded.boardedAgeLabel).toBe('about 25 minutes ago');
+
+    const worksite = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverArrivedAtWorksiteAt: '2026-12-15T07:00:00.000Z',
+      now: '2026-12-15T07:32:00.000Z',
+    });
+    expect(worksite.driverArrivedAtWorksiteAgeLabel).toBe(
+      'about 32 minutes ago · may be out of date',
+    );
+  });
+
   it('hides clear heading-to-pickup after arrival at pickup', () => {
     const card = buildJourneyTripCard({
       departureWindow: '07:10-07:25',
