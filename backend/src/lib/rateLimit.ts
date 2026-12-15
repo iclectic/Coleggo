@@ -236,6 +236,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Circle cost-share apply',
   },
+  {
+    keyPrefix: 'backup-driver:',
+    limit: 10,
+    windowMs: 60_000,
+    description: 'Circle backup driver nomination',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{

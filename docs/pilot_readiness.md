@@ -153,6 +153,7 @@
 | Circle pause and resume rate limit | Done | `docs/pilot_circle_pause_limit_execution_report.md` |
 | Circle settings update rate limit | Done | `docs/pilot_circle_settings_limit_execution_report.md` |
 | Circle cost-share apply rate limit | Done | `docs/pilot_cost_share_apply_limit_execution_report.md` |
+| Circle backup driver nomination rate limit | Done | `docs/pilot_backup_driver_limit_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
