@@ -147,6 +147,20 @@ describe('Pilot push client APIs', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(loaded.body.quietHoursStart).toBe(0);
 
+    resetRateLimits();
+    for (let i = 0; i < 60; i += 1) {
+      const ok = await request(app)
+        .get('/auth/preferences')
+        .set('Authorization', `Bearer ${token}`);
+      expect(ok.status).toBe(200);
+    }
+    const authReadLimited = await request(app)
+      .get('/auth/preferences')
+      .set('Authorization', `Bearer ${token}`);
+    expect(authReadLimited.status).toBe(429);
+    expect(authReadLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
+
     const testPush = await request(app)
       .post('/push/test')
       .set('Authorization', `Bearer ${token}`)

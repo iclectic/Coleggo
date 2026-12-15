@@ -877,6 +877,14 @@ router.post('/oauth/:provider/link', requireAuth, async (req: AuthRequest, res) 
 });
 
 router.get('/oauth/identities', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`auth-read:${req.userId ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many account reads. Try again shortly.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const user = await prisma.user.findUnique({
     where: { id: req.userId },
     include: { identities: { orderBy: { createdAt: 'asc' } } },
@@ -1309,6 +1317,14 @@ router.post('/logout-all', requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.get('/me', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`auth-read:${req.userId ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many account reads. Try again shortly.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const user = await prisma.user.findUnique({
     where: { id: req.userId },
     include: {
@@ -1403,6 +1419,14 @@ router.post('/verify-workplace', requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.get('/preferences', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`auth-read:${req.userId ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many account reads. Try again shortly.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
   if (!profile) {
     res.status(404).json({ error: 'Profile not found' });
@@ -1481,6 +1505,14 @@ router.patch('/preferences', requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.get('/privacy-status', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`auth-read:${req.userId ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many account reads. Try again shortly.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const user = await prisma.user.findUnique({
     where: { id: req.userId },
     include: { profile: { include: { worksite: true } } },

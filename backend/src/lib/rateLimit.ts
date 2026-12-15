@@ -338,6 +338,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Push provider, device and delivery reads',
   },
+  {
+    keyPrefix: 'auth-read:',
+    limit: 60,
+    windowMs: 60_000,
+    description: 'Account session and preference reads',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{
