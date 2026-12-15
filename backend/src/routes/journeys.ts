@@ -49,7 +49,9 @@ import {
   normalizeRecentJourneyCursor,
   normalizeRecentJourneyLimit,
   normalizeRecentJourneyOffset,
+  normalizeRecentJourneyStateFilter,
   nextRecentJourneyCursor,
+  recentJourneyStatesForFilter,
   toRecentJourneySummary,
   trimRecentJourneyOverfetch,
 } from '../lib/recentJourneys';
@@ -271,6 +273,10 @@ router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
   const limit = normalizeRecentJourneyLimit(
     typeof req.query.limit === 'string' ? Number(req.query.limit) : null,
   );
+  const stateFilter = normalizeRecentJourneyStateFilter(
+    typeof req.query.state === 'string' ? req.query.state : null,
+  );
+  const allowedStates = recentJourneyStatesForFilter(stateFilter);
   const cursor = normalizeRecentJourneyCursor(
     typeof req.query.cursor === 'string' ? req.query.cursor : null,
   );
@@ -290,6 +296,7 @@ router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
       limit,
       offset,
       cursor: null,
+      state: stateFilter,
       hasMore: false,
       nextOffset: null,
       nextCursor: null,
@@ -304,7 +311,7 @@ router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
       where: {
         id: pageCursor,
         circleId: { in: circleIds },
-        state: { in: [JourneyState.completed, JourneyState.archived] },
+        state: { in: allowedStates },
       },
       select: { id: true },
     });
@@ -315,7 +322,7 @@ router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
   const rows = await prisma.journeyOccurrence.findMany({
     where: {
       circleId: { in: circleIds },
-      state: { in: [JourneyState.completed, JourneyState.archived] },
+      state: { in: allowedStates },
     },
     orderBy: [
       { driverMarkedCompleteAt: 'desc' },
@@ -368,6 +375,7 @@ router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
     limit: page.limit,
     offset: page.offset,
     cursor: pageCursor,
+    state: stateFilter,
     hasMore: page.hasMore,
     nextOffset: page.hasMore && !pageCursor ? page.offset + page.limit : null,
     nextCursor,
