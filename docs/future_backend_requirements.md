@@ -158,6 +158,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Pause city-map share polling when another route covers the map
 - Back off city-map share polling after rate-limit responses
 - Quiet chip when city-map share polling is in rate-limit backoff
+- Filter curated pickup chips by landmark search on the city map
 - Driver journey-underway-to-worksite signal on trip card (manual, not live GPS)
 - Driver arrived-at-worksite signal on trip card (manual, not live GPS)
 - Open worksite destination in external Maps (Google Maps URL; no embedded SDK)

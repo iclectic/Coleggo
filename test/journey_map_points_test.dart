@@ -344,4 +344,26 @@ void main() {
       isNull,
     );
   });
+
+  test('filterPlacesByLandmarkQuery matches label or locality', () {
+    expect(
+      filterPlacesByLandmarkQuery(const [hbf, alexanderplatz], query: '')
+          .map((place) => place.id),
+      [hbf.id, alexanderplatz.id],
+    );
+    expect(
+      filterPlacesByLandmarkQuery(
+        const [hbf, alexanderplatz],
+        query: 'hauptbahnhof',
+      ).map((place) => place.id),
+      [hbf.id],
+    );
+    expect(
+      filterPlacesByLandmarkQuery(
+        const [hbf, alexanderplatz],
+        query: 'Berlin',
+      ).map((place) => place.id),
+      [hbf.id, alexanderplatz.id],
+    );
+  });
 }
