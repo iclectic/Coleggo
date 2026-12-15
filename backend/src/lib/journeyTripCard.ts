@@ -179,6 +179,8 @@ export type JourneyTripCard = {
   passengerArrivedAtWorksiteAgeLabel: string | null;
   /** Relative age for the viewer's late-to-pickup estimate. */
   passengerDelayedAgeLabel: string | null;
+  /** Relative age for the driver's running-late estimate. */
+  driverDelayedAgeLabel: string | null;
   /** Relative age for commute underway, for example "about 5 minutes ago". */
   driverUnderwayAgeLabel: string | null;
   /** Relative age for worksite arrival, for example "about 5 minutes ago". */
@@ -1695,6 +1697,9 @@ export function buildJourneyTripCard(input: {
   const passengerDelayedAgeLabel = passengerDelayedByMe
     ? composeSignalAgeLabel(input.passengerDelayedAt, signalNow)
     : null;
+  const driverDelayedAgeLabel = driverDelayed
+    ? composeSignalAgeLabel(input.driverDelayedAt, signalNow)
+    : null;
   const driverUnderwayAgeLabel = underway
     ? composeSignalAgeLabel(input.driverUnderwayToWorksiteAt, signalNow)
     : null;
@@ -2020,6 +2025,7 @@ export function buildJourneyTripCard(input: {
     boardedAgeLabel,
     passengerArrivedAtWorksiteAgeLabel,
     passengerDelayedAgeLabel,
+    driverDelayedAgeLabel,
     driverUnderwayAgeLabel,
     driverArrivedAtWorksiteAgeLabel,
     journeyCompletedAgeLabel,

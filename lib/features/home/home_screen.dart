@@ -811,9 +811,14 @@ class _NextJourneyCard extends ConsumerWidget {
           if (journey?.tripCard?.driverDelayLabel != null) ...[
             const SizedBox(height: 8),
             Text(
-              journey!.tripCard!.driverFirstName == null
-                  ? journey!.tripCard!.driverDelayLabel!
-                  : '${journey!.tripCard!.driverFirstName}: ${journey!.tripCard!.driverDelayLabel}',
+              () {
+                final base = journey!.tripCard!.driverFirstName == null
+                    ? journey!.tripCard!.driverDelayLabel!
+                    : '${journey!.tripCard!.driverFirstName}: ${journey!.tripCard!.driverDelayLabel}';
+                final age =
+                    (journey!.tripCard!.driverDelayedAgeLabel ?? '').trim();
+                return age.isEmpty ? base : '$base · $age';
+              }(),
               style: Theme.of(context).textTheme.titleSmall,
             ),
             Text(

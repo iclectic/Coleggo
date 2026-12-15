@@ -484,6 +484,7 @@ class JourneyTripCard {
     this.boardedAgeLabel,
     this.passengerArrivedAtWorksiteAgeLabel,
     this.passengerDelayedAgeLabel,
+    this.driverDelayedAgeLabel,
     this.driverUnderwayAgeLabel,
     this.driverArrivedAtWorksiteAgeLabel,
     this.journeyCompletedAgeLabel,
@@ -657,6 +658,7 @@ class JourneyTripCard {
   final String? boardedAgeLabel;
   final String? passengerArrivedAtWorksiteAgeLabel;
   final String? passengerDelayedAgeLabel;
+  final String? driverDelayedAgeLabel;
   final String? driverUnderwayAgeLabel;
   final String? driverArrivedAtWorksiteAgeLabel;
   final String? journeyCompletedAgeLabel;
@@ -901,6 +903,7 @@ class JourneyTripCard {
         passengerArrivedAtWorksiteAgeLabel:
             json['passengerArrivedAtWorksiteAgeLabel'] as String?,
         passengerDelayedAgeLabel: json['passengerDelayedAgeLabel'] as String?,
+        driverDelayedAgeLabel: json['driverDelayedAgeLabel'] as String?,
         driverUnderwayAgeLabel: json['driverUnderwayAgeLabel'] as String?,
         driverArrivedAtWorksiteAgeLabel:
             json['driverArrivedAtWorksiteAgeLabel'] as String?,

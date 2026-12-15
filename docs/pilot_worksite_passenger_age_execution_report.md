@@ -16,7 +16,7 @@ Show relative ages for the viewer's passenger arrived-at-worksite and late-to-pi
 
 ## Deferred
 
-Relative ages for driver running-late estimates.
+Relative ages for driver running-late estimates. **Done** as item 311 (`docs/pilot_driver_delay_age_execution_report.md`).
 
 ## Proof
 
