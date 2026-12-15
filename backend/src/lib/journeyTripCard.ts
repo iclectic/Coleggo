@@ -184,6 +184,14 @@ export type JourneyTripCard = {
   allEligibleThanked: boolean;
   /** Banner when every eligible passenger has thanked the driver. */
   allEligibleThankedLabel: string | null;
+  /** Eligible colleagues who have not thanked the driver yet. */
+  thanksPendingCount: number;
+  thanksPendingMembers: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
+  /** Human-readable pending thanks roster, for example "Alex and Jordan have not thanked yet". */
+  thanksPendingLabel: string | null;
   /** True when the viewer can still thank the driver after worksite arrival. */
   suggestThankDriver: boolean;
   /** Prompt copy when suggestThankDriver is true. */
@@ -639,6 +647,35 @@ export function composeFeedbackPendingLabel(input: {
   return `${head} and ${tail} still need your feedback`;
 }
 
+export function composeThanksPendingLabel(input: {
+  members?: Array<{ firstName?: string | null }> | null;
+  thanksPendingCount?: number | null;
+}): string | null {
+  const names = (input.members ?? [])
+    .map((member) => member.firstName?.trim())
+    .filter((name): name is string => Boolean(name));
+  const uniqueNames = [...new Set(names)];
+  const count = Math.max(
+    Math.round(input.thanksPendingCount ?? 0),
+    uniqueNames.length,
+  );
+  if (count <= 0) return null;
+  if (uniqueNames.length === 0) {
+    return count === 1
+      ? '1 colleague has not thanked the driver yet'
+      : `${count} colleagues have not thanked the driver yet`;
+  }
+  if (uniqueNames.length === 1) {
+    return `${uniqueNames[0]} has not thanked the driver yet`;
+  }
+  if (uniqueNames.length === 2) {
+    return `${uniqueNames[0]} and ${uniqueNames[1]} have not thanked the driver yet`;
+  }
+  const head = uniqueNames.slice(0, -1).join(', ');
+  const tail = uniqueNames[uniqueNames.length - 1];
+  return `${head} and ${tail} have not thanked the driver yet`;
+}
+
 export function composePassengerArrivedAtWorksiteLabel(input: {
   members?: Array<{ firstName?: string | null }> | null;
   passengerArrivedAtWorksiteCount?: number | null;
@@ -863,6 +900,7 @@ export function composeTripSummaryCopy(input: {
   journeyCompleted?: boolean;
   thanksLabel?: string | null;
   allEligibleThankedLabel?: string | null;
+  thanksPendingLabel?: string | null;
   walkingToPickupLabel?: string | null;
 }): string {
   const lines = [
@@ -875,6 +913,9 @@ export function composeTripSummaryCopy(input: {
       : null,
     input.allEligibleThankedLabel?.trim()
       ? `Thanks check: ${input.allEligibleThankedLabel.trim()}`
+      : null,
+    input.thanksPendingLabel?.trim()
+      ? `Pending thanks: ${input.thanksPendingLabel.trim()}`
       : null,
     input.workplaceName?.trim() ? `Workplace: ${input.workplaceName.trim()}` : null,
     input.worksiteName?.trim() ? `Worksite: ${input.worksiteName.trim()}` : null,
@@ -1226,6 +1267,10 @@ export function buildJourneyTripCard(input: {
     profileId: string;
     firstName: string;
   }>;
+  thanksPendingMembers?: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
   canMarkDriverDelayed?: boolean;
   canClearDriverDelayed?: boolean;
   passengerDelayedCount?: number;
@@ -1410,6 +1455,21 @@ export function buildJourneyTripCard(input: {
     Boolean(input.allEligibleThanked) && arrivedWorksite;
   const allEligibleThankedLabel = allEligibleThanked
     ? 'Every eligible colleague has thanked the driver'
+    : null;
+  const thanksPendingMembers = arrivedWorksite && !allEligibleThanked
+    ? (input.thanksPendingMembers ?? [])
+      .map((member) => ({
+        profileId: member.profileId,
+        firstName: member.firstName?.trim() || 'Colleague',
+      }))
+      .filter((member) => Boolean(member.profileId))
+    : [];
+  const thanksPendingCount = thanksPendingMembers.length;
+  const thanksPendingLabel = thanksPendingCount > 0
+    ? composeThanksPendingLabel({
+      members: thanksPendingMembers,
+      thanksPendingCount,
+    })
     : null;
   const suggestThankDriver = canThankDriver;
   const suggestThankDriverLabel = suggestThankDriver
@@ -1837,6 +1897,9 @@ export function buildJourneyTripCard(input: {
     thanksLabel,
     allEligibleThanked,
     allEligibleThankedLabel,
+    thanksPendingCount,
+    thanksPendingMembers,
+    thanksPendingLabel,
     suggestThankDriver,
     suggestThankDriverLabel,
     driverDelayedAt: delayedAt,
@@ -2010,6 +2073,7 @@ export function buildJourneyTripCard(input: {
       journeyCompleted,
       thanksLabel,
       allEligibleThankedLabel,
+      thanksPendingLabel,
       walkingToPickupLabel: composeWalkingToPickupLabel({
         members: input.walkingToPickupMembers,
         walkingToPickupCount: input.walkingToPickupCount,
