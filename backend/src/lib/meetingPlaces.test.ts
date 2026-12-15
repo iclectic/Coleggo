@@ -1,5 +1,7 @@
 import {
   findMeetingPlaceById,
+  MEETING_PLACE_SEARCH_DEFAULT_LIMIT,
+  MEETING_PLACE_SEARCH_MAX_LIMIT,
   resolveCircleMeetingPlace,
   searchMeetingPlaces,
   UK_MEETING_PLACE_CATALOG,
@@ -67,6 +69,24 @@ describe('meetingPlaces', () => {
     const glasgow = searchMeetingPlaces({ query: 'glasgow', region: 'GB' });
     expect(glasgow.some((place) => place.locality === 'Glasgow')).toBe(true);
     expect(searchMeetingPlaces({ query: 'zzzz-none', region: 'GB' })).toEqual([]);
+  });
+
+  it('returns denser city lists with a higher default limit', () => {
+    expect(MEETING_PLACE_SEARCH_DEFAULT_LIMIT).toBeGreaterThanOrEqual(20);
+    expect(MEETING_PLACE_SEARCH_MAX_LIMIT).toBeGreaterThanOrEqual(50);
+    const berlinDefault = searchMeetingPlaces({ cityId: 'de-berlin' });
+    expect(berlinDefault.length).toBeGreaterThanOrEqual(5);
+    const birmingham = searchMeetingPlaces({ cityId: 'gb-birmingham' });
+    expect(birmingham.length).toBeGreaterThanOrEqual(9);
+    expect(
+      searchMeetingPlaces({ cityId: 'de-berlin', limit: 2 }),
+    ).toHaveLength(2);
+    expect(
+      searchMeetingPlaces({
+        cityId: 'de-berlin',
+        limit: MEETING_PLACE_SEARCH_MAX_LIMIT + 40,
+      }).length,
+    ).toBeLessThanOrEqual(MEETING_PLACE_SEARCH_MAX_LIMIT);
   });
 
   it('binds catalogue id to label and approximate public coordinates', () => {

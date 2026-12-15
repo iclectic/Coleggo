@@ -374,7 +374,7 @@ class CircleDetailsScreen extends ConsumerWidget {
                                           const SizedBox(height: 8),
                                           ConstrainedBox(
                                             constraints: const BoxConstraints(
-                                              maxHeight: 180,
+                                              maxHeight: 260,
                                             ),
                                             child: ListView.builder(
                                               shrinkWrap: true,

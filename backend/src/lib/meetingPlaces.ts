@@ -1240,6 +1240,11 @@ export const UK_MEETING_PLACE_CATALOG = WORLD_MEETING_PLACE_CATALOG.filter(
   (place) => place.region === 'GB',
 );
 
+/** Default page size for curated meeting-place search (densified city lists). */
+export const MEETING_PLACE_SEARCH_DEFAULT_LIMIT = 24;
+/** Hard cap for meeting-place search results. */
+export const MEETING_PLACE_SEARCH_MAX_LIMIT = 60;
+
 export function searchMeetingPlaces(options: {
   query?: string;
   region?: string;
@@ -1249,7 +1254,10 @@ export function searchMeetingPlaces(options: {
   const region = (options.region ?? '').trim().toUpperCase();
   const cityId = (options.cityId ?? '').trim().toLowerCase();
   const query = (options.query ?? '').trim().toLowerCase();
-  const limit = Math.min(Math.max(options.limit ?? 8, 1), 30);
+  const limit = Math.min(
+    Math.max(options.limit ?? MEETING_PLACE_SEARCH_DEFAULT_LIMIT, 1),
+    MEETING_PLACE_SEARCH_MAX_LIMIT,
+  );
   let catalog = WORLD_MEETING_PLACE_CATALOG;
   if (cityId) {
     catalog = catalog.filter((place) => place.cityId === cityId);

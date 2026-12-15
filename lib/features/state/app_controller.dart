@@ -4760,7 +4760,9 @@ class AppController extends Notifier<AppState> {
   Future<List<WorldCity>> searchWorldCities({
     String query = '',
     String? countryCode,
+    int limit = 50,
   }) async {
+    final cappedLimit = limit.clamp(1, 80);
     List<WorldCity> filterLocal() {
       final needle = query.trim().toLowerCase();
       final country = countryCode?.trim().toUpperCase() ?? '';
@@ -4770,7 +4772,7 @@ class AppController extends Notifier<AppState> {
       }
       if (needle.isEmpty) {
         catalog.sort((a, b) => a.name.compareTo(b.name));
-        return catalog;
+        return catalog.take(cappedLimit).toList();
       }
       return catalog
           .where(
@@ -4779,6 +4781,7 @@ class AppController extends Notifier<AppState> {
                 city.countryName.toLowerCase().contains(needle) ||
                 city.countryCode.toLowerCase().contains(needle),
           )
+          .take(cappedLimit)
           .toList();
     }
 
@@ -4794,6 +4797,7 @@ class AppController extends Notifier<AppState> {
               if (query.trim().isNotEmpty) 'q': query.trim(),
               if (countryCode != null && countryCode.trim().isNotEmpty)
                 'country': countryCode.trim().toUpperCase(),
+              'limit': cappedLimit,
             },
           );
       final cities = (response.data?['cities'] as List<dynamic>? ?? const [])
@@ -4998,7 +5002,9 @@ class AppController extends Notifier<AppState> {
     String query = '',
     String region = 'GB',
     String? cityId,
+    int limit = 40,
   }) async {
+    final cappedLimit = limit.clamp(1, 60);
     List<MeetingPlaceSuggestion> filterLocal() {
       final needle = query.trim().toLowerCase();
       final city = cityId?.trim().toLowerCase() ?? '';
@@ -5008,13 +5014,14 @@ class AppController extends Notifier<AppState> {
       } else {
         catalog = catalog.where((place) => place.region == region).toList();
       }
-      if (needle.isEmpty) return catalog;
+      if (needle.isEmpty) return catalog.take(cappedLimit).toList();
       return catalog
           .where(
             (place) =>
                 place.label.toLowerCase().contains(needle) ||
                 place.locality.toLowerCase().contains(needle),
           )
+          .take(cappedLimit)
           .toList();
     }
 
@@ -5032,6 +5039,7 @@ class AppController extends Notifier<AppState> {
                 'cityId': cityId.trim()
               else
                 'region': region,
+              'limit': cappedLimit,
             },
           );
       final places = (response.data?['places'] as List<dynamic>? ?? const [])
