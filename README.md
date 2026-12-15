@@ -196,6 +196,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot map poll route cover | Pause city-map share polling when another route covers the map | `docs/pilot_map_poll_route_cover_execution_report.md` |
 | Pilot map poll backoff | Back off city-map share polling after rate-limit responses | `docs/pilot_map_poll_backoff_execution_report.md` |
 | Pilot map poll backoff chip | Quiet chip when city-map share polling is in rate-limit backoff | `docs/pilot_map_poll_backoff_chip_execution_report.md` |
+| Pilot map landmark filter | Filter curated pickup chips by landmark search on the city map | `docs/pilot_map_landmark_filter_execution_report.md` |
 | Pilot meeting-place bind | Circle and trip card store curated landmark id and approx public coords | `docs/pilot_meeting_place_bind_execution_report.md` |
 | Pilot driver en-route | Driver can mark heading to the agreed pickup without live GPS | `docs/pilot_driver_enroute_execution_report.md` |
 | Pilot driver arrived | Driver can mark arrival at the agreed pickup without live GPS | `docs/pilot_driver_arrived_execution_report.md` |

@@ -171,6 +171,22 @@ String? mapSharePollBackoffChipLabel({
       : 'Colleague pins paused · about $mins min';
 }
 
+/// Filter curated public pickups by a free-text landmark query.
+List<MeetingPlaceSuggestion> filterPlacesByLandmarkQuery(
+  List<MeetingPlaceSuggestion> places, {
+  required String query,
+}) {
+  final needle = query.trim().toLowerCase();
+  if (needle.isEmpty) return places;
+  return places
+      .where(
+        (place) =>
+            place.label.toLowerCase().contains(needle) ||
+            place.locality.toLowerCase().contains(needle),
+      )
+      .toList();
+}
+
 /// Collects map centres for the city map camera fit.
 List<LatLng> buildJourneyMapPoints({
   required WorldCity city,

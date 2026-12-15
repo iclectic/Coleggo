@@ -31,6 +31,8 @@ class JourneyMapScreen extends ConsumerStatefulWidget {
 class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
     with WidgetsBindingObserver, RouteAware {
   final _mapController = MapController();
+  final _landmarkSearchController = TextEditingController();
+  String _landmarkQuery = '';
   WorldCity _city = localWorldCities.first;
   JourneyOccurrence? _journey;
   JourneyLocationShares _shares = const JourneyLocationShares(
@@ -80,6 +82,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
     WidgetsBinding.instance.removeObserver(this);
     _pulseTimer?.cancel();
     _ageTimer?.cancel();
+    _landmarkSearchController.dispose();
     _mapController.dispose();
     super.dispose();
   }
@@ -373,13 +376,14 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
 
   List<MeetingPlaceSuggestion> get _mapPlaces {
     final trip = _journey?.tripCard;
-    return filterCuratedPlacesForMap(
+    final curated = filterCuratedPlacesForMap(
       places: _curatedPlaces,
       agreedLatitude: trip?.meetingPlaceApproxLatitude,
       agreedLongitude: trip?.meetingPlaceApproxLongitude,
       agreedPlaceId: trip?.meetingPlaceId,
       highlightedPlaceId: _highlightedPlaceId,
     );
+    return filterPlacesByLandmarkQuery(curated, query: _landmarkQuery);
   }
 
   void _fitPins({MeetingPlaceSuggestion? focusPlace, bool settle = false}) {
@@ -737,6 +741,31 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: TextField(
+              controller: _landmarkSearchController,
+              enabled: !_loading,
+              decoration: InputDecoration(
+                isDense: true,
+                labelText: 'Filter public pickups',
+                hintText: 'Station, square, neighbourhood…',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _landmarkQuery.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Clear filter',
+                        onPressed: () {
+                          _landmarkSearchController.clear();
+                          setState(() => _landmarkQuery = '');
+                        },
+                        icon: const Icon(Icons.clear),
+                      ),
+              ),
+              textInputAction: TextInputAction.search,
+              onChanged: (value) => setState(() => _landmarkQuery = value),
             ),
           ),
           Expanded(
