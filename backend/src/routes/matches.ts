@@ -6,6 +6,7 @@ import {
   scoreMatch,
   type MatchProfile,
 } from '../lib/matching';
+import { checkRateLimit } from '../lib/rateLimit';
 import { requireAuth, type AuthRequest } from '../middleware/auth';
 
 const router = Router();
@@ -47,6 +48,11 @@ function toMatchProfile(profile: {
 }
 
 router.get('/', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`match:${req.userId ?? 'unknown'}`, 30, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({ error: 'Too many match requests. Try again shortly.' });
+    return;
+  }
   const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
   if (!profile) {
     res.status(404).json({ error: 'Profile not found' });
@@ -69,6 +75,11 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.get('/:candidateProfileId', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`match:${req.userId ?? 'unknown'}`, 30, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({ error: 'Too many match requests. Try again shortly.' });
+    return;
+  }
   const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
   if (!profile) {
     res.status(404).json({ error: 'Profile not found' });
