@@ -86,6 +86,20 @@ describe('Pilot push client APIs', () => {
     expect(devices.status).toBe(200);
     expect(devices.body.devices.length).toBeGreaterThan(0);
 
+    resetRateLimits();
+    for (let i = 0; i < 60; i += 1) {
+      const ok = await request(app)
+        .get('/push/devices')
+        .set('Authorization', `Bearer ${token}`);
+      expect(ok.status).toBe(200);
+    }
+    const pushReadLimited = await request(app)
+      .get('/push/devices')
+      .set('Authorization', `Bearer ${token}`);
+    expect(pushReadLimited.status).toBe(429);
+    expect(pushReadLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
+
     const audit = await request(app)
       .get('/metrics/audit-events')
       .set('Authorization', `Bearer ${token}`);

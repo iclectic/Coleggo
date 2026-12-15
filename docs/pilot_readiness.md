@@ -170,6 +170,7 @@
 | Incident queue read rate limit | Done | `docs/pilot_incidents_read_limit_execution_report.md` |
 | Moderation queue read rate limit | Done | `docs/pilot_moderation_read_limit_execution_report.md` |
 | Legal hold list read rate limit | Done | `docs/pilot_legal_holds_read_limit_execution_report.md` |
+| Push status read rate limit | Done | `docs/pilot_push_read_limit_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

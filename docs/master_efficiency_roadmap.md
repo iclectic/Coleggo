@@ -417,6 +417,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 176. Incident queue read per-user rate limit. **Done** (`docs/pilot_incidents_read_limit_execution_report.md`).
 177. Moderation queue read per-user rate limit. **Done** (`docs/pilot_moderation_read_limit_execution_report.md`).
 178. Legal hold list read per-user rate limit. **Done** (`docs/pilot_legal_holds_read_limit_execution_report.md`).
+179. Push provider, device and delivery shared per-user rate limit. **Done** (`docs/pilot_push_read_limit_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

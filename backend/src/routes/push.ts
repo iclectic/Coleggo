@@ -22,7 +22,15 @@ function tokenSuffix(token: string): string {
   return token.slice(-4);
 }
 
-router.get('/provider', requireAuth, (_req: AuthRequest, res) => {
+router.get('/provider', requireAuth, (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`push-read:${req.userId ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many push status reads. Try again shortly.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   res.json(getPushProviderStatus());
 });
 
@@ -86,6 +94,14 @@ router.post('/devices', requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.get('/devices', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`push-read:${req.userId ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many push status reads. Try again shortly.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const devices = await prisma.devicePushToken.findMany({
     where: { userId: req.userId },
     orderBy: { updatedAt: 'desc' },
@@ -136,6 +152,14 @@ router.delete('/devices/:token', requireAuth, async (req: AuthRequest, res) => {
 
 /** Staging/test inspection of the mock push provider log. */
 router.get('/deliveries', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`push-read:${req.userId ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many push status reads. Try again shortly.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   if (process.env.NODE_ENV === 'production' && process.env.ALLOW_PUSH_INSPECTION !== 'true') {
     res.status(403).json({ error: 'Push delivery inspection is disabled in production' });
     return;
