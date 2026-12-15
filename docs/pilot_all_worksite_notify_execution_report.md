@@ -17,7 +17,7 @@ When the last boarded colleague marks arrival at worksite, notify the driver (an
 
 ## Deferred
 
-Automatic driver arrival marking from passenger worksite signals.
+Automatic driver arrival marking from passenger worksite signals. **Done** in item 359 (`docs/pilot_auto_worksite_arrive_execution_report.md`).
 
 ## Proof
 

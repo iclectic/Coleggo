@@ -10,6 +10,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
 import { assertAttendanceTransition } from '../lib/attendanceStates';
+import { tryAutoArriveAtWorksite } from '../lib/autoArriveAtWorksite';
 import { tryAutoCompleteSettledJourney } from '../lib/autoCompleteSettledJourney';
 import {
   buildCommuteFeedbackTargets,
@@ -1776,6 +1777,7 @@ router.post('/:id/passenger-arrive-at-worksite', requireAuth, withIdempotency, a
       circle: {
         include: {
           memberships: { include: { profile: true } },
+          worksite: true,
         },
       },
     },
@@ -1891,6 +1893,8 @@ router.post('/:id/passenger-arrive-at-worksite', requireAuth, withIdempotency, a
   const allBoardedArrived =
     !journey.driverArrivedAtWorksiteAt
     && areAllBoardedArrivedAtWorksite(journeyAttendances);
+  let driverAutoArrivedAtWorksite = false;
+  let driverArrivedAtWorksiteAt = journey.driverArrivedAtWorksiteAt;
   if (allBoardedArrived) {
     await recordEvent({
       type: 'journey_all_boarded_arrived_worksite',
@@ -1902,22 +1906,42 @@ router.post('/:id/passenger-arrive-at-worksite', requireAuth, withIdempotency, a
         passengerArrivedAtWorksiteAt: arrivedAt.toISOString(),
       },
     });
-    for (const member of journey.circle.memberships) {
-      if (member.profileId === profile.id || member.paused) continue;
-      const isDriverRecipient =
-        member.profileId === driverProfileId
-        || member.role === MembershipRole.organiser
-        || member.role === MembershipRole.driver
-        || member.role === MembershipRole.backupDriver;
-      if (!isDriverRecipient) continue;
-      await notifyUser({
-        userId: member.profile.userId,
-        type: NotificationType.system,
-        title: 'All colleagues marked worksite arrival',
-        body:
-          'All boarded colleagues have marked arrival at worksite. Confirm arrived at worksite when ready. This is a manual signal, not live GPS.',
-        priority: NotificationPriority.actionRequired,
-      });
+    const autoArrive = await tryAutoArriveAtWorksite(prisma, {
+      journeyId: id,
+      state: journey.state,
+      driverId: journey.driverId,
+      driverArrivedAtWorksiteAt: journey.driverArrivedAtWorksiteAt,
+      driverUnderwayToWorksiteAt: journey.driverUnderwayToWorksiteAt,
+      driverArrivedAtPickupAt: journey.driverArrivedAtPickupAt,
+      driverDepartedForPickupAt: journey.driverDepartedForPickupAt,
+      meetingPointLabel: journey.circle.meetingPointLabel,
+      worksiteName: journey.circle.worksite.name,
+      memberships: journey.circle.memberships,
+      attendances: journeyAttendances,
+      actorUserId: req.userId,
+      actorProfileId: profile.id,
+      now: arrivedAt,
+    });
+    driverAutoArrivedAtWorksite = autoArrive.autoArrived;
+    driverArrivedAtWorksiteAt = autoArrive.arrivedAt ?? journey.driverArrivedAtWorksiteAt;
+    if (!autoArrive.autoArrived) {
+      for (const member of journey.circle.memberships) {
+        if (member.profileId === profile.id || member.paused) continue;
+        const isDriverRecipient =
+          member.profileId === driverProfileId
+          || member.role === MembershipRole.organiser
+          || member.role === MembershipRole.driver
+          || member.role === MembershipRole.backupDriver;
+        if (!isDriverRecipient) continue;
+        await notifyUser({
+          userId: member.profile.userId,
+          type: NotificationType.system,
+          title: 'All colleagues marked worksite arrival',
+          body:
+            'All boarded colleagues have marked arrival at worksite. Confirm arrived at worksite when ready. This is a manual signal, not live GPS.',
+          priority: NotificationPriority.actionRequired,
+        });
+      }
     }
   }
   res.json({
@@ -1925,6 +1949,8 @@ router.post('/:id/passenger-arrive-at-worksite', requireAuth, withIdempotency, a
     alreadyMarked: false,
     passengerArrivedAtWorksiteAt: attendance.passengerArrivedAtWorksiteAt,
     allBoardedArrivedAtWorksite: allBoardedArrived,
+    driverAutoArrivedAtWorksite,
+    driverArrivedAtWorksiteAt,
   });
 });
 
