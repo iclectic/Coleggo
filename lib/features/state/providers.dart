@@ -18,6 +18,7 @@ import '../../data/services/client_telemetry_service.dart';
 import '../../data/services/local_storage_service.dart';
 import '../../data/services/matching_service.dart';
 import '../../data/services/offline_outbox_service.dart';
+import '../../data/services/device_location_service.dart';
 import '../../data/services/preferred_city_prefs.dart';
 import '../../data/services/token_storage_service.dart';
 import 'app_controller.dart';
@@ -41,6 +42,10 @@ final offlineOutboxServiceProvider = Provider(
 
 final preferredCityPrefsProvider = Provider(
   (ref) => PreferredCityPrefs(ref.watch(sharedPreferencesProvider)),
+);
+
+final deviceLocationServiceProvider = Provider(
+  (ref) => DeviceLocationService(),
 );
 
 class PreferredCityRevision extends Notifier<int> {

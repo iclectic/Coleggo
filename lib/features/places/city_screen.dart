@@ -127,6 +127,34 @@ class _CityScreenState extends ConsumerState<CityScreen> {
                         icon: const Icon(Icons.map_outlined),
                         label: Text('Open ${_selected.name} in Maps'),
                       ),
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: _loading
+                            ? null
+                            : () async {
+                                setState(() => _loading = true);
+                                final city = await ref
+                                    .read(appControllerProvider.notifier)
+                                    .detectPreferredCityFromDevice();
+                                if (!mounted) return;
+                                if (city != null) {
+                                  setState(() => _selected = city);
+                                  await _reload();
+                                  if (!mounted) return;
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        'Maps will frame around ${city.name}.',
+                                      ),
+                                    ),
+                                  );
+                                } else {
+                                  setState(() => _loading = false);
+                                }
+                              },
+                        icon: const Icon(Icons.my_location),
+                        label: const Text('Detect my city'),
+                      ),
                     ],
                   ),
                 ),
