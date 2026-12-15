@@ -1550,6 +1550,13 @@ class _NextJourneyCard extends ConsumerWidget {
                 'You left commute feedback · ${journey!.tripCard!.feedbackSubmittedAgeLabel}',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
+            if ((journey!.tripCard!.feedbackWorkingDayNote ?? '')
+                .trim()
+                .isNotEmpty)
+              Text(
+                journey!.tripCard!.feedbackWorkingDayNote!,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             if (journey!.tripCard!.feedbackSubmittedMayBeStale)
               Text(
                 'This manual signal may be out of date',

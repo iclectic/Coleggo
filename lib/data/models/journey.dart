@@ -598,6 +598,8 @@ class JourneyTripCard {
     this.feedbackPendingCount = 0,
     this.feedbackPendingMembers = const [],
     this.feedbackPendingLabel,
+    this.feedbackExpiresAt,
+    this.feedbackWorkingDayNote,
     this.progressPhase,
     this.progressLabel,
     this.lastRefreshedLabel,
@@ -817,6 +819,8 @@ class JourneyTripCard {
   final int feedbackPendingCount;
   final List<FeedbackPendingMember> feedbackPendingMembers;
   final String? feedbackPendingLabel;
+  final DateTime? feedbackExpiresAt;
+  final String? feedbackWorkingDayNote;
   final String? progressPhase;
   final String? progressLabel;
   final String? lastRefreshedLabel;
@@ -1150,6 +1154,10 @@ class JourneyTripCard {
                     item as Map<String, dynamic>))
                 .toList(),
         feedbackPendingLabel: json['feedbackPendingLabel'] as String?,
+        feedbackExpiresAt: json['feedbackExpiresAt'] == null
+            ? null
+            : DateTime.tryParse(json['feedbackExpiresAt'] as String),
+        feedbackWorkingDayNote: json['feedbackWorkingDayNote'] as String?,
         progressPhase: json['progressPhase'] as String?,
         progressLabel: json['progressLabel'] as String?,
         lastRefreshedLabel: json['lastRefreshedLabel'] as String?,

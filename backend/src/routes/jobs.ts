@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { prisma } from '../lib/prisma';
 import { applyRetention } from '../lib/jobs/applyRetention';
 import { advanceConfirmationWindows } from '../lib/jobs/confirmationWindows';
+import { expireCommuteFeedback } from '../lib/jobs/expireCommuteFeedback';
 import { expirePendingRequests } from '../lib/jobs/expireRequests';
 import { generateUpcomingJourneys } from '../lib/jobs/generateJourneys';
 import { pauseUnverifiedMemberships } from '../lib/jobs/pauseUnverifiedMemberships';
@@ -79,6 +80,13 @@ router.get('/catalog', requireAuth, async (req: AuthRequest, res) => {
           'Mark stale pending commute requests as expired and notify requesters.',
       },
       {
+        id: 'expire-commute-feedback',
+        path: '/jobs/expire-commute-feedback',
+        title: 'Expire commute feedback',
+        description:
+          'Purge peer commute feedback tags once their UTC working day has ended.',
+      },
+      {
         id: 'apply-retention',
         path: '/jobs/apply-retention',
         title: 'Apply retention',
@@ -126,6 +134,15 @@ router.post('/expire-requests', requireAuth, async (req: AuthRequest, res) => {
   if (!manualJobsAllowed(res)) return;
   if (!(await checkManualJobRate(req, res))) return;
   const result = await expirePendingRequests(prisma, {
+    actorUserId: req.userId ?? null,
+  });
+  res.json(result);
+});
+
+router.post('/expire-commute-feedback', requireAuth, async (req: AuthRequest, res) => {
+  if (!manualJobsAllowed(res)) return;
+  if (!(await checkManualJobRate(req, res))) return;
+  const result = await expireCommuteFeedback(prisma, {
     actorUserId: req.userId ?? null,
   });
   res.json(result);

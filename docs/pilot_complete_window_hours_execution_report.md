@@ -18,7 +18,7 @@ Let workplace organisers choose how long a completed commute stays on the next-j
 
 ## Deferred
 
-Timed expiry of submitted commute feedback tags.
+Timed expiry of submitted commute feedback tags. **Done** in item 340 (`docs/pilot_feedback_expiry_execution_report.md`).
 
 ## Proof
 
