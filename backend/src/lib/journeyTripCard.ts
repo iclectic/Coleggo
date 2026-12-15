@@ -39,14 +39,17 @@ export type JourneyTripCard = {
   seatFillLabel: string | null;
   driverDepartedForPickupAt: string | null;
   driverArrivedAtPickupAt: string | null;
+  driverLookingAtPickupAt: string | null;
   driverUnderwayToWorksiteAt: string | null;
   driverArrivedAtWorksiteAt: string | null;
   driverEnRouteToPickup: boolean;
   driverArrivedAtPickup: boolean;
+  driverLookingAtPickup: boolean;
   driverUnderwayToWorksite: boolean;
   driverArrivedAtWorksite: boolean;
   canMarkDriverEnRoute: boolean;
   canMarkDriverArrived: boolean;
+  canMarkDriverLooking: boolean;
   canMarkJourneyUnderway: boolean;
   canMarkArrivedAtWorksite: boolean;
   driverDelayedAt: string | null;
@@ -332,12 +335,14 @@ export function buildJourneyTripCard(input: {
   confirmedCount?: number | null;
   driverDepartedForPickupAt?: Date | string | null;
   driverArrivedAtPickupAt?: Date | string | null;
+  driverLookingAtPickupAt?: Date | string | null;
   driverUnderwayToWorksiteAt?: Date | string | null;
   driverArrivedAtWorksiteAt?: Date | string | null;
   driverDelayedAt?: Date | string | null;
   driverDelayMinutes?: number | null;
   canMarkDriverEnRoute?: boolean;
   canMarkDriverArrived?: boolean;
+  canMarkDriverLooking?: boolean;
   canMarkJourneyUnderway?: boolean;
   canMarkArrivedAtWorksite?: boolean;
   canMarkDriverDelayed?: boolean;
@@ -380,6 +385,9 @@ export function buildJourneyTripCard(input: {
   const arrivedAt = input.driverArrivedAtPickupAt
     ? new Date(input.driverArrivedAtPickupAt).toISOString()
     : null;
+  const lookingAt = input.driverLookingAtPickupAt
+    ? new Date(input.driverLookingAtPickupAt).toISOString()
+    : null;
   const departedAt = input.driverDepartedForPickupAt
     ? new Date(input.driverDepartedForPickupAt).toISOString()
     : null;
@@ -409,6 +417,7 @@ export function buildJourneyTripCard(input: {
   const arrivedWorksite = Boolean(arrivedWorksiteAt);
   const underway = Boolean(underwayAt) && !arrivedWorksite;
   const boarded = (input.boardedCount ?? 0) > 0 && !underwayAt && !arrivedWorksite;
+  const looking = Boolean(lookingAt) && !underwayAt && !arrivedWorksite;
   const arrived = Boolean(arrivedAt) && !underwayAt && !arrivedWorksite;
   const enRoute = Boolean(departedAt) && !arrivedAt && !underwayAt && !arrivedWorksite;
   let timingNote =
@@ -428,6 +437,9 @@ export function buildJourneyTripCard(input: {
   } else if (boarded) {
     timingNote =
       'One or more colleagues have boarded. Planned worksite arrival is still the Circle timetable, not live traffic ETA.';
+  } else if (looking) {
+    timingNote =
+      'Driver is looking for a colleague at the agreed pickup. This is a manual signal, not live GPS.';
   } else if (driverDelayed && arrived) {
     timingNote =
       `Driver marked ${driverDelayLabel!.toLowerCase()} and is at the agreed pickup. Worksite arrival is still the Circle plan, not live traffic ETA.`;
@@ -513,10 +525,12 @@ export function buildJourneyTripCard(input: {
     seatFillLabel,
     driverDepartedForPickupAt: departedAt,
     driverArrivedAtPickupAt: arrivedAt,
+    driverLookingAtPickupAt: lookingAt,
     driverUnderwayToWorksiteAt: underwayAt,
     driverArrivedAtWorksiteAt: arrivedWorksiteAt,
     driverEnRouteToPickup: enRoute,
     driverArrivedAtPickup: arrived,
+    driverLookingAtPickup: looking,
     driverUnderwayToWorksite: underway,
     driverArrivedAtWorksite: arrivedWorksite,
     canMarkDriverEnRoute:
@@ -528,6 +542,11 @@ export function buildJourneyTripCard(input: {
     canMarkDriverArrived:
       Boolean(input.canMarkDriverArrived)
       && !arrivedAt
+      && !underwayAt
+      && !arrivedWorksiteAt,
+    canMarkDriverLooking:
+      Boolean(input.canMarkDriverLooking)
+      && !lookingAt
       && !underwayAt
       && !arrivedWorksiteAt,
     canMarkJourneyUnderway:

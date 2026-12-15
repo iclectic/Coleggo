@@ -50,6 +50,8 @@ describe('buildJourneyTripCard', () => {
     expect(card.meetingPlaceId).toBeNull();
     expect(card.driverEnRouteToPickup).toBe(false);
     expect(card.canMarkDriverEnRoute).toBe(false);
+    expect(card.driverLookingAtPickup).toBe(false);
+    expect(card.canMarkDriverLooking).toBe(false);
     expect(card.driverDelayed).toBe(false);
     expect(card.driverDelayMinutes).toBeNull();
     expect(card.driverDelayLabel).toBeNull();
@@ -107,6 +109,22 @@ describe('buildJourneyTripCard', () => {
     expect(card.seatCapacity).toBe(4);
     expect(card.confirmedCount).toBe(3);
     expect(card.seatFillLabel).toBe('3 of 4 seats confirmed · 2 boarded');
+  });
+
+  it('exposes driver looking-for-passenger without claiming live GPS', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverLookingAtPickupAt: '2026-12-15T07:12:00.000Z',
+      driverArrivedAtPickupAt: '2026-12-15T07:10:00.000Z',
+      canMarkDriverLooking: true,
+    });
+    expect(card.driverLookingAtPickup).toBe(true);
+    expect(card.canMarkDriverLooking).toBe(false);
+    expect(card.timingNote).toMatch(/looking for a colleague/i);
+    expect(card.timingNote).toMatch(/not live GPS/i);
   });
 
   it('exposes cannot-make-this-pickup skip without claiming live GPS', () => {

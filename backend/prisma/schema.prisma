@@ -203,6 +203,7 @@ enum DomainEventType {
   journey_passenger_delayed
   journey_passenger_delay_cleared
   journey_passenger_skipped
+  journey_driver_looking_pickup
   journey_commute_feedback
   moderation_reported
   moderation_reviewed
@@ -504,6 +505,8 @@ model JourneyOccurrence {
   driverDepartedForPickupAt DateTime?
   /// When the driver marked arrival at the agreed pickup (manual, not live GPS).
   driverArrivedAtPickupAt DateTime?
+  /// When the driver marked that they are looking for a passenger at pickup (manual, not live GPS).
+  driverLookingAtPickupAt DateTime?
   /// When the driver marked the shared commute underway toward worksite (manual, not live GPS).
   driverUnderwayToWorksiteAt DateTime?
   /// When the driver marked arrival at worksite (manual, not live GPS).

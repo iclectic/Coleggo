@@ -168,10 +168,13 @@ class JourneyTripCard {
     this.driverArrivedAtWorksiteAt,
     this.driverEnRouteToPickup = false,
     this.driverArrivedAtPickup = false,
+    this.driverLookingAtPickupAt,
+    this.driverLookingAtPickup = false,
     this.driverUnderwayToWorksite = false,
     this.driverArrivedAtWorksite = false,
     this.canMarkDriverEnRoute = false,
     this.canMarkDriverArrived = false,
+    this.canMarkDriverLooking = false,
     this.canMarkJourneyUnderway = false,
     this.canMarkArrivedAtWorksite = false,
     this.driverDelayedAt,
@@ -236,10 +239,13 @@ class JourneyTripCard {
   final DateTime? driverArrivedAtWorksiteAt;
   final bool driverEnRouteToPickup;
   final bool driverArrivedAtPickup;
+  final DateTime? driverLookingAtPickupAt;
+  final bool driverLookingAtPickup;
   final bool driverUnderwayToWorksite;
   final bool driverArrivedAtWorksite;
   final bool canMarkDriverEnRoute;
   final bool canMarkDriverArrived;
+  final bool canMarkDriverLooking;
   final bool canMarkJourneyUnderway;
   final bool canMarkArrivedAtWorksite;
   final DateTime? driverDelayedAt;
@@ -324,10 +330,15 @@ class JourneyTripCard {
             : DateTime.tryParse(json['driverArrivedAtWorksiteAt'] as String),
         driverEnRouteToPickup: json['driverEnRouteToPickup'] == true,
         driverArrivedAtPickup: json['driverArrivedAtPickup'] == true,
+        driverLookingAtPickupAt: json['driverLookingAtPickupAt'] == null
+            ? null
+            : DateTime.tryParse(json['driverLookingAtPickupAt'] as String),
+        driverLookingAtPickup: json['driverLookingAtPickup'] == true,
         driverUnderwayToWorksite: json['driverUnderwayToWorksite'] == true,
         driverArrivedAtWorksite: json['driverArrivedAtWorksite'] == true,
         canMarkDriverEnRoute: json['canMarkDriverEnRoute'] == true,
         canMarkDriverArrived: json['canMarkDriverArrived'] == true,
+        canMarkDriverLooking: json['canMarkDriverLooking'] == true,
         canMarkJourneyUnderway: json['canMarkJourneyUnderway'] == true,
         canMarkArrivedAtWorksite: json['canMarkArrivedAtWorksite'] == true,
         driverDelayedAt: json['driverDelayedAt'] == null

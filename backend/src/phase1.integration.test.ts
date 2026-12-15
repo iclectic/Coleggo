@@ -1033,6 +1033,22 @@ describe('Phase 1 production seam', () => {
     expect(nextAfterArrived.body.journey.tripCard.timingNote).toMatch(/have boarded/i);
     expect(nextAfterArrived.body.journey.tripCard.progressPhase).toBe('passengers_boarded');
 
+    const driverLooking = await request(app)
+      .post(`/journeys/${journeyId}/looking-at-pickup`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'looking-driver-1')
+      .send({});
+    expect(driverLooking.status).toBe(200);
+    expect(driverLooking.body.looking).toBe(true);
+    expect(driverLooking.body.driverLookingAtPickupAt).toBeTruthy();
+
+    const nextAfterLooking = await request(app)
+      .get('/journeys/next')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(nextAfterLooking.status).toBe(200);
+    expect(nextAfterLooking.body.journey.tripCard.driverLookingAtPickup).toBe(true);
+    expect(nextAfterLooking.body.journey.tripCard.canMarkDriverLooking).toBe(false);
+
     const driverUnderway = await request(app)
       .post(`/journeys/${journeyId}/underway-to-worksite`)
       .set('Authorization', `Bearer ${organiserToken}`)

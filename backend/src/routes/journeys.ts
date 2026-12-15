@@ -28,6 +28,7 @@ import { prisma } from '../lib/prisma';
 import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import {
   WORKPLACE_VERIFICATION_REQUIRED_FOR_ARRIVED_MESSAGE,
+  WORKPLACE_VERIFICATION_REQUIRED_FOR_LOOKING_PICKUP_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_BACKUP_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_DELAYED_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_PASSENGER_DELAYED_MESSAGE,
@@ -1691,6 +1692,148 @@ router.post('/:id/arrive-at-pickup', requireAuth, withIdempotency, async (req: A
 });
 
 /**
+ * Manual driver signal: looking for a passenger at the agreed public pickup.
+ * Backfills arrival/en-route timestamps if earlier steps were skipped. Not live GPS.
+ */
+router.post('/:id/looking-at-pickup', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`looking-pickup:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many looking-at-pickup signals. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'looking-pickup' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_LOOKING_PICKUP_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+      attendances: true,
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (!journey.circle.meetingPointLabel) {
+    res.status(409).json({
+      error: 'Set an agreed pickup point before marking that you are looking for a passenger.',
+    });
+    return;
+  }
+  if (
+    journey.state !== JourneyState.scheduled
+    && journey.state !== JourneyState.awaitingConfirmation
+    && journey.state !== JourneyState.confirmed
+  ) {
+    res.status(409).json({
+      error: `Cannot mark looking at pickup while the journey is ${journey.state}.`,
+    });
+    return;
+  }
+  if (journey.driverUnderwayToWorksiteAt || journey.driverArrivedAtWorksiteAt) {
+    res.status(409).json({
+      error: 'Cannot mark looking at pickup after the commute has left for worksite.',
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  const leadMembership = journey.circle.memberships.find(
+    (member) =>
+      member.role === MembershipRole.organiser || member.role === MembershipRole.driver,
+  );
+  const assignedDriverId = journey.driverId ?? leadMembership?.profileId ?? null;
+  const canSignal =
+    Boolean(membership)
+    && !membership?.paused
+    && (
+      assignedDriverId === profile.id
+      || membership?.role === MembershipRole.organiser
+      || membership?.role === MembershipRole.driver
+      || membership?.role === MembershipRole.backupDriver
+    );
+  if (!canSignal) {
+    res.status(403).json({
+      error: 'Only the journey driver or Circle organiser can mark looking at pickup.',
+    });
+    return;
+  }
+  if (journey.driverLookingAtPickupAt) {
+    res.json({
+      looking: true,
+      alreadyMarked: true,
+      driverLookingAtPickupAt: journey.driverLookingAtPickupAt,
+      driverArrivedAtPickupAt: journey.driverArrivedAtPickupAt,
+      meetingPointLabel: journey.circle.meetingPointLabel,
+    });
+    return;
+  }
+  const lookingAt = new Date();
+  const updated = await prisma.journeyOccurrence.update({
+    where: { id },
+    data: {
+      driverLookingAtPickupAt: lookingAt,
+      driverArrivedAtPickupAt: journey.driverArrivedAtPickupAt ?? lookingAt,
+      driverDepartedForPickupAt: journey.driverDepartedForPickupAt ?? lookingAt,
+      driverId: journey.driverId ?? profile.id,
+    },
+  });
+  await recordEvent({
+    type: 'journey_driver_looking_pickup',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      meetingPointLabel: journey.circle.meetingPointLabel,
+      driverProfileId: profile.id,
+      driverLookingAtPickupAt: lookingAt.toISOString(),
+    },
+  });
+  for (const member of journey.circle.memberships) {
+    if (member.profileId === profile.id || member.paused) continue;
+    const attendance = journey.attendances.find((row) => row.profileId === member.profileId);
+    if (attendance?.status === AttendanceStatus.notTravelling) continue;
+    if (attendance?.boardedAt) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: NotificationType.system,
+      title: 'Driver looking for you',
+      body: `${profile.firstName} is looking for you at ${journey.circle.meetingPointLabel}. This is a manual signal, not live GPS.`,
+      priority: NotificationPriority.actionRequired,
+    });
+  }
+  res.json({
+    looking: true,
+    alreadyMarked: false,
+    driverLookingAtPickupAt: updated.driverLookingAtPickupAt,
+    driverArrivedAtPickupAt: updated.driverArrivedAtPickupAt,
+    meetingPointLabel: journey.circle.meetingPointLabel,
+  });
+});
+
+/**
  * Manual driver signal: shared commute underway toward worksite after pickup.
  * Backfills pickup arrival/en-route timestamps if earlier steps were skipped.
  */
@@ -2367,6 +2510,11 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     && !journey.driverArrivedAtPickupAt
     && !journey.driverUnderwayToWorksiteAt
     && !journey.driverArrivedAtWorksiteAt;
+  const canMarkDriverLooking =
+    isDriverActor
+    && !journey.driverLookingAtPickupAt
+    && !journey.driverUnderwayToWorksiteAt
+    && !journey.driverArrivedAtWorksiteAt;
   const canMarkJourneyUnderway =
     isDriverActor
     && !journey.driverUnderwayToWorksiteAt
@@ -2481,12 +2629,14 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     confirmedCount: confirmed,
     driverDepartedForPickupAt: journey.driverDepartedForPickupAt ?? null,
     driverArrivedAtPickupAt: journey.driverArrivedAtPickupAt ?? null,
+    driverLookingAtPickupAt: journey.driverLookingAtPickupAt ?? null,
     driverUnderwayToWorksiteAt: journey.driverUnderwayToWorksiteAt ?? null,
     driverArrivedAtWorksiteAt: journey.driverArrivedAtWorksiteAt ?? null,
     driverDelayedAt: journey.driverDelayedAt ?? null,
     driverDelayMinutes: journey.driverDelayMinutes ?? null,
     canMarkDriverEnRoute,
     canMarkDriverArrived,
+    canMarkDriverLooking,
     canMarkJourneyUnderway,
     canMarkArrivedAtWorksite,
     canMarkDriverDelayed,
