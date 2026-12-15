@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/open_pickup_maps.dart';
+import '../../core/utils/open_worksite_maps.dart';
 import '../../core/widgets/compatibility_indicator.dart';
 import '../../core/widgets/profile_avatar.dart';
 import '../../data/models/commute_circle.dart';
@@ -317,6 +318,20 @@ class _NextJourneyCard extends ConsumerWidget {
                     ? (journey!.tripCard?.departureWindow ?? worksiteName)
                     : '${formatMinutes(journey!.departureWindowStartMinutes)} to ${formatMinutes(journey!.departureWindowEndMinutes)} · ${journey!.tripCard?.worksiteName ?? worksiteName}',
           ),
+          if ((journey?.tripCard?.worksiteName ?? worksiteName)
+              .trim()
+              .isNotEmpty) ...[
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => openWorksiteInMaps(
+                context,
+                worksiteName:
+                    journey?.tripCard?.worksiteName ?? worksiteName,
+                workplaceName: journey?.tripCard?.workplaceName,
+              ),
+              child: const Text('Open worksite in Maps'),
+            ),
+          ],
           if (journey?.tripCard?.meetingPointLabel != null) ...[
             const SizedBox(height: 8),
             Text('Pickup: ${journey!.tripCard!.meetingPointLabel}'),
