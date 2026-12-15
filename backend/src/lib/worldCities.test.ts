@@ -4,6 +4,7 @@ import {
   nearestWorldCity,
   searchWorldCities,
   WORLD_CITY_CATALOG,
+  WORLD_CITY_SEARCH_DEFAULT_LIMIT,
 } from './worldCities';
 
 describe('worldCities', () => {
@@ -22,6 +23,13 @@ describe('worldCities', () => {
     expect(germany.every((city) => city.countryCode === 'DE')).toBe(true);
     expect(germany.length).toBeGreaterThanOrEqual(3);
     expect(searchWorldCities({ query: 'zzzz-none' })).toEqual([]);
+  });
+
+  it('returns the full curated catalogue by default', () => {
+    expect(WORLD_CITY_SEARCH_DEFAULT_LIMIT).toBeGreaterThanOrEqual(
+      WORLD_CITY_CATALOG.length,
+    );
+    expect(searchWorldCities().length).toBe(WORLD_CITY_CATALOG.length);
   });
 
   it('resolves catalogue ids', () => {

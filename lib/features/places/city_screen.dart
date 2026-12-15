@@ -194,7 +194,7 @@ class _CityScreenState extends ConsumerState<CityScreen> {
                 )
               else ...[
                 Text(
-                  'Cities',
+                  'Cities (${_cities.length})',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),
@@ -228,7 +228,7 @@ class _CityScreenState extends ConsumerState<CityScreen> {
                   ),
                 const SizedBox(height: 20),
                 Text(
-                  'Public pickups in ${_selected.name}',
+                  'Public pickups in ${_selected.name} (${_places.length})',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),

@@ -616,7 +616,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 373. Embedded interactive city map with journey peer pins (OpenStreetMap or maps SDK). **Done** (`docs/pilot_city_map_execution_report.md`).
 374. Expand curated public meeting places across more world cities. **Done** (`docs/pilot_world_places_execution_report.md`).
 375. Densify neighbourhood public pickups for the top commuting cities. **Done** (`docs/pilot_places_densify_execution_report.md`).
-376. Raise meeting-place search limit and surface denser city lists in the client.
+376. Raise meeting-place search limit and surface denser city lists in the client. **Done** (`docs/pilot_places_limit_execution_report.md`).
+377. Show densified pickup pins on the embedded city map.
 
 ## Critique of earlier plans (keep / change / drop)
 

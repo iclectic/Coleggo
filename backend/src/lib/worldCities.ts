@@ -457,6 +457,11 @@ export function findWorldCityById(id: string): WorldCity | null {
   return WORLD_CITY_CATALOG.find((city) => city.id === needle) ?? null;
 }
 
+/** Default page size for curated world-city search. */
+export const WORLD_CITY_SEARCH_DEFAULT_LIMIT = 50;
+/** Hard cap for world-city search results. */
+export const WORLD_CITY_SEARCH_MAX_LIMIT = 80;
+
 export function searchWorldCities(options: {
   query?: string;
   countryCode?: string;
@@ -464,7 +469,10 @@ export function searchWorldCities(options: {
 }): WorldCity[] {
   const query = (options.query ?? '').trim().toLowerCase();
   const country = (options.countryCode ?? '').trim().toUpperCase();
-  const limit = Math.min(Math.max(options.limit ?? 20, 1), 50);
+  const limit = Math.min(
+    Math.max(options.limit ?? WORLD_CITY_SEARCH_DEFAULT_LIMIT, 1),
+    WORLD_CITY_SEARCH_MAX_LIMIT,
+  );
   let catalog = WORLD_CITY_CATALOG;
   if (country) {
     catalog = catalog.filter((city) => city.countryCode === country);
