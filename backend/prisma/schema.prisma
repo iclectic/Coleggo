@@ -225,6 +225,7 @@ enum DomainEventType {
   journey_all_boarded_arrived_worksite
   journey_completed
   journey_completed_cleared
+  journey_passenger_thanked
   journey_commute_feedback
   moderation_reported
   moderation_reviewed
@@ -590,6 +591,8 @@ model Attendance {
   boardedAt                  DateTime?
   /// When this member marked arrival at worksite (manual, not live GPS).
   passengerArrivedAtWorksiteAt DateTime?
+  /// When this member thanked the driver after worksite arrival (manual courtesy signal).
+  thankedDriverAt            DateTime?
   /// Manual running-late estimate toward pickup (whole minutes; not live GPS or traffic ETA).
   passengerDelayedAt         DateTime?
   passengerDelayMinutes      Int?

@@ -5,8 +5,27 @@ import {
   composePassengerDelayLabel,
   composePassengerDelaySummaryLabel,
   composeSeatFillLabel,
+  composeThanksLabel,
   composeTripSummaryCopy,
 } from './journeyTripCard';
+
+describe('composeThanksLabel', () => {
+  it('names colleagues who thanked the driver', () => {
+    expect(
+      composeThanksLabel({
+        members: [{ firstName: 'Alex' }, { firstName: 'Jordan' }],
+        thanksCount: 2,
+      }),
+    ).toBe('Alex and Jordan thanked the driver');
+    expect(
+      composeThanksLabel({
+        members: [],
+        thanksCount: 1,
+        thankedByMe: true,
+      }),
+    ).toBe('You thanked the driver');
+  });
+});
 
 describe('areAllBoardedArrivedAtWorksite', () => {
   it('is false with no boarded travellers', () => {
@@ -708,6 +727,38 @@ describe('buildJourneyTripCard', () => {
     expect(card.suggestCopyTripSummaryLabel).toMatch(/copy this completed trip summary/i);
     expect(card.summaryCopy).toMatch(/Status: Commute marked complete/);
     expect(card.timingNote).toMatch(/marked complete/i);
+  });
+
+  it('exposes passenger thank-you after worksite arrival', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
+      thanksCount: 1,
+      thankedByMe: false,
+      canThankDriver: true,
+      thanksMembers: [{ profileId: 'p2', firstName: 'Alex' }],
+    });
+    expect(card.canThankDriver).toBe(true);
+    expect(card.thanksCount).toBe(1);
+    expect(card.thanksLabel).toBe('Alex thanked the driver');
+    expect(card.summaryCopy).toMatch(/Thanks: Alex thanked the driver/);
+
+    const afterThanks = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
+      thanksCount: 1,
+      thankedByMe: true,
+      canThankDriver: true,
+      thanksMembers: [{ profileId: 'p2', firstName: 'Alex' }],
+    });
+    expect(afterThanks.canThankDriver).toBe(false);
+    expect(afterThanks.thankedByMe).toBe(true);
   });
 
   it('allows clear passenger arrived-at-worksite when already marked', () => {

@@ -52,6 +52,7 @@ import {
   WORKPLACE_VERIFICATION_REQUIRED_FOR_PASSENGER_WORKSITE_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_WORKSITE_ARRIVED_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_JOURNEY_COMPLETE_MESSAGE,
+  WORKPLACE_VERIFICATION_REQUIRED_FOR_THANKS_MESSAGE,
   isVerificationCurrent,
 } from '../lib/workplaceAccess';
 import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
@@ -4568,6 +4569,128 @@ router.post('/:id/clear-complete', requireAuth, withIdempotency, async (req: Aut
 });
 
 /**
+ * Thank the driver after worksite arrival.
+ * Manual courtesy signal only; not live GPS and not a tip or payment.
+ */
+router.post('/:id/thanks', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`passenger-thanks:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many thank-you signals. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'passenger-thanks' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_THANKS_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+          worksite: true,
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (!journey.driverArrivedAtWorksiteAt) {
+    res.status(409).json({
+      error: 'Thank the driver after arrival at worksite.',
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  if (!membership || membership.paused) {
+    res.status(403).json({ error: 'Only active Circle members can thank the driver.' });
+    return;
+  }
+  const leadMembership = journey.circle.memberships.find(
+    (member) =>
+      member.role === MembershipRole.organiser || member.role === MembershipRole.driver,
+  );
+  const driverProfileId = journey.driverId ?? leadMembership?.profileId ?? null;
+  if (driverProfileId === profile.id) {
+    res.status(409).json({ error: 'Drivers cannot thank themselves on this journey.' });
+    return;
+  }
+  const existing = await prisma.attendance.findUnique({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+  });
+  if (existing?.thankedDriverAt) {
+    res.json({
+      thanked: true,
+      alreadyMarked: true,
+      thankedDriverAt: existing.thankedDriverAt,
+    });
+    return;
+  }
+  const thankedAt = new Date();
+  const attendance = await prisma.attendance.upsert({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+    create: {
+      journeyId: id,
+      profileId: profile.id,
+      status: AttendanceStatus.travelling,
+      thankedDriverAt: thankedAt,
+    },
+    update: { thankedDriverAt: thankedAt },
+  });
+  await recordEvent({
+    type: 'journey_passenger_thanked',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      attendanceId: attendance.id,
+      thankedDriverAt: thankedAt.toISOString(),
+      driverProfileId,
+    },
+  });
+  for (const member of journey.circle.memberships) {
+    if (member.paused) continue;
+    const isDriverRecipient =
+      member.profileId === driverProfileId
+      || member.role === MembershipRole.organiser
+      || member.role === MembershipRole.driver
+      || member.role === MembershipRole.backupDriver;
+    if (!isDriverRecipient || member.profileId === profile.id) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: NotificationType.system,
+      title: 'Colleague said thanks',
+      body: `${profile.firstName} thanked you for this commute. This is a courtesy signal, not a tip or payment.`,
+      priority: NotificationPriority.normal,
+    });
+  }
+  res.json({
+    thanked: true,
+    alreadyMarked: false,
+    thankedDriverAt: attendance.thankedDriverAt,
+  });
+});
+
+/**
  * Clear a previous arrived-at-worksite signal.
  * Manual only; not live GPS. Does not delete any commute feedback already left.
  */
@@ -5440,6 +5563,27 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     && Boolean(journey.driverArrivedAtWorksiteAt)
     && !journeyCompleted
     && feedbackTargets.some((target) => !target.alreadySubmitted);
+  const thanksAttendances = journey.attendances.filter(
+    (a: { thankedDriverAt: Date | null }) => Boolean(a.thankedDriverAt),
+  );
+  const thanksCount = thanksAttendances.length;
+  const thanksMembers = thanksAttendances.map(
+    (a: { profileId: string; profile?: { firstName?: string } }) => ({
+      profileId: a.profileId,
+      firstName:
+        a.profile?.firstName?.trim()
+        || membershipNameById.get(a.profileId)
+        || 'Colleague',
+    }),
+  );
+  const thankedByMe = Boolean(myAck?.thankedDriverAt);
+  const canThankDriver =
+    Boolean(myMembership)
+    && !myMembership?.paused
+    && Boolean(journey.driverArrivedAtWorksiteAt)
+    && driverProfileId !== currentProfileId
+    && myAck?.status !== AttendanceStatus.notTravelling
+    && !thankedByMe;
   const tripCard = buildJourneyTripCard({
     departureWindow: journey.circle.departureWindow,
     meetingPointLabel: journey.circle.meetingPointLabel,
@@ -5554,6 +5698,10 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     driverMarkedCompleteAt: journey.driverMarkedCompleteAt ?? null,
     canMarkJourneyComplete,
     canClearJourneyComplete,
+    thanksCount,
+    thankedByMe,
+    canThankDriver,
+    thanksMembers,
     canMarkDriverDelayed,
     canClearDriverDelayed,
     feedbackTargets,

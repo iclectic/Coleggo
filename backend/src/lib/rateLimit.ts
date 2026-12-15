@@ -166,6 +166,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     description: 'Driver journey-complete signals',
   },
   {
+    keyPrefix: 'passenger-thanks:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Passenger thank-driver signals',
+  },
+  {
     keyPrefix: 'passenger-delayed:',
     limit: 20,
     windowMs: 60_000,
