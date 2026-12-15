@@ -16,7 +16,7 @@ Show relative ages for looking-for-passenger, last-call, and ready-for-boarding 
 
 ## Deferred
 
-Relative ages for passenger readiness signals (walking, waiting, boarded, spotted).
+Relative ages for passenger readiness signals (walking, waiting, boarded, spotted). **Done** as item 309 (`docs/pilot_passenger_signal_age_execution_report.md`).
 
 ## Proof
 

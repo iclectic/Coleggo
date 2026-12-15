@@ -437,19 +437,37 @@ class _NextJourneyCard extends ConsumerWidget {
               style: Theme.of(context).textTheme.bodySmall,
             ),
             Text(
-              (journey!.tripCard!.walkingToPickupLabel ?? '').trim().isNotEmpty
-                  ? journey!.tripCard!.walkingToPickupLabel!
-                  : (journey!.tripCard!.walkingToPickupByMe
-                      ? 'You are on the way to pickup · ${journey!.tripCard!.walkingToPickupCount} member(s) on the way'
-                      : '${journey!.tripCard!.walkingToPickupCount} member(s) on the way to pickup'),
+              () {
+                final base =
+                    (journey!.tripCard!.walkingToPickupLabel ?? '')
+                            .trim()
+                            .isNotEmpty
+                        ? journey!.tripCard!.walkingToPickupLabel!
+                        : (journey!.tripCard!.walkingToPickupByMe
+                            ? 'You are on the way to pickup · ${journey!.tripCard!.walkingToPickupCount} member(s) on the way'
+                            : '${journey!.tripCard!.walkingToPickupCount} member(s) on the way to pickup');
+                if (!journey!.tripCard!.walkingToPickupByMe) return base;
+                final age =
+                    (journey!.tripCard!.walkingToPickupAgeLabel ?? '').trim();
+                return age.isEmpty ? base : '$base · $age';
+              }(),
               style: Theme.of(context).textTheme.bodySmall,
             ),
             Text(
-              (journey!.tripCard!.waitingAtPickupLabel ?? '').trim().isNotEmpty
-                  ? journey!.tripCard!.waitingAtPickupLabel!
-                  : (journey!.tripCard!.waitingAtPickupByMe
-                      ? 'You are waiting at pickup · ${journey!.tripCard!.waitingAtPickupCount} member(s) waiting'
-                      : '${journey!.tripCard!.waitingAtPickupCount} member(s) waiting at pickup'),
+              () {
+                final base =
+                    (journey!.tripCard!.waitingAtPickupLabel ?? '')
+                            .trim()
+                            .isNotEmpty
+                        ? journey!.tripCard!.waitingAtPickupLabel!
+                        : (journey!.tripCard!.waitingAtPickupByMe
+                            ? 'You are waiting at pickup · ${journey!.tripCard!.waitingAtPickupCount} member(s) waiting'
+                            : '${journey!.tripCard!.waitingAtPickupCount} member(s) waiting at pickup');
+                if (!journey!.tripCard!.waitingAtPickupByMe) return base;
+                final age =
+                    (journey!.tripCard!.waitingAtPickupAgeLabel ?? '').trim();
+                return age.isEmpty ? base : '$base · $age';
+              }(),
               style: Theme.of(context).textTheme.bodySmall,
             ),
             if ((journey!.tripCard!.spottedVehicleLabel ?? '')
@@ -457,21 +475,34 @@ class _NextJourneyCard extends ConsumerWidget {
                     .isNotEmpty ||
                 journey!.tripCard!.spottedVehicleCount > 0)
               Text(
-                (journey!.tripCard!.spottedVehicleLabel ?? '')
-                        .trim()
-                        .isNotEmpty
-                    ? journey!.tripCard!.spottedVehicleLabel!
-                    : (journey!.tripCard!.spottedVehicleByMe
-                        ? 'You can see the vehicle · ${journey!.tripCard!.spottedVehicleCount} member(s) can see it'
-                        : '${journey!.tripCard!.spottedVehicleCount} member(s) can see the vehicle'),
+                () {
+                  final base =
+                      (journey!.tripCard!.spottedVehicleLabel ?? '')
+                              .trim()
+                              .isNotEmpty
+                          ? journey!.tripCard!.spottedVehicleLabel!
+                          : (journey!.tripCard!.spottedVehicleByMe
+                              ? 'You can see the vehicle · ${journey!.tripCard!.spottedVehicleCount} member(s) can see it'
+                              : '${journey!.tripCard!.spottedVehicleCount} member(s) can see the vehicle');
+                  if (!journey!.tripCard!.spottedVehicleByMe) return base;
+                  final age =
+                      (journey!.tripCard!.spottedVehicleAgeLabel ?? '').trim();
+                  return age.isEmpty ? base : '$base · $age';
+                }(),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             Text(
-              (journey!.tripCard!.boardedLabel ?? '').trim().isNotEmpty
-                  ? journey!.tripCard!.boardedLabel!
-                  : (journey!.tripCard!.boardedByMe
-                      ? 'You have boarded · ${journey!.tripCard!.boardedCount} member(s) boarded'
-                      : '${journey!.tripCard!.boardedCount} member(s) boarded'),
+              () {
+                final base =
+                    (journey!.tripCard!.boardedLabel ?? '').trim().isNotEmpty
+                        ? journey!.tripCard!.boardedLabel!
+                        : (journey!.tripCard!.boardedByMe
+                            ? 'You have boarded · ${journey!.tripCard!.boardedCount} member(s) boarded'
+                            : '${journey!.tripCard!.boardedCount} member(s) boarded');
+                if (!journey!.tripCard!.boardedByMe) return base;
+                final age = (journey!.tripCard!.boardedAgeLabel ?? '').trim();
+                return age.isEmpty ? base : '$base · $age';
+              }(),
               style: Theme.of(context).textTheme.bodySmall,
             ),
             if ((journey!.tripCard!.passengerArrivedAtWorksiteLabel ?? '')
