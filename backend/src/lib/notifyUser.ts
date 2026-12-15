@@ -9,14 +9,17 @@ export async function notifyUser(input: {
   title: string;
   body: string;
   priority?: NotificationPriority;
+  contextRoute?: string | null;
 }) {
   const priority = input.priority ?? NotificationPriority.normal;
+  const contextRoute = input.contextRoute?.trim() || null;
   const notification = await prisma.notification.create({
     data: {
       userId: input.userId,
       type: input.type,
       title: input.title,
       body: input.body,
+      contextRoute,
       priority,
     },
   });
@@ -32,6 +35,7 @@ export async function notifyUser(input: {
       title: input.title,
       body: input.body,
       type: input.type,
+      contextRoute,
     });
   } else {
     await getPushDeliveryProvider().enqueue({
@@ -39,6 +43,7 @@ export async function notifyUser(input: {
       title: input.title,
       body: input.body,
       type: input.type,
+      contextRoute,
       quietHoursDeferred: true,
     });
   }

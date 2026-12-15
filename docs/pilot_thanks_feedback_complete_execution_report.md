@@ -17,7 +17,7 @@ Mark the commute complete automatically only when every eligible thank-you and e
 
 ## Deferred
 
-Push deep-link into the completed trip summary.
+Push deep-link into the completed trip summary. **Done** in item 351 (`docs/pilot_complete_deeplink_execution_report.md`).
 
 ## Proof
 

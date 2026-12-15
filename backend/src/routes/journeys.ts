@@ -17,6 +17,7 @@ import {
   isCommuteFeedbackExpired,
   listCommuteFeedbackTagOptions,
 } from '../lib/commuteFeedback';
+import { COMPLETED_TRIP_CONTEXT_ROUTE } from '../lib/tripDeepLink';
 import { isPastWorkingDay, workingDayExpiresAt } from '../lib/workingDayExpiry';
 import { withIdempotency } from '../lib/idempotency';
 import {
@@ -5320,6 +5321,7 @@ router.post('/:id/complete', requireAuth, withIdempotency, async (req: AuthReque
         ? `${profile.firstName} has marked this commute complete. Thank the driver when ready if you have not already. This is a courtesy signal, not a tip or live GPS confirmation.`
         : `${profile.firstName} has marked this commute complete. This is a manual signal, not live GPS confirmation.`,
       priority: NotificationPriority.normal,
+      contextRoute: COMPLETED_TRIP_CONTEXT_ROUTE,
     });
   }
   res.json({
@@ -5620,6 +5622,7 @@ router.post('/:id/thanks', requireAuth, withIdempotency, async (req: AuthRequest
         body:
           'Every eligible colleague has thanked you for this commute. This is a courtesy signal, not a tip or payment.',
         priority: NotificationPriority.normal,
+        contextRoute: COMPLETED_TRIP_CONTEXT_ROUTE,
       });
     }
   }

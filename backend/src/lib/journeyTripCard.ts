@@ -1,5 +1,6 @@
 import { parseDepartureWindow } from './jobs/generateJourneys';
 import { isPastWorkingDay, workingDayExpiresAt } from './workingDayExpiry';
+import { COMPLETED_TRIP_CONTEXT_ROUTE } from './tripDeepLink';
 
 export type TripProgressPhase =
   | 'planned'
@@ -1103,6 +1104,7 @@ export function composeTripSummaryCopy(input: {
   suggestThankDriverLabel?: string | null;
   feedbackPendingLabel?: string | null;
   journeyCompleted?: boolean;
+  completedTripDeepLink?: string | null;
   thanksLabel?: string | null;
   allEligibleThankedLabel?: string | null;
   thanksPendingLabel?: string | null;
@@ -1112,6 +1114,9 @@ export function composeTripSummaryCopy(input: {
     'Coleggo journey summary',
     input.journeyCompleted
       ? 'Status: Commute marked complete'
+      : null,
+    input.journeyCompleted && input.completedTripDeepLink?.trim()
+      ? `Open in Coleggo: ${input.completedTripDeepLink.trim()}`
       : null,
     input.thanksLabel?.trim()
       ? `Thanks: ${input.thanksLabel.trim()}`
@@ -2771,6 +2776,7 @@ export function buildJourneyTripCard(input: {
       suggestThankDriverLabel,
       suggestMarkJourneyCompleteLabel,
       journeyCompleted,
+      completedTripDeepLink: journeyCompleted ? COMPLETED_TRIP_CONTEXT_ROUTE : null,
       thanksLabel,
       allEligibleThankedLabel,
       thanksPendingLabel,

@@ -591,6 +591,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 348. Timed peer-feedback reminders after worksite arrival. **Done** (`docs/pilot_feedback_remind_execution_report.md`).
 349. Auto-complete the commute when all peer feedback is settled. **Done** (`docs/pilot_auto_complete_execution_report.md`).
 350. Auto-complete only after both thanks and peer feedback are settled. **Done** (`docs/pilot_thanks_feedback_complete_execution_report.md`).
+351. Deep-link completed trip summary from complete and thanks notifications. **Done** (`docs/pilot_complete_deeplink_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

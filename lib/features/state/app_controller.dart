@@ -414,6 +414,7 @@ class AppController extends Notifier<AppState> {
           createdAt:
               DateTime.tryParse(row['createdAt'] as String? ?? '') ??
               DateTime.now(),
+          contextRoute: row['contextRoute'] as String?,
           read: row['read'] as bool? ?? false,
           priority: priority,
         );
