@@ -242,6 +242,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Circle backup driver nomination',
   },
+  {
+    keyPrefix: 'transfer-organiser:',
+    limit: 10,
+    windowMs: 60_000,
+    description: 'Circle organiser transfer',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{

@@ -588,6 +588,23 @@ describe('Phase 2 workplace operating system', () => {
   });
 
   it('transfers organiser responsibility so the former lead can leave', async () => {
+    resetRateLimits();
+    for (let i = 0; i < 10; i += 1) {
+      const ok = await request(app)
+        .post(`/circles/${circleId}/transfer-organiser`)
+        .set('Authorization', `Bearer ${organiserToken}`)
+        .set('Idempotency-Key', `transfer-organiser-limit-${i}`)
+        .send({});
+      expect(ok.status).toBe(400);
+    }
+    const transferLimited = await request(app)
+      .post(`/circles/${circleId}/transfer-organiser`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'transfer-organiser-limit-blocked')
+      .send({});
+    expect(transferLimited.status).toBe(429);
+    resetRateLimits();
+
     const transfer = await request(app)
       .post(`/circles/${circleId}/transfer-organiser`)
       .set('Authorization', `Bearer ${organiserToken}`)
