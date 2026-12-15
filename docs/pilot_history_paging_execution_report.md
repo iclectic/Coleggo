@@ -16,7 +16,7 @@ Let colleagues page through completed and archived Circle journeys beyond the sh
 
 ## Deferred
 
-Server-side cursor paging for very large workplaces beyond the current fetch window.
+Server-side database paging beyond the in-memory fetch window. **Done** in item 358 (`docs/pilot_history_db_page_execution_report.md`).
 
 ## Proof
 

@@ -31,7 +31,27 @@ export function normalizeRecentJourneyOffset(raw?: number | null): number {
   return Math.round(raw);
 }
 
-/** Newest completed or archived journeys first for the member history board. */
+/** Trim a DB over-fetch (`take: limit + 1`) into a page payload. */
+export function trimRecentJourneyOverfetch<T>(
+  rows: T[],
+  limit = DEFAULT_RECENT_JOURNEY_LIMIT,
+  offset = 0,
+): { items: T[]; hasMore: boolean; offset: number; limit: number } {
+  const pageSize = normalizeRecentJourneyLimit(limit);
+  const pageOffset = normalizeRecentJourneyOffset(offset);
+  const hasMore = rows.length > pageSize;
+  return {
+    items: hasMore ? rows.slice(0, pageSize) : rows,
+    hasMore,
+    offset: pageOffset,
+    limit: pageSize,
+  };
+}
+
+/**
+ * Newest completed or archived journeys first for in-memory / mock history.
+ * Production `/journeys/recent` pages with Prisma `skip`/`take` instead.
+ */
 export function pickRecentMemberJourneys<T extends {
   id: string;
   scheduledFor: Date;
@@ -46,8 +66,8 @@ export function pickRecentMemberJourneys<T extends {
     JourneyState.completed,
     JourneyState.archived,
   ]);
-  const pageSize = normalizeRecentJourneyLimit(limit);
   const pageOffset = normalizeRecentJourneyOffset(offset);
+  const pageSize = normalizeRecentJourneyLimit(limit);
   const ordered = [...candidates]
     .filter((journey) => allowed.has(journey.state))
     .sort((left, right) => {
@@ -57,14 +77,11 @@ export function pickRecentMemberJourneys<T extends {
         ?? right.scheduledFor.getTime();
       return rightAt - leftAt;
     });
-  const slice = ordered.slice(pageOffset, pageOffset + pageSize + 1);
-  const hasMore = slice.length > pageSize;
-  return {
-    items: hasMore ? slice.slice(0, pageSize) : slice,
-    hasMore,
-    offset: pageOffset,
-    limit: pageSize,
-  };
+  return trimRecentJourneyOverfetch(
+    ordered.slice(pageOffset, pageOffset + pageSize + 1),
+    pageSize,
+    pageOffset,
+  );
 }
 
 export function toRecentJourneySummary(input: {
