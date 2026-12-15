@@ -463,6 +463,11 @@ class _NextJourneyCard extends ConsumerWidget {
               }(),
               style: Theme.of(context).textTheme.bodySmall,
             ),
+            if (journey!.tripCard!.walkingToPickupMayBeStale)
+              Text(
+                'This manual signal may be out of date',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             Text(
               () {
                 final base =
@@ -480,10 +485,15 @@ class _NextJourneyCard extends ConsumerWidget {
               }(),
               style: Theme.of(context).textTheme.bodySmall,
             ),
+            if (journey!.tripCard!.waitingAtPickupMayBeStale)
+              Text(
+                'This manual signal may be out of date',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             if ((journey!.tripCard!.spottedVehicleLabel ?? '')
                     .trim()
                     .isNotEmpty ||
-                journey!.tripCard!.spottedVehicleCount > 0)
+                journey!.tripCard!.spottedVehicleCount > 0) ...[
               Text(
                 () {
                   final base =
@@ -501,6 +511,12 @@ class _NextJourneyCard extends ConsumerWidget {
                 }(),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
+              if (journey!.tripCard!.spottedVehicleMayBeStale)
+                Text(
+                  'This manual signal may be out of date',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+            ],
             Text(
               () {
                 final base =
@@ -515,6 +531,11 @@ class _NextJourneyCard extends ConsumerWidget {
               }(),
               style: Theme.of(context).textTheme.bodySmall,
             ),
+            if (journey!.tripCard!.boardedMayBeStale)
+              Text(
+                'This manual signal may be out of date',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             if ((journey!.tripCard!.passengerArrivedAtWorksiteLabel ?? '')
                     .trim()
                     .isNotEmpty ||
