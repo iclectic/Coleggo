@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/open_commute_directions.dart';
 import '../../core/utils/open_pickup_maps.dart';
 import '../../core/utils/open_worksite_maps.dart';
 import '../../core/widgets/compatibility_indicator.dart';
@@ -341,14 +342,39 @@ class _NextJourneyCard extends ConsumerWidget {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 8),
-              OutlinedButton(
-                onPressed: () => openPickupInMaps(
-                  context,
-                  latitude: journey!.tripCard!.meetingPlaceApproxLatitude!,
-                  longitude: journey!.tripCard!.meetingPlaceApproxLongitude!,
-                  label: journey!.tripCard!.meetingPointLabel,
-                ),
-                child: const Text('Open pickup in Maps'),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  OutlinedButton(
+                    onPressed: () => openPickupInMaps(
+                      context,
+                      latitude:
+                          journey!.tripCard!.meetingPlaceApproxLatitude!,
+                      longitude:
+                          journey!.tripCard!.meetingPlaceApproxLongitude!,
+                      label: journey!.tripCard!.meetingPointLabel,
+                    ),
+                    child: const Text('Open pickup in Maps'),
+                  ),
+                  if ((journey!.tripCard!.worksiteName ?? worksiteName)
+                      .trim()
+                      .isNotEmpty)
+                    OutlinedButton(
+                      onPressed: () => openCommuteDirectionsInMaps(
+                        context,
+                        originLatitude:
+                            journey!.tripCard!.meetingPlaceApproxLatitude!,
+                        originLongitude:
+                            journey!.tripCard!.meetingPlaceApproxLongitude!,
+                        originLabel: journey!.tripCard!.meetingPointLabel,
+                        worksiteName:
+                            journey!.tripCard!.worksiteName ?? worksiteName,
+                        workplaceName: journey!.tripCard!.workplaceName,
+                      ),
+                      child: const Text('Directions to worksite'),
+                    ),
+                ],
               ),
             ],
             Text(

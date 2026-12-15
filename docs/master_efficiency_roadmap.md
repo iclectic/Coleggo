@@ -475,6 +475,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 232. Driver journey-underway-to-worksite signal on trip card (manual, not live GPS). **Done** (`docs/pilot_journey_underway_execution_report.md`).
 233. Driver arrived-at-worksite signal on trip card (manual, not live GPS). **Done** (`docs/pilot_arrived_worksite_execution_report.md`).
 234. Open worksite destination in external Maps from trip card and Circle details. **Done** (`docs/pilot_worksite_maps_link_execution_report.md`).
+235. Open pickup-to-worksite driving directions in external Maps. **Done** (`docs/pilot_commute_directions_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/open_commute_directions.dart';
 import '../../core/utils/open_pickup_maps.dart';
 import '../../core/utils/open_worksite_maps.dart';
 import '../../core/widgets/profile_avatar.dart';
@@ -121,6 +122,20 @@ class CircleDetailsScreen extends ConsumerWidget {
                           label: circle.meetingPointArea,
                         ),
                         child: const Text('Open pickup in Maps'),
+                      ),
+                    if (circle.hasMappedPublicLandmark &&
+                        worksiteName.trim().isNotEmpty &&
+                        worksiteName != 'Worksite')
+                      OutlinedButton(
+                        onPressed: () => openCommuteDirectionsInMaps(
+                          context,
+                          originLatitude: circle.meetingPlaceApproxLatitude!,
+                          originLongitude: circle.meetingPlaceApproxLongitude!,
+                          originLabel: circle.meetingPointArea,
+                          worksiteName: worksiteName,
+                          workplaceName: workplaceName,
+                        ),
+                        child: const Text('Directions to worksite'),
                       ),
                   ],
                 ),
