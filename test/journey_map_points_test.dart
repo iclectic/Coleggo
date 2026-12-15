@@ -403,7 +403,7 @@ void main() {
     );
     expect(
       landmarkFilterEmptyLabel(query: 'xyz', filtered: const []),
-      'No matching public pickups',
+      'No matching public pickups · Clear',
     );
   });
 }

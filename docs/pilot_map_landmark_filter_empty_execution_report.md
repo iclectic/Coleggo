@@ -19,7 +19,7 @@ Unchanged: informational UI over local curated landmarks only.
 
 ## Deferred
 
-Suggested alternative spellings; clearing the filter from the empty chip.
+Suggested alternative spellings.
 
 ## Proof
 
