@@ -4877,11 +4877,7 @@ class AppController extends Notifier<AppState> {
         return JourneyLocationShares.fromJson(data);
       }
     } on DioException catch (error) {
-      state = state.copyWith(
-        errorMessage: error.response?.data is Map
-            ? (error.response?.data['error'] as String?)
-            : 'Could not load journey location shares.',
-      );
+      state = state.copyWith(errorMessage: handleDioError(error));
     }
     return const JourneyLocationShares(sharingByMe: false, pins: []);
   }

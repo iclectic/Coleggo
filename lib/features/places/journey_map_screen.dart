@@ -11,6 +11,7 @@ import '../../data/models/journey.dart';
 import '../../data/models/location_share_pin.dart';
 import '../../data/models/meeting_place.dart';
 import '../../data/models/world_city.dart';
+import '../../data/services/backend_api_client.dart';
 import '../state/providers.dart';
 import 'journey_map_points.dart';
 import 'landmark_detail_sheet.dart';
@@ -47,6 +48,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
   WorldCity? _suggestedCity;
   bool _appInForeground = true;
   bool _mapRouteCovered = false;
+  DateTime? _sharePollBackoffUntil;
   ModalRoute<void>? _mapRoute;
   bool _loading = true;
 
@@ -144,14 +146,27 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
       hasJourney: _journey != null,
     );
     if (shouldPoll) {
+      final now = DateTime.now();
+      if (shouldSkipSharePollForBackoff(
+        now: now,
+        backoffUntil: _sharePollBackoffUntil,
+      )) {
+        setState(() => _ageNow = now);
+        return;
+      }
       final journeyId = _journey!.id;
       final shares = await ref
           .read(appControllerProvider.notifier)
           .loadJourneyLocationShares(journeyId);
       if (!mounted) return;
+      final error = ref.read(appControllerProvider).errorMessage;
+      final backoffUntil = isRateLimitedFailure(error)
+          ? DateTime.now().add(mapSharePollBackoffDuration(error))
+          : null;
       setState(() {
         _shares = shares;
         _ageNow = DateTime.now();
+        _sharePollBackoffUntil = backoffUntil;
       });
       _syncAgeRefreshTimer();
       return;

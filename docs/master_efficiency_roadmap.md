@@ -632,7 +632,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 389. Reload journey location shares on the city map age-refresh tick. **Done** (`docs/pilot_map_share_poll_execution_report.md`).
 390. Pause city-map share polling while the app is backgrounded. **Done** (`docs/pilot_map_poll_lifecycle_execution_report.md`).
 391. Pause city-map share polling when another route covers the map. **Done** (`docs/pilot_map_poll_route_cover_execution_report.md`).
-392. Back off city-map share polling after rate-limit responses.
+392. Back off city-map share polling after rate-limit responses. **Done** (`docs/pilot_map_poll_backoff_execution_report.md`).
+393. Show a quiet chip when city-map share polling is in rate-limit backoff.
 
 ## Critique of earlier plans (keep / change / drop)
 
