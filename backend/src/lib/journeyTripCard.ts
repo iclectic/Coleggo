@@ -229,6 +229,14 @@ export type JourneyTripCard = {
     label: string;
     warning: boolean;
   }>;
+  /** Colleagues still awaiting your peer feedback after worksite arrival. */
+  feedbackPendingCount: number;
+  feedbackPendingMembers: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
+  /** Human-readable pending feedback roster, for example "Alex and Jordan still need your feedback". */
+  feedbackPendingLabel: string | null;
   /** Current commute stage from manual signals, not live GPS. */
   progressPhase: TripProgressPhase;
   progressLabel: string;
@@ -506,6 +514,35 @@ export function areAllBoardedArrivedAtWorksite(
   );
 }
 
+export function composeFeedbackPendingLabel(input: {
+  members?: Array<{ firstName?: string | null }> | null;
+  feedbackPendingCount?: number | null;
+}): string | null {
+  const names = (input.members ?? [])
+    .map((member) => member.firstName?.trim())
+    .filter((name): name is string => Boolean(name));
+  const uniqueNames = [...new Set(names)];
+  const count = Math.max(
+    Math.round(input.feedbackPendingCount ?? 0),
+    uniqueNames.length,
+  );
+  if (count <= 0) return null;
+  if (uniqueNames.length === 0) {
+    return count === 1
+      ? '1 colleague still needs your feedback'
+      : `${count} colleagues still need your feedback`;
+  }
+  if (uniqueNames.length === 1) {
+    return `${uniqueNames[0]} still needs your feedback`;
+  }
+  if (uniqueNames.length === 2) {
+    return `${uniqueNames[0]} and ${uniqueNames[1]} still need your feedback`;
+  }
+  const head = uniqueNames.slice(0, -1).join(', ');
+  const tail = uniqueNames[uniqueNames.length - 1];
+  return `${head} and ${tail} still need your feedback`;
+}
+
 export function composePassengerArrivedAtWorksiteLabel(input: {
   members?: Array<{ firstName?: string | null }> | null;
   passengerArrivedAtWorksiteCount?: number | null;
@@ -725,6 +762,7 @@ export function composeTripSummaryCopy(input: {
   allBoardedArrivedAtWorksiteLabel?: string | null;
   suggestLeaveFeedbackLabel?: string | null;
   suggestMarkJourneyCompleteLabel?: string | null;
+  feedbackPendingLabel?: string | null;
   walkingToPickupLabel?: string | null;
 }): string {
   const lines = [
@@ -782,6 +820,9 @@ export function composeTripSummaryCopy(input: {
       : null,
     input.allBoardedArrivedAtWorksiteLabel?.trim()
       ? `Worksite check: ${input.allBoardedArrivedAtWorksiteLabel.trim()}`
+      : null,
+    input.feedbackPendingLabel?.trim()
+      ? `Pending feedback: ${input.feedbackPendingLabel.trim()}`
       : null,
     input.suggestLeaveFeedbackLabel?.trim()
       ? `Feedback: ${input.suggestLeaveFeedbackLabel.trim()}`
@@ -1205,14 +1246,28 @@ export function buildJourneyTripCard(input: {
   const suggestMarkJourneyCompleteLabel = suggestMarkJourneyComplete
     ? 'Mark this commute complete when ready.'
     : null;
+  const feedbackPendingMembers = (input.feedbackTargets ?? [])
+    .filter((target) => !target.alreadySubmitted)
+    .map((target) => ({
+      profileId: target.profileId,
+      firstName: target.firstName?.trim() || 'Colleague',
+    }))
+    .filter((member) => Boolean(member.profileId));
+  const feedbackPendingCount = feedbackPendingMembers.length;
   const canLeaveFeedback =
     Boolean(input.canLeaveFeedback)
     && arrivedWorksite
     && !journeyCompleted
-    && (input.feedbackTargets ?? []).some((target) => !target.alreadySubmitted);
+    && feedbackPendingCount > 0;
   const suggestLeaveFeedback = canLeaveFeedback;
   const suggestLeaveFeedbackLabel = suggestLeaveFeedback
     ? 'Share brief commute feedback for colleagues when ready.'
+    : null;
+  const feedbackPendingLabel = canLeaveFeedback
+    ? composeFeedbackPendingLabel({
+      members: feedbackPendingMembers,
+      feedbackPendingCount,
+    })
     : null;
   const passengersAtWorksite =
     passengerArrivedCount > 0 && !arrivedWorksite;
@@ -1673,6 +1728,9 @@ export function buildJourneyTripCard(input: {
     feedbackTargets: input.feedbackTargets ?? [],
     canLeaveFeedback,
     feedbackTagOptions: input.feedbackTagOptions ?? [],
+    feedbackPendingCount,
+    feedbackPendingMembers,
+    feedbackPendingLabel,
     progressPhase: progress.progressPhase,
     progressLabel: progress.progressLabel,
     progressSteps: progress.progressSteps,
@@ -1756,6 +1814,7 @@ export function buildJourneyTripCard(input: {
         passengerArrivedAtWorksiteByMe: input.passengerArrivedAtWorksiteByMe,
       }),
       allBoardedArrivedAtWorksiteLabel,
+      feedbackPendingLabel,
       suggestLeaveFeedbackLabel,
       suggestMarkJourneyCompleteLabel,
       walkingToPickupLabel: composeWalkingToPickupLabel({

@@ -532,6 +532,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 289. Notify driver when all boarded colleagues have marked worksite arrival. **Done** (`docs/pilot_all_worksite_notify_execution_report.md`).
 290. Suggest leave commute feedback after worksite arrival. **Done** (`docs/pilot_feedback_nudge_execution_report.md`).
 291. Mark commute complete after worksite arrival. **Done** (`docs/pilot_journey_complete_execution_report.md`).
+292. Named pending-feedback roster on the trip card. **Done** (`docs/pilot_feedback_roster_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

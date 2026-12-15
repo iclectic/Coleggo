@@ -1034,7 +1034,14 @@ class _NextJourneyCard extends ConsumerWidget {
                   journey!.tripCard!.feedbackTargets
                       .any((target) => target.alreadySubmitted))) ...[
             const SizedBox(height: 12),
-            if ((journey!.tripCard!.suggestLeaveFeedbackLabel ?? '')
+            if ((journey!.tripCard!.feedbackPendingLabel ?? '')
+                .trim()
+                .isNotEmpty)
+              Text(
+                journey!.tripCard!.feedbackPendingLabel!,
+                style: Theme.of(context).textTheme.bodySmall,
+              )
+            else if ((journey!.tripCard!.suggestLeaveFeedbackLabel ?? '')
                     .trim()
                     .isNotEmpty ||
                 journey!.tripCard!.suggestLeaveFeedback)
