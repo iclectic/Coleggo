@@ -557,6 +557,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 314. Relative age on passenger thank-you to the driver. **Done** (`docs/pilot_thanks_age_execution_report.md`).
 315. Relative age on commute feedback submission. **Done** (`docs/pilot_feedback_age_execution_report.md`).
 316. Relative ages on per-colleague feedback targets. **Done** (`docs/pilot_feedback_target_age_execution_report.md`).
+317. Soft stale warning when active manual trip ages exceed a threshold. **Done** (`docs/pilot_stale_signal_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

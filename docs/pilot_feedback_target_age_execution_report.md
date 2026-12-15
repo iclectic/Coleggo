@@ -16,7 +16,7 @@ Show relative ages on each colleague the viewer has already left commute feedbac
 
 ## Deferred
 
-Stale-signal warnings when manual trip ages exceed a soft threshold.
+None for this slice.
 
 ## Proof
 
