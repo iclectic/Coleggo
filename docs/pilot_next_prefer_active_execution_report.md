@@ -15,7 +15,7 @@ Keep today's completed journeys available for clear-complete without blocking an
 
 ## Deferred
 
-Multi-circle next-journey selection.
+Multi-circle next-journey selection. **Done** in item 337 (`docs/pilot_multi_circle_next_execution_report.md`).
 
 ## Proof
 
