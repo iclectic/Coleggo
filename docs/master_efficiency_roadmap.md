@@ -617,7 +617,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 374. Expand curated public meeting places across more world cities. **Done** (`docs/pilot_world_places_execution_report.md`).
 375. Densify neighbourhood public pickups for the top commuting cities. **Done** (`docs/pilot_places_densify_execution_report.md`).
 376. Raise meeting-place search limit and surface denser city lists in the client. **Done** (`docs/pilot_places_limit_execution_report.md`).
-377. Show densified pickup pins on the embedded city map.
+377. Show densified pickup pins on the embedded city map. **Done** (`docs/pilot_map_pickups_execution_report.md`).
+378. Landmark detail sheet from city-map pickup pins.
 
 ## Critique of earlier plans (keep / change / drop)
 
