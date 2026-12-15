@@ -6,6 +6,7 @@ export interface PushPayload {
   title: string;
   body: string;
   type: NotificationType | string;
+  contextRoute?: string | null;
   quietHoursDeferred?: boolean;
 }
 
@@ -94,7 +95,12 @@ class HttpPushDeliveryProvider implements PushDeliveryProvider {
             title: payload.title,
             body: payload.body,
           },
-          data: { type: payload.type },
+          data: {
+            type: payload.type,
+            ...(payload.contextRoute
+              ? { contextRoute: payload.contextRoute }
+              : {}),
+          },
         }),
       });
       this.deliveries.push({

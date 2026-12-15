@@ -95,6 +95,12 @@ describe('tryAutoCompleteSettledJourney', () => {
       }),
     );
     expect(notifyUser).toHaveBeenCalledTimes(2);
+    expect(notifyUser).toHaveBeenCalledWith(
+      expect.objectContaining({
+        contextRoute: '/home',
+        title: 'Commute marked complete',
+      }),
+    );
   });
 
   it('does not auto-complete when thank-yous are still pending', async () => {

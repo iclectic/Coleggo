@@ -16,7 +16,7 @@ After a commute is marked complete, nudge colleagues to copy the trip summary, i
 
 ## Deferred
 
-Native share sheets and deep-link embeds.
+Native share sheets for the completed trip summary. Deep-link embeds **Done** in item 351 (`docs/pilot_complete_deeplink_execution_report.md`).
 
 ## Proof
 
