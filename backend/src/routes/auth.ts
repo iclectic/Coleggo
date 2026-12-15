@@ -368,7 +368,15 @@ router.post('/login', async (req, res) => {
   res.json(payload);
 });
 
-router.get('/oidc/status', async (_req, res) => {
+router.get('/oidc/status', async (req, res) => {
+  const rate = checkRateLimit(`auth-status:${req.ip ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many auth status reads. Try again shortly.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const config = getRuntimeConfig();
   const exchangeReady = oidcExchangeReady(config.oidc);
   res.json({
@@ -536,7 +544,15 @@ router.post('/oidc/callback', async (req, res) => {
   res.json(payload);
 });
 
-router.get('/oauth/status', async (_req, res) => {
+router.get('/oauth/status', async (req, res) => {
+  const rate = checkRateLimit(`auth-status:${req.ip ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many auth status reads. Try again shortly.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const config = getRuntimeConfig();
   res.json({
     enabled: config.social.enabled,
@@ -546,6 +562,14 @@ router.get('/oauth/status', async (_req, res) => {
 });
 
 router.get('/oauth/:provider/status', async (req, res) => {
+  const rate = checkRateLimit(`auth-status:${req.ip ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many auth status reads. Try again shortly.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const provider = String(req.params.provider ?? '');
   if (!isSocialProvider(provider)) {
     res.status(404).json({ error: 'Unknown social provider' });

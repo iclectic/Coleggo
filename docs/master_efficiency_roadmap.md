@@ -424,6 +424,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 183. Workplace membership and invitation shared per-user rate limit. **Done** (`docs/pilot_workplaces_read_limit_execution_report.md`).
 184. Manual job catalogue per-user rate limit. **Done** (`docs/pilot_jobs_catalog_limit_execution_report.md`).
 185. Public workplace catalogue shared per-IP rate limit. **Done** (`docs/pilot_workplaces_public_limit_execution_report.md`).
+186. Auth provider status shared per-IP rate limit. **Done** (`docs/pilot_auth_status_limit_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
