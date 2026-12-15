@@ -147,6 +147,7 @@
 | Journey cancel rate limit | Done | `docs/pilot_journey_cancel_limit_execution_report.md` |
 | Journey backup nomination rate limit | Done | `docs/pilot_journey_backup_limit_execution_report.md` |
 | Join request cancel rate limit | Done | `docs/pilot_request_cancel_limit_execution_report.md` |
+| Circle join accept rate limit | Done | `docs/pilot_circle_accept_limit_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

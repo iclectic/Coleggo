@@ -908,6 +908,14 @@ router.post('/:id/join', requireAuth, withIdempotency, async (req: AuthRequest, 
 });
 
 router.post('/:id/accept', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`circle-accept:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many circle accept attempts. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const id = paramId(req, 'id');
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
   const schema = z.object({ requestId: z.string() });
