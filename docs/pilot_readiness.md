@@ -256,6 +256,7 @@
 | Still-expected roster | Done | `docs/pilot_expected_roster_execution_report.md` |
 | Late-to-pickup roster | Done | `docs/pilot_delayed_roster_execution_report.md` |
 | Clear looking at pickup | Done | `docs/pilot_clear_looking_execution_report.md` |
+| Pickup-acknowledged roster | Done | `docs/pilot_ack_roster_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

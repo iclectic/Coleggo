@@ -152,6 +152,22 @@ class WaitingAtPickupMember {
       );
 }
 
+class MeetingPointAcknowledgedMember {
+  const MeetingPointAcknowledgedMember({
+    required this.profileId,
+    required this.firstName,
+  });
+
+  final String profileId;
+  final String firstName;
+
+  factory MeetingPointAcknowledgedMember.fromJson(Map<String, dynamic> json) =>
+      MeetingPointAcknowledgedMember(
+        profileId: json['profileId'] as String? ?? '',
+        firstName: json['firstName'] as String? ?? 'Colleague',
+      );
+}
+
 class SkippedTodayMember {
   const SkippedTodayMember({
     required this.profileId,
@@ -250,6 +266,8 @@ class JourneyTripCard {
     this.meetingPlaceApproxLongitude,
     this.meetingPointAcknowledgedCount = 0,
     this.meetingPointAcknowledgedByMe = false,
+    this.meetingPointAcknowledgedMembers = const [],
+    this.meetingPointAcknowledgedLabel,
     this.waitingAtPickupCount = 0,
     this.waitingAtPickupByMe = false,
     this.canMarkWaitingAtPickup = false,
@@ -341,6 +359,8 @@ class JourneyTripCard {
   final double? meetingPlaceApproxLongitude;
   final int meetingPointAcknowledgedCount;
   final bool meetingPointAcknowledgedByMe;
+  final List<MeetingPointAcknowledgedMember> meetingPointAcknowledgedMembers;
+  final String? meetingPointAcknowledgedLabel;
   final int waitingAtPickupCount;
   final bool waitingAtPickupByMe;
   final bool canMarkWaitingAtPickup;
@@ -444,6 +464,14 @@ class JourneyTripCard {
             json['meetingPointAcknowledgedCount'] as int? ?? 0,
         meetingPointAcknowledgedByMe:
             json['meetingPointAcknowledgedByMe'] == true,
+        meetingPointAcknowledgedMembers:
+            (json['meetingPointAcknowledgedMembers'] as List<dynamic>? ??
+                    const [])
+                .map((item) => MeetingPointAcknowledgedMember.fromJson(
+                    item as Map<String, dynamic>))
+                .toList(),
+        meetingPointAcknowledgedLabel:
+            json['meetingPointAcknowledgedLabel'] as String?,
         waitingAtPickupCount: json['waitingAtPickupCount'] as int? ?? 0,
         waitingAtPickupByMe: json['waitingAtPickupByMe'] == true,
         canMarkWaitingAtPickup: json['canMarkWaitingAtPickup'] == true,

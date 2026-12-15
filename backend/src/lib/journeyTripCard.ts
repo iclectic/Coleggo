@@ -24,6 +24,13 @@ export type JourneyTripCard = {
   meetingPlaceApproxLongitude: number | null;
   meetingPointAcknowledgedCount: number;
   meetingPointAcknowledgedByMe: boolean;
+  /** First names of colleagues who acknowledged the agreed public pickup. */
+  meetingPointAcknowledgedMembers: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
+  /** Human-readable ack roster, for example "Alex and Jordan acknowledged this pickup". */
+  meetingPointAcknowledgedLabel: string | null;
   waitingAtPickupCount: number;
   waitingAtPickupByMe: boolean;
   canMarkWaitingAtPickup: boolean;
@@ -262,6 +269,38 @@ export function composeSkippedTodayLabel(input: {
 }
 
 
+export function composeMeetingPointAcknowledgedLabel(input: {
+  members?: Array<{ firstName?: string | null }> | null;
+  meetingPointAcknowledgedCount?: number | null;
+  meetingPointAcknowledgedByMe?: boolean;
+}): string | null {
+  const names = (input.members ?? [])
+    .map((member) => member.firstName?.trim())
+    .filter((name): name is string => Boolean(name));
+  const uniqueNames = [...new Set(names)];
+  const count = Math.max(
+    Math.round(input.meetingPointAcknowledgedCount ?? 0),
+    uniqueNames.length,
+  );
+  if (count <= 0) return null;
+  if (uniqueNames.length === 0) {
+    return input.meetingPointAcknowledgedByMe
+      ? (count === 1
+        ? 'You acknowledged this pickup'
+        : `You and ${count - 1} colleague(s) acknowledged this pickup`)
+      : `${count} member(s) acknowledged this pickup`;
+  }
+  if (uniqueNames.length === 1) {
+    return `${uniqueNames[0]} acknowledged this pickup`;
+  }
+  if (uniqueNames.length === 2) {
+    return `${uniqueNames[0]} and ${uniqueNames[1]} acknowledged this pickup`;
+  }
+  const head = uniqueNames.slice(0, -1).join(', ');
+  const tail = uniqueNames[uniqueNames.length - 1];
+  return `${head} and ${tail} acknowledged this pickup`;
+}
+
 export function composeWaitingAtPickupLabel(input: {
   members?: Array<{ firstName?: string | null }> | null;
   waitingAtPickupCount?: number | null;
@@ -407,6 +446,7 @@ export function composeTripSummaryCopy(input: {
   seatFillLabel?: string | null;
   skippedTodayLabel?: string | null;
   expectedAtPickupLabel?: string | null;
+  meetingPointAcknowledgedLabel?: string | null;
   waitingAtPickupLabel?: string | null;
   boardedLabel?: string | null;
   walkingToPickupLabel?: string | null;
@@ -420,6 +460,9 @@ export function composeTripSummaryCopy(input: {
       : null,
     input.pickupRecognitionNote?.trim()
       ? `Pickup tip: ${input.pickupRecognitionNote.trim()}`
+      : null,
+    input.meetingPointAcknowledgedLabel?.trim()
+      ? `Acknowledged: ${input.meetingPointAcknowledgedLabel.trim()}`
       : null,
     input.plannedPickupLabel?.trim()
       ? `Planned pickup: ${input.plannedPickupLabel.trim()}`
@@ -596,6 +639,10 @@ export function buildJourneyTripCard(input: {
   plannedWorksiteArrivalMinutes?: number | null;
   meetingPointAcknowledgedCount?: number;
   meetingPointAcknowledgedByMe?: boolean;
+  meetingPointAcknowledgedMembers?: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
   waitingAtPickupCount?: number;
   waitingAtPickupByMe?: boolean;
   canMarkWaitingAtPickup?: boolean;
@@ -820,8 +867,22 @@ export function buildJourneyTripCard(input: {
     meetingPlaceId: input.meetingPlaceId ?? null,
     meetingPlaceApproxLatitude: input.meetingPlaceApproxLatitude ?? null,
     meetingPlaceApproxLongitude: input.meetingPlaceApproxLongitude ?? null,
-    meetingPointAcknowledgedCount: input.meetingPointAcknowledgedCount ?? 0,
+    meetingPointAcknowledgedCount: Math.max(
+      0,
+      Math.round(input.meetingPointAcknowledgedCount ?? 0),
+    ),
     meetingPointAcknowledgedByMe: input.meetingPointAcknowledgedByMe ?? false,
+    meetingPointAcknowledgedMembers: (input.meetingPointAcknowledgedMembers ?? [])
+      .map((member) => ({
+        profileId: member.profileId,
+        firstName: member.firstName?.trim() || 'Colleague',
+      }))
+      .filter((member) => Boolean(member.profileId)),
+    meetingPointAcknowledgedLabel: composeMeetingPointAcknowledgedLabel({
+      members: input.meetingPointAcknowledgedMembers,
+      meetingPointAcknowledgedCount: input.meetingPointAcknowledgedCount,
+      meetingPointAcknowledgedByMe: input.meetingPointAcknowledgedByMe,
+    }),
     waitingAtPickupCount: input.waitingAtPickupCount ?? 0,
     waitingAtPickupByMe: input.waitingAtPickupByMe ?? false,
     canMarkWaitingAtPickup:
@@ -1023,6 +1084,11 @@ export function buildJourneyTripCard(input: {
       passengerDelaySummaryLabel,
       progressLabel: progress.progressLabel,
       seatFillLabel,
+      meetingPointAcknowledgedLabel: composeMeetingPointAcknowledgedLabel({
+        members: input.meetingPointAcknowledgedMembers,
+        meetingPointAcknowledgedCount: input.meetingPointAcknowledgedCount,
+        meetingPointAcknowledgedByMe: input.meetingPointAcknowledgedByMe,
+      }),
       skippedTodayLabel: composeSkippedTodayLabel({
         members: input.skippedTodayMembers,
         skippedTodayCount: input.skippedTodayCount,
