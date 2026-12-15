@@ -959,6 +959,7 @@ describe('buildJourneyTripCard', () => {
 
   it('marks journey complete without claiming live GPS confirmation', () => {
     const card = buildJourneyTripCard({
+      journeyId: 'journey-complete-1',
       departureWindow: '07:10-07:25',
       meetingPointLabel: 'Solihull station entrance',
       worksiteName: 'Riverside Gate',
@@ -988,7 +989,7 @@ describe('buildJourneyTripCard', () => {
     expect(card.suggestCopyTripSummary).toBe(true);
     expect(card.suggestCopyTripSummaryLabel).toMatch(/share this completed trip summary/i);
     expect(card.summaryCopy).toMatch(/Status: Commute marked complete/);
-    expect(card.summaryCopy).toContain('Open in Coleggo: /home');
+    expect(card.summaryCopy).toContain('Open in Coleggo: /journeys/journey-complete-1');
     expect(card.timingNote).toMatch(/marked complete/i);
   });
 

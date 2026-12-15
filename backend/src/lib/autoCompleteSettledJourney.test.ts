@@ -97,7 +97,7 @@ describe('tryAutoCompleteSettledJourney', () => {
     expect(notifyUser).toHaveBeenCalledTimes(2);
     expect(notifyUser).toHaveBeenCalledWith(
       expect.objectContaining({
-        contextRoute: '/home',
+        contextRoute: '/journeys/j1',
         title: 'Commute marked complete',
       }),
     );

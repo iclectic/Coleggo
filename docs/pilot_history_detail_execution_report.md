@@ -17,7 +17,7 @@ Let colleagues open a completed or archived journey from the recent history list
 
 ## Deferred
 
-Paginated full history beyond the recent window, and deep-linking notifications straight to `/journeys/:id`.
+Paginated full history beyond the recent window. Deep-linking notifications to `/journeys/:id` **Done** in item 356 (`docs/pilot_journey_deeplink_execution_report.md`).
 
 ## Proof
 
