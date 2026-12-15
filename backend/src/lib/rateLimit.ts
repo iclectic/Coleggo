@@ -266,6 +266,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Match ranking and explain',
   },
+  {
+    keyPrefix: 'profiles:',
+    limit: 30,
+    windowMs: 60_000,
+    description: 'Colleague profile directory',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{

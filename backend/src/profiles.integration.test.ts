@@ -133,6 +133,19 @@ describe('Worksite profile directory', () => {
       expect(profile.homeArea).toBeTruthy();
       expect(profile.workplaceId).toBeTruthy();
     }
+
+    resetRateLimits();
+    for (let i = 0; i < 30; i += 1) {
+      const ok = await request(app)
+        .get('/profiles')
+        .set('Authorization', `Bearer ${token}`);
+      expect(ok.status).toBe(200);
+    }
+    const profilesLimited = await request(app)
+      .get('/profiles')
+      .set('Authorization', `Bearer ${token}`);
+    expect(profilesLimited.status).toBe(429);
+    resetRateLimits();
   });
 
   it('returns a single worksite colleague and rejects other worksites', async () => {
