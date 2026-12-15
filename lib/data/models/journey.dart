@@ -249,6 +249,22 @@ class TravellingToWorksiteMember {
       );
 }
 
+class FeedbackPendingMember {
+  const FeedbackPendingMember({
+    required this.profileId,
+    required this.firstName,
+  });
+
+  final String profileId;
+  final String firstName;
+
+  factory FeedbackPendingMember.fromJson(Map<String, dynamic> json) =>
+      FeedbackPendingMember(
+        profileId: json['profileId'] as String? ?? '',
+        firstName: json['firstName'] as String? ?? 'Colleague',
+      );
+}
+
 class ConfirmedTravellingMember {
   const ConfirmedTravellingMember({
     required this.profileId,
@@ -460,6 +476,9 @@ class JourneyTripCard {
     this.feedbackTargets = const [],
     this.canLeaveFeedback = false,
     this.feedbackTagOptions = const [],
+    this.feedbackPendingCount = 0,
+    this.feedbackPendingMembers = const [],
+    this.feedbackPendingLabel,
     this.progressPhase,
     this.progressLabel,
     this.progressSteps = const [],
@@ -599,6 +618,9 @@ class JourneyTripCard {
   final List<CommuteFeedbackTarget> feedbackTargets;
   final bool canLeaveFeedback;
   final List<CommuteFeedbackTagOption> feedbackTagOptions;
+  final int feedbackPendingCount;
+  final List<FeedbackPendingMember> feedbackPendingMembers;
+  final String? feedbackPendingLabel;
   final String? progressPhase;
   final String? progressLabel;
   final List<TripProgressStep> progressSteps;
@@ -831,6 +853,13 @@ class JourneyTripCard {
                 .whereType<Map<String, dynamic>>()
                 .map(CommuteFeedbackTagOption.fromJson)
                 .toList(),
+        feedbackPendingCount: json['feedbackPendingCount'] as int? ?? 0,
+        feedbackPendingMembers:
+            (json['feedbackPendingMembers'] as List<dynamic>? ?? const [])
+                .map((item) => FeedbackPendingMember.fromJson(
+                    item as Map<String, dynamic>))
+                .toList(),
+        feedbackPendingLabel: json['feedbackPendingLabel'] as String?,
         progressPhase: json['progressPhase'] as String?,
         progressLabel: json['progressLabel'] as String?,
         progressSteps: (json['progressSteps'] as List<dynamic>? ?? const [])

@@ -587,9 +587,36 @@ describe('buildJourneyTripCard', () => {
     expect(card.canLeaveFeedback).toBe(true);
     expect(card.suggestLeaveFeedback).toBe(true);
     expect(card.suggestLeaveFeedbackLabel).toMatch(/commute feedback/i);
+    expect(card.feedbackPendingCount).toBe(1);
+    expect(card.feedbackPendingMembers).toEqual([
+      { profileId: 'p1', firstName: 'Alex' },
+    ]);
+    expect(card.feedbackPendingLabel).toBe('Alex still needs your feedback');
     expect(card.timingNote).toMatch(/share brief commute feedback/i);
     expect(card.summaryCopy).toMatch(
+      /Pending feedback: Alex still needs your feedback/,
+    );
+    expect(card.summaryCopy).toMatch(
       /Feedback: Share brief commute feedback for colleagues when ready/,
+    );
+  });
+
+  it('names multiple colleagues still needing feedback', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
+      canLeaveFeedback: true,
+      feedbackTargets: [
+        { profileId: 'p1', firstName: 'Alex', alreadySubmitted: false },
+        { profileId: 'p2', firstName: 'Jordan', alreadySubmitted: false },
+      ],
+    });
+    expect(card.feedbackPendingCount).toBe(2);
+    expect(card.feedbackPendingLabel).toBe(
+      'Alex and Jordan still need your feedback',
     );
   });
 
@@ -608,6 +635,8 @@ describe('buildJourneyTripCard', () => {
     expect(card.canLeaveFeedback).toBe(false);
     expect(card.suggestLeaveFeedback).toBe(false);
     expect(card.suggestLeaveFeedbackLabel).toBeNull();
+    expect(card.feedbackPendingCount).toBe(0);
+    expect(card.feedbackPendingLabel).toBeNull();
   });
 
   it('suggests mark journey complete after worksite arrival', () => {
