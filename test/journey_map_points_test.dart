@@ -86,4 +86,41 @@ void main() {
     expect(filtered, hasLength(1));
     expect(filtered.single.id, alexanderplatz.id);
   });
+
+  test('resolveHighlightedMeetingPlace finds catalogue id or coordinate match',
+      () {
+    expect(
+      resolveHighlightedMeetingPlace(
+        places: const [hbf, alexanderplatz],
+        placeId: hbf.id,
+      )?.label,
+      contains('Hauptbahnhof'),
+    );
+    expect(
+      resolveHighlightedMeetingPlace(
+        places: const [hbf, alexanderplatz],
+        latitude: alexanderplatz.approxLatitude,
+        longitude: alexanderplatz.approxLongitude,
+      )?.id,
+      alexanderplatz.id,
+    );
+    expect(
+      resolveHighlightedMeetingPlace(
+        places: const [hbf],
+        placeId: 'missing',
+        label: 'Custom public plaza',
+        latitude: 52.5,
+        longitude: 13.4,
+      )?.label,
+      'Custom public plaza',
+    );
+  });
+
+  test('filterCuratedPlacesForMap also drops the highlighted Circle pin', () {
+    final filtered = filterCuratedPlacesForMap(
+      places: const [hbf, alexanderplatz],
+      highlightedPlaceId: alexanderplatz.id,
+    );
+    expect(filtered.map((place) => place.id), [hbf.id]);
+  });
 }

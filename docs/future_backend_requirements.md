@@ -144,6 +144,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Densified curated pickup pins on the embedded city map
 - Landmark detail sheet from city-map pickup pins
 - Bind Circle meeting point from the city-map landmark sheet
+- Highlight bound Circle meeting point on the city map after save
 - Driver journey-underway-to-worksite signal on trip card (manual, not live GPS)
 - Driver arrived-at-worksite signal on trip card (manual, not live GPS)
 - Open worksite destination in external Maps (Google Maps URL; no embedded SDK)

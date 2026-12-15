@@ -32,6 +32,8 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
   );
   List<MeetingPlaceSuggestion> _curatedPlaces = const [];
   LatLng? _devicePoint;
+  String? _highlightedPlaceId;
+  String? _highlightedCircleName;
   bool _loading = true;
 
   @override
@@ -85,12 +87,18 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
     }
 
     if (!mounted) return;
+    final highlight = _resolveCircleHighlight(
+      places: places,
+      preserveBoundId: _highlightedPlaceId,
+    );
     setState(() {
       _city = city;
       _journey = journey;
       _shares = shares;
       _curatedPlaces = places;
       _devicePoint = devicePoint;
+      _highlightedPlaceId = highlight.placeId;
+      _highlightedCircleName = highlight.circleName;
       _loading = false;
     });
 
@@ -100,6 +108,44 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
     });
   }
 
+  ({String? placeId, String? circleName}) _resolveCircleHighlight({
+    required List<MeetingPlaceSuggestion> places,
+    String? preserveBoundId,
+  }) {
+    final appState = ref.read(appControllerProvider);
+    CommuteCircle? circle;
+    if (appState.activeCircleId != null) {
+      for (final item in appState.circles) {
+        if (item.id == appState.activeCircleId) {
+          circle = item;
+          break;
+        }
+      }
+    }
+    circle ??= appState.circles.isEmpty ? null : appState.circles.first;
+    if (circle == null) {
+      return (placeId: preserveBoundId, circleName: _highlightedCircleName);
+    }
+    final resolved = resolveHighlightedMeetingPlace(
+      places: places,
+      placeId: circle.meetingPlaceId ?? preserveBoundId,
+      label: circle.meetingPointArea,
+      latitude: circle.meetingPlaceApproxLatitude,
+      longitude: circle.meetingPlaceApproxLongitude,
+    );
+    return (
+      placeId: resolved?.id ?? preserveBoundId,
+      circleName: circle.name,
+    );
+  }
+
+  MeetingPlaceSuggestion? get _highlightedPlace {
+    return resolveHighlightedMeetingPlace(
+      places: _curatedPlaces,
+      placeId: _highlightedPlaceId,
+    );
+  }
+
   List<MeetingPlaceSuggestion> get _mapPlaces {
     final trip = _journey?.tripCard;
     return filterCuratedPlacesForMap(
@@ -107,16 +153,27 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
       agreedLatitude: trip?.meetingPlaceApproxLatitude,
       agreedLongitude: trip?.meetingPlaceApproxLongitude,
       agreedPlaceId: trip?.meetingPlaceId,
+      highlightedPlaceId: _highlightedPlaceId,
     );
   }
 
-  void _fitPins() {
+  void _fitPins({MeetingPlaceSuggestion? focusPlace}) {
+    if (focusPlace != null) {
+      _mapController.move(
+        LatLng(focusPlace.approxLatitude, focusPlace.approxLongitude),
+        14,
+      );
+      return;
+    }
     final trip = _journey?.tripCard;
+    final highlighted = _highlightedPlace;
     final points = buildJourneyMapPoints(
       city: _city,
       devicePoint: _devicePoint,
-      meetingPlaceLatitude: trip?.meetingPlaceApproxLatitude,
-      meetingPlaceLongitude: trip?.meetingPlaceApproxLongitude,
+      meetingPlaceLatitude: trip?.meetingPlaceApproxLatitude ??
+          highlighted?.approxLatitude,
+      meetingPlaceLongitude: trip?.meetingPlaceApproxLongitude ??
+          highlighted?.approxLongitude,
       worksiteLatitude: trip?.worksiteApproxLatitude,
       worksiteLongitude: trip?.worksiteApproxLongitude,
       pins: _shares.pins,
@@ -201,10 +258,21 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
         );
     if (!mounted) return;
     final error = ref.read(appControllerProvider).errorMessage;
+    final ok = error == null || error.isEmpty;
+    if (ok) {
+      setState(() {
+        _highlightedPlaceId = place.id;
+        _highlightedCircleName = target.circleName;
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _fitPins(focusPlace: place);
+      });
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          error == null || error.isEmpty
+          ok
               ? 'Meeting point set to ${place.label} for ${target.circleName}.'
               : error,
         ),
@@ -232,6 +300,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
   Widget build(BuildContext context) {
     final trip = _journey?.tripCard;
     final mapPlaces = _mapPlaces;
+    final highlighted = _highlightedPlace;
     final markers = <Marker>[
       _pinMarker(
         point: LatLng(_city.latitude, _city.longitude),
@@ -247,7 +316,8 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
           label: 'You (approximate)',
         ),
       if (trip?.meetingPlaceApproxLatitude != null &&
-          trip?.meetingPlaceApproxLongitude != null)
+          trip?.meetingPlaceApproxLongitude != null &&
+          trip?.meetingPlaceId != _highlightedPlaceId)
         _pinMarker(
           point: LatLng(
             trip!.meetingPlaceApproxLatitude!,
@@ -256,6 +326,19 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
           color: Colors.indigo,
           icon: Icons.hail,
           label: trip.meetingPointLabel ?? 'Agreed pickup',
+        ),
+      if (highlighted != null)
+        _pinMarker(
+          point: LatLng(
+            highlighted.approxLatitude,
+            highlighted.approxLongitude,
+          ),
+          color: Colors.indigo,
+          icon: Icons.hail,
+          label: _highlightedCircleName == null
+              ? 'Circle meeting point · ${highlighted.label}'
+              : '$_highlightedCircleName meeting point · ${highlighted.label}',
+          onTap: () => _openLandmark(highlighted),
         ),
       if (trip?.worksiteApproxLatitude != null &&
           trip?.worksiteApproxLongitude != null)
@@ -289,6 +372,19 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
     ];
 
     final chips = <Widget>[
+      if (highlighted != null)
+        Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: ActionChip(
+            avatar: const Icon(Icons.hail, color: Colors.indigo),
+            label: Text(
+              _highlightedCircleName == null
+                  ? 'Meeting point'
+                  : '$_highlightedCircleName meeting point',
+            ),
+            onPressed: () => _openLandmark(highlighted),
+          ),
+        ),
       for (final place in mapPlaces)
         Padding(
           padding: const EdgeInsets.only(right: 8),
@@ -333,7 +429,10 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: Text(
-              'City map with curated public pickups, worksite and journey-only colleague pins. Exact home addresses are never shown.',
+              highlighted == null
+                  ? 'City map with curated public pickups, worksite and journey-only colleague pins. Exact home addresses are never shown.'
+                  : 'Highlighted Circle meeting point: ${highlighted.label}'
+                      '${_highlightedCircleName == null ? '' : ' ($_highlightedCircleName)'}. Exact home addresses are never shown.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
