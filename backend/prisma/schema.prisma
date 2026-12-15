@@ -357,6 +357,10 @@ model Worksite {
   id          String          @id @default(cuid())
   workplaceId String
   name        String
+  /// Approximate public campus / entrance pin for Maps (never a home address).
+  approxLatitude  Float?
+  /// Approximate public campus / entrance pin for Maps (never a home address).
+  approxLongitude Float?
   createdAt   DateTime        @default(now())
   workplace   Workplace       @relation(fields: [workplaceId], references: [id])
   profiles    Profile[]

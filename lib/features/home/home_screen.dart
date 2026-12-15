@@ -329,8 +329,14 @@ class _NextJourneyCard extends ConsumerWidget {
                 worksiteName:
                     journey?.tripCard?.worksiteName ?? worksiteName,
                 workplaceName: journey?.tripCard?.workplaceName,
+                latitude: journey?.tripCard?.worksiteApproxLatitude,
+                longitude: journey?.tripCard?.worksiteApproxLongitude,
               ),
-              child: const Text('Open worksite in Maps'),
+              child: Text(
+                journey?.tripCard?.hasMappedWorksite == true
+                    ? 'Open worksite pin in Maps'
+                    : 'Open worksite in Maps',
+              ),
             ),
           ],
           if (journey?.tripCard?.meetingPointLabel != null) ...[
@@ -371,6 +377,10 @@ class _NextJourneyCard extends ConsumerWidget {
                         worksiteName:
                             journey!.tripCard!.worksiteName ?? worksiteName,
                         workplaceName: journey!.tripCard!.workplaceName,
+                        destinationLatitude:
+                            journey!.tripCard!.worksiteApproxLatitude,
+                        destinationLongitude:
+                            journey!.tripCard!.worksiteApproxLongitude,
                       ),
                       child: const Text('Directions to worksite'),
                     ),

@@ -1364,6 +1364,8 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     meetingPlaceApproxLongitude: journey.circle.meetingPlaceApproxLongitude,
     worksiteName: journey.circle.worksite?.name ?? 'Worksite',
     workplaceName: journey.circle.worksite?.workplace?.name ?? 'Workplace',
+    worksiteApproxLatitude: journey.circle.worksite?.approxLatitude ?? null,
+    worksiteApproxLongitude: journey.circle.worksite?.approxLongitude ?? null,
     driverFirstName: driverProfile?.firstName ?? null,
     vehicleSummary: driverProfile?.vehicleSummary ?? null,
     vehicleColour: driverProfile?.vehicleColour ?? null,

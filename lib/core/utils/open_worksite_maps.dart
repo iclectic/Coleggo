@@ -7,9 +7,11 @@ Future<void> openWorksiteInMaps(
   BuildContext context, {
   required String worksiteName,
   String? workplaceName,
+  double? latitude,
+  double? longitude,
 }) async {
   final trimmed = worksiteName.trim();
-  if (trimmed.isEmpty) {
+  if (trimmed.isEmpty && (latitude == null || longitude == null)) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -20,8 +22,10 @@ Future<void> openWorksiteInMaps(
     return;
   }
   final uri = buildWorksiteMapsUri(
-    worksiteName: trimmed,
+    worksiteName: trimmed.isEmpty ? 'Worksite' : trimmed,
     workplaceName: workplaceName,
+    latitude: latitude,
+    longitude: longitude,
   );
   final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
   if (!launched && context.mounted) {

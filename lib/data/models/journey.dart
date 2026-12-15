@@ -141,6 +141,8 @@ class JourneyTripCard {
     this.driverFirstName,
     this.worksiteName,
     this.workplaceName,
+    this.worksiteApproxLatitude,
+    this.worksiteApproxLongitude,
     this.timingNote,
   });
 
@@ -179,12 +181,17 @@ class JourneyTripCard {
   final String? driverFirstName;
   final String? worksiteName;
   final String? workplaceName;
+  final double? worksiteApproxLatitude;
+  final double? worksiteApproxLongitude;
   final String? timingNote;
 
   bool get hasMappedPublicLandmark =>
       meetingPlaceId != null &&
       meetingPlaceApproxLatitude != null &&
       meetingPlaceApproxLongitude != null;
+
+  bool get hasMappedWorksite =>
+      worksiteApproxLatitude != null && worksiteApproxLongitude != null;
 
   factory JourneyTripCard.fromJson(Map<String, dynamic> json) => JourneyTripCard(
         meetingPointLabel: json['meetingPointLabel'] as String?,
@@ -237,6 +244,10 @@ class JourneyTripCard {
         driverFirstName: json['driverFirstName'] as String?,
         worksiteName: json['worksiteName'] as String?,
         workplaceName: json['workplaceName'] as String?,
+        worksiteApproxLatitude:
+            (json['worksiteApproxLatitude'] as num?)?.toDouble(),
+        worksiteApproxLongitude:
+            (json['worksiteApproxLongitude'] as num?)?.toDouble(),
         timingNote: json['timingNote'] as String?,
       );
 }

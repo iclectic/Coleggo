@@ -110,8 +110,14 @@ class CircleDetailsScreen extends ConsumerWidget {
                           context,
                           worksiteName: worksiteName,
                           workplaceName: workplaceName,
+                          latitude: journey?.tripCard?.worksiteApproxLatitude,
+                          longitude: journey?.tripCard?.worksiteApproxLongitude,
                         ),
-                        child: const Text('Open worksite in Maps'),
+                        child: Text(
+                          journey?.tripCard?.hasMappedWorksite == true
+                              ? 'Open worksite pin in Maps'
+                              : 'Open worksite in Maps',
+                        ),
                       ),
                     if (circle.hasMappedPublicLandmark)
                       OutlinedButton(
@@ -134,6 +140,10 @@ class CircleDetailsScreen extends ConsumerWidget {
                           originLabel: circle.meetingPointArea,
                           worksiteName: worksiteName,
                           workplaceName: workplaceName,
+                          destinationLatitude:
+                              journey?.tripCard?.worksiteApproxLatitude,
+                          destinationLongitude:
+                              journey?.tripCard?.worksiteApproxLongitude,
                         ),
                         child: const Text('Directions to worksite'),
                       ),

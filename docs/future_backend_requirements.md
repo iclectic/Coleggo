@@ -146,6 +146,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Expand UK public meeting-place catalogue across more cities
 - Structured vehicle colour and registration on the trip card for pickup recognition
 - Passenger boarded signal on journey trip card (manual, not live GPS)
+- Worksite public approximate coordinates for destination map pins
 
 ## Remaining (deferred)
 

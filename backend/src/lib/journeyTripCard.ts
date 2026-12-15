@@ -49,6 +49,8 @@ export type JourneyTripCard = {
   plannedWorksiteArrivalMinutes: number | null;
   worksiteName: string;
   workplaceName: string;
+  worksiteApproxLatitude: number | null;
+  worksiteApproxLongitude: number | null;
   driverFirstName: string | null;
   vehicleSummary: string | null;
   vehicleColour: string | null;
@@ -128,6 +130,8 @@ export function buildJourneyTripCard(input: {
   meetingPlaceApproxLongitude?: number | null;
   worksiteName: string;
   workplaceName: string;
+  worksiteApproxLatitude?: number | null;
+  worksiteApproxLongitude?: number | null;
   driverFirstName?: string | null;
   vehicleSummary?: string | null;
   vehicleColour?: string | null;
@@ -156,6 +160,9 @@ export function buildJourneyTripCard(input: {
     Boolean(input.meetingPlaceId)
     && input.meetingPlaceApproxLatitude != null
     && input.meetingPlaceApproxLongitude != null;
+  const hasMappedWorksite =
+    input.worksiteApproxLatitude != null
+    && input.worksiteApproxLongitude != null;
   const arrivedWorksiteAt = input.driverArrivedAtWorksiteAt
     ? new Date(input.driverArrivedAtWorksiteAt).toISOString()
     : null;
@@ -186,9 +193,15 @@ export function buildJourneyTripCard(input: {
   } else if (enRoute) {
     timingNote =
       'Driver has marked heading to the agreed pickup. Arrival window is still the Circle plan, not live traffic ETA.';
+  } else if (hasMappedLandmark && hasMappedWorksite) {
+    timingNote =
+      'Times are the Circle plan for this journey, not live traffic ETA. Pickup and worksite have public map pins.';
   } else if (hasMappedLandmark) {
     timingNote =
       'Times are the Circle plan for this journey, not live traffic ETA. Pickup has a public landmark pin for a future map view.';
+  } else if (hasMappedWorksite) {
+    timingNote =
+      'Times are the Circle plan for this journey, not live traffic ETA. Worksite has a public map pin for destination directions.';
   }
   const progress = buildProgress({
     enRoute,
@@ -243,6 +256,8 @@ export function buildJourneyTripCard(input: {
     plannedWorksiteArrivalMinutes: arrival,
     worksiteName: input.worksiteName,
     workplaceName: input.workplaceName,
+    worksiteApproxLatitude: input.worksiteApproxLatitude ?? null,
+    worksiteApproxLongitude: input.worksiteApproxLongitude ?? null,
     driverFirstName: input.driverFirstName ?? null,
     vehicleSummary: input.vehicleSummary?.trim() || null,
     vehicleColour: input.vehicleColour?.trim() || null,
