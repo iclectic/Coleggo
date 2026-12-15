@@ -109,6 +109,28 @@ bool shouldRefreshPeerPinAgeLabels(Iterable<LocationSharePin> pins) {
   return false;
 }
 
+/// Whether the city map should quietly reload journey location shares.
+bool shouldPollJourneyLocationShares({
+  required bool backendEnabled,
+  required bool hasJourney,
+}) =>
+    backendEnabled && hasJourney;
+
+/// Whether the shared age/share timer should run on the city map.
+bool shouldRunPeerPinRefreshTimer({
+  required bool backendEnabled,
+  required bool hasJourney,
+  required Iterable<LocationSharePin> pins,
+}) {
+  if (shouldPollJourneyLocationShares(
+    backendEnabled: backendEnabled,
+    hasJourney: hasJourney,
+  )) {
+    return true;
+  }
+  return shouldRefreshPeerPinAgeLabels(pins);
+}
+
 /// Collects map centres for the city map camera fit.
 List<LatLng> buildJourneyMapPoints({
   required WorldCity city,
