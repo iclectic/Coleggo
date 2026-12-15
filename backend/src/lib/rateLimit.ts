@@ -1,6 +1,16 @@
 import type { Response } from 'express';
+import {
+  DomainEventSubjectType,
+  DomainEventType,
+  recordEvent,
+} from './audit';
 
 type Bucket = { count: number; resetAt: number };
+
+export type RateLimitAudit = {
+  actorUserId?: string | null;
+  keyPrefix: string;
+};
 
 const buckets = new Map<string, Bucket>();
 
@@ -26,12 +36,26 @@ export function checkRateLimit(
 }
 
 /** Standard HTTP 429 body plus Retry-After header for clients and proxies. */
-export function respondRateLimited(
+export async function respondRateLimited(
   res: Response,
   rate: { retryAfterSeconds: number },
   error: string,
-): void {
+  audit?: RateLimitAudit,
+): Promise<void> {
   const retryAfterSeconds = Math.max(1, rate.retryAfterSeconds || 60);
+  if (audit) {
+    const subjectId = audit.actorUserId?.trim() || 'anonymous';
+    await recordEvent({
+      type: DomainEventType.rate_limit_exceeded,
+      actorUserId: audit.actorUserId ?? null,
+      subjectType: DomainEventSubjectType.user,
+      subjectId,
+      payload: {
+        keyPrefix: audit.keyPrefix,
+        retryAfterSeconds,
+      },
+    });
+  }
   res.setHeader('Retry-After', String(retryAfterSeconds));
   res.status(429).json({ error, retryAfterSeconds });
 }

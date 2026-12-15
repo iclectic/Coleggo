@@ -240,6 +240,7 @@ enum DomainEventType {
   auth_password_failed
   workplace_verify_failed
   auth_social_unlink_failed
+  rate_limit_exceeded
 }
 
 enum LegalHoldScope {

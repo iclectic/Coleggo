@@ -901,7 +901,10 @@ router.post('/:id/join', requireAuth, withIdempotency, async (req: AuthRequest, 
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
   const rate = checkRateLimit(`join:${req.userId}`, 10, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many join attempts. Please wait a minute.');
+    await respondRateLimited(res, rate, 'Too many join attempts. Please wait a minute.', {
+      actorUserId: req.userId,
+      keyPrefix: 'join',
+    });
     return;
   }
   const circle = await prisma.commuteCircle.findUnique({

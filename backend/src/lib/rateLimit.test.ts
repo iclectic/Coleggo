@@ -49,6 +49,19 @@ describe('respondRateLimited', () => {
     respondRateLimited(res, { retryAfterSeconds: 0 }, 'Too many attempts. Please wait a minute.');
     expect(headers['Retry-After']).toBe('60');
   });
+
+  it('accepts optional audit metadata without throwing when omitted', () => {
+    const res = {
+      setHeader() {},
+      status() {
+        return { json() {} };
+      },
+    } as unknown as Response;
+
+    expect(() =>
+      respondRateLimited(res, { retryAfterSeconds: 5 }, 'Too many attempts. Please wait a minute.'),
+    ).not.toThrow();
+  });
 });
 
 describe('rateLimit diagnostics', () => {
