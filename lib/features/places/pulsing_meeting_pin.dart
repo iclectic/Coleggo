@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import 'map_motion.dart';
+
 /// Soft indigo pulse behind a newly bound Circle meeting-point pin.
 class PulsingMeetingPin extends StatefulWidget {
   const PulsingMeetingPin({
     super.key,
     required this.pulsing,
+    this.reduceMotion = false,
     this.tooltip = 'Circle meeting point',
     this.onTap,
     this.icon = Icons.hail,
@@ -13,6 +16,8 @@ class PulsingMeetingPin extends StatefulWidget {
   });
 
   final bool pulsing;
+  /// When true, keep a static highlight instead of animating.
+  final bool reduceMotion;
   final String tooltip;
   final VoidCallback? onTap;
   final IconData icon;
@@ -27,6 +32,25 @@ class _PulsingMeetingPinState extends State<PulsingMeetingPin>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
+  bool _shouldAnimate(BuildContext context) {
+    if (!widget.pulsing) return false;
+    return !prefersReducedMapMotion(
+      context,
+      userPrefersReduced: widget.reduceMotion,
+    );
+  }
+
+  void _syncController(BuildContext context) {
+    final animate = _shouldAnimate(context);
+    if (animate && !_controller.isAnimating) {
+      _controller.repeat(reverse: true);
+    } else if (!animate && _controller.isAnimating) {
+      _controller
+        ..stop()
+        ..value = 0;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -34,21 +58,18 @@ class _PulsingMeetingPinState extends State<PulsingMeetingPin>
       vsync: this,
       duration: const Duration(milliseconds: 1100),
     );
-    if (widget.pulsing) {
-      _controller.repeat(reverse: true);
-    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncController(context);
   }
 
   @override
   void didUpdateWidget(covariant PulsingMeetingPin oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.pulsing && !_controller.isAnimating) {
-      _controller.repeat(reverse: true);
-    } else if (!widget.pulsing && _controller.isAnimating) {
-      _controller
-        ..stop()
-        ..value = 0;
-    }
+    _syncController(context);
   }
 
   @override
@@ -59,6 +80,8 @@ class _PulsingMeetingPinState extends State<PulsingMeetingPin>
 
   @override
   Widget build(BuildContext context) {
+    final animate = _shouldAnimate(context);
+    final showHalo = widget.pulsing;
     return Tooltip(
       message: widget.tooltip,
       child: GestureDetector(
@@ -69,13 +92,13 @@ class _PulsingMeetingPinState extends State<PulsingMeetingPin>
           child: AnimatedBuilder(
             animation: _controller,
             builder: (context, child) {
-              final t = widget.pulsing ? _controller.value : 0.0;
-              final scale = 1 + (t * 0.45);
-              final opacity = 0.35 + ((1 - t) * 0.35);
+              final t = animate ? _controller.value : 0.0;
+              final scale = animate ? 1 + (t * 0.45) : 1.15;
+              final opacity = animate ? 0.35 + ((1 - t) * 0.35) : 0.45;
               return Stack(
                 alignment: Alignment.center,
                 children: [
-                  if (widget.pulsing)
+                  if (showHalo)
                     Transform.scale(
                       scale: scale,
                       child: Container(

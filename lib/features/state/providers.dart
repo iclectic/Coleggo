@@ -19,6 +19,7 @@ import '../../data/services/local_storage_service.dart';
 import '../../data/services/matching_service.dart';
 import '../../data/services/offline_outbox_service.dart';
 import '../../data/services/device_location_service.dart';
+import '../../data/services/map_motion_prefs.dart';
 import '../../data/services/preferred_city_prefs.dart';
 import '../../data/services/token_storage_service.dart';
 import 'app_controller.dart';
@@ -44,6 +45,10 @@ final preferredCityPrefsProvider = Provider(
   (ref) => PreferredCityPrefs(ref.watch(sharedPreferencesProvider)),
 );
 
+final mapMotionPrefsProvider = Provider(
+  (ref) => MapMotionPrefs(ref.watch(sharedPreferencesProvider)),
+);
+
 final deviceLocationServiceProvider = Provider(
   (ref) => DeviceLocationService(),
 );
@@ -58,6 +63,23 @@ class PreferredCityRevision extends Notifier<int> {
 /// Bumped when the preferred map city changes so home/profile rebuild.
 final preferredCityRevisionProvider =
     NotifierProvider<PreferredCityRevision, int>(PreferredCityRevision.new);
+
+class MapMotionRevision extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
+
+/// Bumped when the reduce-map-motion preference changes.
+final mapMotionRevisionProvider =
+    NotifierProvider<MapMotionRevision, int>(MapMotionRevision.new);
+
+/// True when the user has opted to reduce city-map pin motion on this device.
+final reduceMapMotionProvider = Provider<bool>((ref) {
+  ref.watch(mapMotionRevisionProvider);
+  return ref.watch(mapMotionPrefsProvider).load();
+});
 
 final tokenStorageServiceProvider = Provider(
   (ref) => const TokenStorageService(_secureStorage),
