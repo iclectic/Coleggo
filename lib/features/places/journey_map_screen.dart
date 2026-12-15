@@ -47,6 +47,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
   Timer? _pulseTimer;
   Timer? _ageTimer;
   Timer? _landmarkFilterSaveTimer;
+  Timer? _landmarkFilterFitTimer;
   DateTime _ageNow = DateTime.now();
   WorldCity? _suggestedCity;
   bool _appInForeground = true;
@@ -84,6 +85,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
     _pulseTimer?.cancel();
     _ageTimer?.cancel();
     _landmarkFilterSaveTimer?.cancel();
+    _landmarkFilterFitTimer?.cancel();
     _landmarkSearchController.dispose();
     _mapController.dispose();
     super.dispose();
@@ -99,6 +101,42 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
             ),
       );
     });
+  }
+
+  void _scheduleLandmarkFilterFit() {
+    _landmarkFilterFitTimer?.cancel();
+    _landmarkFilterFitTimer = Timer(const Duration(milliseconds: 400), () {
+      if (!mounted) return;
+      _applyLandmarkFilterCamera();
+    });
+  }
+
+  void _applyLandmarkFilterCamera() {
+    final filtered = _mapPlaces;
+    if (!shouldFitLandmarkFilterCamera(
+      query: _landmarkQuery,
+      filtered: filtered,
+    )) {
+      _fitPins();
+      return;
+    }
+    final points = landmarkFilterCameraPoints(filtered);
+    if (points.length == 1) {
+      _mapController.move(points.first, 14);
+      return;
+    }
+    try {
+      final bounds = LatLngBounds.fromPoints(points);
+      _mapController.fitCamera(
+        CameraFit.bounds(
+          bounds: bounds,
+          padding: const EdgeInsets.all(48),
+          maxZoom: 15,
+        ),
+      );
+    } on Exception {
+      _mapController.move(LatLng(_city.latitude, _city.longitude), 12);
+    }
   }
 
   @override
@@ -329,7 +367,14 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _fitPins();
+      if (shouldFitLandmarkFilterCamera(
+        query: savedFilter,
+        filtered: _mapPlaces,
+      )) {
+        _applyLandmarkFilterCamera();
+      } else {
+        _fitPins();
+      }
     });
   }
 
@@ -782,6 +827,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
                           _landmarkSearchController.clear();
                           setState(() => _landmarkQuery = '');
                           _scheduleLandmarkFilterSave(_city.id, '');
+                          _scheduleLandmarkFilterFit();
                         },
                         icon: const Icon(Icons.clear),
                       ),
@@ -790,6 +836,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
               onChanged: (value) {
                 setState(() => _landmarkQuery = value);
                 _scheduleLandmarkFilterSave(_city.id, value);
+                _scheduleLandmarkFilterFit();
               },
             ),
           ),

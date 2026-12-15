@@ -366,4 +366,29 @@ void main() {
       [hbf.id, alexanderplatz.id],
     );
   });
+
+  test('landmark filter camera fits only when the query has hits', () {
+    expect(
+      shouldFitLandmarkFilterCamera(query: '', filtered: const [hbf]),
+      isFalse,
+    );
+    expect(
+      shouldFitLandmarkFilterCamera(query: 'haupt', filtered: const []),
+      isFalse,
+    );
+    expect(
+      shouldFitLandmarkFilterCamera(query: 'haupt', filtered: const [hbf]),
+      isTrue,
+    );
+    expect(
+      landmarkFilterCameraPoints(const [hbf, alexanderplatz]),
+      [
+        LatLng(hbf.approxLatitude, hbf.approxLongitude),
+        LatLng(
+          alexanderplatz.approxLatitude,
+          alexanderplatz.approxLongitude,
+        ),
+      ],
+    );
+  });
 }
