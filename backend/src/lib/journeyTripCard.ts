@@ -341,6 +341,10 @@ export type JourneyTripCard = {
   }>;
   /** Human-readable pending feedback roster, for example "Alex and Jordan still need your feedback". */
   feedbackPendingLabel: string | null;
+  /** When the viewer's active peer feedback expires (start of next UTC day). */
+  feedbackExpiresAt: string | null;
+  /** Short note that peer feedback tags clear after the working day. */
+  feedbackWorkingDayNote: string | null;
   /** Current commute stage from manual signals, not live GPS. */
   progressPhase: TripProgressPhase;
   progressLabel: string;
@@ -1508,6 +1512,10 @@ export function buildJourneyTripCard(input: {
   }>;
   /** When the viewer last submitted commute feedback for this journey, if known. */
   feedbackSubmittedAt?: Date | string | null;
+  /** When that feedback expires (start of next UTC day). */
+  feedbackExpiresAt?: Date | string | null;
+  /** Short note that peer feedback tags clear after the working day. */
+  feedbackWorkingDayNote?: string | null;
   canLeaveFeedback?: boolean;
   canClearFeedback?: boolean;
   canChangeFeedback?: boolean;
@@ -2587,6 +2595,12 @@ export function buildJourneyTripCard(input: {
     feedbackPendingCount,
     feedbackPendingMembers,
     feedbackPendingLabel,
+    feedbackExpiresAt: input.feedbackExpiresAt
+      ? (input.feedbackExpiresAt instanceof Date
+        ? input.feedbackExpiresAt.toISOString()
+        : String(input.feedbackExpiresAt))
+      : null,
+    feedbackWorkingDayNote: input.feedbackWorkingDayNote?.trim() || null,
     progressPhase: progress.progressPhase,
     progressLabel: progressLabelWithAge,
     lastRefreshedLabel,

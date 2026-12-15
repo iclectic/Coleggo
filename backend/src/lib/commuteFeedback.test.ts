@@ -1,7 +1,9 @@
 import { CommuteFeedbackTag } from '@prisma/client';
 import {
   buildCommuteFeedbackTargets,
+  commuteFeedbackExpiresAt,
   commuteFeedbackTagLabel,
+  isCommuteFeedbackExpired,
   isPositiveCommuteFeedbackTag,
   listCommuteFeedbackTagOptions,
 } from './commuteFeedback';
@@ -15,6 +17,16 @@ describe('commuteFeedback', () => {
     expect(commuteFeedbackTagLabel(CommuteFeedbackTag.respectful)).toBe('Respectful');
     expect(isPositiveCommuteFeedbackTag(CommuteFeedbackTag.ready_on_time)).toBe(true);
     expect(isPositiveCommuteFeedbackTag(CommuteFeedbackTag.late_without_notice)).toBe(false);
+  });
+
+  it('expires peer feedback at the start of the next UTC day', () => {
+    expect(commuteFeedbackExpiresAt('2026-12-15T07:48:00.000Z').toISOString()).toBe(
+      '2026-12-16T00:00:00.000Z',
+    );
+    expect(isCommuteFeedbackExpired('2026-12-15T07:48:00.000Z', new Date('2026-12-15T23:59:00.000Z')))
+      .toBe(false);
+    expect(isCommuteFeedbackExpired('2026-12-15T07:48:00.000Z', new Date('2026-12-16T00:00:00.000Z')))
+      .toBe(true);
   });
 
   it('builds peer feedback targets excluding self', () => {
@@ -32,6 +44,7 @@ describe('commuteFeedback', () => {
       submittedTagsByProfileId: {
         p2: [CommuteFeedbackTag.ready_on_time, CommuteFeedbackTag.respectful],
       },
+      now: new Date('2026-12-15T12:00:00.000Z'),
     });
     expect(targets).toEqual([
       {
@@ -53,5 +66,30 @@ describe('commuteFeedback', () => {
         tagLabels: [],
       },
     ]);
+  });
+
+  it('hides tags once the working day has ended', () => {
+    const targets = buildCommuteFeedbackTargets({
+      currentProfileId: 'me',
+      members: [
+        { profileId: 'me', firstName: 'Alex' },
+        { profileId: 'p2', firstName: 'Blair' },
+      ],
+      submittedAboutIds: ['p2'],
+      submittedAtByProfileId: {
+        p2: '2026-12-15T07:48:00.000Z',
+      },
+      submittedTagsByProfileId: {
+        p2: [CommuteFeedbackTag.ready_on_time],
+      },
+      now: new Date('2026-12-16T00:00:00.000Z'),
+    });
+    expect(targets[0]).toMatchObject({
+      profileId: 'p2',
+      alreadySubmitted: false,
+      submittedAt: null,
+      tags: [],
+      tagLabels: [],
+    });
   });
 });

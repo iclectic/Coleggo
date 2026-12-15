@@ -17,7 +17,7 @@ Let passengers see the behavioural tags they left for each colleague and change 
 
 ## Deferred
 
-Timed auto-expiry of feedback after the working day remains open.
+Timed auto-expiry of feedback after the working day. **Done** in item 340 (`docs/pilot_feedback_expiry_execution_report.md`).
 
 ## Proof
 

@@ -65,6 +65,34 @@ export function isPositiveCommuteFeedbackTag(tag: CommuteFeedbackTag): boolean {
   return (POSITIVE_COMMUTE_FEEDBACK_TAGS as readonly CommuteFeedbackTag[]).includes(tag);
 }
 
+/**
+ * Peer feedback stays actionable until the start of the next UTC day after
+ * submission (end of that working day).
+ */
+export function commuteFeedbackExpiresAt(updatedAt: Date | string): Date {
+  const at = updatedAt instanceof Date ? updatedAt : new Date(updatedAt);
+  return new Date(Date.UTC(
+    at.getUTCFullYear(),
+    at.getUTCMonth(),
+    at.getUTCDate() + 1,
+    0,
+    0,
+    0,
+    0,
+  ));
+}
+
+/** True when peer feedback is past the end of its UTC working day. */
+export function isCommuteFeedbackExpired(
+  updatedAt: Date | string | null | undefined,
+  now: Date = new Date(),
+): boolean {
+  if (updatedAt == null) return false;
+  const at = updatedAt instanceof Date ? updatedAt : new Date(updatedAt);
+  if (Number.isNaN(at.getTime())) return false;
+  return now.getTime() >= commuteFeedbackExpiresAt(at).getTime();
+}
+
 export function buildCommuteFeedbackTargets(input: {
   currentProfileId: string;
   members: Array<{ profileId: string; firstName: string }>;
@@ -74,11 +102,19 @@ export function buildCommuteFeedbackTargets(input: {
     string,
     Iterable<CommuteFeedbackTag | string> | null | undefined
   >;
+  /** When set, rows past the working-day boundary are treated as not submitted. */
+  now?: Date;
 }): CommuteFeedbackTarget[] {
-  const submitted = new Set(input.submittedAboutIds);
+  const now = input.now ?? new Date();
   const submittedAtByProfileId = input.submittedAtByProfileId ?? {};
   const submittedTagsByProfileId = input.submittedTagsByProfileId ?? {};
   const knownTags = new Set(COMMUTE_FEEDBACK_TAGS as readonly string[]);
+  const activeSubmitted = new Set(
+    [...input.submittedAboutIds].filter((profileId) => {
+      const rawSubmittedAt = submittedAtByProfileId[profileId];
+      return !isCommuteFeedbackExpired(rawSubmittedAt, now);
+    }),
+  );
   return input.members
     .filter((member) => member.profileId !== input.currentProfileId)
     .map((member) => {
@@ -88,8 +124,9 @@ export function buildCommuteFeedbackTargets(input: {
         : rawSubmittedAt instanceof Date
           ? rawSubmittedAt.toISOString()
           : String(rawSubmittedAt);
+      const alreadySubmitted = activeSubmitted.has(member.profileId);
       const rawTags = submittedTagsByProfileId[member.profileId];
-      const tags = submitted.has(member.profileId) && rawTags
+      const tags = alreadySubmitted && rawTags
         ? [...new Set(
           [...rawTags]
             .map((tag) => String(tag))
@@ -99,8 +136,8 @@ export function buildCommuteFeedbackTargets(input: {
       return {
         profileId: member.profileId,
         firstName: member.firstName,
-        alreadySubmitted: submitted.has(member.profileId),
-        submittedAt: submitted.has(member.profileId) ? submittedAt : null,
+        alreadySubmitted,
+        submittedAt: alreadySubmitted ? submittedAt : null,
         submittedAgeLabel: null,
         tags,
         tagLabels: tags.map((tag) => commuteFeedbackTagLabel(tag)),

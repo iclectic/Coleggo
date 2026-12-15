@@ -12,6 +12,8 @@ import { recordEvent } from '../lib/audit';
 import { assertAttendanceTransition } from '../lib/attendanceStates';
 import {
   buildCommuteFeedbackTargets,
+  commuteFeedbackExpiresAt,
+  isCommuteFeedbackExpired,
   listCommuteFeedbackTagOptions,
 } from '../lib/commuteFeedback';
 import { withIdempotency } from '../lib/idempotency';
@@ -6283,9 +6285,13 @@ router.post('/:id/refresh-feedback-signal', requireAuth, withIdempotency, async 
       fromProfileId: profile.id,
       ...(aboutProfileId ? { aboutProfileId } : {}),
     },
-    select: { id: true, aboutProfileId: true },
+    select: { id: true, aboutProfileId: true, updatedAt: true },
   });
-  if (existing.length === 0) {
+  const refreshedAt = new Date();
+  const active = existing.filter(
+    (row) => !isCommuteFeedbackExpired(row.updatedAt, refreshedAt),
+  );
+  if (active.length === 0) {
     res.status(409).json({
       error: aboutProfileId
         ? 'No commute feedback for that colleague is available to refresh.'
@@ -6293,12 +6299,9 @@ router.post('/:id/refresh-feedback-signal', requireAuth, withIdempotency, async 
     });
     return;
   }
-  const refreshedAt = new Date();
   await prisma.journeyFeedback.updateMany({
     where: {
-      journeyId: id,
-      fromProfileId: profile.id,
-      ...(aboutProfileId ? { aboutProfileId } : {}),
+      id: { in: active.map((row) => row.id) },
     },
     data: { updatedAt: refreshedAt },
   });
@@ -6309,8 +6312,8 @@ router.post('/:id/refresh-feedback-signal', requireAuth, withIdempotency, async 
     subjectId: id,
     payload: {
       refreshedAt: refreshedAt.toISOString(),
-      aboutProfileIds: existing.map((row) => row.aboutProfileId),
-      count: existing.length,
+      aboutProfileIds: active.map((row) => row.aboutProfileId),
+      count: active.length,
       targeted: Boolean(aboutProfileId),
     },
   });
@@ -6922,10 +6925,14 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     updatedAt?: Date | string | null;
     tags?: string[] | null;
   }>;
+  const feedbackNow = new Date();
+  const activeMyFeedbackRows = myFeedbackRows.filter(
+    (row) => !isCommuteFeedbackExpired(row.updatedAt, feedbackNow),
+  );
   const submittedAtByProfileId: Record<string, string> = {};
   const submittedTagsByProfileId: Record<string, string[]> = {};
   let feedbackSubmittedAt: Date | null = null;
-  for (const row of myFeedbackRows) {
+  for (const row of activeMyFeedbackRows) {
     const updatedAt = row.updatedAt;
     if (updatedAt) {
       const next = updatedAt instanceof Date ? updatedAt : new Date(updatedAt);
@@ -6946,9 +6953,10 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
         firstName: member.profile?.firstName ?? 'Colleague',
       }),
     ),
-    submittedAboutIds: myFeedbackRows.map((row) => row.aboutProfileId),
+    submittedAboutIds: activeMyFeedbackRows.map((row) => row.aboutProfileId),
     submittedAtByProfileId,
     submittedTagsByProfileId,
+    now: feedbackNow,
   });
   const canLeaveFeedback =
     Boolean(myMembership)
@@ -6960,13 +6968,19 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     Boolean(myMembership)
     && !myMembership?.paused
     && Boolean(journey.driverArrivedAtWorksiteAt)
-    && myFeedbackRows.length > 0;
+    && activeMyFeedbackRows.length > 0;
   const canChangeFeedback =
     Boolean(myMembership)
     && !myMembership?.paused
     && Boolean(journey.driverArrivedAtWorksiteAt)
     && !journeyCompleted
-    && myFeedbackRows.length > 0;
+    && activeMyFeedbackRows.length > 0;
+  const feedbackExpiresAt = feedbackSubmittedAt
+    ? commuteFeedbackExpiresAt(feedbackSubmittedAt)
+    : null;
+  const feedbackWorkingDayNote = feedbackSubmittedAt
+    ? 'Peer feedback tags clear after the working day (UTC).'
+    : null;
   const thanksAttendances = journey.attendances.filter(
     (a: { thankedDriverAt: Date | null }) => Boolean(a.thankedDriverAt),
   );
@@ -7153,6 +7167,8 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     canClearDriverDelayed,
     feedbackTargets,
     feedbackSubmittedAt,
+    feedbackExpiresAt,
+    feedbackWorkingDayNote,
     canLeaveFeedback,
     canClearFeedback,
     canChangeFeedback,

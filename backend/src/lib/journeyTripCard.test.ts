@@ -766,6 +766,33 @@ describe('buildJourneyTripCard', () => {
     );
   });
 
+  it('surfaces working-day expiry note for submitted peer feedback', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
+      feedbackSubmittedAt: '2026-12-15T08:00:00.000Z',
+      feedbackExpiresAt: '2026-12-16T00:00:00.000Z',
+      feedbackWorkingDayNote:
+        'Peer feedback tags clear after the working day (UTC).',
+      canClearFeedback: true,
+      feedbackTargets: [
+        {
+          profileId: 'p2',
+          firstName: 'Jordan',
+          alreadySubmitted: true,
+          submittedAt: '2026-12-15T08:00:00.000Z',
+          tags: ['ready_on_time'],
+          tagLabels: ['Ready on time'],
+        },
+      ],
+    });
+    expect(card.feedbackExpiresAt).toBe('2026-12-16T00:00:00.000Z');
+    expect(card.feedbackWorkingDayNote).toMatch(/working day/i);
+  });
+
   it('names multiple colleagues still needing feedback', () => {
     const card = buildJourneyTripCard({
       departureWindow: '07:10-07:25',
