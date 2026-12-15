@@ -340,7 +340,15 @@ class _NextJourneyCard extends ConsumerWidget {
               ),
             ],
           ],
-          if (journey?.tripCard?.driverEnRouteToPickup == true) ...[
+          if (journey?.tripCard?.driverArrivedAtPickup == true) ...[
+            const SizedBox(height: 8),
+            Text(
+              journey!.tripCard!.driverFirstName == null
+                  ? 'Driver is at the agreed pickup'
+                  : '${journey!.tripCard!.driverFirstName} is at the agreed pickup',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+          ] else if (journey?.tripCard?.driverEnRouteToPickup == true) ...[
             const SizedBox(height: 8),
             Text(
               journey!.tripCard!.driverFirstName == null
@@ -356,6 +364,15 @@ class _NextJourneyCard extends ConsumerWidget {
                   .read(appControllerProvider.notifier)
                   .markDriverEnRoute(journey!.id),
               child: const Text('Mark heading to pickup'),
+            ),
+          ],
+          if (journey?.tripCard?.canMarkDriverArrived == true) ...[
+            const SizedBox(height: 8),
+            FilledButton(
+              onPressed: () => ref
+                  .read(appControllerProvider.notifier)
+                  .markDriverArrivedAtPickup(journey!.id),
+              child: const Text('Mark arrived at pickup'),
             ),
           ],
           if (journey?.tripCard?.vehicleSummary != null) ...[

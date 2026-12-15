@@ -8,8 +8,11 @@ export type JourneyTripCard = {
   meetingPointAcknowledgedCount: number;
   meetingPointAcknowledgedByMe: boolean;
   driverDepartedForPickupAt: string | null;
+  driverArrivedAtPickupAt: string | null;
   driverEnRouteToPickup: boolean;
+  driverArrivedAtPickup: boolean;
   canMarkDriverEnRoute: boolean;
+  canMarkDriverArrived: boolean;
   departureWindow: string;
   departureWindowStartMinutes: number | null;
   departureWindowEndMinutes: number | null;
@@ -36,7 +39,9 @@ export function buildJourneyTripCard(input: {
   meetingPointAcknowledgedCount?: number;
   meetingPointAcknowledgedByMe?: boolean;
   driverDepartedForPickupAt?: Date | string | null;
+  driverArrivedAtPickupAt?: Date | string | null;
   canMarkDriverEnRoute?: boolean;
+  canMarkDriverArrived?: boolean;
 }): JourneyTripCard {
   const window = parseDepartureWindow(input.departureWindow);
   const arrival = input.plannedWorksiteArrivalMinutes ?? null;
@@ -44,13 +49,20 @@ export function buildJourneyTripCard(input: {
     Boolean(input.meetingPlaceId)
     && input.meetingPlaceApproxLatitude != null
     && input.meetingPlaceApproxLongitude != null;
+  const arrivedAt = input.driverArrivedAtPickupAt
+    ? new Date(input.driverArrivedAtPickupAt).toISOString()
+    : null;
   const departedAt = input.driverDepartedForPickupAt
     ? new Date(input.driverDepartedForPickupAt).toISOString()
     : null;
-  const enRoute = Boolean(departedAt);
+  const arrived = Boolean(arrivedAt);
+  const enRoute = Boolean(departedAt) && !arrived;
   let timingNote =
     'Times are the Circle plan for this journey, not live traffic ETA. Live map tracking comes later.';
-  if (enRoute) {
+  if (arrived) {
+    timingNote =
+      'Driver has marked arrival at the agreed pickup. Worksite arrival is still the Circle plan, not live traffic ETA.';
+  } else if (enRoute) {
     timingNote =
       'Driver has marked heading to the agreed pickup. Arrival window is still the Circle plan, not live traffic ETA.';
   } else if (hasMappedLandmark) {
@@ -65,8 +77,11 @@ export function buildJourneyTripCard(input: {
     meetingPointAcknowledgedCount: input.meetingPointAcknowledgedCount ?? 0,
     meetingPointAcknowledgedByMe: input.meetingPointAcknowledgedByMe ?? false,
     driverDepartedForPickupAt: departedAt,
+    driverArrivedAtPickupAt: arrivedAt,
     driverEnRouteToPickup: enRoute,
-    canMarkDriverEnRoute: Boolean(input.canMarkDriverEnRoute) && !enRoute,
+    driverArrivedAtPickup: arrived,
+    canMarkDriverEnRoute: Boolean(input.canMarkDriverEnRoute) && !departedAt && !arrived,
+    canMarkDriverArrived: Boolean(input.canMarkDriverArrived) && !arrived,
     departureWindow: input.departureWindow,
     departureWindowStartMinutes: window?.start ?? null,
     departureWindowEndMinutes: window?.end ?? null,

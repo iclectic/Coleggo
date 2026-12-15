@@ -51,6 +51,7 @@ describe('domain event types', () => {
     expect(Object.values(DomainEventType)).toContain('rate_limit_exceeded');
     expect(Object.values(DomainEventType)).toContain('journey_meeting_point_acknowledged');
     expect(Object.values(DomainEventType)).toContain('journey_driver_enroute');
-    expect(Object.values(DomainEventType)).toHaveLength(78);
+    expect(Object.values(DomainEventType)).toContain('journey_driver_arrived_pickup');
+    expect(Object.values(DomainEventType)).toHaveLength(79);
   });
 });

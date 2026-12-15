@@ -1946,8 +1946,11 @@ class AppController extends Notifier<AppState> {
           meetingPointAcknowledgedCount: card.meetingPointAcknowledgedCount,
           meetingPointAcknowledgedByMe: card.meetingPointAcknowledgedByMe,
           driverDepartedForPickupAt: DateTime.now(),
+          driverArrivedAtPickupAt: card.driverArrivedAtPickupAt,
           driverEnRouteToPickup: true,
+          driverArrivedAtPickup: false,
           canMarkDriverEnRoute: false,
+          canMarkDriverArrived: true,
           departureWindow: card.departureWindow,
           vehicleSummary: card.vehicleSummary,
           driverFirstName: card.driverFirstName,
@@ -1955,6 +1958,57 @@ class AppController extends Notifier<AppState> {
           workplaceName: card.workplaceName,
           timingNote:
               'Driver has marked heading to the agreed pickup. Arrival window is still the Circle plan, not live traffic ETA.',
+        ),
+      );
+    }).toList();
+    await _setAndPersist(state.copyWith(journeys: optimistic));
+  }
+
+  Future<void> markDriverArrivedAtPickup(String journeyId) async {
+    final journeyRepo = ref.read(journeyRepositoryProvider);
+    final result = await journeyRepo.markDriverArrivedAtPickup(
+      journeyId: journeyId,
+      idempotencyKey:
+          'driver-arrived-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'Could not mark arrival at pickup.',
+      );
+      return;
+    }
+    final journeys = await journeyRepo.getJourneys();
+    if (!journeys.hasError && journeys.value != null) {
+      await _setAndPersist(state.copyWith(journeys: journeys.value!));
+      return;
+    }
+    final now = DateTime.now();
+    final optimistic = state.journeys.map((journey) {
+      if (journey.id != journeyId) return journey;
+      final card = journey.tripCard;
+      if (card == null) return journey;
+      return journey.copyWith(
+        tripCard: JourneyTripCard(
+          meetingPointLabel: card.meetingPointLabel,
+          meetingPlaceId: card.meetingPlaceId,
+          meetingPlaceApproxLatitude: card.meetingPlaceApproxLatitude,
+          meetingPlaceApproxLongitude: card.meetingPlaceApproxLongitude,
+          meetingPointAcknowledgedCount: card.meetingPointAcknowledgedCount,
+          meetingPointAcknowledgedByMe: card.meetingPointAcknowledgedByMe,
+          driverDepartedForPickupAt: card.driverDepartedForPickupAt ?? now,
+          driverArrivedAtPickupAt: now,
+          driverEnRouteToPickup: false,
+          driverArrivedAtPickup: true,
+          canMarkDriverEnRoute: false,
+          canMarkDriverArrived: false,
+          departureWindow: card.departureWindow,
+          vehicleSummary: card.vehicleSummary,
+          driverFirstName: card.driverFirstName,
+          worksiteName: card.worksiteName,
+          workplaceName: card.workplaceName,
+          timingNote:
+              'Driver has marked arrival at the agreed pickup. Worksite arrival is still the Circle plan, not live traffic ETA.',
         ),
       );
     }).toList();

@@ -12,6 +12,7 @@ describe('efficiencyMetrics', () => {
         state: JourneyState.cancelled,
         driverId: null,
         driverDepartedForPickupAt: null,
+        driverArrivedAtPickupAt: null,
         createdAt: new Date('2026-11-27T09:00:00.000Z'),
         cancellations: [{
           id: 'x',
@@ -29,6 +30,7 @@ describe('efficiencyMetrics', () => {
         state: JourneyState.cancelled,
         driverId: null,
         driverDepartedForPickupAt: null,
+        driverArrivedAtPickupAt: null,
         createdAt: new Date('2026-11-27T09:00:00.000Z'),
         cancellations: [{
           id: 'y',
@@ -53,6 +55,7 @@ describe('efficiencyMetrics', () => {
         state: JourneyState.confirmed,
         driverId: null,
         driverDepartedForPickupAt: null,
+        driverArrivedAtPickupAt: null,
         createdAt,
         attendances: [{
           id: 'a1',
@@ -70,6 +73,7 @@ describe('efficiencyMetrics', () => {
         state: JourneyState.confirmed,
         driverId: null,
         driverDepartedForPickupAt: null,
+        driverArrivedAtPickupAt: null,
         createdAt,
         attendances: [{
           id: 'a2',
