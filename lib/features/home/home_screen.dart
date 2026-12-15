@@ -1022,7 +1022,9 @@ class _NextJourneyCard extends ConsumerWidget {
                         .trim()
                         .isNotEmpty
                     ? journey!.tripCard!.suggestThankDriverLabel!
-                    : 'Thank the driver for this commute when ready. This is a courtesy signal, not a tip or payment.',
+                    : (journey!.tripCard!.journeyCompleted
+                        ? 'This commute is marked complete. Thank the driver when ready. This is a courtesy signal, not a tip or payment.'
+                        : 'Thank the driver for this commute when ready. This is a courtesy signal, not a tip or payment.'),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
