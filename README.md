@@ -177,6 +177,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot device GPS share | One-shot device location for journey pins and city detection | `docs/pilot_device_gps_share_execution_report.md` |
 | Pilot city map | Embedded OpenStreetMap city view with journey peer pins | `docs/pilot_city_map_execution_report.md` |
 | Pilot world places | Curated public pickups for every world-city catalogue entry | `docs/pilot_world_places_execution_report.md` |
+| Pilot places densify | Neighbourhood landmarks for top commuting cities | `docs/pilot_places_densify_execution_report.md` |
 | Pilot meeting-place bind | Circle and trip card store curated landmark id and approx public coords | `docs/pilot_meeting_place_bind_execution_report.md` |
 | Pilot driver en-route | Driver can mark heading to the agreed pickup without live GPS | `docs/pilot_driver_enroute_execution_report.md` |
 | Pilot driver arrived | Driver can mark arrival at the agreed pickup without live GPS | `docs/pilot_driver_arrived_execution_report.md` |
