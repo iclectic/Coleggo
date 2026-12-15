@@ -31,6 +31,21 @@ void main() {
     });
   });
 
+  group('isRateLimitedFailure', () {
+    test('detects wait copy from handleDioError', () {
+      expect(
+        isRateLimitedFailure('Too many metrics requests. Please wait 15 seconds.'),
+        isTrue,
+      );
+      expect(
+        isRateLimitedFailure('Message rate limit exceeded. Please wait a minute.'),
+        isTrue,
+      );
+      expect(isRateLimitedFailure('Profile not found'), isFalse);
+      expect(isRateLimitedFailure(null), isFalse);
+    });
+  });
+
   group('handleDioError', () {
     test('appends wait guidance for HTTP 429', () {
       final error = DioException(

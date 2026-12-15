@@ -127,6 +127,15 @@ int? parseRetryAfterSeconds(Response<dynamic>? response) {
   return null;
 }
 
+/// True when [message] is a rate-limit failure surfaced by [handleDioError].
+bool isRateLimitedFailure(String? message) {
+  if (message == null || message.isEmpty) return false;
+  final lower = message.toLowerCase();
+  return lower.contains('too many') ||
+      lower.contains('rate limit') ||
+      RegExp(r'please wait \d+ seconds?').hasMatch(lower);
+}
+
 String handleDioError(DioException error) {
   final response = error.response;
   String? message;
