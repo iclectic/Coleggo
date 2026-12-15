@@ -53,8 +53,10 @@ import {
   normalizeRecentJourneyOffset,
   normalizeRecentJourneyStateFilter,
   nextRecentJourneyCursor,
+  recentJourneyScheduledForWhere,
   recentJourneyStatesForFilter,
   resolveRecentJourneyCircleIds,
+  resolveRecentJourneyScheduledForRange,
   toRecentJourneySummary,
   trimRecentJourneyOverfetch,
 } from '../lib/recentJourneys';
@@ -297,6 +299,13 @@ router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
     memberCircleIds,
     typeof req.query.circleId === 'string' ? req.query.circleId : null,
   );
+  const dateRange = resolveRecentJourneyScheduledForRange({
+    from: typeof req.query.from === 'string' ? req.query.from : null,
+    to: typeof req.query.to === 'string' ? req.query.to : null,
+  });
+  const scheduledFor = recentJourneyScheduledForWhere(dateRange);
+  const fromIso = dateRange.from?.toISOString() ?? null;
+  const toIso = dateRange.to?.toISOString() ?? null;
   if (circleIds.length === 0) {
     res.json({
       journeys: [],
@@ -305,6 +314,8 @@ router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
       cursor: null,
       state: stateFilter,
       circleId: requestedCircleId,
+      from: fromIso,
+      to: toIso,
       hasMore: false,
       nextOffset: null,
       nextCursor: null,
@@ -320,6 +331,7 @@ router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
         id: pageCursor,
         circleId: { in: circleIds },
         state: { in: allowedStates },
+        ...(scheduledFor ? { scheduledFor } : {}),
       },
       select: { id: true },
     });
@@ -331,6 +343,7 @@ router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
     where: {
       circleId: { in: circleIds },
       state: { in: allowedStates },
+      ...(scheduledFor ? { scheduledFor } : {}),
     },
     orderBy: [
       { driverMarkedCompleteAt: 'desc' },
@@ -385,6 +398,8 @@ router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
     cursor: pageCursor,
     state: stateFilter,
     circleId: requestedCircleId,
+    from: fromIso,
+    to: toIso,
     hasMore: page.hasMore,
     nextOffset: page.hasMore && !pageCursor ? page.offset + page.limit : null,
     nextCursor,

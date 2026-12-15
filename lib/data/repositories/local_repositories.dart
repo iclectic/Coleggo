@@ -444,15 +444,28 @@ class MockJourneyRepository implements JourneyRepository {
     String? cursor,
     String state = 'all',
     String? circleId,
+    String? from,
+    String? to,
   }) async {
     final normalisedState = state.trim().toLowerCase();
     final requestedCircleId = circleId?.trim();
+    final fromDay = _parseHistoryDay(from);
+    final toDay = _parseHistoryDay(to);
     final all = MockData.journeys()
         .where((journey) {
           if (requestedCircleId != null &&
               requestedCircleId.isNotEmpty &&
               journey.circleId != requestedCircleId) {
             return false;
+          }
+          if (fromDay != null || toDay != null) {
+            final scheduled = DateTime.utc(
+              journey.date.toUtc().year,
+              journey.date.toUtc().month,
+              journey.date.toUtc().day,
+            );
+            if (fromDay != null && scheduled.isBefore(fromDay)) return false;
+            if (toDay != null && scheduled.isAfter(toDay)) return false;
           }
           if (normalisedState == 'completed') {
             return journey.status == JourneyStatus.completed;
@@ -503,8 +516,19 @@ class MockJourneyRepository implements JourneyRepository {
         circleId: requestedCircleId != null && requestedCircleId.isNotEmpty
             ? requestedCircleId
             : null,
+        from: fromDay?.toIso8601String().substring(0, 10),
+        to: toDay?.toIso8601String().substring(0, 10),
       ),
     );
+  }
+
+  DateTime? _parseHistoryDay(String? raw) {
+    final trimmed = raw?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
+    final parsed = DateTime.tryParse(trimmed);
+    if (parsed == null) return null;
+    final utc = parsed.toUtc();
+    return DateTime.utc(utc.year, utc.month, utc.day);
   }
 
   @override

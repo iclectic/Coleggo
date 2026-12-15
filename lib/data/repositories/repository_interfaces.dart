@@ -204,6 +204,8 @@ abstract interface class JourneyRepository {
     String? cursor,
     String state = 'all',
     String? circleId,
+    String? from,
+    String? to,
   });
   Future<RepositoryResult<JourneyOccurrence>> getJourneyById(String journeyId);
   Future<RepositoryResult<void>> confirmAttendance({
