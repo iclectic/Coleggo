@@ -423,6 +423,7 @@ class JourneyTripCard {
     this.driverDelayed = false,
     this.canMarkDriverDelayed = false,
     this.canClearDriverDelayed = false,
+    this.driverDelayLeg,
     this.driverDelayLabel,
     this.passengerDelayedCount = 0,
     this.passengerDelayedByMe = false,
@@ -551,6 +552,7 @@ class JourneyTripCard {
   final bool driverDelayed;
   final bool canMarkDriverDelayed;
   final bool canClearDriverDelayed;
+  final String? driverDelayLeg;
   final String? driverDelayLabel;
   final int passengerDelayedCount;
   final bool passengerDelayedByMe;
@@ -742,6 +744,7 @@ class JourneyTripCard {
         driverDelayed: json['driverDelayed'] == true,
         canMarkDriverDelayed: json['canMarkDriverDelayed'] == true,
         canClearDriverDelayed: json['canClearDriverDelayed'] == true,
+        driverDelayLeg: json['driverDelayLeg'] as String?,
         driverDelayLabel: json['driverDelayLabel'] as String?,
         passengerDelayedCount: json['passengerDelayedCount'] as int? ?? 0,
         passengerDelayedByMe: json['passengerDelayedByMe'] == true,

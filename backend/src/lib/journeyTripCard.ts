@@ -145,6 +145,8 @@ export type JourneyTripCard = {
   driverDelayed: boolean;
   canMarkDriverDelayed: boolean;
   canClearDriverDelayed: boolean;
+  /** Which commute leg the delay estimate applies to. */
+  driverDelayLeg: 'pickup' | 'worksite' | null;
   /** Human-readable delay line, for example "Running about 10 minutes late". */
   driverDelayLabel: string | null;
   passengerDelayedCount: number;
@@ -238,9 +240,15 @@ export type JourneyTripCard = {
 /** Allowed whole-minute presets for a manual running-late estimate. */
 export const DRIVER_DELAY_MINUTE_PRESETS = [5, 10, 15, 20, 30] as const;
 
-export function composeDriverDelayLabel(minutes: number | null | undefined): string | null {
+export function composeDriverDelayLabel(
+  minutes: number | null | undefined,
+  options?: { leg?: 'pickup' | 'worksite' | null },
+): string | null {
   if (minutes == null || !Number.isFinite(minutes) || minutes <= 0) return null;
   const rounded = Math.round(minutes);
+  if (options?.leg === 'worksite') {
+    return `About ${rounded} minutes late to worksite`;
+  }
   return `Running about ${rounded} minutes late`;
 }
 
@@ -1064,7 +1072,12 @@ export function buildJourneyTripCard(input: {
       ? Math.round(input.driverDelayMinutes)
       : null;
   const driverDelayed = Boolean(delayedAt) && delayMinutes != null && delayMinutes > 0;
-  const driverDelayLabel = driverDelayed ? composeDriverDelayLabel(delayMinutes) : null;
+  const driverDelayLeg: 'pickup' | 'worksite' | null = !driverDelayed
+    ? null
+    : (underwayAt && !arrivedWorksiteAt ? 'worksite' : 'pickup');
+  const driverDelayLabel = driverDelayed
+    ? composeDriverDelayLabel(delayMinutes, { leg: driverDelayLeg })
+    : null;
   const passengerDelayedCount = Math.max(0, Math.round(input.passengerDelayedCount ?? 0));
   const passengerDelayedByMe = Boolean(input.passengerDelayedByMe);
   const passengerDelayMinutes =
@@ -1456,6 +1469,7 @@ export function buildJourneyTripCard(input: {
       Boolean(input.canClearDriverDelayed)
       && driverDelayed
       && !arrivedWorksiteAt,
+    driverDelayLeg,
     driverDelayLabel,
     passengerDelayedCount,
     passengerDelayedByMe,

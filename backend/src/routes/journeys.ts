@@ -2079,12 +2079,19 @@ router.post('/:id/driver-delayed', requireAuth, withIdempotency, async (req: Aut
   }
   const minutes = parsed.data.minutes;
   if (journey.driverDelayedAt && journey.driverDelayMinutes === minutes) {
+    const existingLeg =
+      journey.driverUnderwayToWorksiteAt && !journey.driverArrivedAtWorksiteAt
+        ? 'worksite' as const
+        : 'pickup' as const;
     res.json({
       delayed: true,
       alreadyMarked: true,
       driverDelayedAt: journey.driverDelayedAt,
       driverDelayMinutes: journey.driverDelayMinutes,
-      driverDelayLabel: composeDriverDelayLabel(journey.driverDelayMinutes),
+      driverDelayLeg: existingLeg,
+      driverDelayLabel: composeDriverDelayLabel(journey.driverDelayMinutes, {
+        leg: existingLeg,
+      }),
     });
     return;
   }
@@ -2108,13 +2115,21 @@ router.post('/:id/driver-delayed', requireAuth, withIdempotency, async (req: Aut
       driverDelayMinutes: minutes,
     },
   });
-  const delayLabel = composeDriverDelayLabel(minutes) ?? `Running about ${minutes} minutes late`;
+  const delayLeg =
+    journey.driverUnderwayToWorksiteAt && !journey.driverArrivedAtWorksiteAt
+      ? 'worksite' as const
+      : 'pickup' as const;
+  const delayLabel =
+    composeDriverDelayLabel(minutes, { leg: delayLeg })
+    ?? (delayLeg === 'worksite'
+      ? `About ${minutes} minutes late to worksite`
+      : `Running about ${minutes} minutes late`);
   for (const member of journey.circle.memberships) {
     if (member.profileId === profile.id || member.paused) continue;
     await notifyUser({
       userId: member.profile.userId,
       type: NotificationType.system,
-      title: 'Driver running late',
+      title: delayLeg === 'worksite' ? 'Driver late to worksite' : 'Driver running late',
       body: `${profile.firstName} marked ${delayLabel.toLowerCase()}. Planned Circle times are unchanged; this is not live traffic ETA.`,
       priority: NotificationPriority.actionRequired,
     });
@@ -2124,6 +2139,7 @@ router.post('/:id/driver-delayed', requireAuth, withIdempotency, async (req: Aut
     alreadyMarked: false,
     driverDelayedAt: updated.driverDelayedAt,
     driverDelayMinutes: updated.driverDelayMinutes,
+    driverDelayLeg: delayLeg,
     driverDelayLabel: delayLabel,
   });
 });
