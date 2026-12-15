@@ -40,6 +40,13 @@ export type JourneyTripCard = {
   boardedCount: number;
   boardedByMe: boolean;
   canMarkBoarded: boolean;
+  /** First names of colleagues who have boarded for this pickup. */
+  boardedMembers: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
+  /** Human-readable boarded roster, for example "Alex and Jordan have boarded". */
+  boardedLabel: string | null;
   /** Circle seat capacity for this journey. */
   seatCapacity: number | null;
   /** Members confirmed travelling for this occurrence. */
@@ -231,6 +238,39 @@ export function composeWaitingAtPickupLabel(input: {
   return `${head} and ${tail} are waiting at pickup`;
 }
 
+
+export function composeBoardedLabel(input: {
+  members?: Array<{ firstName?: string | null }> | null;
+  boardedCount?: number | null;
+  boardedByMe?: boolean;
+}): string | null {
+  const names = (input.members ?? [])
+    .map((member) => member.firstName?.trim())
+    .filter((name): name is string => Boolean(name));
+  const uniqueNames = [...new Set(names)];
+  const count = Math.max(
+    Math.round(input.boardedCount ?? 0),
+    uniqueNames.length,
+  );
+  if (count <= 0) return null;
+  if (uniqueNames.length === 0) {
+    return input.boardedByMe
+      ? (count === 1
+        ? 'You have boarded'
+        : `You and ${count - 1} colleague(s) have boarded`)
+      : `${count} member(s) boarded`;
+  }
+  if (uniqueNames.length === 1) {
+    return `${uniqueNames[0]} has boarded`;
+  }
+  if (uniqueNames.length === 2) {
+    return `${uniqueNames[0]} and ${uniqueNames[1]} have boarded`;
+  }
+  const head = uniqueNames.slice(0, -1).join(', ');
+  const tail = uniqueNames[uniqueNames.length - 1];
+  return `${head} and ${tail} have boarded`;
+}
+
 export function composeTripSummaryCopy(input: {
   workplaceName?: string | null;
   worksiteName?: string | null;
@@ -245,6 +285,7 @@ export function composeTripSummaryCopy(input: {
   seatFillLabel?: string | null;
   skippedTodayLabel?: string | null;
   waitingAtPickupLabel?: string | null;
+  boardedLabel?: string | null;
 }): string {
   const lines = [
     'Coleggo journey summary',
@@ -274,6 +315,9 @@ export function composeTripSummaryCopy(input: {
       : null,
     input.waitingAtPickupLabel?.trim()
       ? `Waiting: ${input.waitingAtPickupLabel.trim()}`
+      : null,
+    input.boardedLabel?.trim()
+      ? `Boarded: ${input.boardedLabel.trim()}`
       : null,
     input.progressLabel?.trim() ? `Progress: ${input.progressLabel.trim()}` : null,
     input.driverDelayLabel?.trim()
@@ -432,6 +476,10 @@ export function buildJourneyTripCard(input: {
   boardedCount?: number;
   boardedByMe?: boolean;
   canMarkBoarded?: boolean;
+  boardedMembers?: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
   seatCapacity?: number | null;
   confirmedCount?: number | null;
   driverDepartedForPickupAt?: Date | string | null;
@@ -633,6 +681,17 @@ export function buildJourneyTripCard(input: {
     boardedByMe: input.boardedByMe ?? false,
     canMarkBoarded:
       Boolean(input.canMarkBoarded) && !input.boardedByMe && !arrivedWorksite,
+    boardedMembers: (input.boardedMembers ?? [])
+      .map((member) => ({
+        profileId: member.profileId,
+        firstName: member.firstName?.trim() || 'Colleague',
+      }))
+      .filter((member) => Boolean(member.profileId)),
+    boardedLabel: composeBoardedLabel({
+      members: input.boardedMembers,
+      boardedCount: input.boardedCount,
+      boardedByMe: input.boardedByMe,
+    }),
     seatCapacity:
       input.seatCapacity != null && Number.isFinite(input.seatCapacity) && input.seatCapacity > 0
         ? Math.round(input.seatCapacity)
@@ -762,6 +821,11 @@ export function buildJourneyTripCard(input: {
         members: input.waitingAtPickupMembers,
         waitingAtPickupCount: input.waitingAtPickupCount,
         waitingAtPickupByMe: input.waitingAtPickupByMe,
+      }),
+      boardedLabel: composeBoardedLabel({
+        members: input.boardedMembers,
+        boardedCount: input.boardedCount,
+        boardedByMe: input.boardedByMe,
       }),
     }),
   };

@@ -447,9 +447,11 @@ class _NextJourneyCard extends ConsumerWidget {
               style: Theme.of(context).textTheme.bodySmall,
             ),
             Text(
-              journey!.tripCard!.boardedByMe
-                  ? 'You have boarded · ${journey!.tripCard!.boardedCount} member(s) boarded'
-                  : '${journey!.tripCard!.boardedCount} member(s) boarded',
+              (journey!.tripCard!.boardedLabel ?? '').trim().isNotEmpty
+                  ? journey!.tripCard!.boardedLabel!
+                  : (journey!.tripCard!.boardedByMe
+                      ? 'You have boarded · ${journey!.tripCard!.boardedCount} member(s) boarded'
+                      : '${journey!.tripCard!.boardedCount} member(s) boarded'),
               style: Theme.of(context).textTheme.bodySmall,
             ),
             if (!journey!.tripCard!.meetingPointAcknowledgedByMe) ...[

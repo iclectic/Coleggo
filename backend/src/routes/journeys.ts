@@ -2640,9 +2640,19 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
         || 'Colleague',
     }),
   );
-  const boardedCount = journey.attendances.filter(
+  const boardedAttendances = journey.attendances.filter(
     (a: { boardedAt: Date | null }) => Boolean(a.boardedAt),
-  ).length;
+  );
+  const boardedCount = boardedAttendances.length;
+  const boardedMembers = boardedAttendances.map(
+    (a: { profileId: string; profile?: { firstName?: string } }) => ({
+      profileId: a.profileId,
+      firstName:
+        a.profile?.firstName?.trim()
+        || membershipNameById.get(a.profileId)
+        || 'Colleague',
+    }),
+  );
   const myAck = journey.attendances.find((a: { profileId: string }) => a.profileId === currentProfileId);
   const myMembership = journey.circle.memberships?.find(
     (member: { profileId: string; role: MembershipRole; paused?: boolean }) =>
@@ -2792,6 +2802,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     boardedCount,
     boardedByMe: Boolean(myAck?.boardedAt),
     canMarkBoarded,
+    boardedMembers,
     seatCapacity: journey.circle.seats ?? null,
     confirmedCount: confirmed,
     driverDepartedForPickupAt: journey.driverDepartedForPickupAt ?? null,
