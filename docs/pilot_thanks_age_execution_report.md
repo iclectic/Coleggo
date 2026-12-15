@@ -16,7 +16,7 @@ Show a relative age for the viewer's thank-you to the driver after worksite arri
 
 ## Deferred
 
-Relative ages for commute feedback submissions.
+Relative ages for commute feedback submissions. **Done** as item 315 (`docs/pilot_feedback_age_execution_report.md`).
 
 ## Proof
 

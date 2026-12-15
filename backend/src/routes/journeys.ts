@@ -125,7 +125,7 @@ router.get('/next', requireAuth, async (req: AuthRequest, res) => {
     attendances: { include: { profile: true } },
     cancellations: true,
     feedback: {
-      select: { fromProfileId: true, aboutProfileId: true },
+      select: { fromProfileId: true, aboutProfileId: true, createdAt: true },
     },
   } as const;
   const activeJourney = await prisma.journeyOccurrence.findFirst({
@@ -5720,8 +5720,11 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
   const feedbackRows = journey.feedback
     ?? await prisma.journeyFeedback.findMany({
       where: { journeyId: journey.id },
-      select: { fromProfileId: true, aboutProfileId: true },
+      select: { fromProfileId: true, aboutProfileId: true, createdAt: true },
     });
+  const myFeedbackRows = feedbackRows.filter(
+    (row: { fromProfileId: string }) => row.fromProfileId === currentProfileId,
+  );
   const feedbackTargets = buildCommuteFeedbackTargets({
     currentProfileId,
     members: (journey.circle.memberships ?? []).map(
@@ -5730,10 +5733,20 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
         firstName: member.profile?.firstName ?? 'Colleague',
       }),
     ),
-    submittedAboutIds: feedbackRows
-      .filter((row: { fromProfileId: string }) => row.fromProfileId === currentProfileId)
-      .map((row: { aboutProfileId: string }) => row.aboutProfileId),
+    submittedAboutIds: myFeedbackRows.map(
+      (row: { aboutProfileId: string }) => row.aboutProfileId,
+    ),
   });
+  let feedbackSubmittedAt: Date | null = null;
+  for (const row of myFeedbackRows as Array<{ createdAt?: Date | string | null }>) {
+    const createdAt = row.createdAt;
+    if (!createdAt) continue;
+    const next = createdAt instanceof Date ? createdAt : new Date(createdAt);
+    if (Number.isNaN(next.getTime())) continue;
+    if (!feedbackSubmittedAt || next.getTime() > feedbackSubmittedAt.getTime()) {
+      feedbackSubmittedAt = next;
+    }
+  }
   const canLeaveFeedback =
     Boolean(myMembership)
     && !myMembership?.paused
@@ -5925,6 +5938,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     canMarkDriverDelayed,
     canClearDriverDelayed,
     feedbackTargets,
+    feedbackSubmittedAt,
     canLeaveFeedback,
     feedbackTagOptions: listCommuteFeedbackTagOptions(),
   });
