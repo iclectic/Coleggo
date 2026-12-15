@@ -483,6 +483,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 240. Passenger boarded signal on journey trip card (manual, not live GPS). **Done** (`docs/pilot_passenger_boarded_execution_report.md`).
 241. Worksite public approximate coordinates for destination map pins. **Done** (`docs/pilot_worksite_coords_execution_report.md`).
 242. Planned pickup and destination ETA labels on the trip card. **Done** (`docs/pilot_planned_eta_labels_execution_report.md`).
+243. Trip card progress includes passenger boarded stage. **Done** (`docs/pilot_boarded_progress_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

@@ -928,6 +928,8 @@ describe('Phase 1 production seam', () => {
     expect(nextAfterBoarded.body.journey.tripCard.boardedByMe).toBe(true);
     expect(nextAfterBoarded.body.journey.tripCard.boardedCount).toBeGreaterThanOrEqual(1);
     expect(nextAfterBoarded.body.journey.tripCard.canMarkBoarded).toBe(false);
+    expect(nextAfterBoarded.body.journey.tripCard.progressPhase).toBe('passengers_boarded');
+    expect(nextAfterBoarded.body.journey.tripCard.progressLabel).toMatch(/boarded/i);
 
     const passengerEnrouteDenied = await request(app)
       .post(`/journeys/${journeyId}/depart-for-pickup`)
@@ -950,7 +952,9 @@ describe('Phase 1 production seam', () => {
       .set('Authorization', `Bearer ${passengerToken}`);
     expect(nextAfterEnroute.status).toBe(200);
     expect(nextAfterEnroute.body.journey.tripCard.driverEnRouteToPickup).toBe(true);
-    expect(nextAfterEnroute.body.journey.tripCard.timingNote).toMatch(/heading to the agreed pickup/i);
+    // Passenger already boarded earlier in this flow, so boarded timing wins over en-route copy.
+    expect(nextAfterEnroute.body.journey.tripCard.timingNote).toMatch(/have boarded/i);
+    expect(nextAfterEnroute.body.journey.tripCard.progressPhase).toBe('passengers_boarded');
 
     const driverArrived = await request(app)
       .post(`/journeys/${journeyId}/arrive-at-pickup`)
@@ -967,7 +971,8 @@ describe('Phase 1 production seam', () => {
     expect(nextAfterArrived.status).toBe(200);
     expect(nextAfterArrived.body.journey.tripCard.driverArrivedAtPickup).toBe(true);
     expect(nextAfterArrived.body.journey.tripCard.driverEnRouteToPickup).toBe(false);
-    expect(nextAfterArrived.body.journey.tripCard.timingNote).toMatch(/arrival at the agreed pickup/i);
+    expect(nextAfterArrived.body.journey.tripCard.timingNote).toMatch(/have boarded/i);
+    expect(nextAfterArrived.body.journey.tripCard.progressPhase).toBe('passengers_boarded');
 
     const driverUnderway = await request(app)
       .post(`/journeys/${journeyId}/underway-to-worksite`)

@@ -4,6 +4,7 @@ export type TripProgressPhase =
   | 'planned'
   | 'driver_en_route_to_pickup'
   | 'driver_at_pickup'
+  | 'passengers_boarded'
   | 'commute_underway'
   | 'arrived_at_worksite';
 
@@ -105,6 +106,7 @@ export function composePlannedDestinationLabel(
 function buildProgress(input: {
   enRoute: boolean;
   arrivedPickup: boolean;
+  boarded: boolean;
   underway: boolean;
   arrivedWorksite: boolean;
 }): {
@@ -115,6 +117,7 @@ function buildProgress(input: {
   let progressPhase: TripProgressPhase = 'planned';
   if (input.arrivedWorksite) progressPhase = 'arrived_at_worksite';
   else if (input.underway) progressPhase = 'commute_underway';
+  else if (input.boarded) progressPhase = 'passengers_boarded';
   else if (input.arrivedPickup) progressPhase = 'driver_at_pickup';
   else if (input.enRoute) progressPhase = 'driver_en_route_to_pickup';
 
@@ -122,6 +125,7 @@ function buildProgress(input: {
     planned: 'Planned commute',
     driver_en_route_to_pickup: 'Driver heading to pickup',
     driver_at_pickup: 'Driver at pickup',
+    passengers_boarded: 'Colleagues boarded',
     commute_underway: 'Commute underway to worksite',
     arrived_at_worksite: 'Arrived at worksite',
   };
@@ -130,6 +134,7 @@ function buildProgress(input: {
     'planned',
     'driver_en_route_to_pickup',
     'driver_at_pickup',
+    'passengers_boarded',
     'commute_underway',
     'arrived_at_worksite',
   ];
@@ -203,6 +208,7 @@ export function buildJourneyTripCard(input: {
     : null;
   const arrivedWorksite = Boolean(arrivedWorksiteAt);
   const underway = Boolean(underwayAt) && !arrivedWorksite;
+  const boarded = (input.boardedCount ?? 0) > 0 && !underwayAt && !arrivedWorksite;
   const arrived = Boolean(arrivedAt) && !underwayAt && !arrivedWorksite;
   const enRoute = Boolean(departedAt) && !arrivedAt && !underwayAt && !arrivedWorksite;
   let timingNote =
@@ -213,6 +219,9 @@ export function buildJourneyTripCard(input: {
   } else if (underway) {
     timingNote =
       'Commute to worksite is underway. Planned worksite arrival is still the Circle timetable, not live traffic ETA.';
+  } else if (boarded) {
+    timingNote =
+      'One or more colleagues have boarded. Planned worksite arrival is still the Circle timetable, not live traffic ETA.';
   } else if (arrived) {
     timingNote =
       'Driver has marked arrival at the agreed pickup. Worksite arrival is still the Circle plan, not live traffic ETA.';
@@ -232,6 +241,7 @@ export function buildJourneyTripCard(input: {
   const progress = buildProgress({
     enRoute,
     arrivedPickup: arrived,
+    boarded,
     underway,
     arrivedWorksite,
   });
