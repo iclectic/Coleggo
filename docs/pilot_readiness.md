@@ -213,6 +213,7 @@
 | Invitation rotate verification gate | Done | `docs/pilot_invite_verify_gate_execution_report.md` |
 | Circle messaging verification gate | Done | `docs/pilot_message_verify_gate_execution_report.md` |
 | Circle accept verification gate | Done | `docs/pilot_accept_verify_gate_execution_report.md` |
+| Journey confirm verification gate | Done | `docs/pilot_journey_verify_gate_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

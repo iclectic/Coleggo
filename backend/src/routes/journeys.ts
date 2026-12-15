@@ -14,6 +14,11 @@ import { assertTransition } from '../lib/journeyStates';
 import { notifyUser } from '../lib/notifyUser';
 import { prisma } from '../lib/prisma';
 import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
+import {
+  WORKPLACE_VERIFICATION_REQUIRED_FOR_BACKUP_MESSAGE,
+  WORKPLACE_VERIFICATION_REQUIRED_FOR_JOURNEY_MESSAGE,
+  isVerificationCurrent,
+} from '../lib/workplaceAccess';
 import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
 
 const router = Router();
@@ -76,9 +81,16 @@ router.post('/:id/confirm', requireAuth, withIdempotency, async (req: AuthReques
     res.status(400).json({ error: 'Invalid status' });
     return;
   }
-  const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
   if (!profile) {
     res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_JOURNEY_MESSAGE });
     return;
   }
   const journey = await prisma.journeyOccurrence.findUnique({ where: { id } });
@@ -289,6 +301,29 @@ router.post('/:id/backup', requireAuth, withIdempotency, async (req: AuthRequest
   });
   if (!cancelled || cancelled.state !== JourneyState.cancelled) {
     res.status(400).json({ error: 'Journey is not cancelled' });
+    return;
+  }
+  const actor = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!actor) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(actor, actor.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_JOURNEY_MESSAGE });
+    return;
+  }
+  const backupDriverProfile = await prisma.profile.findUnique({
+    where: { id: parsed.data.driverProfileId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (
+    !backupDriverProfile
+    || !isVerificationCurrent(backupDriverProfile, backupDriverProfile.worksite.workplace)
+  ) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_BACKUP_MESSAGE });
     return;
   }
   const replacement = await prisma.journeyOccurrence.create({

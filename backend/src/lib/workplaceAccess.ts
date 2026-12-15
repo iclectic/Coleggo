@@ -100,3 +100,11 @@ export const WORKPLACE_VERIFICATION_REQUIRED_FOR_ACCEPT_MESSAGE =
 /** Accept trust: joiners must still be verified when an organiser accepts. */
 export const WORKPLACE_VERIFICATION_REQUIRED_FOR_JOINEE_MESSAGE =
   'This colleague must renew workplace verification before joining.';
+
+/** Journey trust: current workplace verification is required before confirming attendance. */
+export const WORKPLACE_VERIFICATION_REQUIRED_FOR_JOURNEY_MESSAGE =
+  'Verify your workplace email before confirming a journey.';
+
+/** Journey trust: backup drivers must be currently workplace-verified. */
+export const WORKPLACE_VERIFICATION_REQUIRED_FOR_BACKUP_MESSAGE =
+  'Choose a workplace-verified backup driver.';

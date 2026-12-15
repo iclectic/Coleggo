@@ -462,6 +462,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 219. Workplace invitation view/rotate requires current workplace verification. **Done** (`docs/pilot_invite_verify_gate_execution_report.md`).
 220. Circle messaging requires current workplace verification. **Done** (`docs/pilot_message_verify_gate_execution_report.md`).
 221. Circle accept requires current verification for organiser and joinee. **Done** (`docs/pilot_accept_verify_gate_execution_report.md`).
+222. Journey confirm and backup require current workplace verification. **Done** (`docs/pilot_journey_verify_gate_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
