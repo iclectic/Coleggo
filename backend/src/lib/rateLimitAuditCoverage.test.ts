@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { IP_RATE_LIMIT_POLICIES, USER_RATE_LIMIT_POLICIES } from './rateLimit';
 
 /**
  * Guardrail: every HTTP 429 via respondRateLimited in route modules must pass
@@ -41,6 +42,27 @@ describe('rate-limit audit coverage', () => {
       }
     }
 
+    expect(missing).toEqual([]);
+  });
+
+  it('catalogues every route rate-limit prefix in user or IP policies', () => {
+    const routesDir = path.join(__dirname, '..', 'routes');
+    const routePrefixes = new Set<string>();
+    for (const name of fs.readdirSync(routesDir)) {
+      if (!name.endsWith('.ts')) continue;
+      const source = fs.readFileSync(path.join(routesDir, name), 'utf8');
+      for (const match of source.matchAll(/checkRateLimit\(\s*`([^:`]+):/g)) {
+        routePrefixes.add(match[1]);
+      }
+    }
+
+    const policyPrefixes = new Set(
+      [...USER_RATE_LIMIT_POLICIES, ...IP_RATE_LIMIT_POLICIES].map((policy) =>
+        policy.keyPrefix.replace(/:$/, ''),
+      ),
+    );
+
+    const missing = [...routePrefixes].filter((prefix) => !policyPrefixes.has(prefix)).sort();
     expect(missing).toEqual([]);
   });
 });
