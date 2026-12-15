@@ -19,7 +19,7 @@ Unchanged: distance uses approximate public landmark coordinates and the ranking
 
 ## Deferred
 
-Walking-time estimates; collapsing very long landmark labels when distance is shown.
+Walking-time estimates. Collapsing very long landmark labels **Done** in item 404.
 
 ## Proof
 

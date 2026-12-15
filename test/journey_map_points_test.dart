@@ -437,8 +437,16 @@ void main() {
       isEmpty,
     );
     expect(
+      shortenLandmarkSuggestionLabel(hbf.label),
+      'Berlin Hauptbahnhof…',
+    );
+    expect(
+      shortenLandmarkSuggestionLabel('Short stop'),
+      'Short stop',
+    );
+    expect(
       landmarkFilterSuggestionChipLabel(hbf),
-      'Try ${hbf.label}',
+      'Try Berlin Hauptbahnhof…',
     );
     expect(
       landmarkSuggestionDistanceLabel(0.2),
@@ -454,7 +462,7 @@ void main() {
     );
     expect(
       landmarkFilterSuggestionChipLabel(hbf, distanceKm: 1.4),
-      'Try ${hbf.label} · 1.4 km',
+      'Try Berlin Hauptbahnhof… · 1.4 km',
     );
   });
 
