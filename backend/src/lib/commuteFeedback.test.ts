@@ -29,6 +29,9 @@ describe('commuteFeedback', () => {
       submittedAtByProfileId: {
         p2: '2026-12-15T07:48:00.000Z',
       },
+      submittedTagsByProfileId: {
+        p2: [CommuteFeedbackTag.ready_on_time, CommuteFeedbackTag.respectful],
+      },
     });
     expect(targets).toEqual([
       {
@@ -37,6 +40,8 @@ describe('commuteFeedback', () => {
         alreadySubmitted: true,
         submittedAt: '2026-12-15T07:48:00.000Z',
         submittedAgeLabel: null,
+        tags: [CommuteFeedbackTag.ready_on_time, CommuteFeedbackTag.respectful],
+        tagLabels: ['Ready on time', 'Respectful'],
       },
       {
         profileId: 'p3',
@@ -44,6 +49,8 @@ describe('commuteFeedback', () => {
         alreadySubmitted: false,
         submittedAt: null,
         submittedAgeLabel: null,
+        tags: [],
+        tagLabels: [],
       },
     ]);
   });

@@ -576,6 +576,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 333. Per-target reconfirm when several commute feedback rows are stale. **Done** (`docs/pilot_feedback_target_reconfirm_execution_report.md`).
 334. Clear mistaken peer commute feedback for one colleague. **Done** (`docs/pilot_clear_feedback_execution_report.md`).
 335. Bulk clear-all peer commute feedback in one tap. **Done** (`docs/pilot_clear_all_feedback_execution_report.md`).
+336. Show and change submitted peer commute feedback tags. **Done** (`docs/pilot_feedback_tags_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
