@@ -196,6 +196,41 @@ class BackendJourneyRepository implements JourneyRepository {
   }
 
   @override
+  Future<RepositoryResult<void>> markPassengerDelayed({
+    required String journeyId,
+    required int minutes,
+    String? idempotencyKey,
+  }) async {
+    try {
+      await _client.post<Map<String, dynamic>>(
+        '/journeys/$journeyId/passenger-delayed',
+        data: <String, dynamic>{'minutes': minutes},
+        idempotencyKey: idempotencyKey,
+      );
+      return const RepositoryResult.data(null);
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  @override
+  Future<RepositoryResult<void>> clearPassengerDelayed({
+    required String journeyId,
+    String? idempotencyKey,
+  }) async {
+    try {
+      await _client.post<Map<String, dynamic>>(
+        '/journeys/$journeyId/clear-passenger-delay',
+        data: const <String, dynamic>{},
+        idempotencyKey: idempotencyKey,
+      );
+      return const RepositoryResult.data(null);
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  @override
   Future<RepositoryResult<void>> markDriverArrivedAtPickup({
     required String journeyId,
     String? idempotencyKey,

@@ -180,6 +180,13 @@ class JourneyTripCard {
     this.canMarkDriverDelayed = false,
     this.canClearDriverDelayed = false,
     this.driverDelayLabel,
+    this.passengerDelayedCount = 0,
+    this.passengerDelayedByMe = false,
+    this.passengerDelayMinutes,
+    this.passengerDelayLabel,
+    this.passengerDelaySummaryLabel,
+    this.canMarkPassengerDelayed = false,
+    this.canClearPassengerDelayed = false,
     this.feedbackTargets = const [],
     this.canLeaveFeedback = false,
     this.feedbackTagOptions = const [],
@@ -238,6 +245,13 @@ class JourneyTripCard {
   final bool canMarkDriverDelayed;
   final bool canClearDriverDelayed;
   final String? driverDelayLabel;
+  final int passengerDelayedCount;
+  final bool passengerDelayedByMe;
+  final int? passengerDelayMinutes;
+  final String? passengerDelayLabel;
+  final String? passengerDelaySummaryLabel;
+  final bool canMarkPassengerDelayed;
+  final bool canClearPassengerDelayed;
   final List<CommuteFeedbackTarget> feedbackTargets;
   final bool canLeaveFeedback;
   final List<CommuteFeedbackTagOption> feedbackTagOptions;
@@ -318,6 +332,13 @@ class JourneyTripCard {
         canMarkDriverDelayed: json['canMarkDriverDelayed'] == true,
         canClearDriverDelayed: json['canClearDriverDelayed'] == true,
         driverDelayLabel: json['driverDelayLabel'] as String?,
+        passengerDelayedCount: json['passengerDelayedCount'] as int? ?? 0,
+        passengerDelayedByMe: json['passengerDelayedByMe'] == true,
+        passengerDelayMinutes: json['passengerDelayMinutes'] as int?,
+        passengerDelayLabel: json['passengerDelayLabel'] as String?,
+        passengerDelaySummaryLabel: json['passengerDelaySummaryLabel'] as String?,
+        canMarkPassengerDelayed: json['canMarkPassengerDelayed'] == true,
+        canClearPassengerDelayed: json['canClearPassengerDelayed'] == true,
         feedbackTargets: (json['feedbackTargets'] as List<dynamic>? ?? const [])
             .whereType<Map<String, dynamic>>()
             .map(CommuteFeedbackTarget.fromJson)
