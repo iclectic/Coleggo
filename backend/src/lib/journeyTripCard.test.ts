@@ -1485,6 +1485,25 @@ describe('buildJourneyTripCard', () => {
     expect(card.suggestRefreshStaleReadiness).toBe(true);
   });
 
+  it('suggests reconfirming a stale driver delay estimate', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverDelayedAt: '2026-12-15T06:40:00.000Z',
+      driverDelayMinutes: 10,
+      canClearDriverDelayed: true,
+      now: '2026-12-15T07:05:00.000Z',
+    });
+    expect(card.driverDelayedMayBeStale).toBe(true);
+    expect(card.suggestRefreshStaleDriverDelayed).toBe(true);
+    expect(card.suggestRefreshStalePassengerDelayed).toBe(false);
+    expect(card.suggestRefreshStaleDelayLabel).toMatch(
+      /confirm it is still accurate/i,
+    );
+  });
+
   it('uses a longer stale threshold for boarded and worksite arrivals', () => {
     const boarded = buildJourneyTripCard({
       departureWindow: '07:10-07:25',

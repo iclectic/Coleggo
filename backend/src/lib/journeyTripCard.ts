@@ -350,6 +350,12 @@ export type JourneyTripCard = {
   suggestRefreshStaleSpottedVehicle: boolean;
   /** Per-row reconfirm for a stale boarded mark. */
   suggestRefreshStaleBoarded: boolean;
+  /** True when the viewer can reconfirm a stale driver delay estimate. */
+  suggestRefreshStaleDriverDelayed: boolean;
+  /** True when the viewer can reconfirm a stale passenger delay estimate. */
+  suggestRefreshStalePassengerDelayed: boolean;
+  /** Prompt when either delay estimate may be out of date. */
+  suggestRefreshStaleDelayLabel: string | null;
   progressSteps: TripProgressStep[];
   departureWindow: string;
   departureWindowStartMinutes: number | null;
@@ -1973,6 +1979,22 @@ export function buildJourneyTripCard(input: {
   const suggestRefreshStaleReadinessLabel = suggestRefreshStaleReadiness
     ? 'A pickup readiness mark may be out of date. Confirm each stale mark is still accurate, or clear it if not.'
     : null;
+  const canClearDriverDelayedForRefresh =
+    Boolean(input.canClearDriverDelayed) && driverDelayed && !arrivedWorksite;
+  const canClearPassengerDelayedForRefresh =
+    Boolean(input.canClearPassengerDelayed)
+    && passengerDelayedByMe
+    && !arrivedWorksite;
+  const suggestRefreshStaleDriverDelayed =
+    !journeyCompleted && driverDelayedMayBeStale && canClearDriverDelayedForRefresh;
+  const suggestRefreshStalePassengerDelayed =
+    !journeyCompleted
+    && passengerDelayedMayBeStale
+    && canClearPassengerDelayedForRefresh;
+  const suggestRefreshStaleDelayLabel =
+    suggestRefreshStaleDriverDelayed || suggestRefreshStalePassengerDelayed
+      ? 'A delay estimate may be out of date. Confirm it is still accurate, or clear it if not.'
+      : null;
   const progressLabelWithAge = progressAgePure
     ? `${progress.progressLabel} · ${progressAgePure}`
     : progress.progressLabel;
@@ -2416,6 +2438,9 @@ export function buildJourneyTripCard(input: {
     suggestRefreshStaleWaitingAtPickup,
     suggestRefreshStaleSpottedVehicle,
     suggestRefreshStaleBoarded,
+    suggestRefreshStaleDriverDelayed,
+    suggestRefreshStalePassengerDelayed,
+    suggestRefreshStaleDelayLabel,
     progressSteps: progress.progressSteps,
     departureWindow: input.departureWindow,
     departureWindowStartMinutes: window?.start ?? null,
