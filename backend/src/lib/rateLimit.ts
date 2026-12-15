@@ -290,6 +290,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Notification inbox list',
   },
+  {
+    keyPrefix: 'circles-read:',
+    limit: 60,
+    windowMs: 60_000,
+    description: 'Circle list and detail reads',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{

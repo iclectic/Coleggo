@@ -210,6 +210,19 @@ describe('Phase 2 workplace operating system', () => {
       .get('/circles')
       .set('Authorization', `Bearer ${organiserToken}`)).body.circles[0].id;
 
+    resetRateLimits();
+    for (let i = 0; i < 60; i += 1) {
+      const ok = await request(app)
+        .get('/circles')
+        .set('Authorization', `Bearer ${organiserToken}`);
+      expect(ok.status).toBe(200);
+    }
+    const circlesReadLimited = await request(app)
+      .get('/circles')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(circlesReadLimited.status).toBe(429);
+    resetRateLimits();
+
     const join = await request(app)
       .post(`/circles/${circleId}/join`)
       .set('Authorization', `Bearer ${passengerToken}`)
