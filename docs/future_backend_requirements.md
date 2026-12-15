@@ -157,6 +157,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Clear driver running-late estimate on the trip card
 - Passenger on-the-way-to-pickup signal on trip card (manual, not live GPS)
 - Passenger late-to-pickup estimate on trip card (manual minutes, not live traffic ETA)
+- Passenger cannot-make-this-pickup skip on trip card
 
 ## Remaining (deferred)
 

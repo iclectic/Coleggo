@@ -65,6 +65,10 @@ export type JourneyTripCard = {
   passengerDelaySummaryLabel: string | null;
   canMarkPassengerDelayed: boolean;
   canClearPassengerDelayed: boolean;
+  /** Members who marked that they cannot make this pickup today. */
+  skippedTodayCount: number;
+  skippedTodayByMe: boolean;
+  canSkipToday: boolean;
   /** Peer commute feedback targets after arrival (behavioural tags, not stars). */
   feedbackTargets: Array<{
     profileId: string;
@@ -343,6 +347,9 @@ export function buildJourneyTripCard(input: {
   passengerDelayMinutes?: number | null;
   canMarkPassengerDelayed?: boolean;
   canClearPassengerDelayed?: boolean;
+  skippedTodayCount?: number;
+  skippedTodayByMe?: boolean;
+  canSkipToday?: boolean;
   feedbackTargets?: Array<{
     profileId: string;
     firstName: string;
@@ -549,6 +556,12 @@ export function buildJourneyTripCard(input: {
     canClearPassengerDelayed:
       Boolean(input.canClearPassengerDelayed)
       && passengerDelayedByMe
+      && !arrivedWorksiteAt,
+    skippedTodayCount: Math.max(0, Math.round(input.skippedTodayCount ?? 0)),
+    skippedTodayByMe: Boolean(input.skippedTodayByMe),
+    canSkipToday:
+      Boolean(input.canSkipToday)
+      && !input.skippedTodayByMe
       && !arrivedWorksiteAt,
     feedbackTargets: input.feedbackTargets ?? [],
     canLeaveFeedback:

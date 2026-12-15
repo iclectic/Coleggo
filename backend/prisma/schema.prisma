@@ -202,6 +202,7 @@ enum DomainEventType {
   journey_driver_delay_cleared
   journey_passenger_delayed
   journey_passenger_delay_cleared
+  journey_passenger_skipped
   journey_commute_feedback
   moderation_reported
   moderation_reviewed

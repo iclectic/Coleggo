@@ -492,6 +492,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 249. Clear driver running-late estimate on the trip card. **Done** (`docs/pilot_clear_delay_execution_report.md`).
 250. Passenger on-the-way-to-pickup signal on trip card (manual, not live GPS). **Done** (`docs/pilot_walking_pickup_execution_report.md`).
 251. Passenger late-to-pickup estimate on trip card (manual minutes, not live traffic ETA). **Done** (`docs/pilot_passenger_delay_execution_report.md`).
+252. Passenger cannot-make-this-pickup skip on trip card. **Done** (`docs/pilot_passenger_skip_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

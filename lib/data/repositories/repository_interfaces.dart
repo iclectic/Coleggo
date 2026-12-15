@@ -244,6 +244,10 @@ abstract interface class JourneyRepository {
     required String journeyId,
     String? idempotencyKey,
   });
+  Future<RepositoryResult<void>> skipToday({
+    required String journeyId,
+    String? idempotencyKey,
+  });
   Future<RepositoryResult<void>> markDriverArrivedAtPickup({
     required String journeyId,
     String? idempotencyKey,
