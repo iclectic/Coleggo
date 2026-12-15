@@ -93,6 +93,12 @@ export type JourneyTripCard = {
   passengerDelayLabel: string | null;
   /** Circle-wide late-to-pickup summary for the trip card. */
   passengerDelaySummaryLabel: string | null;
+  /** First names of colleagues running late to pickup (privacy-safe given names only). */
+  passengerDelayedMembers: Array<{
+    profileId: string;
+    firstName: string;
+    delayMinutes: number;
+  }>;
   canMarkPassengerDelayed: boolean;
   canClearPassengerDelayed: boolean;
   /** Members who marked that they cannot make this pickup today. */
@@ -180,9 +186,37 @@ export function composePassengerDelaySummaryLabel(input: {
   delayedCount: number;
   delayedByMe: boolean;
   myDelayMinutes?: number | null;
+  members?: Array<{
+    firstName?: string | null;
+    delayMinutes?: number | null;
+  }> | null;
 }): string | null {
-  const count = Math.max(0, Math.round(input.delayedCount));
+  const named = (input.members ?? [])
+    .map((member) => {
+      const firstName = member.firstName?.trim();
+      if (!firstName) return null;
+      const minutes = member.delayMinutes != null && Number.isFinite(member.delayMinutes)
+        ? Math.round(member.delayMinutes)
+        : null;
+      return minutes != null && minutes > 0
+        ? `${firstName} (~${minutes} min)`
+        : firstName;
+    })
+    .filter((name): name is string => Boolean(name));
+  const uniqueNames = [...new Set(named)];
+  const count = Math.max(0, Math.round(input.delayedCount), uniqueNames.length);
   if (count <= 0) return null;
+  if (uniqueNames.length > 0) {
+    if (uniqueNames.length === 1) {
+      return `${uniqueNames[0]} is running late to pickup`;
+    }
+    if (uniqueNames.length === 2) {
+      return `${uniqueNames[0]} and ${uniqueNames[1]} are running late to pickup`;
+    }
+    const head = uniqueNames.slice(0, -1).join(', ');
+    const tail = uniqueNames[uniqueNames.length - 1];
+    return `${head} and ${tail} are running late to pickup`;
+  }
   if (input.delayedByMe && count === 1) {
     return composePassengerDelayLabel(input.myDelayMinutes)
       ?? 'You are running late to pickup';
@@ -367,6 +401,7 @@ export function composeTripSummaryCopy(input: {
   vehicleDisplay?: string | null;
   driverFirstName?: string | null;
   driverDelayLabel?: string | null;
+  passengerDelaySummaryLabel?: string | null;
   progressLabel?: string | null;
   seatFillLabel?: string | null;
   skippedTodayLabel?: string | null;
@@ -416,6 +451,9 @@ export function composeTripSummaryCopy(input: {
     input.progressLabel?.trim() ? `Progress: ${input.progressLabel.trim()}` : null,
     input.driverDelayLabel?.trim()
       ? `Delay: ${input.driverDelayLabel.trim()}`
+      : null,
+    input.passengerDelaySummaryLabel?.trim()
+      ? `Late to pickup: ${input.passengerDelaySummaryLabel.trim()}`
       : null,
     'Times are the Circle plan, not live traffic ETA.',
   ].filter((line): line is string => Boolean(line));
@@ -600,6 +638,11 @@ export function buildJourneyTripCard(input: {
   passengerDelayedCount?: number;
   passengerDelayedByMe?: boolean;
   passengerDelayMinutes?: number | null;
+  passengerDelayedMembers?: Array<{
+    profileId: string;
+    firstName: string;
+    delayMinutes: number;
+  }>;
   canMarkPassengerDelayed?: boolean;
   canClearPassengerDelayed?: boolean;
   skippedTodayCount?: number;
@@ -673,10 +716,18 @@ export function buildJourneyTripCard(input: {
   const passengerDelayLabel = passengerDelayedByMe
     ? composePassengerDelayLabel(passengerDelayMinutes)
     : null;
+  const passengerDelayedMembers = (input.passengerDelayedMembers ?? [])
+    .map((member) => ({
+      profileId: member.profileId,
+      firstName: member.firstName?.trim() || 'Colleague',
+      delayMinutes: Math.max(0, Math.round(member.delayMinutes ?? 0)),
+    }))
+    .filter((member) => Boolean(member.profileId) && member.delayMinutes > 0);
   const passengerDelaySummaryLabel = composePassengerDelaySummaryLabel({
     delayedCount: passengerDelayedCount,
     delayedByMe: passengerDelayedByMe,
     myDelayMinutes: passengerDelayMinutes,
+    members: passengerDelayedMembers,
   });
   const arrivedWorksite = Boolean(arrivedWorksiteAt);
   const underway = Boolean(underwayAt) && !arrivedWorksite;
@@ -883,6 +934,7 @@ export function buildJourneyTripCard(input: {
     passengerDelayMinutes: passengerDelayedByMe ? passengerDelayMinutes : null,
     passengerDelayLabel,
     passengerDelaySummaryLabel,
+    passengerDelayedMembers,
     canMarkPassengerDelayed:
       Boolean(input.canMarkPassengerDelayed)
       && !passengerDelayedByMe
@@ -960,6 +1012,7 @@ export function buildJourneyTripCard(input: {
       vehicleDisplay,
       driverFirstName,
       driverDelayLabel,
+      passengerDelaySummaryLabel,
       progressLabel: progress.progressLabel,
       seatFillLabel,
       skippedTodayLabel: composeSkippedTodayLabel({

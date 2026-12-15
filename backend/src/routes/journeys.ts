@@ -2869,10 +2869,11 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     (a: { walkingToPickupAt: Date | null }) => Boolean(a.walkingToPickupAt),
   );
   const walkingToPickupCount = walkingAttendances.length;
-  const passengerDelayedCount = journey.attendances.filter(
+  const passengerDelayedAttendances = journey.attendances.filter(
     (a: { passengerDelayedAt: Date | null; passengerDelayMinutes: number | null }) =>
       Boolean(a.passengerDelayedAt) && a.passengerDelayMinutes != null && a.passengerDelayMinutes > 0,
-  ).length;
+  );
+  const passengerDelayedCount = passengerDelayedAttendances.length;
   const skippedAttendances = journey.attendances.filter(
     (a: { status: AttendanceStatus }) => a.status === AttendanceStatus.notTravelling,
   );
@@ -3089,6 +3090,20 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     passengerDelayedCount,
     passengerDelayedByMe: Boolean(myAck?.passengerDelayedAt),
     passengerDelayMinutes: myAck?.passengerDelayMinutes ?? null,
+    passengerDelayedMembers: passengerDelayedAttendances.map(
+      (a: {
+        profileId: string;
+        passengerDelayMinutes: number | null;
+        profile?: { firstName?: string };
+      }) => ({
+        profileId: a.profileId,
+        firstName:
+          a.profile?.firstName?.trim()
+          || membershipNameById.get(a.profileId)
+          || 'Colleague',
+        delayMinutes: a.passengerDelayMinutes ?? 0,
+      }),
+    ),
     canMarkPassengerDelayed,
     canClearPassengerDelayed,
     skippedTodayCount,

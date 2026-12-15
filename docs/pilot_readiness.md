@@ -254,6 +254,7 @@
 | Driver last call at pickup | Done | `docs/pilot_last_call_execution_report.md` |
 | Clear driver last call | Done | `docs/pilot_clear_last_call_execution_report.md` |
 | Still-expected roster | Done | `docs/pilot_expected_roster_execution_report.md` |
+| Late-to-pickup roster | Done | `docs/pilot_delayed_roster_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
