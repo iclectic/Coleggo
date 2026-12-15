@@ -16,7 +16,7 @@ Store a dedicated `skippedAt` timestamp when a member cannot make today's pickup
 
 ## Deferred
 
-Backfill `skippedAt` for historical notTravelling rows that only have `updatedAt`.
+Backfill `skippedAt` for historical notTravelling rows that only have `updatedAt`. Relative ages for thank-you and feedback follow as later trip-card polish.
 
 ## Proof
 

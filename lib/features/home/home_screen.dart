@@ -1116,11 +1116,18 @@ class _NextJourneyCard extends ConsumerWidget {
               (journey?.tripCard?.thanksCount ?? 0) > 0) ...[
             const SizedBox(height: 8),
             Text(
-              (journey!.tripCard!.thanksLabel ?? '').trim().isNotEmpty
-                  ? journey!.tripCard!.thanksLabel!
-                  : (journey!.tripCard!.thankedByMe
-                      ? 'You thanked the driver'
-                      : '${journey!.tripCard!.thanksCount} colleague(s) thanked the driver'),
+              () {
+                final base =
+                    (journey!.tripCard!.thanksLabel ?? '').trim().isNotEmpty
+                        ? journey!.tripCard!.thanksLabel!
+                        : (journey!.tripCard!.thankedByMe
+                            ? 'You thanked the driver'
+                            : '${journey!.tripCard!.thanksCount} colleague(s) thanked the driver');
+                if (!journey!.tripCard!.thankedByMe) return base;
+                final age =
+                    (journey!.tripCard!.thankedDriverAgeLabel ?? '').trim();
+                return age.isEmpty ? base : '$base · $age';
+              }(),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],

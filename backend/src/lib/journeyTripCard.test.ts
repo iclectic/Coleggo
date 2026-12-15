@@ -933,12 +933,15 @@ describe('buildJourneyTripCard', () => {
       driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
       thanksCount: 1,
       thankedByMe: true,
+      thankedDriverAt: '2026-12-15T07:45:00.000Z',
       canThankDriver: true,
       thanksMembers: [{ profileId: 'p2', firstName: 'Alex' }],
+      now: '2026-12-15T07:50:00.000Z',
     });
     expect(afterThanks.canThankDriver).toBe(false);
     expect(afterThanks.suggestThankDriver).toBe(false);
     expect(afterThanks.thankedByMe).toBe(true);
+    expect(afterThanks.thankedDriverAgeLabel).toBe('about 5 minutes ago');
     expect(afterThanks.canClearThanks).toBe(false);
 
     const clearable = buildJourneyTripCard({

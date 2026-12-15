@@ -185,6 +185,8 @@ export type JourneyTripCard = {
   meetingPointAcknowledgedAgeLabel: string | null;
   /** Relative age for the viewer's cannot-make-this-pickup skip. */
   skippedTodayAgeLabel: string | null;
+  /** Relative age for the viewer's thank-you to the driver. */
+  thankedDriverAgeLabel: string | null;
   /** Relative age for commute underway, for example "about 5 minutes ago". */
   driverUnderwayAgeLabel: string | null;
   /** Relative age for worksite arrival, for example "about 5 minutes ago". */
@@ -1318,6 +1320,7 @@ export function buildJourneyTripCard(input: {
   canClearJourneyComplete?: boolean;
   thanksCount?: number;
   thankedByMe?: boolean;
+  thankedDriverAt?: Date | string | null;
   canThankDriver?: boolean;
   canClearThanks?: boolean;
   allEligibleThanked?: boolean;
@@ -1712,6 +1715,9 @@ export function buildJourneyTripCard(input: {
   const skippedTodayAgeLabel = input.skippedTodayByMe
     ? composeSignalAgeLabel(input.skippedTodayAt, signalNow)
     : null;
+  const thankedDriverAgeLabel = thankedByMe
+    ? composeSignalAgeLabel(input.thankedDriverAt, signalNow)
+    : null;
   const driverUnderwayAgeLabel = underway
     ? composeSignalAgeLabel(input.driverUnderwayToWorksiteAt, signalNow)
     : null;
@@ -2040,6 +2046,7 @@ export function buildJourneyTripCard(input: {
     driverDelayedAgeLabel,
     meetingPointAcknowledgedAgeLabel,
     skippedTodayAgeLabel,
+    thankedDriverAgeLabel,
     driverUnderwayAgeLabel,
     driverArrivedAtWorksiteAgeLabel,
     journeyCompletedAgeLabel,
