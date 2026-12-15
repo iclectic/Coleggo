@@ -153,6 +153,21 @@ class PassengerArrivedAtWorksiteMember {
       );
 }
 
+class ThanksMember {
+  const ThanksMember({
+    required this.profileId,
+    required this.firstName,
+  });
+
+  final String profileId;
+  final String firstName;
+
+  factory ThanksMember.fromJson(Map<String, dynamic> json) => ThanksMember(
+        profileId: json['profileId'] as String? ?? '',
+        firstName: json['firstName'] as String? ?? 'Colleague',
+      );
+}
+
 class WaitingAtPickupMember {
   const WaitingAtPickupMember({
     required this.profileId,
@@ -448,6 +463,11 @@ class JourneyTripCard {
     this.suggestMarkJourneyCompleteLabel,
     this.suggestCopyTripSummary = false,
     this.suggestCopyTripSummaryLabel,
+    this.thanksCount = 0,
+    this.thankedByMe = false,
+    this.canThankDriver = false,
+    this.thanksMembers = const [],
+    this.thanksLabel,
     this.driverDelayedAt,
     this.driverDelayMinutes,
     this.driverDelayed = false,
@@ -594,6 +614,11 @@ class JourneyTripCard {
   final String? suggestMarkJourneyCompleteLabel;
   final bool suggestCopyTripSummary;
   final String? suggestCopyTripSummaryLabel;
+  final int thanksCount;
+  final bool thankedByMe;
+  final bool canThankDriver;
+  final List<ThanksMember> thanksMembers;
+  final String? thanksLabel;
   final DateTime? driverDelayedAt;
   final int? driverDelayMinutes;
   final bool driverDelayed;
@@ -811,6 +836,13 @@ class JourneyTripCard {
         suggestCopyTripSummary: json['suggestCopyTripSummary'] == true,
         suggestCopyTripSummaryLabel:
             json['suggestCopyTripSummaryLabel'] as String?,
+        thanksCount: json['thanksCount'] as int? ?? 0,
+        thankedByMe: json['thankedByMe'] == true,
+        canThankDriver: json['canThankDriver'] == true,
+        thanksMembers: (json['thanksMembers'] as List<dynamic>? ?? const [])
+            .map((item) => ThanksMember.fromJson(item as Map<String, dynamic>))
+            .toList(),
+        thanksLabel: json['thanksLabel'] as String?,
         driverDelayedAt: json['driverDelayedAt'] == null
             ? null
             : DateTime.tryParse(json['driverDelayedAt'] as String),

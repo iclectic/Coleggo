@@ -168,6 +168,16 @@ export type JourneyTripCard = {
   suggestCopyTripSummary: boolean;
   /** Prompt copy when suggestCopyTripSummary is true. */
   suggestCopyTripSummaryLabel: string | null;
+  /** Colleagues who thanked the driver after worksite arrival. */
+  thanksCount: number;
+  thankedByMe: boolean;
+  canThankDriver: boolean;
+  thanksMembers: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
+  /** Human-readable thanks roster, for example "Alex and Jordan thanked the driver". */
+  thanksLabel: string | null;
   driverDelayedAt: string | null;
   driverDelayMinutes: number | null;
   driverDelayed: boolean;
@@ -522,6 +532,35 @@ export function areAllBoardedArrivedAtWorksite(
   );
 }
 
+export function composeThanksLabel(input: {
+  members?: Array<{ firstName?: string | null }> | null;
+  thanksCount?: number | null;
+  thankedByMe?: boolean;
+}): string | null {
+  const names = (input.members ?? [])
+    .map((member) => member.firstName?.trim())
+    .filter((name): name is string => Boolean(name));
+  const uniqueNames = [...new Set(names)];
+  const count = Math.max(Math.round(input.thanksCount ?? 0), uniqueNames.length);
+  if (count <= 0) return null;
+  if (uniqueNames.length === 0) {
+    return input.thankedByMe
+      ? (count === 1
+        ? 'You thanked the driver'
+        : `You and ${count - 1} colleague(s) thanked the driver`)
+      : `${count} colleague(s) thanked the driver`;
+  }
+  if (uniqueNames.length === 1) {
+    return `${uniqueNames[0]} thanked the driver`;
+  }
+  if (uniqueNames.length === 2) {
+    return `${uniqueNames[0]} and ${uniqueNames[1]} thanked the driver`;
+  }
+  const head = uniqueNames.slice(0, -1).join(', ');
+  const tail = uniqueNames[uniqueNames.length - 1];
+  return `${head} and ${tail} thanked the driver`;
+}
+
 export function composeFeedbackPendingLabel(input: {
   members?: Array<{ firstName?: string | null }> | null;
   feedbackPendingCount?: number | null;
@@ -772,12 +811,16 @@ export function composeTripSummaryCopy(input: {
   suggestMarkJourneyCompleteLabel?: string | null;
   feedbackPendingLabel?: string | null;
   journeyCompleted?: boolean;
+  thanksLabel?: string | null;
   walkingToPickupLabel?: string | null;
 }): string {
   const lines = [
     'Coleggo journey summary',
     input.journeyCompleted
       ? 'Status: Commute marked complete'
+      : null,
+    input.thanksLabel?.trim()
+      ? `Thanks: ${input.thanksLabel.trim()}`
       : null,
     input.workplaceName?.trim() ? `Workplace: ${input.workplaceName.trim()}` : null,
     input.worksiteName?.trim() ? `Worksite: ${input.worksiteName.trim()}` : null,
@@ -1117,6 +1160,13 @@ export function buildJourneyTripCard(input: {
   driverMarkedCompleteAt?: Date | string | null;
   canMarkJourneyComplete?: boolean;
   canClearJourneyComplete?: boolean;
+  thanksCount?: number;
+  thankedByMe?: boolean;
+  canThankDriver?: boolean;
+  thanksMembers?: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
   canMarkDriverDelayed?: boolean;
   canClearDriverDelayed?: boolean;
   passengerDelayedCount?: number;
@@ -1279,6 +1329,23 @@ export function buildJourneyTripCard(input: {
   const suggestCopyTripSummaryLabel = suggestCopyTripSummary
     ? 'Copy this completed trip summary to share the Circle plan outside the app.'
     : null;
+  const thanksCount = Math.max(0, Math.round(input.thanksCount ?? 0));
+  const thankedByMe = Boolean(input.thankedByMe);
+  const canThankDriver =
+    Boolean(input.canThankDriver)
+    && arrivedWorksite
+    && !thankedByMe;
+  const thanksMembers = (input.thanksMembers ?? [])
+    .map((member) => ({
+      profileId: member.profileId,
+      firstName: member.firstName?.trim() || 'Colleague',
+    }))
+    .filter((member) => Boolean(member.profileId));
+  const thanksLabel = composeThanksLabel({
+    members: thanksMembers,
+    thanksCount,
+    thankedByMe,
+  });
   const canLeaveFeedback =
     Boolean(input.canLeaveFeedback)
     && arrivedWorksite
@@ -1679,6 +1746,11 @@ export function buildJourneyTripCard(input: {
     suggestMarkJourneyCompleteLabel,
     suggestCopyTripSummary,
     suggestCopyTripSummaryLabel,
+    thanksCount,
+    thankedByMe,
+    canThankDriver,
+    thanksMembers,
+    thanksLabel,
     driverDelayedAt: delayedAt,
     driverDelayMinutes: driverDelayed ? delayMinutes : null,
     driverDelayed,
@@ -1847,6 +1919,7 @@ export function buildJourneyTripCard(input: {
       suggestLeaveFeedbackLabel,
       suggestMarkJourneyCompleteLabel,
       journeyCompleted,
+      thanksLabel,
       walkingToPickupLabel: composeWalkingToPickupLabel({
         members: input.walkingToPickupMembers,
         walkingToPickupCount: input.walkingToPickupCount,

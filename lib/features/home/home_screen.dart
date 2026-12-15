@@ -999,6 +999,27 @@ class _NextJourneyCard extends ConsumerWidget {
               child: const Text('Clear arrived at worksite'),
             ),
           ],
+          if ((journey?.tripCard?.thanksLabel ?? '').trim().isNotEmpty ||
+              (journey?.tripCard?.thanksCount ?? 0) > 0) ...[
+            const SizedBox(height: 8),
+            Text(
+              (journey!.tripCard!.thanksLabel ?? '').trim().isNotEmpty
+                  ? journey!.tripCard!.thanksLabel!
+                  : (journey!.tripCard!.thankedByMe
+                      ? 'You thanked the driver'
+                      : '${journey!.tripCard!.thanksCount} colleague(s) thanked the driver'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+          if (journey?.tripCard?.canThankDriver == true) ...[
+            const SizedBox(height: 8),
+            FilledButton(
+              onPressed: () => ref
+                  .read(appControllerProvider.notifier)
+                  .thankDriver(journey!.id),
+              child: const Text('Thank the driver'),
+            ),
+          ],
           if (journey?.tripCard?.canMarkJourneyComplete == true) ...[
             if ((journey!.tripCard!.suggestMarkJourneyCompleteLabel ?? '')
                     .trim()
