@@ -17,7 +17,7 @@ Let a passenger confirm their thank-you to the driver is still accurate by refre
 
 ## Deferred
 
-One-tap reconfirm for stale commute-feedback submission marks.
+One-tap reconfirm for stale commute-feedback submission marks. **Done** in item 332 (`docs/pilot_feedback_reconfirm_execution_report.md`).
 
 ## Proof
 

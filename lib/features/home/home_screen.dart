@@ -1517,6 +1517,28 @@ class _NextJourneyCard extends ConsumerWidget {
                 'You left commute feedback · ${journey!.tripCard!.feedbackSubmittedAgeLabel}',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
+            if (journey!.tripCard!.feedbackSubmittedMayBeStale)
+              Text(
+                'This manual signal may be out of date',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            if (journey!.tripCard!.suggestRefreshStaleFeedback) ...[
+              const SizedBox(height: 8),
+              if ((journey!.tripCard!.suggestRefreshStaleFeedbackLabel ?? '')
+                  .trim()
+                  .isNotEmpty)
+                Text(
+                  journey!.tripCard!.suggestRefreshStaleFeedbackLabel!,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => ref
+                    .read(appControllerProvider.notifier)
+                    .refreshFeedbackSignal(journey!.id),
+                child: const Text('Confirm feedback still accurate'),
+              ),
+            ],
             _CommuteFeedbackPanel(
               journeyId: journey!.id,
               targets: journey!.tripCard!.feedbackTargets,

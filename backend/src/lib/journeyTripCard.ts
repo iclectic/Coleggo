@@ -204,6 +204,7 @@ export type JourneyTripCard = {
   thankedDriverMayBeStale: boolean;
   /** Relative age for the viewer's latest commute feedback submission. */
   feedbackSubmittedAgeLabel: string | null;
+  feedbackSubmittedMayBeStale: boolean;
   /** Relative age for commute underway, for example "about 5 minutes ago". */
   driverUnderwayAgeLabel: string | null;
   driverUnderwayMayBeStale: boolean;
@@ -371,6 +372,10 @@ export type JourneyTripCard = {
   suggestRefreshStaleThanks: boolean;
   /** Prompt copy when suggestRefreshStaleThanks is true. */
   suggestRefreshStaleThanksLabel: string | null;
+  /** True when the viewer can reconfirm stale commute feedback. */
+  suggestRefreshStaleFeedback: boolean;
+  /** Prompt copy when suggestRefreshStaleFeedback is true. */
+  suggestRefreshStaleFeedbackLabel: string | null;
   progressSteps: TripProgressStep[];
   departureWindow: string;
   departureWindowStartMinutes: number | null;
@@ -1901,6 +1906,11 @@ export function buildJourneyTripCard(input: {
   const feedbackSubmittedAgeLabel = input.feedbackSubmittedAt
     ? composeSignalAgeLabel(input.feedbackSubmittedAt, signalNow)
     : null;
+  const feedbackSubmittedMayBeStale = Boolean(input.feedbackSubmittedAt)
+    ? Boolean(
+      composeSignalStaleHint(input.feedbackSubmittedAt, signalNow, activeAgeOptions),
+    )
+    : false;
   const driverUnderwayAgeLabel = underway
     ? composeSignalAgeLabel(input.driverUnderwayToWorksiteAt, signalNow)
     : null;
@@ -2054,6 +2064,13 @@ export function buildJourneyTripCard(input: {
     thankedDriverMayBeStale && canClearThanks;
   const suggestRefreshStaleThanksLabel = suggestRefreshStaleThanks
     ? 'This thank-you mark may be out of date. Confirm it is still accurate, or clear it if not.'
+    : null;
+  const hasSubmittedFeedback = Boolean(input.feedbackSubmittedAt)
+    || (input.feedbackTargets ?? []).some((target) => Boolean(target.alreadySubmitted));
+  const suggestRefreshStaleFeedback =
+    feedbackSubmittedMayBeStale && hasSubmittedFeedback && arrivedWorksite;
+  const suggestRefreshStaleFeedbackLabel = suggestRefreshStaleFeedback
+    ? 'Your commute feedback may be out of date. Confirm it is still accurate.'
     : null;
   const progressLabelWithAge = progressAgePure
     ? `${progress.progressLabel} · ${progressAgePure}`
@@ -2371,6 +2388,7 @@ export function buildJourneyTripCard(input: {
     thankedDriverAgeLabel,
     thankedDriverMayBeStale,
     feedbackSubmittedAgeLabel,
+    feedbackSubmittedMayBeStale,
     driverUnderwayAgeLabel,
     driverUnderwayMayBeStale,
     driverArrivedAtWorksiteAgeLabel,
@@ -2510,6 +2528,8 @@ export function buildJourneyTripCard(input: {
     suggestRefreshStaleMeetingPointAckLabel,
     suggestRefreshStaleThanks,
     suggestRefreshStaleThanksLabel,
+    suggestRefreshStaleFeedback,
+    suggestRefreshStaleFeedbackLabel,
     progressSteps: progress.progressSteps,
     departureWindow: input.departureWindow,
     departureWindowStartMinutes: window?.start ?? null,
