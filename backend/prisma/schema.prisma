@@ -598,6 +598,8 @@ model Attendance {
   /// Manual running-late estimate toward pickup (whole minutes; not live GPS or traffic ETA).
   passengerDelayedAt         DateTime?
   passengerDelayMinutes      Int?
+  /// When this member marked they cannot make today's pickup (manual skip).
+  skippedAt                  DateTime?
   updatedAt                  DateTime          @updatedAt
   journey                    JourneyOccurrence @relation(fields: [journeyId], references: [id], onDelete: Cascade)
   profile                    Profile           @relation(fields: [profileId], references: [id], onDelete: Cascade)

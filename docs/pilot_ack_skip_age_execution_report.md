@@ -16,7 +16,7 @@ Show relative ages for the viewer's pickup acknowledgement and cannot-make-this-
 
 ## Deferred
 
-Dedicated `skippedAt` column instead of attendance `updatedAt` for skip age.
+Dedicated `skippedAt` column instead of attendance `updatedAt` for skip age. **Done** as item 313 (`docs/pilot_skipped_at_execution_report.md`).
 
 ## Proof
 
