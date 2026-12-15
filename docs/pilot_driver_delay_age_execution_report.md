@@ -15,7 +15,7 @@ Show a relative age for the driver's manual running-late estimate on the trip ca
 
 ## Deferred
 
-Relative ages for pickup acknowledgement and skip signals.
+Relative ages for pickup acknowledgement and skip signals. **Done** as item 312 (`docs/pilot_ack_skip_age_execution_report.md`).
 
 ## Proof
 

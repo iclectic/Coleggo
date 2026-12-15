@@ -427,13 +427,23 @@ class _NextJourneyCard extends ConsumerWidget {
               ),
             ],
             Text(
-              (journey!.tripCard!.meetingPointAcknowledgedLabel ?? '')
-                      .trim()
-                      .isNotEmpty
-                  ? journey!.tripCard!.meetingPointAcknowledgedLabel!
-                  : (journey!.tripCard!.meetingPointAcknowledgedByMe
-                      ? 'You acknowledged this pickup · ${journey!.tripCard!.meetingPointAcknowledgedCount} member(s) agreed'
-                      : '${journey!.tripCard!.meetingPointAcknowledgedCount} member(s) acknowledged this pickup'),
+              () {
+                final base =
+                    (journey!.tripCard!.meetingPointAcknowledgedLabel ?? '')
+                            .trim()
+                            .isNotEmpty
+                        ? journey!.tripCard!.meetingPointAcknowledgedLabel!
+                        : (journey!.tripCard!.meetingPointAcknowledgedByMe
+                            ? 'You acknowledged this pickup · ${journey!.tripCard!.meetingPointAcknowledgedCount} member(s) agreed'
+                            : '${journey!.tripCard!.meetingPointAcknowledgedCount} member(s) acknowledged this pickup');
+                if (!journey!.tripCard!.meetingPointAcknowledgedByMe) {
+                  return base;
+                }
+                final age =
+                    (journey!.tripCard!.meetingPointAcknowledgedAgeLabel ?? '')
+                        .trim();
+                return age.isEmpty ? base : '$base · $age';
+              }(),
               style: Theme.of(context).textTheme.bodySmall,
             ),
             Text(
@@ -930,13 +940,25 @@ class _NextJourneyCard extends ConsumerWidget {
           if ((journey?.tripCard?.skippedTodayLabel ?? '').trim().isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
-              journey!.tripCard!.skippedTodayLabel!,
+              () {
+                final base = journey!.tripCard!.skippedTodayLabel!;
+                if (!journey!.tripCard!.skippedTodayByMe) return base;
+                final age =
+                    (journey!.tripCard!.skippedTodayAgeLabel ?? '').trim();
+                return age.isEmpty ? base : '$base · $age';
+              }(),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ] else if (journey?.tripCard?.skippedTodayByMe == true) ...[
             const SizedBox(height: 8),
             Text(
-              'You cannot make this pickup · ${journey!.tripCard!.skippedTodayCount} member(s) skipped',
+              () {
+                final base =
+                    'You cannot make this pickup · ${journey!.tripCard!.skippedTodayCount} member(s) skipped';
+                final age =
+                    (journey!.tripCard!.skippedTodayAgeLabel ?? '').trim();
+                return age.isEmpty ? base : '$base · $age';
+              }(),
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ] else if ((journey?.tripCard?.skippedTodayCount ?? 0) > 0) ...[

@@ -5799,6 +5799,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     plannedWorksiteArrivalMinutes: driverProfile?.arrivalMinutes ?? null,
     meetingPointAcknowledgedCount,
     meetingPointAcknowledgedByMe: Boolean(myAck?.meetingPointAcknowledgedAt),
+    meetingPointAcknowledgedAt: myAck?.meetingPointAcknowledgedAt ?? null,
     canClearMeetingPointAcknowledged,
     meetingPointAcknowledgedMembers,
     waitingAtPickupCount,
@@ -5841,6 +5842,10 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     canClearPassengerDelayed,
     skippedTodayCount,
     skippedTodayByMe: myAck?.status === AttendanceStatus.notTravelling,
+    skippedTodayAt:
+      myAck?.status === AttendanceStatus.notTravelling
+        ? (myAck.updatedAt ?? null)
+        : null,
     canSkipToday,
     canClearSkipToday,
     skippedTodayMembers,
