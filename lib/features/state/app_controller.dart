@@ -3328,6 +3328,9 @@ class AppController extends Notifier<AppState> {
           canMarkDriverEnRoute: false,
           canMarkDriverArrived: false,
           canMarkDriverLooking: false,
+          canClearDriverLooking: true,
+          canMarkDriverLastCall: card.canMarkDriverLastCall,
+          canClearDriverLastCall: card.canClearDriverLastCall,
           canMarkJourneyUnderway: true,
           canMarkArrivedAtWorksite: true,
           driverDelayedAt: card.driverDelayedAt,
@@ -3341,11 +3344,28 @@ class AppController extends Notifier<AppState> {
           passengerDelayMinutes: card.passengerDelayMinutes,
           passengerDelayLabel: card.passengerDelayLabel,
           passengerDelaySummaryLabel: card.passengerDelaySummaryLabel,
+          passengerDelayedMembers: card.passengerDelayedMembers,
           canMarkPassengerDelayed: card.canMarkPassengerDelayed,
           canClearPassengerDelayed: card.canClearPassengerDelayed,
           skippedTodayCount: card.skippedTodayCount,
           skippedTodayByMe: card.skippedTodayByMe,
           canSkipToday: card.canSkipToday,
+          canClearSkipToday: card.canClearSkipToday,
+          skippedTodayMembers: card.skippedTodayMembers,
+          skippedTodayLabel: card.skippedTodayLabel,
+          expectedAtPickupCount: card.expectedAtPickupCount,
+          expectedAtPickupByMe: card.expectedAtPickupByMe,
+          expectedAtPickupMembers: card.expectedAtPickupMembers,
+          expectedAtPickupLabel: card.expectedAtPickupLabel,
+          pickupRecognitionNote: card.pickupRecognitionNote,
+          waitingAtPickupMembers: card.waitingAtPickupMembers,
+          waitingAtPickupLabel: card.waitingAtPickupLabel,
+          walkingToPickupMembers: card.walkingToPickupMembers,
+          walkingToPickupLabel: card.walkingToPickupLabel,
+          boardedMembers: card.boardedMembers,
+          boardedLabel: card.boardedLabel,
+          driverLastCallAt: card.driverLastCallAt,
+          driverLastCall: card.driverLastCall,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
           feedbackTagOptions: card.feedbackTagOptions,
@@ -3366,6 +3386,127 @@ class AppController extends Notifier<AppState> {
           worksiteApproxLongitude: card.worksiteApproxLongitude,
           timingNote:
               'Driver is looking for a colleague at the agreed pickup. This is a manual signal, not live GPS.',
+          summaryCopy: card.summaryCopy,
+        ),
+      );
+    }).toList();
+    await _setAndPersist(state.copyWith(journeys: optimistic));
+  }
+
+  Future<void> clearDriverLookingAtPickup(String journeyId) async {
+    final journeyRepo = ref.read(journeyRepositoryProvider);
+    final result = await journeyRepo.clearDriverLookingAtPickup(
+      journeyId: journeyId,
+      idempotencyKey:
+          'clear-looking-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'Could not clear looking at pickup.',
+      );
+      return;
+    }
+    final journeys = await journeyRepo.getJourneys();
+    if (!journeys.hasError && journeys.value != null) {
+      await _setAndPersist(state.copyWith(journeys: journeys.value!));
+      return;
+    }
+    final optimistic = state.journeys.map((journey) {
+      if (journey.id != journeyId) return journey;
+      final card = journey.tripCard;
+      if (card == null) return journey;
+      return journey.copyWith(
+        tripCard: JourneyTripCard(
+          meetingPointLabel: card.meetingPointLabel,
+          pickupRecognitionNote: card.pickupRecognitionNote,
+          meetingPlaceId: card.meetingPlaceId,
+          meetingPlaceApproxLatitude: card.meetingPlaceApproxLatitude,
+          meetingPlaceApproxLongitude: card.meetingPlaceApproxLongitude,
+          meetingPointAcknowledgedCount: card.meetingPointAcknowledgedCount,
+          meetingPointAcknowledgedByMe: card.meetingPointAcknowledgedByMe,
+          waitingAtPickupCount: card.waitingAtPickupCount,
+          waitingAtPickupByMe: card.waitingAtPickupByMe,
+          canMarkWaitingAtPickup: card.canMarkWaitingAtPickup,
+          waitingAtPickupMembers: card.waitingAtPickupMembers,
+          waitingAtPickupLabel: card.waitingAtPickupLabel,
+          walkingToPickupCount: card.walkingToPickupCount,
+          walkingToPickupByMe: card.walkingToPickupByMe,
+          canMarkWalkingToPickup: card.canMarkWalkingToPickup,
+          walkingToPickupMembers: card.walkingToPickupMembers,
+          walkingToPickupLabel: card.walkingToPickupLabel,
+          boardedCount: card.boardedCount,
+          boardedByMe: card.boardedByMe,
+          canMarkBoarded: card.canMarkBoarded,
+          boardedMembers: card.boardedMembers,
+          boardedLabel: card.boardedLabel,
+          seatCapacity: card.seatCapacity,
+          confirmedCount: card.confirmedCount,
+          seatFillLabel: card.seatFillLabel,
+          driverDepartedForPickupAt: card.driverDepartedForPickupAt,
+          driverArrivedAtPickupAt: card.driverArrivedAtPickupAt,
+          driverLookingAtPickupAt: null,
+          driverLookingAtPickup: false,
+          driverLastCallAt: card.driverLastCallAt,
+          driverLastCall: card.driverLastCall,
+          driverUnderwayToWorksiteAt: card.driverUnderwayToWorksiteAt,
+          driverArrivedAtWorksiteAt: card.driverArrivedAtWorksiteAt,
+          driverEnRouteToPickup: card.driverEnRouteToPickup,
+          driverArrivedAtPickup: card.driverArrivedAtPickup,
+          driverUnderwayToWorksite: card.driverUnderwayToWorksite,
+          driverArrivedAtWorksite: card.driverArrivedAtWorksite,
+          canMarkDriverEnRoute: card.canMarkDriverEnRoute,
+          canMarkDriverArrived: card.canMarkDriverArrived,
+          canMarkDriverLooking: true,
+          canClearDriverLooking: false,
+          canMarkDriverLastCall: card.canMarkDriverLastCall,
+          canClearDriverLastCall: card.canClearDriverLastCall,
+          canMarkJourneyUnderway: card.canMarkJourneyUnderway,
+          canMarkArrivedAtWorksite: card.canMarkArrivedAtWorksite,
+          driverDelayedAt: card.driverDelayedAt,
+          driverDelayMinutes: card.driverDelayMinutes,
+          driverDelayed: card.driverDelayed,
+          canMarkDriverDelayed: card.canMarkDriverDelayed,
+          canClearDriverDelayed: card.canClearDriverDelayed,
+          driverDelayLabel: card.driverDelayLabel,
+          passengerDelayedCount: card.passengerDelayedCount,
+          passengerDelayedByMe: card.passengerDelayedByMe,
+          passengerDelayMinutes: card.passengerDelayMinutes,
+          passengerDelayLabel: card.passengerDelayLabel,
+          passengerDelaySummaryLabel: card.passengerDelaySummaryLabel,
+          passengerDelayedMembers: card.passengerDelayedMembers,
+          canMarkPassengerDelayed: card.canMarkPassengerDelayed,
+          canClearPassengerDelayed: card.canClearPassengerDelayed,
+          skippedTodayCount: card.skippedTodayCount,
+          skippedTodayByMe: card.skippedTodayByMe,
+          canSkipToday: card.canSkipToday,
+          canClearSkipToday: card.canClearSkipToday,
+          skippedTodayMembers: card.skippedTodayMembers,
+          skippedTodayLabel: card.skippedTodayLabel,
+          expectedAtPickupCount: card.expectedAtPickupCount,
+          expectedAtPickupByMe: card.expectedAtPickupByMe,
+          expectedAtPickupMembers: card.expectedAtPickupMembers,
+          expectedAtPickupLabel: card.expectedAtPickupLabel,
+          feedbackTargets: card.feedbackTargets,
+          canLeaveFeedback: card.canLeaveFeedback,
+          feedbackTagOptions: card.feedbackTagOptions,
+          progressPhase: card.progressPhase,
+          progressLabel: card.progressLabel,
+          progressSteps: card.progressSteps,
+          departureWindow: card.departureWindow,
+          plannedPickupLabel: card.plannedPickupLabel,
+          plannedDestinationLabel: card.plannedDestinationLabel,
+          vehicleSummary: card.vehicleSummary,
+          vehicleColour: card.vehicleColour,
+          vehicleRegistration: card.vehicleRegistration,
+          vehicleDisplay: card.vehicleDisplay,
+          driverFirstName: card.driverFirstName,
+          worksiteName: card.worksiteName,
+          workplaceName: card.workplaceName,
+          worksiteApproxLatitude: card.worksiteApproxLatitude,
+          worksiteApproxLongitude: card.worksiteApproxLongitude,
+          timingNote:
+              'Times are the Circle plan for this journey, not live traffic ETA. Live map tracking comes later.',
           summaryCopy: card.summaryCopy,
         ),
       );

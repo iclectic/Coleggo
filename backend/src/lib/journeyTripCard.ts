@@ -75,6 +75,7 @@ export type JourneyTripCard = {
   canMarkDriverEnRoute: boolean;
   canMarkDriverArrived: boolean;
   canMarkDriverLooking: boolean;
+  canClearDriverLooking: boolean;
   canMarkDriverLastCall: boolean;
   canClearDriverLastCall: boolean;
   canMarkJourneyUnderway: boolean;
@@ -629,6 +630,7 @@ export function buildJourneyTripCard(input: {
   canMarkDriverEnRoute?: boolean;
   canMarkDriverArrived?: boolean;
   canMarkDriverLooking?: boolean;
+  canClearDriverLooking?: boolean;
   canMarkDriverLastCall?: boolean;
   canClearDriverLastCall?: boolean;
   canMarkJourneyUnderway?: boolean;
@@ -903,6 +905,12 @@ export function buildJourneyTripCard(input: {
     canMarkDriverLooking:
       Boolean(input.canMarkDriverLooking)
       && !lookingAt
+      && !underwayAt
+      && !arrivedWorksiteAt,
+    canClearDriverLooking:
+      Boolean(input.canClearDriverLooking)
+      && Boolean(lookingAt)
+      && !lastCallAt
       && !underwayAt
       && !arrivedWorksiteAt,
     canMarkDriverLastCall:
