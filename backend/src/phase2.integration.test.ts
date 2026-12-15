@@ -182,6 +182,20 @@ describe('Phase 2 workplace operating system', () => {
     expect(organiserVerified.status).toBe(200);
     expect(organiserVerified.body.verified).toBe(true);
 
+    const meetingPlaces = await request(app)
+      .get('/places/meeting')
+      .query({ q: 'solihull', region: 'GB' })
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(meetingPlaces.status).toBe(200);
+    expect(meetingPlaces.body.region).toBe('GB');
+    expect(
+      meetingPlaces.body.places.some(
+        (place: { label: string }) => place.label.toLowerCase().includes('solihull'),
+      ),
+    ).toBe(true);
+    const unauthPlaces = await request(app).get('/places/meeting');
+    expect(unauthPlaces.status).toBe(401);
+
     const passenger = await request(app).post('/auth/register').send({
       email: 'pat@riverworks-partners.example',
       password: 'Password123!',

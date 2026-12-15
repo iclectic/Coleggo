@@ -218,6 +218,7 @@
 | Verification renewal membership resume | Done | `docs/pilot_verify_resume_execution_report.md` |
 | Journey trip card | Done | `docs/pilot_trip_card_execution_report.md` |
 | Journey pickup acknowledgement | Done | `docs/pilot_pickup_ack_execution_report.md` |
+| UK meeting-place search seam | Done | `docs/pilot_meeting_places_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
@@ -234,6 +235,7 @@ Run `docs/prototype_validation_plan.md` with 5–8 real commuters:
 - Real OpenTelemetry collectors / vendor crash reporting
 - Drift/SQLite beyond SharedPreferences outbox
 - Live payment rails (non-goal for marketplace; optional settle-outside-app share only)
+- Live Google/Mapbox place search, interactive map tracking and traffic ETA
 
 ## Facilitator quick path
 

@@ -467,6 +467,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 224. Resume Circles paused for verification lapse after renewal. **Done** (`docs/pilot_verify_resume_execution_report.md`).
 225. Journey trip card with vehicle, agreed pickup and planned timetable times. **Done** (`docs/pilot_trip_card_execution_report.md`).
 226. Journey pickup acknowledgement by verified Circle members. **Done** (`docs/pilot_pickup_ack_execution_report.md`).
+227. UK public meeting-place search seam (curated catalogue; no live map SDK). **Done** (`docs/pilot_meeting_places_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

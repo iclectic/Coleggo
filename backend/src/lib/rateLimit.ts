@@ -417,6 +417,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Manual job catalogue reads',
   },
+  {
+    keyPrefix: 'meeting-places:',
+    limit: 60,
+    windowMs: 60_000,
+    description: 'Public meeting-place catalogue searches',
+  },
 ];
 
 /** Known per-IP policies for facilitator diagnostics (not a security control surface). */

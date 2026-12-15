@@ -171,6 +171,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot verify resume | Renewing workplace verification resumes Circles paused for that reason | `docs/pilot_verify_resume_execution_report.md` |
 | Pilot trip card | Next journey shows vehicle, agreed pickup and planned arrival times | `docs/pilot_trip_card_execution_report.md` |
 | Pilot pickup ack | Verified members can acknowledge the agreed journey pickup point | `docs/pilot_pickup_ack_execution_report.md` |
+| Pilot meeting places | Curated UK public pickup landmark search for Circle meeting points | `docs/pilot_meeting_places_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |

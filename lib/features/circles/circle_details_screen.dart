@@ -233,44 +233,109 @@ class CircleDetailsScreen extends ConsumerWidget {
                         final controller = TextEditingController(
                           text: circle.meetingPointArea,
                         );
+                        final notifier =
+                            ref.read(appControllerProvider.notifier);
+                        var suggestions =
+                            await notifier.searchMeetingPlaces();
+                        if (!context.mounted) {
+                          controller.dispose();
+                          return;
+                        }
                         final label = await showDialog<String>(
                           context: context,
-                          builder: (context) => AlertDialog(
-                            title: const Text('Public meeting point'),
-                            content: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'Use a public landmark colleagues already know. Do not enter a home address, flat number or private driveway.',
-                                ),
-                                const SizedBox(height: 12),
-                                TextField(
-                                  controller: controller,
-                                  decoration: const InputDecoration(
-                                    hintText:
-                                        'Station forecourt, not a home address',
+                          builder: (context) {
+                            return StatefulBuilder(
+                              builder: (context, setDialogState) {
+                                return AlertDialog(
+                                  title: const Text('Public meeting point'),
+                                  content: SizedBox(
+                                    width: 420,
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        const Text(
+                                          'Use a public landmark colleagues already know. Do not enter a home address, flat number or private driveway.',
+                                        ),
+                                        const SizedBox(height: 12),
+                                        TextField(
+                                          controller: controller,
+                                          decoration: const InputDecoration(
+                                            hintText:
+                                                'Station forecourt, not a home address',
+                                          ),
+                                          autofocus: true,
+                                          textCapitalization:
+                                              TextCapitalization.sentences,
+                                          onChanged: (value) async {
+                                            final next = await notifier
+                                                .searchMeetingPlaces(
+                                              query: value,
+                                            );
+                                            setDialogState(() {
+                                              suggestions = next;
+                                            });
+                                          },
+                                        ),
+                                        if (suggestions.isNotEmpty) ...[
+                                          const SizedBox(height: 12),
+                                          const Text(
+                                            'UK public pickup suggestions',
+                                          ),
+                                          const SizedBox(height: 8),
+                                          ConstrainedBox(
+                                            constraints: const BoxConstraints(
+                                              maxHeight: 180,
+                                            ),
+                                            child: ListView.builder(
+                                              shrinkWrap: true,
+                                              itemCount: suggestions.length,
+                                              itemBuilder: (context, index) {
+                                                final place =
+                                                    suggestions[index];
+                                                return ListTile(
+                                                  dense: true,
+                                                  contentPadding:
+                                                      EdgeInsets.zero,
+                                                  title: Text(place.label),
+                                                  subtitle: Text(
+                                                    place.locality,
+                                                  ),
+                                                  onTap: () {
+                                                    controller.text =
+                                                        place.label;
+                                                    Navigator.pop(
+                                                      context,
+                                                      place.label,
+                                                    );
+                                                  },
+                                                );
+                                              },
+                                            ),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
                                   ),
-                                  autofocus: true,
-                                  textCapitalization:
-                                      TextCapitalization.sentences,
-                                ),
-                              ],
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(context),
-                                child: const Text('Cancel'),
-                              ),
-                              FilledButton(
-                                onPressed: () => Navigator.pop(
-                                  context,
-                                  controller.text.trim(),
-                                ),
-                                child: const Text('Save'),
-                              ),
-                            ],
-                          ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(context),
+                                      child: const Text('Cancel'),
+                                    ),
+                                    FilledButton(
+                                      onPressed: () => Navigator.pop(
+                                        context,
+                                        controller.text.trim(),
+                                      ),
+                                      child: const Text('Save'),
+                                    ),
+                                  ],
+                                );
+                              },
+                            );
+                          },
                         );
                         controller.dispose();
                         if (label == null) return;
