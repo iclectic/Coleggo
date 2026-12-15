@@ -170,6 +170,9 @@ describe('Pilot hardening steps', () => {
       });
     expect(incidentLimited.status).toBe(429);
     expect(incidentLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(incidentLimited.headers['retry-after']).toBe(
+      String(incidentLimited.body.retryAfterSeconds),
+    );
     const incidentReportLimitEvents = await prisma.domainEvent.findMany({
       where: { type: 'rate_limit_exceeded' },
       orderBy: { createdAt: 'desc' },
@@ -202,6 +205,9 @@ describe('Pilot hardening steps', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(incidentsReadLimited.status).toBe(429);
     expect(incidentsReadLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(incidentsReadLimited.headers['retry-after']).toBe(
+      String(incidentsReadLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const acknowledged = await request(app)
@@ -243,6 +249,9 @@ describe('Pilot hardening steps', () => {
       .send({ status: 'submitted' });
     expect(updateLimited.status).toBe(429);
     expect(updateLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(updateLimited.headers['retry-after']).toBe(
+      String(updateLimited.body.retryAfterSeconds),
+    );
     const incidentUpdateLimitEvents = await prisma.domainEvent.findMany({
       where: { type: 'rate_limit_exceeded' },
       orderBy: { createdAt: 'desc' },
@@ -289,6 +298,9 @@ describe('Pilot hardening steps', () => {
       });
     expect(sessionLimited.status).toBe(429);
     expect(sessionLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(sessionLimited.headers['retry-after']).toBe(
+      String(sessionLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -317,6 +329,9 @@ describe('Pilot hardening steps', () => {
       .send({ participantAlias: 'x' });
     expect(sessionUpdateLimited.status).toBe(429);
     expect(sessionUpdateLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(sessionUpdateLimited.headers['retry-after']).toBe(
+      String(sessionUpdateLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -341,6 +356,10 @@ describe('Pilot hardening steps', () => {
       .get('/validation/export')
       .set('Authorization', `Bearer ${token}`);
     expect(exportLimited.status).toBe(429);
+    expect(exportLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(exportLimited.headers['retry-after']).toBe(
+      String(exportLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -370,6 +389,9 @@ describe('Pilot hardening steps', () => {
       .send({ reason: '' });
     expect(cancelLimited.status).toBe(429);
     expect(cancelLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(cancelLimited.headers['retry-after']).toBe(
+      String(cancelLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -399,6 +421,9 @@ describe('Pilot hardening steps', () => {
       .send({});
     expect(backupLimited.status).toBe(429);
     expect(backupLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(backupLimited.headers['retry-after']).toBe(
+      String(backupLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -428,6 +453,9 @@ describe('Pilot hardening steps', () => {
       .send({});
     expect(pauseLimited.status).toBe(429);
     expect(pauseLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(pauseLimited.headers['retry-after']).toBe(
+      String(pauseLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -457,6 +485,9 @@ describe('Pilot hardening steps', () => {
       .send({ seats: 0 });
     expect(settingsLimited.status).toBe(429);
     expect(settingsLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(settingsLimited.headers['retry-after']).toBe(
+      String(settingsLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -529,6 +560,9 @@ describe('Pilot hardening steps', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(requestsMineLimited.status).toBe(429);
     expect(requestsMineLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(requestsMineLimited.headers['retry-after']).toBe(
+      String(requestsMineLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const suggestion = await request(app)
@@ -599,6 +633,9 @@ describe('Pilot hardening steps', () => {
       .send({ corridorBand: 'medium' });
     expect(costShareLimited.status).toBe(429);
     expect(costShareLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(costShareLimited.headers['retry-after']).toBe(
+      String(costShareLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -628,6 +665,9 @@ describe('Pilot hardening steps', () => {
       .send({});
     expect(backupDriverLimited.status).toBe(429);
     expect(backupDriverLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(backupDriverLimited.headers['retry-after']).toBe(
+      String(backupDriverLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -657,6 +697,9 @@ describe('Pilot hardening steps', () => {
       .send({});
     expect(transferLimited.status).toBe(429);
     expect(transferLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(transferLimited.headers['retry-after']).toBe(
+      String(transferLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -686,6 +729,9 @@ describe('Pilot hardening steps', () => {
       .send({});
     expect(requestCancelLimited.status).toBe(429);
     expect(requestCancelLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(requestCancelLimited.headers['retry-after']).toBe(
+      String(requestCancelLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -715,6 +761,9 @@ describe('Pilot hardening steps', () => {
       .send({});
     expect(pauseParticipationLimited.status).toBe(429);
     expect(pauseParticipationLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(pauseParticipationLimited.headers['retry-after']).toBe(
+      String(pauseParticipationLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -740,6 +789,9 @@ describe('Pilot hardening steps', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(notifReadLimited.status).toBe(429);
     expect(notifReadLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(notifReadLimited.headers['retry-after']).toBe(
+      String(notifReadLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -767,6 +819,9 @@ describe('Pilot hardening steps', () => {
       .send({});
     expect(legalHoldLimited.status).toBe(429);
     expect(legalHoldLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(legalHoldLimited.headers['retry-after']).toBe(
+      String(legalHoldLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -794,6 +849,9 @@ describe('Pilot hardening steps', () => {
       .send({});
     expect(pushDeviceLimited.status).toBe(429);
     expect(pushDeviceLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(pushDeviceLimited.headers['retry-after']).toBe(
+      String(pushDeviceLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -821,6 +879,9 @@ describe('Pilot hardening steps', () => {
       .send({ title: 'x', body: 'x' });
     expect(pushTestLimited.status).toBe(429);
     expect(pushTestLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(pushTestLimited.headers['retry-after']).toBe(
+      String(pushTestLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -846,6 +907,9 @@ describe('Pilot hardening steps', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(inviteRotateLimited.status).toBe(429);
     expect(inviteRotateLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(inviteRotateLimited.headers['retry-after']).toBe(
+      String(inviteRotateLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -871,6 +935,9 @@ describe('Pilot hardening steps', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(manualJobLimited.status).toBe(429);
     expect(manualJobLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(manualJobLimited.headers['retry-after']).toBe(
+      String(manualJobLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -898,6 +965,9 @@ describe('Pilot hardening steps', () => {
       .send({});
     expect(telemetryLimited.status).toBe(429);
     expect(telemetryLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(telemetryLimited.headers['retry-after']).toBe(
+      String(telemetryLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -925,6 +995,9 @@ describe('Pilot hardening steps', () => {
       .send({ quietHoursStart: -1 });
     expect(preferencesLimited.status).toBe(429);
     expect(preferencesLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(preferencesLimited.headers['retry-after']).toBe(
+      String(preferencesLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -952,6 +1025,9 @@ describe('Pilot hardening steps', () => {
       .send({});
     expect(setPasswordLimited.status).toBe(429);
     expect(setPasswordLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(setPasswordLimited.headers['retry-after']).toBe(
+      String(setPasswordLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -979,6 +1055,9 @@ describe('Pilot hardening steps', () => {
       .send({});
     expect(verifyWorkplaceLimited.status).toBe(429);
     expect(verifyWorkplaceLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(verifyWorkplaceLimited.headers['retry-after']).toBe(
+      String(verifyWorkplaceLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -1006,6 +1085,9 @@ describe('Pilot hardening steps', () => {
       .send({ circles: 'bad' });
     expect(migrateLimited.status).toBe(429);
     expect(migrateLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(migrateLimited.headers['retry-after']).toBe(
+      String(migrateLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -1031,6 +1113,9 @@ describe('Pilot hardening steps', () => {
       .send({});
     expect(loginLimited.status).toBe(429);
     expect(loginLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(loginLimited.headers['retry-after']).toBe(
+      String(loginLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -1056,6 +1141,9 @@ describe('Pilot hardening steps', () => {
       .send({});
     expect(registerAccountLimited.status).toBe(429);
     expect(registerAccountLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(registerAccountLimited.headers['retry-after']).toBe(
+      String(registerAccountLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -1081,6 +1169,9 @@ describe('Pilot hardening steps', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(metricsLimited.status).toBe(429);
     expect(metricsLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(metricsLimited.headers['retry-after']).toBe(
+      String(metricsLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -1106,6 +1197,9 @@ describe('Pilot hardening steps', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(authReadLimited.status).toBe(429);
     expect(authReadLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(authReadLimited.headers['retry-after']).toBe(
+      String(authReadLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({

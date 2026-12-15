@@ -449,6 +449,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 208. IP rate-limit policy catalogue aligned with route prefixes. **Done** (`docs/pilot_ip_rate_policies_execution_report.md`).
 209. Facilitator IP rate-limit snapshot on metrics and Flutter reliability screen. **Done** (`docs/pilot_ip_rate_snapshot_execution_report.md`).
 210. Facilitator demo script for Retry-After and rate-limit snapshots. **Done** (`docs/pilot_rate_limits_demo_execution_report.md`).
+211. Hardening probes assert Retry-After headers on every HTTP 429. **Done** (`docs/pilot_hardening_retry_after_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
