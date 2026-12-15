@@ -437,6 +437,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 196. Validation session create, update and export rate-limit exceeded domain audits. **Done** (`docs/pilot_validation_rate_audit_execution_report.md`).
 197. Journey cancel and backup nomination rate-limit exceeded domain audits. **Done** (`docs/pilot_journey_rate_audit_execution_report.md`).
 198. Circle pause, resume and settings rate-limit exceeded domain audits. **Done** (`docs/pilot_circle_ops_rate_audit_execution_report.md`).
+199. Cost-share apply, backup driver and organiser transfer rate-limit exceeded domain audits. **Done** (`docs/pilot_circle_lead_rate_audit_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
