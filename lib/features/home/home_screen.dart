@@ -689,9 +689,14 @@ class _NextJourneyCard extends ConsumerWidget {
           ] else if (journey?.tripCard?.driverLastCall == true) ...[
             const SizedBox(height: 8),
             Text(
-              journey!.tripCard!.driverFirstName == null
-                  ? 'Last call at the agreed pickup: board now if you are travelling'
-                  : '${journey!.tripCard!.driverFirstName} has given last call at pickup: board now if you are travelling',
+              () {
+                final base = journey!.tripCard!.driverFirstName == null
+                    ? 'Last call at the agreed pickup: board now if you are travelling'
+                    : '${journey!.tripCard!.driverFirstName} has given last call at pickup: board now if you are travelling';
+                final age =
+                    (journey!.tripCard!.driverLastCallAgeLabel ?? '').trim();
+                return age.isEmpty ? base : '$base · $age';
+              }(),
               style: Theme.of(context).textTheme.titleSmall,
             ),
             Text(
@@ -701,9 +706,14 @@ class _NextJourneyCard extends ConsumerWidget {
           ] else if (journey?.tripCard?.driverLookingAtPickup == true) ...[
             const SizedBox(height: 8),
             Text(
-              journey!.tripCard!.driverFirstName == null
-                  ? 'Driver is looking for you at the agreed pickup'
-                  : '${journey!.tripCard!.driverFirstName} is looking for you at the agreed pickup',
+              () {
+                final base = journey!.tripCard!.driverFirstName == null
+                    ? 'Driver is looking for you at the agreed pickup'
+                    : '${journey!.tripCard!.driverFirstName} is looking for you at the agreed pickup';
+                final age =
+                    (journey!.tripCard!.driverLookingAgeLabel ?? '').trim();
+                return age.isEmpty ? base : '$base · $age';
+              }(),
               style: Theme.of(context).textTheme.titleSmall,
             ),
             Text(
@@ -713,9 +723,15 @@ class _NextJourneyCard extends ConsumerWidget {
           ] else if (journey?.tripCard?.driverReadyToBoard == true) ...[
             const SizedBox(height: 8),
             Text(
-              journey!.tripCard!.driverFirstName == null
-                  ? 'Driver is ready for boarding at the agreed pickup'
-                  : '${journey!.tripCard!.driverFirstName} is ready for boarding at the agreed pickup',
+              () {
+                final base = journey!.tripCard!.driverFirstName == null
+                    ? 'Driver is ready for boarding at the agreed pickup'
+                    : '${journey!.tripCard!.driverFirstName} is ready for boarding at the agreed pickup';
+                final age =
+                    (journey!.tripCard!.driverReadyToBoardAgeLabel ?? '')
+                        .trim();
+                return age.isEmpty ? base : '$base · $age';
+              }(),
               style: Theme.of(context).textTheme.titleSmall,
             ),
             Text(
