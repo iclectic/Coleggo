@@ -435,6 +435,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 194. Incident report and update rate-limit exceeded domain audits. **Done** (`docs/pilot_incident_rate_audit_execution_report.md`).
 195. Message report and moderation review rate-limit exceeded domain audits. **Done** (`docs/pilot_moderation_rate_audit_execution_report.md`).
 196. Validation session create, update and export rate-limit exceeded domain audits. **Done** (`docs/pilot_validation_rate_audit_execution_report.md`).
+197. Journey cancel and backup nomination rate-limit exceeded domain audits. **Done** (`docs/pilot_journey_rate_audit_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

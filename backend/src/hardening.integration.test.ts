@@ -355,6 +355,64 @@ describe('Pilot hardening steps', () => {
     ).toBe(true);
     resetRateLimits();
 
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const response = await request(app)
+        .post('/journeys/probe-cancel/cancel')
+        .set('Authorization', `Bearer ${token}`)
+        .set('Idempotency-Key', `harden-journey-cancel-probe-${attempt}`)
+        .send({ reason: '' });
+      expect([400, 429]).toContain(response.status);
+    }
+    const cancelLimited = await request(app)
+      .post('/journeys/probe-cancel/cancel')
+      .set('Authorization', `Bearer ${token}`)
+      .set('Idempotency-Key', 'harden-journey-cancel-probe-overflow')
+      .send({ reason: '' });
+    expect(cancelLimited.status).toBe(429);
+    expect(cancelLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'journey-cancel';
+      }),
+    ).toBe(true);
+    resetRateLimits();
+
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const response = await request(app)
+        .post('/journeys/probe-backup/backup')
+        .set('Authorization', `Bearer ${token}`)
+        .set('Idempotency-Key', `harden-journey-backup-probe-${attempt}`)
+        .send({});
+      expect([400, 429]).toContain(response.status);
+    }
+    const backupLimited = await request(app)
+      .post('/journeys/probe-backup/backup')
+      .set('Authorization', `Bearer ${token}`)
+      .set('Idempotency-Key', 'harden-journey-backup-probe-overflow')
+      .send({});
+    expect(backupLimited.status).toBe(429);
+    expect(backupLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'journey-backup';
+      }),
+    ).toBe(true);
+    resetRateLimits();
+
     const listed = await request(app)
       .get('/validation/sessions')
       .set('Authorization', `Bearer ${token}`);
