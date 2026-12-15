@@ -184,6 +184,25 @@ class ExpectedAtPickupMember {
       );
 }
 
+class PassengerDelayedMember {
+  const PassengerDelayedMember({
+    required this.profileId,
+    required this.firstName,
+    required this.delayMinutes,
+  });
+
+  final String profileId;
+  final String firstName;
+  final int delayMinutes;
+
+  factory PassengerDelayedMember.fromJson(Map<String, dynamic> json) =>
+      PassengerDelayedMember(
+        profileId: json['profileId'] as String? ?? '',
+        firstName: json['firstName'] as String? ?? 'Colleague',
+        delayMinutes: json['delayMinutes'] as int? ?? 0,
+      );
+}
+
 class CommuteFeedbackTarget {
   const CommuteFeedbackTarget({
     required this.profileId,
@@ -279,6 +298,7 @@ class JourneyTripCard {
     this.passengerDelayMinutes,
     this.passengerDelayLabel,
     this.passengerDelaySummaryLabel,
+    this.passengerDelayedMembers = const [],
     this.canMarkPassengerDelayed = false,
     this.canClearPassengerDelayed = false,
     this.skippedTodayCount = 0,
@@ -368,6 +388,7 @@ class JourneyTripCard {
   final int? passengerDelayMinutes;
   final String? passengerDelayLabel;
   final String? passengerDelaySummaryLabel;
+  final List<PassengerDelayedMember> passengerDelayedMembers;
   final bool canMarkPassengerDelayed;
   final bool canClearPassengerDelayed;
   final int skippedTodayCount;
@@ -489,6 +510,11 @@ class JourneyTripCard {
         passengerDelayMinutes: json['passengerDelayMinutes'] as int?,
         passengerDelayLabel: json['passengerDelayLabel'] as String?,
         passengerDelaySummaryLabel: json['passengerDelaySummaryLabel'] as String?,
+        passengerDelayedMembers:
+            (json['passengerDelayedMembers'] as List<dynamic>? ?? const [])
+                .map((item) =>
+                    PassengerDelayedMember.fromJson(item as Map<String, dynamic>))
+                .toList(),
         canMarkPassengerDelayed: json['canMarkPassengerDelayed'] == true,
         canClearPassengerDelayed: json['canClearPassengerDelayed'] == true,
         skippedTodayCount: json['skippedTodayCount'] as int? ?? 0,

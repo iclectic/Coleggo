@@ -315,25 +315,44 @@ describe('buildJourneyTripCard', () => {
       delayedByMe: true,
       myDelayMinutes: 10,
     })).toBe('You and 1 colleague(s) are running late to pickup');
+    expect(composePassengerDelaySummaryLabel({
+      delayedCount: 2,
+      delayedByMe: false,
+      members: [
+        { firstName: 'Alex', delayMinutes: 10 },
+        { firstName: 'Jordan', delayMinutes: 5 },
+      ],
+    })).toBe('Alex (~10 min) and Jordan (~5 min) are running late to pickup');
     const card = buildJourneyTripCard({
       departureWindow: '07:10-07:25',
       meetingPointLabel: 'Solihull station entrance',
       worksiteName: 'Riverside Gate',
       workplaceName: 'Green Corridor',
-      passengerDelayedCount: 1,
+      passengerDelayedCount: 2,
       passengerDelayedByMe: true,
       passengerDelayMinutes: 10,
+      passengerDelayedMembers: [
+        { profileId: 'p1', firstName: 'Alex', delayMinutes: 10 },
+        { profileId: 'p2', firstName: 'Jordan', delayMinutes: 5 },
+      ],
       canMarkPassengerDelayed: true,
       canClearPassengerDelayed: true,
     });
-    expect(card.passengerDelayedCount).toBe(1);
+    expect(card.passengerDelayedCount).toBe(2);
     expect(card.passengerDelayedByMe).toBe(true);
     expect(card.passengerDelayMinutes).toBe(10);
     expect(card.passengerDelayLabel).toBe('Running about 10 minutes late to pickup');
-    expect(card.passengerDelaySummaryLabel).toBe('Running about 10 minutes late to pickup');
+    expect(card.passengerDelaySummaryLabel).toBe(
+      'Alex (~10 min) and Jordan (~5 min) are running late to pickup',
+    );
+    expect(card.passengerDelayedMembers.map((m) => m.firstName)).toEqual([
+      'Alex',
+      'Jordan',
+    ]);
     expect(card.canMarkPassengerDelayed).toBe(false);
     expect(card.canClearPassengerDelayed).toBe(true);
-    expect(card.timingNote).toMatch(/running about 10 minutes late to pickup/i);
+    expect(card.summaryCopy).toMatch(/Late to pickup: Alex/);
+    expect(card.timingNote).toMatch(/Alex \(\~10 min\) and Jordan \(\~5 min\) are running late to pickup/i);
     expect(card.timingNote).toMatch(/not live traffic ETA/i);
   });
 
