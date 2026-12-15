@@ -217,6 +217,10 @@ export type JourneyTripCard = {
   canMarkJourneyComplete: boolean;
   /** Own undo for commute-complete before the journey is archived. */
   canClearJourneyComplete: boolean;
+  /** When this completed mark expires (start of next UTC day). */
+  journeyCompleteExpiresAt: string | null;
+  /** Short note that completed journeys archive after the working day. */
+  journeyCompleteWorkingDayNote: string | null;
   /** True when the driver can close the commute after worksite arrival. */
   suggestMarkJourneyComplete: boolean;
   /** Prompt copy when suggestMarkJourneyComplete is true. */
@@ -1461,6 +1465,8 @@ export function buildJourneyTripCard(input: {
   driverMarkedCompleteAt?: Date | string | null;
   canMarkJourneyComplete?: boolean;
   canClearJourneyComplete?: boolean;
+  journeyCompleteExpiresAt?: Date | string | null;
+  journeyCompleteWorkingDayNote?: string | null;
   thanksCount?: number;
   thankedByMe?: boolean;
   thankedDriverAt?: Date | string | null;
@@ -2493,6 +2499,17 @@ export function buildJourneyTripCard(input: {
     journeyCompletedAgeLabel,
     canMarkJourneyComplete,
     canClearJourneyComplete,
+    journeyCompleteExpiresAt: input.journeyCompleteExpiresAt
+      ? (input.journeyCompleteExpiresAt instanceof Date
+        ? input.journeyCompleteExpiresAt.toISOString()
+        : String(input.journeyCompleteExpiresAt))
+      : (canClearJourneyComplete && input.driverMarkedCompleteAt
+        ? workingDayExpiresAt(input.driverMarkedCompleteAt).toISOString()
+        : null),
+    journeyCompleteWorkingDayNote: input.journeyCompleteWorkingDayNote?.trim()
+      || (canClearJourneyComplete
+        ? 'Completed journeys archive after the working day (UTC).'
+        : null),
     suggestMarkJourneyComplete,
     suggestMarkJourneyCompleteLabel,
     suggestCopyTripSummary,

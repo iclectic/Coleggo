@@ -17,7 +17,7 @@ Let the driver (or Circle lead) clear a mistaken commute-complete mark and reope
 
 ## Deferred
 
-Timed auto-archive of completed journeys after the working day.
+Timed auto-archive of completed journeys after the working day. **Done** in item 342 (`docs/pilot_complete_archive_execution_report.md`).
 
 ## Proof
 

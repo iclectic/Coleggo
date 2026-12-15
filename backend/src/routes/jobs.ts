@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { prisma } from '../lib/prisma';
 import { applyRetention } from '../lib/jobs/applyRetention';
 import { advanceConfirmationWindows } from '../lib/jobs/confirmationWindows';
+import { archiveCompletedJourneys } from '../lib/jobs/archiveCompletedJourneys';
 import { expireCommuteFeedback } from '../lib/jobs/expireCommuteFeedback';
 import { expirePendingRequests } from '../lib/jobs/expireRequests';
 import { expireThanksSignals } from '../lib/jobs/expireThanksSignals';
@@ -95,6 +96,13 @@ router.get('/catalog', requireAuth, async (req: AuthRequest, res) => {
           'Clear passenger thank-you marks once their UTC working day has ended.',
       },
       {
+        id: 'archive-completed-journeys',
+        path: '/jobs/archive-completed-journeys',
+        title: 'Archive completed journeys',
+        description:
+          'Archive completed journeys once their UTC working day has ended.',
+      },
+      {
         id: 'apply-retention',
         path: '/jobs/apply-retention',
         title: 'Apply retention',
@@ -160,6 +168,15 @@ router.post('/expire-thanks-signals', requireAuth, async (req: AuthRequest, res)
   if (!manualJobsAllowed(res)) return;
   if (!(await checkManualJobRate(req, res))) return;
   const result = await expireThanksSignals(prisma, {
+    actorUserId: req.userId ?? null,
+  });
+  res.json(result);
+});
+
+router.post('/archive-completed-journeys', requireAuth, async (req: AuthRequest, res) => {
+  if (!manualJobsAllowed(res)) return;
+  if (!(await checkManualJobRate(req, res))) return;
+  const result = await archiveCompletedJourneys(prisma, {
     actorUserId: req.userId ?? null,
   });
   res.json(result);
