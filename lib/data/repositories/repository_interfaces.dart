@@ -306,6 +306,10 @@ abstract interface class JourneyRepository {
     required String journeyId,
     String? idempotencyKey,
   });
+  Future<RepositoryResult<void>> clearDriverReadyToBoard({
+    required String journeyId,
+    String? idempotencyKey,
+  });
   Future<RepositoryResult<void>> clearDriverLastCall({
     required String journeyId,
     String? idempotencyKey,

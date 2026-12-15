@@ -3178,6 +3178,26 @@ class AppController extends Notifier<AppState> {
     }
   }
 
+  Future<void> clearDriverReadyToBoard(String journeyId) async {
+    final journeyRepo = ref.read(journeyRepositoryProvider);
+    final result = await journeyRepo.clearDriverReadyToBoard(
+      journeyId: journeyId,
+      idempotencyKey:
+          'clear-ready-board-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'Could not clear ready for boarding.',
+      );
+      return;
+    }
+    final journeys = await journeyRepo.getJourneys();
+    if (!journeys.hasError && journeys.value != null) {
+      await _setAndPersist(state.copyWith(journeys: journeys.value!));
+    }
+  }
+
   Future<void> markDriverLastCall(String journeyId) async {
     final journeyRepo = ref.read(journeyRepositoryProvider);
     final result = await journeyRepo.markDriverLastCall(

@@ -177,11 +177,26 @@ describe('buildJourneyTripCard', () => {
       driverReadyToBoardAt: '2026-12-15T07:11:00.000Z',
       driverArrivedAtPickupAt: '2026-12-15T07:10:00.000Z',
       canMarkDriverReadyToBoard: true,
+      canClearDriverReadyToBoard: true,
     });
     expect(card.driverReadyToBoard).toBe(true);
     expect(card.canMarkDriverReadyToBoard).toBe(false);
+    expect(card.canClearDriverReadyToBoard).toBe(true);
     expect(card.timingNote).toMatch(/ready for boarding/i);
     expect(card.timingNote).toMatch(/not live GPS/i);
+
+    const cleared = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverArrivedAtPickupAt: '2026-12-15T07:10:00.000Z',
+      canMarkDriverReadyToBoard: true,
+      canClearDriverReadyToBoard: true,
+    });
+    expect(cleared.driverReadyToBoard).toBe(false);
+    expect(cleared.canMarkDriverReadyToBoard).toBe(true);
+    expect(cleared.canClearDriverReadyToBoard).toBe(false);
   });
 
   it('exposes driver last call at pickup without claiming live GPS', () => {

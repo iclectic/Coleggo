@@ -3205,6 +3205,122 @@ router.post('/:id/ready-to-board', requireAuth, withIdempotency, async (req: Aut
   });
 });
 
+/**
+ * Clear a previous ready-for-boarding signal at pickup once the driver no longer needs it.
+ * Arrived/looking/last-call timestamps stay; this only clears the ready-to-board flag.
+ */
+router.post('/:id/clear-ready-to-board', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`ready-board:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many ready-to-board signals. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'ready-board' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_READY_BOARD_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (journey.driverUnderwayToWorksiteAt || journey.driverArrivedAtWorksiteAt) {
+    res.status(409).json({
+      error: 'Cannot clear ready for boarding after the commute has left for worksite.',
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  const leadMembership = journey.circle.memberships.find(
+    (member) =>
+      member.role === MembershipRole.organiser || member.role === MembershipRole.driver,
+  );
+  const assignedDriverId = journey.driverId ?? leadMembership?.profileId ?? null;
+  const canSignal =
+    Boolean(membership)
+    && !membership?.paused
+    && (
+      assignedDriverId === profile.id
+      || membership?.role === MembershipRole.organiser
+      || membership?.role === MembershipRole.driver
+      || membership?.role === MembershipRole.backupDriver
+    );
+  if (!canSignal) {
+    res.status(403).json({
+      error: 'Only the journey driver or Circle organiser can clear ready for boarding.',
+    });
+    return;
+  }
+  if (!journey.driverReadyToBoardAt) {
+    res.json({
+      readyToBoard: false,
+      alreadyCleared: true,
+      driverReadyToBoardAt: null,
+      meetingPointLabel: journey.circle.meetingPointLabel,
+    });
+    return;
+  }
+  const updated = await prisma.journeyOccurrence.update({
+    where: { id },
+    data: {
+      driverReadyToBoardAt: null,
+    },
+  });
+  await recordEvent({
+    type: 'journey_driver_ready_to_board_cleared',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      meetingPointLabel: journey.circle.meetingPointLabel,
+      driverProfileId: profile.id,
+      previousDriverReadyToBoardAt: journey.driverReadyToBoardAt.toISOString(),
+    },
+  });
+  for (const member of journey.circle.memberships) {
+    if (member.profileId === profile.id || member.paused) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: NotificationType.system,
+      title: 'Ready for boarding cleared',
+      body: `${profile.firstName} cleared the ready-for-boarding signal at pickup. Planned Circle times still apply; this is not live GPS.`,
+      priority: NotificationPriority.normal,
+    });
+  }
+  res.json({
+    readyToBoard: false,
+    alreadyCleared: false,
+    driverReadyToBoardAt: updated.driverReadyToBoardAt,
+    meetingPointLabel: journey.circle.meetingPointLabel,
+  });
+});
+
 router.post('/:id/last-call-pickup', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const id = paramId(req, 'id');
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
@@ -4514,6 +4630,11 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     && !journey.driverReadyToBoardAt
     && !journey.driverUnderwayToWorksiteAt
     && !journey.driverArrivedAtWorksiteAt;
+  const canClearDriverReadyToBoard =
+    isDriverActor
+    && Boolean(journey.driverReadyToBoardAt)
+    && !journey.driverUnderwayToWorksiteAt
+    && !journey.driverArrivedAtWorksiteAt;
   const canMarkJourneyUnderway =
     isDriverActor
     && !journey.driverUnderwayToWorksiteAt
@@ -4733,6 +4854,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     canMarkDriverLastCall,
     canClearDriverLastCall,
     canMarkDriverReadyToBoard,
+    canClearDriverReadyToBoard,
     canMarkJourneyUnderway,
     canClearJourneyUnderway,
     canMarkArrivedAtWorksite,

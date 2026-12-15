@@ -836,6 +836,15 @@ class _NextJourneyCard extends ConsumerWidget {
               child: const Text('Ready for boarding'),
             ),
           ],
+          if (journey?.tripCard?.canClearDriverReadyToBoard == true) ...[
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => ref
+                  .read(appControllerProvider.notifier)
+                  .clearDriverReadyToBoard(journey!.id),
+              child: const Text('Clear ready for boarding'),
+            ),
+          ],
           if (journey?.tripCard?.canMarkDriverLooking == true) ...[
             const SizedBox(height: 8),
             FilledButton(

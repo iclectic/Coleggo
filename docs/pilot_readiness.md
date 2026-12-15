@@ -269,6 +269,7 @@
 | Clear pickup acknowledgement | Done | `docs/pilot_clear_ack_execution_report.md` |
 | Confirmed-travelling roster | Done | `docs/pilot_confirmed_roster_execution_report.md` |
 | Ready for boarding | Done | `docs/pilot_ready_board_execution_report.md` |
+| Clear ready for boarding | Done | `docs/pilot_clear_ready_board_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
