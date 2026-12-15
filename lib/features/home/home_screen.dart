@@ -622,7 +622,10 @@ class _NextJourneyCard extends ConsumerWidget {
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
-          if (journey != null) ...[
+          if (journey?.tripCard?.seatFillLabel != null) ...[
+            const SizedBox(height: 8),
+            Text(journey!.tripCard!.seatFillLabel!),
+          ] else if (journey != null) ...[
             const SizedBox(height: 8),
             Text(
               '${journey!.confirmedCount} of ${journey!.memberIds.length} members confirmed for tomorrow',

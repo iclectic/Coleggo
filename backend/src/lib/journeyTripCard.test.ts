@@ -1,6 +1,7 @@
 import {
   buildJourneyTripCard,
   composeDriverDelayLabel,
+  composeSeatFillLabel,
 } from './journeyTripCard';
 
 describe('buildJourneyTripCard', () => {
@@ -37,6 +38,9 @@ describe('buildJourneyTripCard', () => {
     expect(card.boardedCount).toBe(0);
     expect(card.boardedByMe).toBe(false);
     expect(card.canMarkBoarded).toBe(false);
+    expect(card.seatCapacity).toBeNull();
+    expect(card.confirmedCount).toBe(0);
+    expect(card.seatFillLabel).toBeNull();
     expect(card.meetingPlaceId).toBeNull();
     expect(card.driverEnRouteToPickup).toBe(false);
     expect(card.canMarkDriverEnRoute).toBe(false);
@@ -52,6 +56,23 @@ describe('buildJourneyTripCard', () => {
     expect(card.progressSteps).toHaveLength(6);
     expect(card.progressSteps[0]?.current).toBe(true);
     expect(card.timingNote).toMatch(/not live traffic ETA/i);
+  });
+
+  it('composes seat fill from capacity, confirmations and boarding', () => {
+    expect(composeSeatFillLabel({ seatCapacity: 4, confirmedCount: 2, boardedCount: 1 }))
+      .toBe('2 of 4 seats confirmed · 1 boarded');
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      seatCapacity: 4,
+      confirmedCount: 3,
+      boardedCount: 2,
+    });
+    expect(card.seatCapacity).toBe(4);
+    expect(card.confirmedCount).toBe(3);
+    expect(card.seatFillLabel).toBe('3 of 4 seats confirmed · 2 boarded');
   });
 
   it('exposes a manual running-late estimate without claiming live traffic ETA', () => {
