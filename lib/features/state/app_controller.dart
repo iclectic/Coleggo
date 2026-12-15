@@ -4751,7 +4751,7 @@ class AppController extends Notifier<AppState> {
 
   Future<void> savePreferredCity(WorldCity city) async {
     await ref.read(preferredCityPrefsProvider).save(city);
-    ref.read(preferredCityRevisionProvider.notifier).state++;
+    ref.read(preferredCityRevisionProvider.notifier).bump();
   }
 
   /// Curated worldwide cities for map framing.

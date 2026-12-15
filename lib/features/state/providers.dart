@@ -43,8 +43,16 @@ final preferredCityPrefsProvider = Provider(
   (ref) => PreferredCityPrefs(ref.watch(sharedPreferencesProvider)),
 );
 
+class PreferredCityRevision extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
+
 /// Bumped when the preferred map city changes so home/profile rebuild.
-final preferredCityRevisionProvider = StateProvider<int>((ref) => 0);
+final preferredCityRevisionProvider =
+    NotifierProvider<PreferredCityRevision, int>(PreferredCityRevision.new);
 
 final tokenStorageServiceProvider = Provider(
   (ref) => const TokenStorageService(_secureStorage),
