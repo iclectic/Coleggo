@@ -455,6 +455,29 @@ describe('Phase 1 production seam', () => {
     expect(circles.status).toBe(200);
     circleId = circles.body.circles[0].id;
 
+    const unverified = await request(app).post('/auth/register').send({
+      email: 'unverified@greencorridor.example',
+      password: 'Password123!',
+      firstName: 'Una',
+      initials: 'UN',
+      worksiteId,
+      homeArea: 'Sparkbrook',
+      corridor: 'Sparkbrook to riverside',
+      days: [1, 3, 5],
+      arrivalMinutes: 520,
+      departureMinutes: 1040,
+      role: 'passenger',
+      availableSeats: 0,
+    });
+    expect(unverified.status).toBe(201);
+    const blockedJoin = await request(app)
+      .post(`/circles/${circleId}/join`)
+      .set('Authorization', `Bearer ${unverified.body.accessToken}`)
+      .set('Idempotency-Key', 'join-unverified')
+      .send({ message: 'Should be blocked until verified.' });
+    expect(blockedJoin.status).toBe(403);
+    expect(blockedJoin.body.error).toMatch(/Verify your workplace email before joining/i);
+
     const joinKey = 'join-once-1';
     const join1 = await request(app)
       .post(`/circles/${circleId}/join`)
