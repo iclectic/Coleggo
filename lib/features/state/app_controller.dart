@@ -2798,6 +2798,12 @@ class AppController extends Notifier<AppState> {
               : card.skippedTodayCount + 1,
           skippedTodayByMe: true,
           canSkipToday: false,
+          skippedTodayMembers: card.skippedTodayMembers,
+          skippedTodayLabel: card.skippedTodayByMe
+              ? card.skippedTodayLabel
+              : (card.skippedTodayLabel == null
+                  ? 'You cannot make this pickup'
+                  : '${card.skippedTodayLabel} · including you'),
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
           feedbackTagOptions: card.feedbackTagOptions,

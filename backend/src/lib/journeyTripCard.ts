@@ -74,6 +74,13 @@ export type JourneyTripCard = {
   skippedTodayCount: number;
   skippedTodayByMe: boolean;
   canSkipToday: boolean;
+  /** First names of colleagues who cannot make this pickup (privacy-safe given names only). */
+  skippedTodayMembers: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
+  /** Human-readable skip roster, for example "Alex and Jordan cannot make this pickup". */
+  skippedTodayLabel: string | null;
   /** Peer commute feedback targets after arrival (behavioural tags, not stars). */
   feedbackTargets: Array<{
     profileId: string;
@@ -149,6 +156,39 @@ export function composePassengerDelaySummaryLabel(input: {
   return `${count} colleague(s) running late to pickup`;
 }
 
+
+export function composeSkippedTodayLabel(input: {
+  members?: Array<{ firstName?: string | null }> | null;
+  skippedTodayCount?: number | null;
+  skippedTodayByMe?: boolean;
+}): string | null {
+  const names = (input.members ?? [])
+    .map((member) => member.firstName?.trim())
+    .filter((name): name is string => Boolean(name));
+  const uniqueNames = [...new Set(names)];
+  const count = Math.max(
+    Math.round(input.skippedTodayCount ?? 0),
+    uniqueNames.length,
+  );
+  if (count <= 0) return null;
+  if (uniqueNames.length === 0) {
+    return input.skippedTodayByMe
+      ? (count === 1
+        ? 'You cannot make this pickup'
+        : `You and ${count - 1} colleague(s) cannot make this pickup`)
+      : `${count} member(s) cannot make this pickup`;
+  }
+  if (uniqueNames.length === 1) {
+    return `${uniqueNames[0]} cannot make this pickup`;
+  }
+  if (uniqueNames.length === 2) {
+    return `${uniqueNames[0]} and ${uniqueNames[1]} cannot make this pickup`;
+  }
+  const head = uniqueNames.slice(0, -1).join(', ');
+  const tail = uniqueNames[uniqueNames.length - 1];
+  return `${head} and ${tail} cannot make this pickup`;
+}
+
 export function composeTripSummaryCopy(input: {
   workplaceName?: string | null;
   worksiteName?: string | null;
@@ -161,6 +201,7 @@ export function composeTripSummaryCopy(input: {
   driverDelayLabel?: string | null;
   progressLabel?: string | null;
   seatFillLabel?: string | null;
+  skippedTodayLabel?: string | null;
 }): string {
   const lines = [
     'Coleggo journey summary',
@@ -185,6 +226,9 @@ export function composeTripSummaryCopy(input: {
       ? `Driver: ${input.driverFirstName.trim()}`
       : null,
     input.seatFillLabel?.trim() ? `Seats: ${input.seatFillLabel.trim()}` : null,
+    input.skippedTodayLabel?.trim()
+      ? `Skipped: ${input.skippedTodayLabel.trim()}`
+      : null,
     input.progressLabel?.trim() ? `Progress: ${input.progressLabel.trim()}` : null,
     input.driverDelayLabel?.trim()
       ? `Delay: ${input.driverDelayLabel.trim()}`
@@ -362,6 +406,10 @@ export function buildJourneyTripCard(input: {
   skippedTodayCount?: number;
   skippedTodayByMe?: boolean;
   canSkipToday?: boolean;
+  skippedTodayMembers?: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
   feedbackTargets?: Array<{
     profileId: string;
     firstName: string;
@@ -591,6 +639,17 @@ export function buildJourneyTripCard(input: {
       Boolean(input.canSkipToday)
       && !input.skippedTodayByMe
       && !arrivedWorksiteAt,
+    skippedTodayMembers: (input.skippedTodayMembers ?? [])
+      .map((member) => ({
+        profileId: member.profileId,
+        firstName: member.firstName?.trim() || 'Colleague',
+      }))
+      .filter((member) => Boolean(member.profileId)),
+    skippedTodayLabel: composeSkippedTodayLabel({
+      members: input.skippedTodayMembers,
+      skippedTodayCount: input.skippedTodayCount,
+      skippedTodayByMe: input.skippedTodayByMe,
+    }),
     feedbackTargets: input.feedbackTargets ?? [],
     canLeaveFeedback:
       Boolean(input.canLeaveFeedback)
@@ -628,6 +687,11 @@ export function buildJourneyTripCard(input: {
       driverDelayLabel,
       progressLabel: progress.progressLabel,
       seatFillLabel,
+      skippedTodayLabel: composeSkippedTodayLabel({
+        members: input.skippedTodayMembers,
+        skippedTodayCount: input.skippedTodayCount,
+        skippedTodayByMe: input.skippedTodayByMe,
+      }),
     }),
   };
 }

@@ -155,6 +155,26 @@ describe('buildJourneyTripCard', () => {
     expect(card.canSkipToday).toBe(false);
   });
 
+  it('names colleagues who cannot make this pickup on the trip card', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      skippedTodayCount: 2,
+      skippedTodayMembers: [
+        { profileId: 'p1', firstName: 'Alex' },
+        { profileId: 'p2', firstName: 'Jordan' },
+      ],
+    });
+    expect(card.skippedTodayMembers).toEqual([
+      { profileId: 'p1', firstName: 'Alex' },
+      { profileId: 'p2', firstName: 'Jordan' },
+    ]);
+    expect(card.skippedTodayLabel).toBe('Alex and Jordan cannot make this pickup');
+    expect(card.summaryCopy).toContain('Skipped: Alex and Jordan cannot make this pickup');
+  });
+
   it('exposes a passenger late-to-pickup estimate without claiming live traffic ETA', () => {
     expect(composePassengerDelayLabel(10)).toBe('Running about 10 minutes late to pickup');
     expect(composePassengerDelaySummaryLabel({

@@ -104,6 +104,22 @@ class TripProgressStep {
       );
 }
 
+class SkippedTodayMember {
+  const SkippedTodayMember({
+    required this.profileId,
+    required this.firstName,
+  });
+
+  final String profileId;
+  final String firstName;
+
+  factory SkippedTodayMember.fromJson(Map<String, dynamic> json) =>
+      SkippedTodayMember(
+        profileId: json['profileId'] as String? ?? '',
+        firstName: json['firstName'] as String? ?? 'Colleague',
+      );
+}
+
 class CommuteFeedbackTarget {
   const CommuteFeedbackTarget({
     required this.profileId,
@@ -194,6 +210,8 @@ class JourneyTripCard {
     this.skippedTodayCount = 0,
     this.skippedTodayByMe = false,
     this.canSkipToday = false,
+    this.skippedTodayMembers = const [],
+    this.skippedTodayLabel,
     this.feedbackTargets = const [],
     this.canLeaveFeedback = false,
     this.feedbackTagOptions = const [],
@@ -266,6 +284,8 @@ class JourneyTripCard {
   final int skippedTodayCount;
   final bool skippedTodayByMe;
   final bool canSkipToday;
+  final List<SkippedTodayMember> skippedTodayMembers;
+  final String? skippedTodayLabel;
   final List<CommuteFeedbackTarget> feedbackTargets;
   final bool canLeaveFeedback;
   final List<CommuteFeedbackTagOption> feedbackTagOptions;
@@ -362,6 +382,10 @@ class JourneyTripCard {
         skippedTodayCount: json['skippedTodayCount'] as int? ?? 0,
         skippedTodayByMe: json['skippedTodayByMe'] == true,
         canSkipToday: json['canSkipToday'] == true,
+        skippedTodayMembers: (json['skippedTodayMembers'] as List<dynamic>? ?? const [])
+            .map((item) => SkippedTodayMember.fromJson(item as Map<String, dynamic>))
+            .toList(),
+        skippedTodayLabel: json['skippedTodayLabel'] as String?,
         feedbackTargets: (json['feedbackTargets'] as List<dynamic>? ?? const [])
             .whereType<Map<String, dynamic>>()
             .map(CommuteFeedbackTarget.fromJson)

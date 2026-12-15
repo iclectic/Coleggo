@@ -647,7 +647,13 @@ class _NextJourneyCard extends ConsumerWidget {
               child: const Text('Clear late-to-pickup estimate'),
             ),
           ],
-          if (journey?.tripCard?.skippedTodayByMe == true) ...[
+          if ((journey?.tripCard?.skippedTodayLabel ?? '').trim().isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              journey!.tripCard!.skippedTodayLabel!,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ] else if (journey?.tripCard?.skippedTodayByMe == true) ...[
             const SizedBox(height: 8),
             Text(
               'You cannot make this pickup · ${journey!.tripCard!.skippedTodayCount} member(s) skipped',
