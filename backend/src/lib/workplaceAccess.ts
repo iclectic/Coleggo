@@ -84,3 +84,7 @@ export const WORKPLACE_VERIFICATION_REQUIRED_FOR_JOIN_MESSAGE =
 /** Organiser trust: current workplace verification is required before creating Circles. */
 export const WORKPLACE_VERIFICATION_REQUIRED_FOR_CREATE_MESSAGE =
   'Verify your workplace email before creating a Circle.';
+
+/** Invitation trust: current workplace verification is required before rotating invite codes. */
+export const WORKPLACE_VERIFICATION_REQUIRED_FOR_INVITE_MESSAGE =
+  'Verify your workplace email before rotating the invitation code.';

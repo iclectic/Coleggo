@@ -163,6 +163,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot match verify gate | Matching only between currently workplace-verified colleagues | `docs/pilot_match_verify_gate_execution_report.md` |
 | Pilot join verify gate | Circle join blocked until workplace verification is current | `docs/pilot_join_verify_gate_execution_report.md` |
 | Pilot create verify gate | Circle create via migrate blocked until workplace verification is current | `docs/pilot_create_verify_gate_execution_report.md` |
+| Pilot invite verify gate | Invitation codes hidden and rotation blocked until workplace verification is current | `docs/pilot_invite_verify_gate_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |

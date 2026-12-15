@@ -459,6 +459,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 216. Match discovery requires current workplace verification for caller and candidates. **Done** (`docs/pilot_match_verify_gate_execution_report.md`).
 217. Circle join requires current workplace verification and same-worksite Circles. **Done** (`docs/pilot_join_verify_gate_execution_report.md`).
 218. Circle create via migrate requires current workplace verification. **Done** (`docs/pilot_create_verify_gate_execution_report.md`).
+219. Workplace invitation view/rotate requires current workplace verification. **Done** (`docs/pilot_invite_verify_gate_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

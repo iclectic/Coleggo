@@ -124,6 +124,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Match discovery requires current workplace verification for caller and candidates
 - Circle join requires current workplace verification and same-worksite Circles
 - Circle create via migrate requires current workplace verification
+- Workplace invitation view/rotate requires current workplace verification
 
 ## Remaining (deferred)
 
