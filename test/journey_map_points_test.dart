@@ -137,4 +137,49 @@ void main() {
       'Maps will frame around Berlin.',
     );
   });
+
+  test('haversineKm is near zero for identical points', () {
+    expect(haversineKm(52.52, 13.405, 52.52, 13.405), closeTo(0, 0.01));
+  });
+
+  test('haversineKm roughly matches London to Berlin', () {
+    // London ~51.507, -0.128; Berlin ~52.52, 13.405 ≈ 930 km
+    final km = haversineKm(51.507, -0.128, 52.52, 13.405);
+    expect(km, greaterThan(850));
+    expect(km, lessThan(1000));
+  });
+
+  test('shouldPromptPreferredCityMismatch requires a different nearer city', () {
+    expect(
+      shouldPromptPreferredCityMismatch(
+        preferredCityId: 'uk-london',
+        nearestCityId: 'uk-london',
+        distanceFromPreferredKm: 200,
+      ),
+      isFalse,
+    );
+    expect(
+      shouldPromptPreferredCityMismatch(
+        preferredCityId: 'uk-london',
+        nearestCityId: 'de-berlin',
+        distanceFromPreferredKm: 50,
+      ),
+      isFalse,
+    );
+    expect(
+      shouldPromptPreferredCityMismatch(
+        preferredCityId: 'uk-london',
+        nearestCityId: 'de-berlin',
+        distanceFromPreferredKm: 80,
+      ),
+      isTrue,
+    );
+    expect(
+      preferredCityMismatchMessage(
+        preferredCityName: 'London',
+        nearerCityName: 'Berlin',
+      ),
+      'You appear nearer to Berlin than London. Switch the map?',
+    );
+  });
 }
