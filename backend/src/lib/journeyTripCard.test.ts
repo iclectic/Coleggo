@@ -1,5 +1,6 @@
 import {
   areAllBoardedArrivedAtWorksite,
+  areAllEligiblePassengersThanked,
   buildJourneyTripCard,
   composeDriverDelayLabel,
   composePassengerDelayLabel,
@@ -24,6 +25,55 @@ describe('composeThanksLabel', () => {
         thankedByMe: true,
       }),
     ).toBe('You thanked the driver');
+  });
+});
+
+describe('areAllEligiblePassengersThanked', () => {
+  it('is true only when every eligible passenger has thanked after worksite arrival', () => {
+    expect(
+      areAllEligiblePassengersThanked({
+        driverProfileId: 'driver',
+        driverArrivedAtWorksiteAt: null,
+        memberships: [
+          { profileId: 'driver' },
+          { profileId: 'p1' },
+        ],
+        attendances: [
+          { profileId: 'p1', status: 'travelling', thankedDriverAt: '2026-12-15T08:00:00.000Z' },
+        ],
+      }),
+    ).toBe(false);
+    expect(
+      areAllEligiblePassengersThanked({
+        driverProfileId: 'driver',
+        driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
+        memberships: [
+          { profileId: 'driver' },
+          { profileId: 'p1' },
+          { profileId: 'p2' },
+        ],
+        attendances: [
+          { profileId: 'p1', status: 'travelling', thankedDriverAt: '2026-12-15T08:00:00.000Z' },
+          { profileId: 'p2', status: 'travelling', thankedDriverAt: null },
+        ],
+      }),
+    ).toBe(false);
+    expect(
+      areAllEligiblePassengersThanked({
+        driverProfileId: 'driver',
+        driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
+        memberships: [
+          { profileId: 'driver' },
+          { profileId: 'p1' },
+          { profileId: 'p2', paused: true },
+          { profileId: 'p3' },
+        ],
+        attendances: [
+          { profileId: 'p1', status: 'travelling', thankedDriverAt: '2026-12-15T08:00:00.000Z' },
+          { profileId: 'p3', status: 'notTravelling', thankedDriverAt: null },
+        ],
+      }),
+    ).toBe(true);
   });
 });
 
@@ -727,6 +777,26 @@ describe('buildJourneyTripCard', () => {
     expect(card.suggestCopyTripSummaryLabel).toMatch(/copy this completed trip summary/i);
     expect(card.summaryCopy).toMatch(/Status: Commute marked complete/);
     expect(card.timingNote).toMatch(/marked complete/i);
+  });
+
+  it('shows all-eligible-thanked banner after worksite arrival', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
+      allEligibleThanked: true,
+      thanksCount: 2,
+      thanksMembers: [
+        { profileId: 'p1', firstName: 'Alex' },
+        { profileId: 'p2', firstName: 'Jordan' },
+      ],
+    });
+    expect(card.allEligibleThanked).toBe(true);
+    expect(card.allEligibleThankedLabel).toMatch(/every eligible colleague has thanked/i);
+    expect(card.summaryCopy).toMatch(/Thanks check:/);
+    expect(card.timingNote).toMatch(/every eligible colleague has thanked/i);
   });
 
   it('nudges thank-you after commute complete when the viewer can still thank', () => {

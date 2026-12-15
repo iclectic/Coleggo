@@ -180,6 +180,10 @@ export type JourneyTripCard = {
   }>;
   /** Human-readable thanks roster, for example "Alex and Jordan thanked the driver". */
   thanksLabel: string | null;
+  /** True when every eligible passenger has thanked the driver after worksite arrival. */
+  allEligibleThanked: boolean;
+  /** Banner when every eligible passenger has thanked the driver. */
+  allEligibleThankedLabel: string | null;
   /** True when the viewer can still thank the driver after worksite arrival. */
   suggestThankDriver: boolean;
   /** Prompt copy when suggestThankDriver is true. */
@@ -538,6 +542,45 @@ export function areAllBoardedArrivedAtWorksite(
   );
 }
 
+/**
+ * True when at least one eligible passenger exists and every eligible passenger has thanked the driver.
+ * Eligible passengers are active non-driver members who have not skipped today.
+ */
+export function areAllEligiblePassengersThanked(input: {
+  driverProfileId?: string | null;
+  memberships?: Array<{
+    profileId: string;
+    paused?: boolean | null;
+  }> | null;
+  attendances?: Array<{
+    profileId: string;
+    status?: string | null;
+    thankedDriverAt?: Date | string | null;
+  }> | null;
+  driverArrivedAtWorksiteAt?: Date | string | null;
+}): boolean {
+  if (!input.driverArrivedAtWorksiteAt) return false;
+  const driverId = input.driverProfileId ?? null;
+  const statusByProfileId = new Map(
+    (input.attendances ?? []).map((row) => [row.profileId, row.status ?? null]),
+  );
+  const thankedByProfileId = new Map(
+    (input.attendances ?? []).map((row) => [
+      row.profileId,
+      Boolean(row.thankedDriverAt),
+    ]),
+  );
+  const eligible = (input.memberships ?? []).filter((member) => {
+    if (member.paused) return false;
+    if (driverId && member.profileId === driverId) return false;
+    return statusByProfileId.get(member.profileId) !== 'notTravelling';
+  });
+  return (
+    eligible.length > 0
+    && eligible.every((member) => thankedByProfileId.get(member.profileId) === true)
+  );
+}
+
 export function composeThanksLabel(input: {
   members?: Array<{ firstName?: string | null }> | null;
   thanksCount?: number | null;
@@ -819,6 +862,7 @@ export function composeTripSummaryCopy(input: {
   feedbackPendingLabel?: string | null;
   journeyCompleted?: boolean;
   thanksLabel?: string | null;
+  allEligibleThankedLabel?: string | null;
   walkingToPickupLabel?: string | null;
 }): string {
   const lines = [
@@ -828,6 +872,9 @@ export function composeTripSummaryCopy(input: {
       : null,
     input.thanksLabel?.trim()
       ? `Thanks: ${input.thanksLabel.trim()}`
+      : null,
+    input.allEligibleThankedLabel?.trim()
+      ? `Thanks check: ${input.allEligibleThankedLabel.trim()}`
       : null,
     input.workplaceName?.trim() ? `Workplace: ${input.workplaceName.trim()}` : null,
     input.worksiteName?.trim() ? `Worksite: ${input.worksiteName.trim()}` : null,
@@ -1174,6 +1221,7 @@ export function buildJourneyTripCard(input: {
   thankedByMe?: boolean;
   canThankDriver?: boolean;
   canClearThanks?: boolean;
+  allEligibleThanked?: boolean;
   thanksMembers?: Array<{
     profileId: string;
     firstName: string;
@@ -1358,6 +1406,11 @@ export function buildJourneyTripCard(input: {
     thanksCount,
     thankedByMe,
   });
+  const allEligibleThanked =
+    Boolean(input.allEligibleThanked) && arrivedWorksite;
+  const allEligibleThankedLabel = allEligibleThanked
+    ? 'Every eligible colleague has thanked the driver'
+    : null;
   const suggestThankDriver = canThankDriver;
   const suggestThankDriverLabel = suggestThankDriver
     ? (journeyCompleted
@@ -1406,9 +1459,15 @@ export function buildJourneyTripCard(input: {
   if (journeyCompleted && suggestThankDriver) {
     timingNote =
       'This commute is marked complete. Thank the driver when ready. This is a courtesy signal, not a tip or live GPS confirmation.';
+  } else if (journeyCompleted && allEligibleThanked) {
+    timingNote =
+      'This commute is marked complete. Every eligible colleague has thanked the driver. This is a courtesy signal, not a tip or live GPS confirmation.';
   } else if (journeyCompleted) {
     timingNote =
       'This commute is marked complete. This is a manual signal, not live GPS confirmation.';
+  } else if (arrivedWorksite && allEligibleThanked) {
+    timingNote =
+      'Driver has marked arrival at worksite. Every eligible colleague has thanked the driver. This is a courtesy signal, not a tip or live GPS confirmation.';
   } else if (arrivedWorksite && suggestLeaveFeedback) {
     timingNote =
       'Driver has marked arrival at worksite. Share brief commute feedback when ready. This is a manual signal, not live GPS confirmation.';
@@ -1776,6 +1835,8 @@ export function buildJourneyTripCard(input: {
     canClearThanks,
     thanksMembers,
     thanksLabel,
+    allEligibleThanked,
+    allEligibleThankedLabel,
     suggestThankDriver,
     suggestThankDriverLabel,
     driverDelayedAt: delayedAt,
@@ -1948,6 +2009,7 @@ export function buildJourneyTripCard(input: {
       suggestMarkJourneyCompleteLabel,
       journeyCompleted,
       thanksLabel,
+      allEligibleThankedLabel,
       walkingToPickupLabel: composeWalkingToPickupLabel({
         members: input.walkingToPickupMembers,
         walkingToPickupCount: input.walkingToPickupCount,
