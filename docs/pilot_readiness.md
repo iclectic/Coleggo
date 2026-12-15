@@ -286,6 +286,7 @@
 | Pending feedback roster | Done | `docs/pilot_feedback_roster_execution_report.md` |
 | Clear commute complete | Done | `docs/pilot_clear_complete_execution_report.md` |
 | Copy completed trip summary | Done | `docs/pilot_complete_summary_execution_report.md` |
+| Complete nudge from feedback state | Done | `docs/pilot_complete_nudge_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

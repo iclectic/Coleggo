@@ -535,6 +535,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 292. Named pending-feedback roster on the trip card. **Done** (`docs/pilot_feedback_roster_execution_report.md`).
 293. Clear commute-complete mark and reopen today's journey. **Done** (`docs/pilot_clear_complete_execution_report.md`).
 294. Suggest copy completed trip summary after commute complete. **Done** (`docs/pilot_complete_summary_execution_report.md`).
+295. Stronger commute-complete nudge from peer feedback state. **Done** (`docs/pilot_complete_nudge_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

@@ -651,9 +651,30 @@ describe('buildJourneyTripCard', () => {
     expect(card.journeyCompleted).toBe(false);
     expect(card.canMarkJourneyComplete).toBe(true);
     expect(card.suggestMarkJourneyComplete).toBe(true);
-    expect(card.suggestMarkJourneyCompleteLabel).toMatch(/mark this commute complete/i);
+    expect(card.suggestMarkJourneyCompleteLabel).toMatch(
+      /peer feedback is up to date/i,
+    );
     expect(card.summaryCopy).toMatch(
-      /Complete: Mark this commute complete when ready/,
+      /Complete: Peer feedback is up to date. Mark this commute complete when ready/,
+    );
+  });
+
+  it('notes pending feedback when suggesting journey complete', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
+      canMarkJourneyComplete: true,
+      canLeaveFeedback: true,
+      feedbackTargets: [
+        { profileId: 'p1', firstName: 'Alex', alreadySubmitted: false },
+      ],
+    });
+    expect(card.suggestMarkJourneyComplete).toBe(true);
+    expect(card.suggestMarkJourneyCompleteLabel).toMatch(
+      /still have pending peer feedback/i,
     );
   });
 
