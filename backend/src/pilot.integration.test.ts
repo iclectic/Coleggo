@@ -213,6 +213,22 @@ describe('Pilot connectivity (SSO, push, journey notify)', () => {
     expect(passenger.status).toBe(201);
     passengerToken = passenger.body.accessToken;
 
+    const startVerify = await request(app)
+      .post('/auth/verify-workplace/start')
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .send({ email: 'pat@auditworks.example' });
+    expect(startVerify.status).toBe(200);
+    expect(startVerify.body.mockCode).toMatch(/^\d{6}$/);
+    const verified = await request(app)
+      .post('/auth/verify-workplace')
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .send({
+        email: 'pat@auditworks.example',
+        code: startVerify.body.mockCode,
+      });
+    expect(verified.status).toBe(200);
+    expect(verified.body.verified).toBe(true);
+
     const device = await request(app)
       .post('/push/devices')
       .set('Authorization', `Bearer ${organiserToken}`)
@@ -239,6 +255,7 @@ describe('Pilot connectivity (SSO, push, journey notify)', () => {
       .post(`/circles/${circleId}/join`)
       .set('Authorization', `Bearer ${passengerToken}`)
       .send({ message: 'Same corridor' });
+    expect(join.status).toBe(201);
     await request(app)
       .post(`/circles/${circleId}/accept`)
       .set('Authorization', `Bearer ${organiserToken}`)
