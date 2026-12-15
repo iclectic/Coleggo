@@ -766,7 +766,7 @@ describe('buildJourneyTripCard', () => {
     );
   });
 
-  it('surfaces working-day expiry note for completed journeys', () => {
+  it('surfaces workplace window expiry note for completed journeys', () => {
     const card = buildJourneyTripCard({
       departureWindow: '07:10-07:25',
       meetingPointLabel: 'Solihull station entrance',
@@ -775,10 +775,12 @@ describe('buildJourneyTripCard', () => {
       driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
       journeyCompleted: true,
       driverMarkedCompleteAt: '2026-12-15T08:05:00.000Z',
+      journeyCompleteExpiresAt: '2026-12-15T12:05:00.000Z',
+      journeyCompleteWorkingDayNote: 'Completed journeys archive after 4 hours.',
       canClearJourneyComplete: true,
     });
-    expect(card.journeyCompleteExpiresAt).toBe('2026-12-16T00:00:00.000Z');
-    expect(card.journeyCompleteWorkingDayNote).toMatch(/working day/i);
+    expect(card.journeyCompleteExpiresAt).toBe('2026-12-15T12:05:00.000Z');
+    expect(card.journeyCompleteWorkingDayNote).toMatch(/4 hours/i);
   });
 
   it('surfaces working-day expiry note for thank-you marks', () => {

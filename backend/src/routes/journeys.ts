@@ -29,7 +29,9 @@ import {
 } from '../lib/journeyTripCard';
 import { assertTransition } from '../lib/journeyStates';
 import {
+  completedJourneyArchiveAt,
   completedNextJourneyWindowStart,
+  isCompletedJourneyPastArchiveWindow,
   normalizeCompletedNextJourneyWindowHours,
   pickEarliestActiveNextJourney,
   pickEarliestCompletedNextJourney,
@@ -5356,7 +5358,7 @@ router.post('/:id/clear-complete', requireAuth, withIdempotency, async (req: Aut
       circle: {
         include: {
           memberships: { include: { profile: true } },
-          worksite: true,
+          worksite: { include: { workplace: true } },
         },
       },
     },
@@ -5397,9 +5399,15 @@ router.post('/:id/clear-complete', requireAuth, withIdempotency, async (req: Aut
     });
     return;
   }
-  if (isPastWorkingDay(journey.driverMarkedCompleteAt)) {
+  const archiveHours = normalizeCompletedNextJourneyWindowHours(
+    journey.circle.worksite.workplace.completedNextJourneyWindowHours,
+  );
+  if (isCompletedJourneyPastArchiveWindow(
+    journey.driverMarkedCompleteAt,
+    archiveHours,
+  )) {
     res.status(409).json({
-      error: 'Completed journeys cannot be cleared after the working day.',
+      error: 'Completed journeys cannot be cleared after the workplace window.',
     });
     return;
   }
@@ -6810,15 +6818,21 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     isDriverActor
     && Boolean(journey.driverArrivedAtWorksiteAt)
     && !journeyCompleted;
-  const completedWithinWorkingDay = journeyCompleted
-    && !isPastWorkingDay(journey.driverMarkedCompleteAt);
-  const canClearJourneyComplete = isDriverActor && completedWithinWorkingDay;
-  const journeyCompleteExpiresAt = completedWithinWorkingDay
+  const archiveWindowHours = normalizeCompletedNextJourneyWindowHours(
+    journey.circle?.worksite?.workplace?.completedNextJourneyWindowHours,
+  );
+  const completedWithinArchiveWindow = journeyCompleted
+    && !isCompletedJourneyPastArchiveWindow(
+      journey.driverMarkedCompleteAt,
+      archiveWindowHours,
+    );
+  const canClearJourneyComplete = isDriverActor && completedWithinArchiveWindow;
+  const journeyCompleteExpiresAt = completedWithinArchiveWindow
     && journey.driverMarkedCompleteAt
-    ? workingDayExpiresAt(journey.driverMarkedCompleteAt)
+    ? completedJourneyArchiveAt(journey.driverMarkedCompleteAt, archiveWindowHours)
     : null;
-  const journeyCompleteWorkingDayNote = completedWithinWorkingDay
-    ? 'Completed journeys archive after the working day (UTC).'
+  const journeyCompleteWorkingDayNote = completedWithinArchiveWindow
+    ? `Completed journeys archive after ${archiveWindowHours} hours.`
     : null;
   const canMarkDriverDelayed =
     isDriverActor && !journey.driverArrivedAtWorksiteAt;

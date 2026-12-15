@@ -1,8 +1,10 @@
 import { JourneyState } from '@prisma/client';
 import {
   COMPLETED_NEXT_JOURNEY_WINDOW_MS,
+  completedJourneyArchiveAt,
   completedNextJourneyWindowStart,
   isActiveNextJourneyState,
+  isCompletedJourneyPastArchiveWindow,
   normalizeCompletedNextJourneyWindowHours,
   pickEarliestActiveNextJourney,
   pickEarliestCompletedNextJourney,
@@ -71,6 +73,28 @@ describe('normalizeCompletedNextJourneyWindowHours', () => {
     expect(normalizeCompletedNextJourneyWindowHours(6)).toBe(6);
     expect(normalizeCompletedNextJourneyWindowHours(3)).toBe(4);
     expect(normalizeCompletedNextJourneyWindowHours(null)).toBe(4);
+  });
+});
+
+describe('completedJourneyArchiveAt', () => {
+  it('archives after the workplace window hours', () => {
+    expect(completedJourneyArchiveAt('2026-12-15T08:00:00.000Z', 2).toISOString()).toBe(
+      '2026-12-15T10:00:00.000Z',
+    );
+    expect(
+      isCompletedJourneyPastArchiveWindow(
+        '2026-12-15T08:00:00.000Z',
+        2,
+        new Date('2026-12-15T09:59:00.000Z'),
+      ),
+    ).toBe(false);
+    expect(
+      isCompletedJourneyPastArchiveWindow(
+        '2026-12-15T08:00:00.000Z',
+        2,
+        new Date('2026-12-15T10:00:00.000Z'),
+      ),
+    ).toBe(true);
   });
 });
 

@@ -43,6 +43,32 @@ export function completedNextJourneyWindowStart(
   return new Date(now.getTime() - normalizedHours * 60 * 60 * 1000);
 }
 
+/** When a completed mark should leave clear-complete and become archive-eligible. */
+export function completedJourneyArchiveAt(
+  markedCompleteAt: Date | string,
+  hours: number = DEFAULT_COMPLETED_NEXT_JOURNEY_WINDOW_HOURS,
+): Date {
+  const at = markedCompleteAt instanceof Date
+    ? markedCompleteAt
+    : new Date(markedCompleteAt);
+  const normalizedHours = normalizeCompletedNextJourneyWindowHours(hours);
+  return new Date(at.getTime() + normalizedHours * 60 * 60 * 1000);
+}
+
+/** True when a completed mark is past the workplace archive window. */
+export function isCompletedJourneyPastArchiveWindow(
+  markedCompleteAt: Date | string | null | undefined,
+  hours: number = DEFAULT_COMPLETED_NEXT_JOURNEY_WINDOW_HOURS,
+  now: Date = new Date(),
+): boolean {
+  if (markedCompleteAt == null) return false;
+  const at = markedCompleteAt instanceof Date
+    ? markedCompleteAt
+    : new Date(markedCompleteAt);
+  if (Number.isNaN(at.getTime())) return false;
+  return now.getTime() >= completedJourneyArchiveAt(at, hours).getTime();
+}
+
 /**
  * Prefer an active next journey over a same-day completed one so clear-complete
  * remains available without blocking the upcoming commute board.
