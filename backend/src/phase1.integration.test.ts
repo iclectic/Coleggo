@@ -777,10 +777,16 @@ describe('Phase 1 production seam', () => {
         code: resumeVerifyStart.body.mockCode,
       });
     expect(resumeVerify.status).toBe(200);
-    await prisma.circleMembership.updateMany({
-      where: { profileId: passengerForPause!.profile!.id, circleId },
-      data: { paused: false },
+    expect(resumeVerify.body.membershipsResumed).toBeGreaterThanOrEqual(1);
+    const resumedMembership = await prisma.circleMembership.findFirst({
+      where: {
+        profileId: passengerForPause!.profile!.id,
+        circleId,
+        paused: false,
+        pauseReason: null,
+      },
     });
+    expect(resumedMembership).toBeTruthy();
 
     resetRateLimits();
     for (let i = 0; i < 60; i += 1) {

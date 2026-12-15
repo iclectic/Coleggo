@@ -60,6 +60,9 @@ describe('pauseUnverifiedMemberships', () => {
 
     expect(result).toEqual({ paused: 2, notified: 2 });
     expect(update).toHaveBeenCalledTimes(2);
+    expect(update.mock.calls[0][0].data.pauseReason).toBe(
+      'workplace_verification_lapsed',
+    );
     expect(create).toHaveBeenCalledTimes(2);
     expect(create.mock.calls[0][0].data.payload.reason).toBe(
       'workplace_verification_lapsed',

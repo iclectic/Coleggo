@@ -215,6 +215,7 @@
 | Circle accept verification gate | Done | `docs/pilot_accept_verify_gate_execution_report.md` |
 | Journey confirm verification gate | Done | `docs/pilot_journey_verify_gate_execution_report.md` |
 | Unverified membership pause job | Done | `docs/pilot_unverified_pause_execution_report.md` |
+| Verification renewal membership resume | Done | `docs/pilot_verify_resume_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
