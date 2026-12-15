@@ -2479,9 +2479,27 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     (a: { passengerDelayedAt: Date | null; passengerDelayMinutes: number | null }) =>
       Boolean(a.passengerDelayedAt) && a.passengerDelayMinutes != null && a.passengerDelayMinutes > 0,
   ).length;
-  const skippedTodayCount = journey.attendances.filter(
+  const skippedAttendances = journey.attendances.filter(
     (a: { status: AttendanceStatus }) => a.status === AttendanceStatus.notTravelling,
-  ).length;
+  );
+  const skippedTodayCount = skippedAttendances.length;
+  const membershipNameById = new Map(
+    (journey.circle.memberships ?? []).map(
+      (member: { profileId: string; profile?: { firstName?: string } }) => [
+        member.profileId,
+        member.profile?.firstName?.trim() || 'Colleague',
+      ],
+    ),
+  );
+  const skippedTodayMembers = skippedAttendances.map(
+    (a: { profileId: string; profile?: { firstName?: string } }) => ({
+      profileId: a.profileId,
+      firstName:
+        a.profile?.firstName?.trim()
+        || membershipNameById.get(a.profileId)
+        || 'Colleague',
+    }),
+  );
   const boardedCount = journey.attendances.filter(
     (a: { boardedAt: Date | null }) => Boolean(a.boardedAt),
   ).length;
@@ -2623,6 +2641,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     skippedTodayCount,
     skippedTodayByMe: myAck?.status === AttendanceStatus.notTravelling,
     canSkipToday,
+    skippedTodayMembers,
     boardedCount,
     boardedByMe: Boolean(myAck?.boardedAt),
     canMarkBoarded,

@@ -495,6 +495,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 252. Passenger cannot-make-this-pickup skip on trip card. **Done** (`docs/pilot_passenger_skip_execution_report.md`).
 253. Driver looking-for-passenger at pickup on trip card (manual, not live GPS). **Done** (`docs/pilot_looking_pickup_execution_report.md`).
 254. Short public pickup recognition tip on the Circle and trip card. **Done** (`docs/pilot_pickup_note_execution_report.md`).
+255. Named skip roster on the trip card for today’s pickup. **Done** (`docs/pilot_skip_roster_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
