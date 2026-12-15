@@ -63,7 +63,12 @@ router.get('/checklist', requireAuth, async (req: AuthRequest, res) => {
 router.post('/sessions', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`validation-session:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many validation session writes. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many validation session writes. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'validation-session' },
+    );
     return;
   }
   const parsed = sessionBodySchema.safeParse(req.body);
@@ -103,7 +108,12 @@ router.post('/sessions', requireAuth, async (req: AuthRequest, res) => {
 router.patch('/sessions/:id', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`validation-session-update:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many validation session updates. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many validation session updates. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'validation-session-update' },
+    );
     return;
   }
   const parsed = sessionBodySchema.partial().safeParse(req.body);
@@ -195,7 +205,12 @@ router.get('/summary', requireAuth, async (req: AuthRequest, res) => {
 router.get('/export', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`validation-export:${req.userId ?? 'unknown'}`, 5, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many validation exports. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many validation exports. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'validation-export' },
+    );
     return;
   }
   const format = String(req.query.format ?? 'markdown');
