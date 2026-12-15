@@ -1009,12 +1009,13 @@ class AppController extends Notifier<AppState> {
       return false;
     }
     final user = completed.value!;
+    final verified = user.profile?.verifiedWorkplace == true;
     await _setAndPersist(
       state.copyWith(
         accountSignedIn: true,
         workEmail: user.email,
-        workplaceVerified: true,
-        onboardingComplete: true,
+        workplaceVerified: verified,
+        onboardingComplete: verified || state.onboardingComplete,
       ),
     );
     await _registerMockPushDevice();

@@ -99,6 +99,57 @@ function emailDomainFromBody(body: unknown): string | null {
   return email.split('@')[1] || null;
 }
 
+/** Mark workplaceVerified when workplace SSO email matches the profile worksite allowlist. */
+async function applyWorkplaceOidcVerification(
+  userId: string,
+  email: string,
+): Promise<{ verified: boolean; expiresAt: Date | null }> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    include: { profile: { include: { worksite: { include: { workplace: true } } } } },
+  });
+  if (!user?.profile) {
+    return { verified: false, expiresAt: null };
+  }
+  const workplace = user.profile.worksite.workplace;
+  const emailDomain = email.split('@')[1]?.toLowerCase() ?? null;
+  if (!emailMatchesWorkplace(email, workplace)) {
+    return { verified: false, expiresAt: null };
+  }
+  if (user.profile.workplaceVerified && user.profile.verifiedAt) {
+    return {
+      verified: true,
+      expiresAt: verificationExpiresAt(
+        user.profile.verifiedAt,
+        workplace.verificationValidDays,
+      ),
+    };
+  }
+  const verifiedAt = new Date();
+  await prisma.profile.update({
+    where: { id: user.profile.id },
+    data: { workplaceVerified: true, verifiedAt },
+  });
+  const expiresAt = verificationExpiresAt(
+    verifiedAt,
+    workplace.verificationValidDays,
+  );
+  await recordEvent({
+    type: DomainEventType.workplace_verified,
+    actorUserId: userId,
+    subjectType: DomainEventSubjectType.user,
+    subjectId: userId,
+    payload: {
+      workplaceId: workplace.id,
+      worksiteId: user.profile.worksiteId,
+      expiresAt: expiresAt.toISOString(),
+      method: 'workplace_oidc',
+      emailDomain,
+    },
+  });
+  return { verified: true, expiresAt };
+}
+
 async function authPayload(userId: string) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -558,6 +609,9 @@ router.post('/oidc/callback', async (req, res) => {
       payload: { method: 'oidc_callback' },
     });
   }
+
+  // Workplace SSO proves mailbox/IdP identity for the worksite allowlist when domains match.
+  await applyWorkplaceOidcVerification(user.id, identity.email);
 
   const payload = await authPayload(user.id);
   res.json(payload);

@@ -43,6 +43,7 @@ describe('Pilot connectivity (SSO, push, journey notify)', () => {
       prisma.commuteCircle.deleteMany(),
       prisma.notification.deleteMany(),
       prisma.authIdentity.deleteMany(),
+      prisma.workplaceEmailChallenge.deleteMany(),
       prisma.profile.deleteMany(),
       prisma.user.deleteMany(),
       prisma.worksite.deleteMany(),
@@ -98,6 +99,7 @@ describe('Pilot connectivity (SSO, push, journey notify)', () => {
     expect(callback.status).toBe(200);
     expect(callback.body.accessToken).toBeTruthy();
     expect(callback.body.user.email).toBe('sso.pilot@auditworks.example');
+    expect(callback.body.user.profile.workplaceVerified).toBe(true);
 
     const oidcAudit = await request(app)
       .get('/metrics/audit-events')
@@ -107,6 +109,13 @@ describe('Pilot connectivity (SSO, push, journey notify)', () => {
       (oidcAudit.body.events as Array<{ type: string; payload?: { method?: string } }>).some(
         (event) =>
           event.type === 'auth_account_registered' && event.payload?.method === 'oidc',
+      ),
+    ).toBe(true);
+    expect(
+      (oidcAudit.body.events as Array<{ type: string; payload?: { method?: string } }>).some(
+        (event) =>
+          event.type === 'workplace_verified' &&
+          event.payload?.method === 'workplace_oidc',
       ),
     ).toBe(true);
 
