@@ -305,6 +305,7 @@ class JourneyTripCard {
     this.boardedCount = 0,
     this.boardedByMe = false,
     this.canMarkBoarded = false,
+    this.canClearBoarded = false,
     this.boardedMembers = const [],
     this.boardedLabel,
     this.seatCapacity,
@@ -406,6 +407,7 @@ class JourneyTripCard {
   final int boardedCount;
   final bool boardedByMe;
   final bool canMarkBoarded;
+  final bool canClearBoarded;
   final List<BoardedMember> boardedMembers;
   final String? boardedLabel;
   final int? seatCapacity;
@@ -533,6 +535,7 @@ class JourneyTripCard {
         boardedCount: json['boardedCount'] as int? ?? 0,
         boardedByMe: json['boardedByMe'] == true,
         canMarkBoarded: json['canMarkBoarded'] == true,
+        canClearBoarded: json['canClearBoarded'] == true,
         boardedMembers: (json['boardedMembers'] as List<dynamic>? ?? const [])
             .map((item) => BoardedMember.fromJson(item as Map<String, dynamic>))
             .toList(),

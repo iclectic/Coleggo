@@ -207,6 +207,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot clear spot | Passengers can clear the can-see-the-vehicle signal | `docs/pilot_clear_spot_execution_report.md` |
 | Pilot clear walking | Passengers can clear the on-the-way-to-pickup signal | `docs/pilot_clear_walking_execution_report.md` |
 | Pilot clear waiting | Passengers can clear the waiting-at-pickup signal | `docs/pilot_clear_waiting_execution_report.md` |
+| Pilot clear boarded | Passengers can clear the boarded signal | `docs/pilot_clear_boarded_execution_report.md` |
 | Pilot seat fill | Trip card shows confirmed and boarded seats against Circle capacity | `docs/pilot_seat_fill_execution_report.md` |
 | Pilot trip summary copy | Copy plain-text trip summary from the next-journey card | `docs/pilot_trip_summary_copy_execution_report.md` |
 | Pilot clear delay | Drivers can clear a running-late estimate on the trip card | `docs/pilot_clear_delay_execution_report.md` |

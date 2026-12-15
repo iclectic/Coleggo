@@ -261,6 +261,7 @@
 | Clear spotted vehicle | Done | `docs/pilot_clear_spot_execution_report.md` |
 | Clear on the way to pickup | Done | `docs/pilot_clear_walking_execution_report.md` |
 | Clear waiting at pickup | Done | `docs/pilot_clear_waiting_execution_report.md` |
+| Clear boarded | Done | `docs/pilot_clear_boarded_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

@@ -2096,6 +2096,25 @@ class AppController extends Notifier<AppState> {
     }
   }
 
+  Future<void> clearBoarded(String journeyId) async {
+    final journeyRepo = ref.read(journeyRepositoryProvider);
+    final result = await journeyRepo.clearBoarded(
+      journeyId: journeyId,
+      idempotencyKey:
+          'clear-boarded-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage: result.errorMessage ?? 'Could not clear boarded.',
+      );
+      return;
+    }
+    final journeys = await journeyRepo.getJourneys();
+    if (!journeys.hasError && journeys.value != null) {
+      await _setAndPersist(state.copyWith(journeys: journeys.value!));
+    }
+  }
+
   Future<void> markWaitingAtPickup(String journeyId) async {
     final journeyRepo = ref.read(journeyRepositoryProvider);
     final result = await journeyRepo.markWaitingAtPickup(
