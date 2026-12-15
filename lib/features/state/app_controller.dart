@@ -1948,12 +1948,15 @@ class AppController extends Notifier<AppState> {
           driverDepartedForPickupAt: DateTime.now(),
           driverArrivedAtPickupAt: card.driverArrivedAtPickupAt,
           driverUnderwayToWorksiteAt: card.driverUnderwayToWorksiteAt,
+          driverArrivedAtWorksiteAt: card.driverArrivedAtWorksiteAt,
           driverEnRouteToPickup: true,
           driverArrivedAtPickup: false,
           driverUnderwayToWorksite: false,
+          driverArrivedAtWorksite: false,
           canMarkDriverEnRoute: false,
           canMarkDriverArrived: true,
           canMarkJourneyUnderway: true,
+          canMarkArrivedAtWorksite: true,
           departureWindow: card.departureWindow,
           vehicleSummary: card.vehicleSummary,
           driverFirstName: card.driverFirstName,
@@ -2002,12 +2005,15 @@ class AppController extends Notifier<AppState> {
           driverDepartedForPickupAt: card.driverDepartedForPickupAt ?? now,
           driverArrivedAtPickupAt: now,
           driverUnderwayToWorksiteAt: card.driverUnderwayToWorksiteAt,
+          driverArrivedAtWorksiteAt: card.driverArrivedAtWorksiteAt,
           driverEnRouteToPickup: false,
           driverArrivedAtPickup: true,
           driverUnderwayToWorksite: false,
+          driverArrivedAtWorksite: false,
           canMarkDriverEnRoute: false,
           canMarkDriverArrived: false,
           canMarkJourneyUnderway: true,
+          canMarkArrivedAtWorksite: true,
           departureWindow: card.departureWindow,
           vehicleSummary: card.vehicleSummary,
           driverFirstName: card.driverFirstName,
@@ -2056,12 +2062,15 @@ class AppController extends Notifier<AppState> {
           driverDepartedForPickupAt: card.driverDepartedForPickupAt ?? now,
           driverArrivedAtPickupAt: card.driverArrivedAtPickupAt ?? now,
           driverUnderwayToWorksiteAt: now,
+          driverArrivedAtWorksiteAt: card.driverArrivedAtWorksiteAt,
           driverEnRouteToPickup: false,
           driverArrivedAtPickup: false,
           driverUnderwayToWorksite: true,
+          driverArrivedAtWorksite: false,
           canMarkDriverEnRoute: false,
           canMarkDriverArrived: false,
           canMarkJourneyUnderway: false,
+          canMarkArrivedAtWorksite: true,
           departureWindow: card.departureWindow,
           vehicleSummary: card.vehicleSummary,
           driverFirstName: card.driverFirstName,
@@ -2069,6 +2078,63 @@ class AppController extends Notifier<AppState> {
           workplaceName: card.workplaceName,
           timingNote:
               'Commute to worksite is underway. Planned worksite arrival is still the Circle timetable, not live traffic ETA.',
+        ),
+      );
+    }).toList();
+    await _setAndPersist(state.copyWith(journeys: optimistic));
+  }
+
+  Future<void> markArrivedAtWorksite(String journeyId) async {
+    final journeyRepo = ref.read(journeyRepositoryProvider);
+    final result = await journeyRepo.markArrivedAtWorksite(
+      journeyId: journeyId,
+      idempotencyKey:
+          'arrived-worksite-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'Could not mark arrival at worksite.',
+      );
+      return;
+    }
+    final journeys = await journeyRepo.getJourneys();
+    if (!journeys.hasError && journeys.value != null) {
+      await _setAndPersist(state.copyWith(journeys: journeys.value!));
+      return;
+    }
+    final now = DateTime.now();
+    final optimistic = state.journeys.map((journey) {
+      if (journey.id != journeyId) return journey;
+      final card = journey.tripCard;
+      if (card == null) return journey;
+      return journey.copyWith(
+        tripCard: JourneyTripCard(
+          meetingPointLabel: card.meetingPointLabel,
+          meetingPlaceId: card.meetingPlaceId,
+          meetingPlaceApproxLatitude: card.meetingPlaceApproxLatitude,
+          meetingPlaceApproxLongitude: card.meetingPlaceApproxLongitude,
+          meetingPointAcknowledgedCount: card.meetingPointAcknowledgedCount,
+          meetingPointAcknowledgedByMe: card.meetingPointAcknowledgedByMe,
+          driverDepartedForPickupAt: card.driverDepartedForPickupAt ?? now,
+          driverArrivedAtPickupAt: card.driverArrivedAtPickupAt ?? now,
+          driverUnderwayToWorksiteAt: card.driverUnderwayToWorksiteAt ?? now,
+          driverArrivedAtWorksiteAt: now,
+          driverEnRouteToPickup: false,
+          driverArrivedAtPickup: false,
+          driverUnderwayToWorksite: false,
+          driverArrivedAtWorksite: true,
+          canMarkDriverEnRoute: false,
+          canMarkDriverArrived: false,
+          canMarkJourneyUnderway: false,
+          canMarkArrivedAtWorksite: false,
+          departureWindow: card.departureWindow,
+          vehicleSummary: card.vehicleSummary,
+          driverFirstName: card.driverFirstName,
+          worksiteName: card.worksiteName,
+          workplaceName: card.workplaceName,
+          timingNote:
+              'Driver has marked arrival at worksite. This is a manual signal, not live GPS confirmation.',
         ),
       );
     }).toList();

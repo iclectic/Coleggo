@@ -10,12 +10,15 @@ export type JourneyTripCard = {
   driverDepartedForPickupAt: string | null;
   driverArrivedAtPickupAt: string | null;
   driverUnderwayToWorksiteAt: string | null;
+  driverArrivedAtWorksiteAt: string | null;
   driverEnRouteToPickup: boolean;
   driverArrivedAtPickup: boolean;
   driverUnderwayToWorksite: boolean;
+  driverArrivedAtWorksite: boolean;
   canMarkDriverEnRoute: boolean;
   canMarkDriverArrived: boolean;
   canMarkJourneyUnderway: boolean;
+  canMarkArrivedAtWorksite: boolean;
   departureWindow: string;
   departureWindowStartMinutes: number | null;
   departureWindowEndMinutes: number | null;
@@ -44,9 +47,11 @@ export function buildJourneyTripCard(input: {
   driverDepartedForPickupAt?: Date | string | null;
   driverArrivedAtPickupAt?: Date | string | null;
   driverUnderwayToWorksiteAt?: Date | string | null;
+  driverArrivedAtWorksiteAt?: Date | string | null;
   canMarkDriverEnRoute?: boolean;
   canMarkDriverArrived?: boolean;
   canMarkJourneyUnderway?: boolean;
+  canMarkArrivedAtWorksite?: boolean;
 }): JourneyTripCard {
   const window = parseDepartureWindow(input.departureWindow);
   const arrival = input.plannedWorksiteArrivalMinutes ?? null;
@@ -54,6 +59,9 @@ export function buildJourneyTripCard(input: {
     Boolean(input.meetingPlaceId)
     && input.meetingPlaceApproxLatitude != null
     && input.meetingPlaceApproxLongitude != null;
+  const arrivedWorksiteAt = input.driverArrivedAtWorksiteAt
+    ? new Date(input.driverArrivedAtWorksiteAt).toISOString()
+    : null;
   const underwayAt = input.driverUnderwayToWorksiteAt
     ? new Date(input.driverUnderwayToWorksiteAt).toISOString()
     : null;
@@ -63,12 +71,16 @@ export function buildJourneyTripCard(input: {
   const departedAt = input.driverDepartedForPickupAt
     ? new Date(input.driverDepartedForPickupAt).toISOString()
     : null;
-  const underway = Boolean(underwayAt);
-  const arrived = Boolean(arrivedAt) && !underway;
-  const enRoute = Boolean(departedAt) && !arrivedAt && !underway;
+  const arrivedWorksite = Boolean(arrivedWorksiteAt);
+  const underway = Boolean(underwayAt) && !arrivedWorksite;
+  const arrived = Boolean(arrivedAt) && !underwayAt && !arrivedWorksite;
+  const enRoute = Boolean(departedAt) && !arrivedAt && !underwayAt && !arrivedWorksite;
   let timingNote =
     'Times are the Circle plan for this journey, not live traffic ETA. Live map tracking comes later.';
-  if (underway) {
+  if (arrivedWorksite) {
+    timingNote =
+      'Driver has marked arrival at worksite. This is a manual signal, not live GPS confirmation.';
+  } else if (underway) {
     timingNote =
       'Commute to worksite is underway. Planned worksite arrival is still the Circle timetable, not live traffic ETA.';
   } else if (arrived) {
@@ -91,13 +103,26 @@ export function buildJourneyTripCard(input: {
     driverDepartedForPickupAt: departedAt,
     driverArrivedAtPickupAt: arrivedAt,
     driverUnderwayToWorksiteAt: underwayAt,
+    driverArrivedAtWorksiteAt: arrivedWorksiteAt,
     driverEnRouteToPickup: enRoute,
     driverArrivedAtPickup: arrived,
     driverUnderwayToWorksite: underway,
+    driverArrivedAtWorksite: arrivedWorksite,
     canMarkDriverEnRoute:
-      Boolean(input.canMarkDriverEnRoute) && !departedAt && !arrivedAt && !underway,
-    canMarkDriverArrived: Boolean(input.canMarkDriverArrived) && !arrivedAt && !underway,
-    canMarkJourneyUnderway: Boolean(input.canMarkJourneyUnderway) && !underway,
+      Boolean(input.canMarkDriverEnRoute)
+      && !departedAt
+      && !arrivedAt
+      && !underwayAt
+      && !arrivedWorksiteAt,
+    canMarkDriverArrived:
+      Boolean(input.canMarkDriverArrived)
+      && !arrivedAt
+      && !underwayAt
+      && !arrivedWorksiteAt,
+    canMarkJourneyUnderway:
+      Boolean(input.canMarkJourneyUnderway) && !underwayAt && !arrivedWorksiteAt,
+    canMarkArrivedAtWorksite:
+      Boolean(input.canMarkArrivedAtWorksite) && !arrivedWorksiteAt,
     departureWindow: input.departureWindow,
     departureWindowStartMinutes: window?.start ?? null,
     departureWindowEndMinutes: window?.end ?? null,

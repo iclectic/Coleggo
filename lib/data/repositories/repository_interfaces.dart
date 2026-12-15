@@ -220,6 +220,10 @@ abstract interface class JourneyRepository {
     required String journeyId,
     String? idempotencyKey,
   });
+  Future<RepositoryResult<void>> markArrivedAtWorksite({
+    required String journeyId,
+    String? idempotencyKey,
+  });
 }
 
 abstract interface class ReliabilityRepository {

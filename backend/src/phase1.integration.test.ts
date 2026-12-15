@@ -937,6 +937,23 @@ describe('Phase 1 production seam', () => {
     expect(nextAfterUnderway.body.journey.tripCard.driverArrivedAtPickup).toBe(false);
     expect(nextAfterUnderway.body.journey.tripCard.timingNote).toMatch(/underway/i);
 
+    const driverArrivedWorksite = await request(app)
+      .post(`/journeys/${journeyId}/arrive-at-worksite`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'arrived-worksite-driver-1')
+      .send({});
+    expect(driverArrivedWorksite.status).toBe(200);
+    expect(driverArrivedWorksite.body.arrivedAtWorksite).toBe(true);
+    expect(driverArrivedWorksite.body.driverArrivedAtWorksiteAt).toBeTruthy();
+
+    const nextAfterWorksite = await request(app)
+      .get('/journeys/next')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(nextAfterWorksite.status).toBe(200);
+    expect(nextAfterWorksite.body.journey.tripCard.driverArrivedAtWorksite).toBe(true);
+    expect(nextAfterWorksite.body.journey.tripCard.driverUnderwayToWorksite).toBe(false);
+    expect(nextAfterWorksite.body.journey.tripCard.timingNote).toMatch(/arrival at worksite/i);
+
     resetRateLimits();
     for (let i = 0; i < 60; i += 1) {
       const ok = await request(app)

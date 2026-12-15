@@ -106,6 +106,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     description: 'Driver underway-to-worksite signals',
   },
   {
+    keyPrefix: 'arrived-worksite:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Driver arrived-at-worksite signals',
+  },
+  {
     keyPrefix: 'message:',
     limit: 20,
     windowMs: 60_000,

@@ -93,12 +93,15 @@ class JourneyTripCard {
     this.driverDepartedForPickupAt,
     this.driverArrivedAtPickupAt,
     this.driverUnderwayToWorksiteAt,
+    this.driverArrivedAtWorksiteAt,
     this.driverEnRouteToPickup = false,
     this.driverArrivedAtPickup = false,
     this.driverUnderwayToWorksite = false,
+    this.driverArrivedAtWorksite = false,
     this.canMarkDriverEnRoute = false,
     this.canMarkDriverArrived = false,
     this.canMarkJourneyUnderway = false,
+    this.canMarkArrivedAtWorksite = false,
     this.departureWindow,
     this.vehicleSummary,
     this.driverFirstName,
@@ -116,12 +119,15 @@ class JourneyTripCard {
   final DateTime? driverDepartedForPickupAt;
   final DateTime? driverArrivedAtPickupAt;
   final DateTime? driverUnderwayToWorksiteAt;
+  final DateTime? driverArrivedAtWorksiteAt;
   final bool driverEnRouteToPickup;
   final bool driverArrivedAtPickup;
   final bool driverUnderwayToWorksite;
+  final bool driverArrivedAtWorksite;
   final bool canMarkDriverEnRoute;
   final bool canMarkDriverArrived;
   final bool canMarkJourneyUnderway;
+  final bool canMarkArrivedAtWorksite;
   final String? departureWindow;
   final String? vehicleSummary;
   final String? driverFirstName;
@@ -154,12 +160,17 @@ class JourneyTripCard {
         driverUnderwayToWorksiteAt: json['driverUnderwayToWorksiteAt'] == null
             ? null
             : DateTime.tryParse(json['driverUnderwayToWorksiteAt'] as String),
+        driverArrivedAtWorksiteAt: json['driverArrivedAtWorksiteAt'] == null
+            ? null
+            : DateTime.tryParse(json['driverArrivedAtWorksiteAt'] as String),
         driverEnRouteToPickup: json['driverEnRouteToPickup'] == true,
         driverArrivedAtPickup: json['driverArrivedAtPickup'] == true,
         driverUnderwayToWorksite: json['driverUnderwayToWorksite'] == true,
+        driverArrivedAtWorksite: json['driverArrivedAtWorksite'] == true,
         canMarkDriverEnRoute: json['canMarkDriverEnRoute'] == true,
         canMarkDriverArrived: json['canMarkDriverArrived'] == true,
         canMarkJourneyUnderway: json['canMarkJourneyUnderway'] == true,
+        canMarkArrivedAtWorksite: json['canMarkArrivedAtWorksite'] == true,
         departureWindow: json['departureWindow'] as String?,
         vehicleSummary: json['vehicleSummary'] as String?,
         driverFirstName: json['driverFirstName'] as String?,

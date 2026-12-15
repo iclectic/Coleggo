@@ -14,6 +14,7 @@ describe('efficiencyMetrics', () => {
         driverDepartedForPickupAt: null,
         driverArrivedAtPickupAt: null,
         driverUnderwayToWorksiteAt: null,
+        driverArrivedAtWorksiteAt: null,
         createdAt: new Date('2026-11-27T09:00:00.000Z'),
         cancellations: [{
           id: 'x',
@@ -33,6 +34,7 @@ describe('efficiencyMetrics', () => {
         driverDepartedForPickupAt: null,
         driverArrivedAtPickupAt: null,
         driverUnderwayToWorksiteAt: null,
+        driverArrivedAtWorksiteAt: null,
         createdAt: new Date('2026-11-27T09:00:00.000Z'),
         cancellations: [{
           id: 'y',
@@ -59,6 +61,7 @@ describe('efficiencyMetrics', () => {
         driverDepartedForPickupAt: null,
         driverArrivedAtPickupAt: null,
         driverUnderwayToWorksiteAt: null,
+        driverArrivedAtWorksiteAt: null,
         createdAt,
         attendances: [{
           id: 'a1',
@@ -78,6 +81,7 @@ describe('efficiencyMetrics', () => {
         driverDepartedForPickupAt: null,
         driverArrivedAtPickupAt: null,
         driverUnderwayToWorksiteAt: null,
+        driverArrivedAtWorksiteAt: null,
         createdAt,
         attendances: [{
           id: 'a2',
