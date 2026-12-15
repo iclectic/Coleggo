@@ -447,6 +447,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 206. Read-path rate-limit exceeded domain audits across remaining HTTP 429 routes. **Done** (`docs/pilot_read_rate_audit_execution_report.md`).
 207. Rate-limit audit coverage guard for route modules. **Done** (`docs/pilot_rate_audit_guard_execution_report.md`).
 208. IP rate-limit policy catalogue aligned with route prefixes. **Done** (`docs/pilot_ip_rate_policies_execution_report.md`).
+209. Facilitator IP rate-limit snapshot on metrics and Flutter reliability screen. **Done** (`docs/pilot_ip_rate_snapshot_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

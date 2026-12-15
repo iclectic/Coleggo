@@ -41,6 +41,8 @@ class _SloScreenState extends ConsumerState<SloScreen> {
     final targets = _slo?['targets'] as Map<String, dynamic>?;
     final limits = (_rateLimits?['limits'] as List<dynamic>? ?? const [])
         .cast<Map<String, dynamic>>();
+    final ipLimits = (_rateLimits?['ipLimits'] as List<dynamic>? ?? const [])
+        .cast<Map<String, dynamic>>();
     return Scaffold(
       appBar: AppBar(
         title: const Text('API reliability'),
@@ -115,22 +117,20 @@ class _SloScreenState extends ConsumerState<SloScreen> {
                         child: Text('No rate-limit policies available.'),
                       )
                     else
-                      ...limits.map(
-                        (item) => ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(item['description'] as String? ?? 'limit'),
-                          subtitle: Text(
-                            '${item['used'] ?? 0} used · '
-                            '${item['remaining'] ?? 0} remaining of ${item['limit'] ?? 0}',
-                          ),
-                          trailing: Text(
-                            (item['resetsInSeconds'] as num?)?.toInt() == 0
-                                ? 'fresh'
-                                : '${item['resetsInSeconds']}s',
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                        ),
+                      ...limits.map(_limitTile),
+                    if (ipLimits.isNotEmpty) ...[
+                      const SizedBox(height: 20),
+                      Text(
+                        'This network rate limits',
+                        style: Theme.of(context).textTheme.titleMedium,
                       ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Per-IP staging counters for unauthenticated auth and public catalogue routes.',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      ...ipLimits.map(_limitTile),
+                    ],
                     const SizedBox(height: 20),
                     Text(
                       'Recent audit events',
@@ -160,6 +160,21 @@ class _SloScreenState extends ConsumerState<SloScreen> {
         contentPadding: EdgeInsets.zero,
         title: Text(label),
         trailing: Text(value, style: Theme.of(context).textTheme.titleMedium),
+      );
+
+  Widget _limitTile(Map<String, dynamic> item) => ListTile(
+        contentPadding: EdgeInsets.zero,
+        title: Text(item['description'] as String? ?? 'limit'),
+        subtitle: Text(
+          '${item['used'] ?? 0} used · '
+          '${item['remaining'] ?? 0} remaining of ${item['limit'] ?? 0}',
+        ),
+        trailing: Text(
+          (item['resetsInSeconds'] as num?)?.toInt() == 0
+              ? 'fresh'
+              : '${item['resetsInSeconds']}s',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
       );
 
   String _pct(Object? value) {

@@ -200,6 +200,7 @@
 | Read rate-limit audit | Done | `docs/pilot_read_rate_audit_execution_report.md` |
 | Rate-limit audit coverage guard | Done | `docs/pilot_rate_audit_guard_execution_report.md` |
 | IP rate-limit policy catalogue | Done | `docs/pilot_ip_rate_policies_execution_report.md` |
+| IP rate-limit snapshot | Done | `docs/pilot_ip_rate_snapshot_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
