@@ -596,6 +596,7 @@ class MockJourneyRepository implements JourneyRepository {
   @override
   Future<RepositoryResult<void>> refreshFeedbackSignal({
     required String journeyId,
+    String? aboutProfileId,
     String? idempotencyKey,
   }) async =>
       const RepositoryResult.data(null);

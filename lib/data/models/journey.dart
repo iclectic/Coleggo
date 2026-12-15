@@ -354,6 +354,8 @@ class CommuteFeedbackTarget {
     this.alreadySubmitted = false,
     this.submittedAt,
     this.submittedAgeLabel,
+    this.submittedMayBeStale = false,
+    this.suggestRefreshStale = false,
   });
 
   final String profileId;
@@ -361,6 +363,8 @@ class CommuteFeedbackTarget {
   final bool alreadySubmitted;
   final DateTime? submittedAt;
   final String? submittedAgeLabel;
+  final bool submittedMayBeStale;
+  final bool suggestRefreshStale;
 
   factory CommuteFeedbackTarget.fromJson(Map<String, dynamic> json) =>
       CommuteFeedbackTarget(
@@ -371,6 +375,8 @@ class CommuteFeedbackTarget {
             ? null
             : DateTime.tryParse(json['submittedAt'] as String),
         submittedAgeLabel: json['submittedAgeLabel'] as String?,
+        submittedMayBeStale: json['submittedMayBeStale'] == true,
+        suggestRefreshStale: json['suggestRefreshStale'] == true,
       );
 }
 

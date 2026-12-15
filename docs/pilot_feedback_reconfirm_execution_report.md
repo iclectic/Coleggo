@@ -18,7 +18,7 @@ Let a passenger confirm their commute feedback is still accurate by refreshing i
 
 ## Deferred
 
-Per-target feedback reconfirm when several colleague feedback rows are stale.
+Per-target feedback reconfirm when several colleague feedback rows are stale. **Done** in item 333 (`docs/pilot_feedback_target_reconfirm_execution_report.md`).
 
 ## Proof
 

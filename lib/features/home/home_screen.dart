@@ -1536,7 +1536,7 @@ class _NextJourneyCard extends ConsumerWidget {
                 onPressed: () => ref
                     .read(appControllerProvider.notifier)
                     .refreshFeedbackSignal(journey!.id),
-                child: const Text('Confirm feedback still accurate'),
+                child: const Text('Confirm all feedback still accurate'),
               ),
             ],
             _CommuteFeedbackPanel(
@@ -1731,6 +1731,17 @@ class _CommuteFeedbackPanelState
   String? _selectedProfileId;
   final Set<String> _selectedTags = <String>{};
 
+  String _doneFeedbackLine(CommuteFeedbackTarget target) {
+    final age = (target.submittedAgeLabel ?? '').trim();
+    final base = age.isEmpty
+        ? 'Feedback sent for ${target.firstName}'
+        : 'Feedback sent for ${target.firstName} · $age';
+    if (target.submittedMayBeStale) {
+      return '$base · may be out of date';
+    }
+    return base;
+  }
+
   @override
   Widget build(BuildContext context) {
     final pending = widget.targets
@@ -1752,15 +1763,27 @@ class _CommuteFeedbackPanelState
         ),
         if (done.isNotEmpty) ...[
           const SizedBox(height: 6),
-          Text(
-            'Feedback sent for ${done.map((target) {
-              final age = (target.submittedAgeLabel ?? '').trim();
-              return age.isEmpty
-                  ? target.firstName
-                  : '${target.firstName} · $age';
-            }).join(', ')}',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+          for (final target in done) ...[
+            Text(
+              _doneFeedbackLine(target),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            if (target.suggestRefreshStale) ...[
+              const SizedBox(height: 4),
+              OutlinedButton(
+                onPressed: () => ref
+                    .read(appControllerProvider.notifier)
+                    .refreshFeedbackSignal(
+                      widget.journeyId,
+                      aboutProfileId: target.profileId,
+                    ),
+                child: Text(
+                  'Confirm still accurate for ${target.firstName}',
+                ),
+              ),
+              const SizedBox(height: 4),
+            ],
+          ],
         ],
         if (pending.isNotEmpty) ...[
           const SizedBox(height: 8),
