@@ -430,6 +430,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 189. Offline outbox keeps rate-limited writes queued for retry. **Done** (`docs/pilot_outbox_rate_limit_execution_report.md`).
 190. Offline outbox schedules a delayed flush after Retry-After. **Done** (`docs/pilot_outbox_retry_after_execution_report.md`).
 191. Join and confirmation rate-limit exceeded domain audits. **Done** (`docs/pilot_rate_limit_audit_execution_report.md`).
+192. Circle message send rate-limit exceeded domain audits. **Done** (`docs/pilot_message_rate_audit_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
