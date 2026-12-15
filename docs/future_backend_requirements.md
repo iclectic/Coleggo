@@ -113,6 +113,9 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Shared Retry-After helper and Flutter/outbox 429 handling
 - Domain `rate_limit_exceeded` audits on write and read HTTP 429 routes
 - Static guard requiring audit `keyPrefix` on every route `respondRateLimited` call
+- IP rate-limit policy catalogue aligned with route prefixes
+- Facilitator IP rate-limit snapshot (`ipLimits`) on metrics and Flutter reliability screen
+- Facilitator demo script for Retry-After and rate-limit snapshots
 
 ## Remaining (deferred)
 
