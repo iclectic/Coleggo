@@ -9,6 +9,7 @@ import '../../data/models/meeting_place.dart';
 import '../../data/models/world_city.dart';
 import '../state/providers.dart';
 import 'journey_map_points.dart';
+import 'landmark_detail_sheet.dart';
 
 /// Interactive OpenStreetMap view of the preferred city, pickup, worksite and peer pins.
 class JourneyMapScreen extends ConsumerStatefulWidget {
@@ -144,6 +145,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
     required IconData icon,
     required String label,
     double size = 36,
+    VoidCallback? onTap,
   }) {
     return Marker(
       point: point,
@@ -152,9 +154,20 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
       alignment: Alignment.bottomCenter,
       child: Tooltip(
         message: label,
-        child: Icon(icon, color: color, size: size),
+        child: GestureDetector(
+          onTap: onTap,
+          child: Icon(icon, color: color, size: size),
+        ),
       ),
     );
+  }
+
+  void _openLandmark(MeetingPlaceSuggestion place) {
+    _mapController.move(
+      LatLng(place.approxLatitude, place.approxLongitude),
+      14,
+    );
+    showLandmarkDetailSheet(context, place: place);
   }
 
   @override
@@ -204,6 +217,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
           icon: Icons.place_outlined,
           label: place.label,
           size: 28,
+          onTap: () => _openLandmark(place),
         ),
       for (final pin in _shares.pins)
         _pinMarker(
@@ -223,10 +237,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
           child: ActionChip(
             avatar: const Icon(Icons.place_outlined, color: Colors.blueGrey),
             label: Text(place.label),
-            onPressed: () => _mapController.move(
-              LatLng(place.approxLatitude, place.approxLongitude),
-              14,
-            ),
+            onPressed: () => _openLandmark(place),
           ),
         ),
       for (final pin in _shares.pins)
