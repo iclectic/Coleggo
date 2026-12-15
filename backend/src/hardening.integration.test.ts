@@ -598,5 +598,76 @@ describe('Pilot hardening steps', () => {
       .set('Idempotency-Key', 'harden-cost-share-limit-blocked')
       .send({ corridorBand: 'medium' });
     expect(costShareLimited.status).toBe(429);
+    expect(costShareLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'cost-share-apply';
+      }),
+    ).toBe(true);
+    resetRateLimits();
+
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const response = await request(app)
+        .post(`/circles/${circleId}/backup-driver`)
+        .set('Authorization', `Bearer ${token}`)
+        .set('Idempotency-Key', `harden-backup-driver-probe-${attempt}`)
+        .send({});
+      expect([400, 429]).toContain(response.status);
+    }
+    const backupDriverLimited = await request(app)
+      .post(`/circles/${circleId}/backup-driver`)
+      .set('Authorization', `Bearer ${token}`)
+      .set('Idempotency-Key', 'harden-backup-driver-probe-overflow')
+      .send({});
+    expect(backupDriverLimited.status).toBe(429);
+    expect(backupDriverLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'backup-driver';
+      }),
+    ).toBe(true);
+    resetRateLimits();
+
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const response = await request(app)
+        .post(`/circles/${circleId}/transfer-organiser`)
+        .set('Authorization', `Bearer ${token}`)
+        .set('Idempotency-Key', `harden-transfer-organiser-probe-${attempt}`)
+        .send({});
+      expect([400, 429]).toContain(response.status);
+    }
+    const transferLimited = await request(app)
+      .post(`/circles/${circleId}/transfer-organiser`)
+      .set('Authorization', `Bearer ${token}`)
+      .set('Idempotency-Key', 'harden-transfer-organiser-probe-overflow')
+      .send({});
+    expect(transferLimited.status).toBe(429);
+    expect(transferLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'transfer-organiser';
+      }),
+    ).toBe(true);
   });
 });

@@ -477,7 +477,12 @@ router.post('/:id/cost-share/apply', requireAuth, withIdempotency, async (req: A
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
   const rate = checkRateLimit(`cost-share-apply:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many cost-share updates. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many cost-share updates. Try again shortly.',
+      { actorUserId: req.userId, keyPrefix: 'cost-share-apply' },
+    );
     return;
   }
   const schema = z.object({
@@ -560,7 +565,12 @@ router.post('/:id/backup-driver', requireAuth, withIdempotency, async (req: Auth
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
   const rate = checkRateLimit(`backup-driver:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many backup driver updates. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many backup driver updates. Try again shortly.',
+      { actorUserId: req.userId, keyPrefix: 'backup-driver' },
+    );
     return;
   }
   const schema = z.object({ profileId: z.string().min(1) });
@@ -654,7 +664,12 @@ router.post('/:id/transfer-organiser', requireAuth, withIdempotency, async (req:
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
   const rate = checkRateLimit(`transfer-organiser:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many organiser transfers. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many organiser transfers. Try again shortly.',
+      { actorUserId: req.userId, keyPrefix: 'transfer-organiser' },
+    );
     return;
   }
   const schema = z.object({ profileId: z.string().min(1) });
