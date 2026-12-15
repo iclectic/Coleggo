@@ -181,6 +181,10 @@ export type JourneyTripCard = {
   passengerDelayedAgeLabel: string | null;
   /** Relative age for the driver's running-late estimate. */
   driverDelayedAgeLabel: string | null;
+  /** Relative age for the viewer's pickup acknowledgement. */
+  meetingPointAcknowledgedAgeLabel: string | null;
+  /** Relative age for the viewer's cannot-make-this-pickup skip. */
+  skippedTodayAgeLabel: string | null;
   /** Relative age for commute underway, for example "about 5 minutes ago". */
   driverUnderwayAgeLabel: string | null;
   /** Relative age for worksite arrival, for example "about 5 minutes ago". */
@@ -1221,6 +1225,7 @@ export function buildJourneyTripCard(input: {
   plannedWorksiteArrivalMinutes?: number | null;
   meetingPointAcknowledgedCount?: number;
   meetingPointAcknowledgedByMe?: boolean;
+  meetingPointAcknowledgedAt?: Date | string | null;
   canClearMeetingPointAcknowledged?: boolean;
   meetingPointAcknowledgedMembers?: Array<{
     profileId: string;
@@ -1339,6 +1344,7 @@ export function buildJourneyTripCard(input: {
   canClearPassengerDelayed?: boolean;
   skippedTodayCount?: number;
   skippedTodayByMe?: boolean;
+  skippedTodayAt?: Date | string | null;
   canSkipToday?: boolean;
   canClearSkipToday?: boolean;
   skippedTodayMembers?: Array<{
@@ -1700,6 +1706,12 @@ export function buildJourneyTripCard(input: {
   const driverDelayedAgeLabel = driverDelayed
     ? composeSignalAgeLabel(input.driverDelayedAt, signalNow)
     : null;
+  const meetingPointAcknowledgedAgeLabel = input.meetingPointAcknowledgedByMe
+    ? composeSignalAgeLabel(input.meetingPointAcknowledgedAt, signalNow)
+    : null;
+  const skippedTodayAgeLabel = input.skippedTodayByMe
+    ? composeSignalAgeLabel(input.skippedTodayAt, signalNow)
+    : null;
   const driverUnderwayAgeLabel = underway
     ? composeSignalAgeLabel(input.driverUnderwayToWorksiteAt, signalNow)
     : null;
@@ -2026,6 +2038,8 @@ export function buildJourneyTripCard(input: {
     passengerArrivedAtWorksiteAgeLabel,
     passengerDelayedAgeLabel,
     driverDelayedAgeLabel,
+    meetingPointAcknowledgedAgeLabel,
+    skippedTodayAgeLabel,
     driverUnderwayAgeLabel,
     driverArrivedAtWorksiteAgeLabel,
     journeyCompletedAgeLabel,

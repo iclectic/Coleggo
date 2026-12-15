@@ -359,10 +359,13 @@ describe('buildJourneyTripCard', () => {
       workplaceName: 'Green Corridor',
       skippedTodayCount: 1,
       skippedTodayByMe: true,
+      skippedTodayAt: '2026-12-15T07:00:00.000Z',
       canSkipToday: true,
+      now: '2026-12-15T07:09:00.000Z',
     });
     expect(card.skippedTodayCount).toBe(1);
     expect(card.skippedTodayByMe).toBe(true);
+    expect(card.skippedTodayAgeLabel).toBe('about 9 minutes ago');
     expect(card.canSkipToday).toBe(false);
   });
 
@@ -442,14 +445,17 @@ describe('buildJourneyTripCard', () => {
       workplaceName: 'Green Corridor',
       meetingPointAcknowledgedCount: 2,
       meetingPointAcknowledgedByMe: true,
+      meetingPointAcknowledgedAt: '2026-12-15T07:05:00.000Z',
       canClearMeetingPointAcknowledged: true,
       meetingPointAcknowledgedMembers: [
         { profileId: 'p1', firstName: 'Alex' },
         { profileId: 'p2', firstName: 'Jordan' },
       ],
+      now: '2026-12-15T07:11:00.000Z',
     });
     expect(card.meetingPointAcknowledgedCount).toBe(2);
     expect(card.meetingPointAcknowledgedByMe).toBe(true);
+    expect(card.meetingPointAcknowledgedAgeLabel).toBe('about 6 minutes ago');
     expect(card.canClearMeetingPointAcknowledged).toBe(true);
     expect(card.meetingPointAcknowledgedMembers.map((m) => m.firstName)).toEqual([
       'Alex',
