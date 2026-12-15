@@ -754,6 +754,11 @@ router.get('/:id/attendance-summary', requireAuth, async (req: AuthRequest, res)
 router.post('/:id/pause-participation', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const id = paramId(req, 'id');
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`pause-participation:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({ error: 'Too many participation pause updates. Try again shortly.' });
+    return;
+  }
   const schema = z.object({ paused: z.boolean() });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
