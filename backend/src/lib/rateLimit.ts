@@ -314,6 +314,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Circle message inbox reads',
   },
+  {
+    keyPrefix: 'incidents-read:',
+    limit: 60,
+    windowMs: 60_000,
+    description: 'Incident queue reads',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{

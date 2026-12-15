@@ -179,6 +179,20 @@ describe('Pilot hardening steps', () => {
     expect(queue.body.count).toBeGreaterThan(0);
     expect(queue.body.incidents[0].id).toBe(incident.body.incident.id);
 
+    resetRateLimits();
+    for (let i = 0; i < 60; i += 1) {
+      const ok = await request(app)
+        .get('/incidents')
+        .set('Authorization', `Bearer ${token}`);
+      expect(ok.status).toBe(200);
+    }
+    const incidentsReadLimited = await request(app)
+      .get('/incidents')
+      .set('Authorization', `Bearer ${token}`);
+    expect(incidentsReadLimited.status).toBe(429);
+    expect(incidentsReadLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
+
     const acknowledged = await request(app)
       .patch(`/incidents/${incident.body.incident.id}`)
       .set('Authorization', `Bearer ${token}`)
