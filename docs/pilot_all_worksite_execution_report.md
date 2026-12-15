@@ -16,7 +16,7 @@ Show a clear banner when every boarded colleague has marked arrival at worksite 
 
 ## Deferred
 
-Automatic driver arrival marking from passenger worksite signals or live GPS.
+Automatic driver arrival marking from passenger worksite signals. **Done** in item 359 (`docs/pilot_auto_worksite_arrive_execution_report.md`). Live GPS remains deferred.
 
 ## Proof
 
