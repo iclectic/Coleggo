@@ -192,6 +192,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot driver delayed | Trip card shows manual running-late minutes (not live traffic ETA) | `docs/pilot_driver_delayed_execution_report.md` |
 | Pilot commute feedback | Post-trip behavioural tags for drivers and passengers (not star ratings) | `docs/pilot_commute_feedback_execution_report.md` |
 | Pilot seat fill | Trip card shows confirmed and boarded seats against Circle capacity | `docs/pilot_seat_fill_execution_report.md` |
+| Pilot trip summary copy | Copy plain-text trip summary from the next-journey card | `docs/pilot_trip_summary_copy_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |

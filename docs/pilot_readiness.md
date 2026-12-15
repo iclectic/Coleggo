@@ -239,6 +239,7 @@
 | Driver running-late estimate | Done | `docs/pilot_driver_delayed_execution_report.md` |
 | Post-trip commute feedback | Done | `docs/pilot_commute_feedback_execution_report.md` |
 | Trip card seat fill | Done | `docs/pilot_seat_fill_execution_report.md` |
+| Trip summary copy | Done | `docs/pilot_trip_summary_copy_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

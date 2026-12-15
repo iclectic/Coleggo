@@ -2,6 +2,7 @@ import {
   buildJourneyTripCard,
   composeDriverDelayLabel,
   composeSeatFillLabel,
+  composeTripSummaryCopy,
 } from './journeyTripCard';
 
 describe('buildJourneyTripCard', () => {
@@ -56,6 +57,24 @@ describe('buildJourneyTripCard', () => {
     expect(card.progressSteps).toHaveLength(6);
     expect(card.progressSteps[0]?.current).toBe(true);
     expect(card.timingNote).toMatch(/not live traffic ETA/i);
+    expect(card.summaryCopy).toContain('Coleggo journey summary');
+    expect(card.summaryCopy).toContain('Agreed pickup: Station forecourt bay 2');
+    expect(card.summaryCopy).toContain('not live traffic ETA');
+  });
+
+  it('composes a clipboard trip summary without claiming live traffic ETA', () => {
+    expect(
+      composeTripSummaryCopy({
+        workplaceName: 'Green Corridor',
+        worksiteName: 'Riverside Gate',
+        meetingPointLabel: 'Solihull station entrance',
+        plannedPickupLabel: '07:10 to 07:25',
+        plannedDestinationLabel: '08:30',
+        vehicleDisplay: 'Grey hatchback · AB12 CDE',
+        driverFirstName: 'Owen',
+        seatFillLabel: '2 of 4 seats confirmed',
+      }),
+    ).toContain('Vehicle: Grey hatchback · AB12 CDE');
   });
 
   it('composes seat fill from capacity, confirmations and boarding', () => {

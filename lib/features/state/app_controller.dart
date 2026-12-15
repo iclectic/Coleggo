@@ -1992,6 +1992,7 @@ class AppController extends Notifier<AppState> {
           worksiteApproxLatitude: card.worksiteApproxLatitude,
           worksiteApproxLongitude: card.worksiteApproxLongitude,
           timingNote: card.timingNote,
+          summaryCopy: card.summaryCopy,
         ),
       );
     }).toList();
@@ -2074,6 +2075,7 @@ class AppController extends Notifier<AppState> {
           worksiteApproxLatitude: card.worksiteApproxLatitude,
           worksiteApproxLongitude: card.worksiteApproxLongitude,
           timingNote: card.timingNote,
+          summaryCopy: card.summaryCopy,
         ),
       );
     }).toList();
@@ -2154,6 +2156,7 @@ class AppController extends Notifier<AppState> {
           worksiteApproxLongitude: card.worksiteApproxLongitude,
           timingNote:
               'Driver has marked heading to the agreed pickup. Arrival window is still the Circle plan, not live traffic ETA.',
+          summaryCopy: card.summaryCopy,
         ),
       );
     }).toList();
@@ -2239,6 +2242,7 @@ class AppController extends Notifier<AppState> {
           worksiteApproxLongitude: card.worksiteApproxLongitude,
           timingNote:
               'Driver marked ${delayLabel.toLowerCase()}. Planned times are still the Circle timetable, not live traffic ETA.',
+          summaryCopy: card.summaryCopy,
         ),
       );
     }).toList();
@@ -2320,6 +2324,7 @@ class AppController extends Notifier<AppState> {
           worksiteApproxLongitude: card.worksiteApproxLongitude,
           timingNote:
               'Driver has marked arrival at the agreed pickup. Worksite arrival is still the Circle plan, not live traffic ETA.',
+          summaryCopy: card.summaryCopy,
         ),
       );
     }).toList();
@@ -2401,6 +2406,7 @@ class AppController extends Notifier<AppState> {
           worksiteApproxLongitude: card.worksiteApproxLongitude,
           timingNote:
               'Commute to worksite is underway. Planned worksite arrival is still the Circle timetable, not live traffic ETA.',
+          summaryCopy: card.summaryCopy,
         ),
       );
     }).toList();
@@ -2500,6 +2506,7 @@ class AppController extends Notifier<AppState> {
           worksiteApproxLatitude: card.worksiteApproxLatitude,
           worksiteApproxLongitude: card.worksiteApproxLongitude,
           timingNote: card.timingNote,
+          summaryCopy: card.summaryCopy,
         ),
       );
     }).toList();
@@ -2581,6 +2588,7 @@ class AppController extends Notifier<AppState> {
           worksiteApproxLongitude: card.worksiteApproxLongitude,
           timingNote:
               'Driver has marked arrival at worksite. This is a manual signal, not live GPS confirmation.',
+          summaryCopy: card.summaryCopy,
         ),
       );
     }).toList();
