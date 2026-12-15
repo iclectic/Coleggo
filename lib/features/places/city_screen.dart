@@ -8,6 +8,7 @@ import '../../core/utils/open_pickup_maps.dart';
 import '../../data/models/meeting_place.dart';
 import '../../data/models/world_city.dart';
 import '../state/providers.dart';
+import 'journey_map_points.dart';
 
 /// Choose the city that frames maps and public pickup landmarks.
 class CityScreen extends ConsumerStatefulWidget {
@@ -148,10 +149,12 @@ class _CityScreenState extends ConsumerState<CityScreen> {
                                   setState(() => _selected = city);
                                   await _reload();
                                   if (!mounted) return;
-                                  ScaffoldMessenger.of(context).showSnackBar(
+                                  final messenger =
+                                      ScaffoldMessenger.of(context);
+                                  messenger.showSnackBar(
                                     SnackBar(
                                       content: Text(
-                                        'Maps will frame around ${city.name}.',
+                                        cityDetectedSnackMessage(city.name),
                                       ),
                                     ),
                                   );

@@ -130,4 +130,11 @@ void main() {
     expect(kMeetingPinSettleZoom, greaterThan(kMeetingPinFocusZoom));
     expect(kMeetingPinPulseDuration, const Duration(seconds: 4));
   });
+
+  test('cityDetectedSnackMessage names the framed city', () {
+    expect(
+      cityDetectedSnackMessage('Berlin'),
+      'Maps will frame around Berlin.',
+    );
+  });
 }

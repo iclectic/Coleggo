@@ -79,6 +79,30 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
     });
   }
 
+  Future<void> _detectCityFromDevice() async {
+    setState(() => _loading = true);
+    final city = await ref
+        .read(appControllerProvider.notifier)
+        .detectPreferredCityFromDevice();
+    if (!mounted) return;
+    if (city == null) {
+      setState(() => _loading = false);
+      final error = ref.read(appControllerProvider).errorMessage;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            error ?? 'Could not detect your city from this device.',
+          ),
+        ),
+      );
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(cityDetectedSnackMessage(city.name))),
+    );
+    await _load();
+  }
+
   Future<void> _load() async {
     setState(() => _loading = true);
     final notifier = ref.read(appControllerProvider.notifier);
@@ -455,6 +479,11 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
         title: Text(_city.name),
         actions: [
           IconButton(
+            tooltip: 'Detect my city',
+            onPressed: _loading ? null : _detectCityFromDevice,
+            icon: const Icon(Icons.my_location),
+          ),
+          IconButton(
             tooltip: 'Refresh',
             onPressed: _loading ? null : _load,
             icon: const Icon(Icons.refresh),
@@ -467,7 +496,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: Text(
               highlighted == null
-                  ? 'City map with curated public pickups, worksite and journey-only colleague pins. Exact home addresses are never shown.'
+                  ? 'City map with curated public pickups, worksite and journey-only colleague pins. Use Detect my city if you have travelled somewhere new. Exact home addresses are never shown.'
                   : 'Highlighted Circle meeting point: ${highlighted.label}'
                       '${_highlightedCircleName == null ? '' : ' ($_highlightedCircleName)'}. Exact home addresses are never shown.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
