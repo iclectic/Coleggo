@@ -544,6 +544,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 301. Stronger thank-you nudge after commute complete. **Done** (`docs/pilot_complete_thanks_nudge_execution_report.md`).
 302. All eligible passengers thanked banner on the trip card. **Done** (`docs/pilot_all_thanks_execution_report.md`).
 303. Notify driver when every eligible passenger has thanked. **Done** (`docs/pilot_all_thanks_notify_execution_report.md`).
+304. Named pending-thanks roster on the trip card. **Done** (`docs/pilot_thanks_roster_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

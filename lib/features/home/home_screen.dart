@@ -1025,6 +1025,15 @@ class _NextJourneyCard extends ConsumerWidget {
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
+          if ((journey?.tripCard?.thanksPendingLabel ?? '')
+              .trim()
+              .isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              journey!.tripCard!.thanksPendingLabel!,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
           if (journey?.tripCard?.canThankDriver == true) ...[
             if ((journey!.tripCard!.suggestThankDriverLabel ?? '')
                     .trim()

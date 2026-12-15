@@ -7,6 +7,7 @@ import {
   composePassengerDelaySummaryLabel,
   composeSeatFillLabel,
   composeThanksLabel,
+  composeThanksPendingLabel,
   composeTripSummaryCopy,
 } from './journeyTripCard';
 
@@ -25,6 +26,17 @@ describe('composeThanksLabel', () => {
         thankedByMe: true,
       }),
     ).toBe('You thanked the driver');
+  });
+});
+
+describe('composeThanksPendingLabel', () => {
+  it('names colleagues who have not thanked yet', () => {
+    expect(
+      composeThanksPendingLabel({
+        members: [{ firstName: 'Alex' }, { firstName: 'Jordan' }],
+        thanksPendingCount: 2,
+      }),
+    ).toBe('Alex and Jordan have not thanked the driver yet');
   });
 });
 
@@ -777,6 +789,25 @@ describe('buildJourneyTripCard', () => {
     expect(card.suggestCopyTripSummaryLabel).toMatch(/copy this completed trip summary/i);
     expect(card.summaryCopy).toMatch(/Status: Commute marked complete/);
     expect(card.timingNote).toMatch(/marked complete/i);
+  });
+
+  it('names colleagues who have not thanked the driver yet', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
+      thanksPendingMembers: [
+        { profileId: 'p1', firstName: 'Alex' },
+        { profileId: 'p2', firstName: 'Jordan' },
+      ],
+    });
+    expect(card.thanksPendingCount).toBe(2);
+    expect(card.thanksPendingLabel).toBe(
+      'Alex and Jordan have not thanked the driver yet',
+    );
+    expect(card.summaryCopy).toMatch(/Pending thanks:/);
   });
 
   it('shows all-eligible-thanked banner after worksite arrival', () => {

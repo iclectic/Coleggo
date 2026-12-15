@@ -280,6 +280,22 @@ class FeedbackPendingMember {
       );
 }
 
+class ThanksPendingMember {
+  const ThanksPendingMember({
+    required this.profileId,
+    required this.firstName,
+  });
+
+  final String profileId;
+  final String firstName;
+
+  factory ThanksPendingMember.fromJson(Map<String, dynamic> json) =>
+      ThanksPendingMember(
+        profileId: json['profileId'] as String? ?? '',
+        firstName: json['firstName'] as String? ?? 'Colleague',
+      );
+}
+
 class ConfirmedTravellingMember {
   const ConfirmedTravellingMember({
     required this.profileId,
@@ -471,6 +487,9 @@ class JourneyTripCard {
     this.thanksLabel,
     this.allEligibleThanked = false,
     this.allEligibleThankedLabel,
+    this.thanksPendingCount = 0,
+    this.thanksPendingMembers = const [],
+    this.thanksPendingLabel,
     this.suggestThankDriver = false,
     this.suggestThankDriverLabel,
     this.driverDelayedAt,
@@ -627,6 +646,9 @@ class JourneyTripCard {
   final String? thanksLabel;
   final bool allEligibleThanked;
   final String? allEligibleThankedLabel;
+  final int thanksPendingCount;
+  final List<ThanksPendingMember> thanksPendingMembers;
+  final String? thanksPendingLabel;
   final bool suggestThankDriver;
   final String? suggestThankDriverLabel;
   final DateTime? driverDelayedAt;
@@ -856,6 +878,13 @@ class JourneyTripCard {
         thanksLabel: json['thanksLabel'] as String?,
         allEligibleThanked: json['allEligibleThanked'] == true,
         allEligibleThankedLabel: json['allEligibleThankedLabel'] as String?,
+        thanksPendingCount: json['thanksPendingCount'] as int? ?? 0,
+        thanksPendingMembers:
+            (json['thanksPendingMembers'] as List<dynamic>? ?? const [])
+                .map((item) => ThanksPendingMember.fromJson(
+                    item as Map<String, dynamic>))
+                .toList(),
+        thanksPendingLabel: json['thanksPendingLabel'] as String?,
         suggestThankDriver: json['suggestThankDriver'] == true,
         suggestThankDriverLabel: json['suggestThankDriverLabel'] as String?,
         driverDelayedAt: json['driverDelayedAt'] == null

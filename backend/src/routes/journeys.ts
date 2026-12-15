@@ -5763,6 +5763,24 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     attendances: journey.attendances ?? [],
     driverArrivedAtWorksiteAt: journey.driverArrivedAtWorksiteAt,
   });
+  const thankedProfileIds = new Set(
+    thanksAttendances.map((a: { profileId: string }) => a.profileId),
+  );
+  const thanksPendingMembers = (journey.circle.memberships ?? [])
+    .filter((member: { paused?: boolean; profileId: string }) => {
+      if (member.paused) return false;
+      if (driverProfileId && member.profileId === driverProfileId) return false;
+      const status = attendanceStatusByProfileId.get(member.profileId);
+      return status !== AttendanceStatus.notTravelling;
+    })
+    .filter((member: { profileId: string }) => !thankedProfileIds.has(member.profileId))
+    .map((member: { profileId: string; profile?: { firstName?: string } }) => ({
+      profileId: member.profileId,
+      firstName:
+        member.profile?.firstName?.trim()
+        || membershipNameById.get(member.profileId)
+        || 'Colleague',
+    }));
   const tripCard = buildJourneyTripCard({
     departureWindow: journey.circle.departureWindow,
     meetingPointLabel: journey.circle.meetingPointLabel,
@@ -5883,6 +5901,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     canClearThanks,
     allEligibleThanked,
     thanksMembers,
+    thanksPendingMembers,
     canMarkDriverDelayed,
     canClearDriverDelayed,
     feedbackTargets,
