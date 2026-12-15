@@ -236,6 +236,7 @@
 | Planned ETA labels | Done | `docs/pilot_planned_eta_labels_execution_report.md` |
 | Boarded progress stage | Done | `docs/pilot_boarded_progress_execution_report.md` |
 | Worksite coords on Flutter catalogue | Done | `docs/pilot_worksite_coords_client_execution_report.md` |
+| Driver running-late estimate | Done | `docs/pilot_driver_delayed_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

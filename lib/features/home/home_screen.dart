@@ -517,6 +517,19 @@ class _NextJourneyCard extends ConsumerWidget {
               style: Theme.of(context).textTheme.titleSmall,
             ),
           ],
+          if (journey?.tripCard?.driverDelayLabel != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              journey!.tripCard!.driverFirstName == null
+                  ? journey!.tripCard!.driverDelayLabel!
+                  : '${journey!.tripCard!.driverFirstName}: ${journey!.tripCard!.driverDelayLabel}',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            Text(
+              'Manual delay estimate, not live traffic ETA',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
           if (journey?.tripCard?.canMarkDriverEnRoute == true) ...[
             const SizedBox(height: 8),
             FilledButton(
@@ -524,6 +537,27 @@ class _NextJourneyCard extends ConsumerWidget {
                   .read(appControllerProvider.notifier)
                   .markDriverEnRoute(journey!.id),
               child: const Text('Mark heading to pickup'),
+            ),
+          ],
+          if (journey?.tripCard?.canMarkDriverDelayed == true) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Mark running late',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final minutes in const [5, 10, 15, 20, 30])
+                  OutlinedButton(
+                    onPressed: () => ref
+                        .read(appControllerProvider.notifier)
+                        .markDriverDelayed(journey!.id, minutes),
+                    child: Text('+$minutes min'),
+                  ),
+              ],
             ),
           ],
           if (journey?.tripCard?.canMarkDriverArrived == true) ...[

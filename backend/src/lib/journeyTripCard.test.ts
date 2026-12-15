@@ -1,4 +1,7 @@
-import { buildJourneyTripCard } from './journeyTripCard';
+import {
+  buildJourneyTripCard,
+  composeDriverDelayLabel,
+} from './journeyTripCard';
 
 describe('buildJourneyTripCard', () => {
   it('exposes meeting point, vehicle and planned timetable fields', () => {
@@ -37,10 +40,35 @@ describe('buildJourneyTripCard', () => {
     expect(card.meetingPlaceId).toBeNull();
     expect(card.driverEnRouteToPickup).toBe(false);
     expect(card.canMarkDriverEnRoute).toBe(false);
+    expect(card.driverDelayed).toBe(false);
+    expect(card.driverDelayMinutes).toBeNull();
+    expect(card.driverDelayLabel).toBeNull();
+    expect(card.canMarkDriverDelayed).toBe(false);
     expect(card.progressPhase).toBe('planned');
     expect(card.progressLabel).toBe('Planned commute');
     expect(card.progressSteps).toHaveLength(6);
     expect(card.progressSteps[0]?.current).toBe(true);
+    expect(card.timingNote).toMatch(/not live traffic ETA/i);
+  });
+
+  it('exposes a manual running-late estimate without claiming live traffic ETA', () => {
+    expect(composeDriverDelayLabel(10)).toBe('Running about 10 minutes late');
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverDelayedAt: '2026-12-15T07:05:00.000Z',
+      driverDelayMinutes: 10,
+      canMarkDriverDelayed: true,
+      driverDepartedForPickupAt: '2026-12-15T07:00:00.000Z',
+    });
+    expect(card.driverDelayed).toBe(true);
+    expect(card.driverDelayMinutes).toBe(10);
+    expect(card.driverDelayLabel).toBe('Running about 10 minutes late');
+    expect(card.canMarkDriverDelayed).toBe(true);
+    expect(card.driverEnRouteToPickup).toBe(true);
+    expect(card.timingNote).toMatch(/running about 10 minutes late/i);
     expect(card.timingNote).toMatch(/not live traffic ETA/i);
   });
 

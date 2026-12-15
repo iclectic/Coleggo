@@ -1968,6 +1968,11 @@ class AppController extends Notifier<AppState> {
           canMarkDriverArrived: card.canMarkDriverArrived,
           canMarkJourneyUnderway: card.canMarkJourneyUnderway,
           canMarkArrivedAtWorksite: card.canMarkArrivedAtWorksite,
+          driverDelayedAt: card.driverDelayedAt,
+          driverDelayMinutes: card.driverDelayMinutes,
+          driverDelayed: card.driverDelayed,
+          canMarkDriverDelayed: card.canMarkDriverDelayed,
+          driverDelayLabel: card.driverDelayLabel,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
           plannedDestinationLabel: card.plannedDestinationLabel,
@@ -2042,6 +2047,11 @@ class AppController extends Notifier<AppState> {
           canMarkDriverArrived: card.canMarkDriverArrived,
           canMarkJourneyUnderway: card.canMarkJourneyUnderway,
           canMarkArrivedAtWorksite: card.canMarkArrivedAtWorksite,
+          driverDelayedAt: card.driverDelayedAt,
+          driverDelayMinutes: card.driverDelayMinutes,
+          driverDelayed: card.driverDelayed,
+          canMarkDriverDelayed: card.canMarkDriverDelayed,
+          driverDelayLabel: card.driverDelayLabel,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
           plannedDestinationLabel: card.plannedDestinationLabel,
@@ -2110,6 +2120,11 @@ class AppController extends Notifier<AppState> {
           canMarkDriverArrived: true,
           canMarkJourneyUnderway: true,
           canMarkArrivedAtWorksite: true,
+          driverDelayedAt: card.driverDelayedAt,
+          driverDelayMinutes: card.driverDelayMinutes,
+          driverDelayed: card.driverDelayed,
+          canMarkDriverDelayed: card.canMarkDriverDelayed,
+          driverDelayLabel: card.driverDelayLabel,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
           plannedDestinationLabel: card.plannedDestinationLabel,
@@ -2124,6 +2139,85 @@ class AppController extends Notifier<AppState> {
           worksiteApproxLongitude: card.worksiteApproxLongitude,
           timingNote:
               'Driver has marked heading to the agreed pickup. Arrival window is still the Circle plan, not live traffic ETA.',
+        ),
+      );
+    }).toList();
+    await _setAndPersist(state.copyWith(journeys: optimistic));
+  }
+
+  Future<void> markDriverDelayed(String journeyId, int minutes) async {
+    final journeyRepo = ref.read(journeyRepositoryProvider);
+    final result = await journeyRepo.markDriverDelayed(
+      journeyId: journeyId,
+      minutes: minutes,
+      idempotencyKey:
+          'driver-delayed-$journeyId-$minutes-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'Could not mark running late.',
+      );
+      return;
+    }
+    final journeys = await journeyRepo.getJourneys();
+    if (!journeys.hasError && journeys.value != null) {
+      await _setAndPersist(state.copyWith(journeys: journeys.value!));
+      return;
+    }
+    final delayLabel = 'Running about $minutes minutes late';
+    final optimistic = state.journeys.map((journey) {
+      if (journey.id != journeyId) return journey;
+      final card = journey.tripCard;
+      if (card == null) return journey;
+      return journey.copyWith(
+        tripCard: JourneyTripCard(
+          meetingPointLabel: card.meetingPointLabel,
+          meetingPlaceId: card.meetingPlaceId,
+          meetingPlaceApproxLatitude: card.meetingPlaceApproxLatitude,
+          meetingPlaceApproxLongitude: card.meetingPlaceApproxLongitude,
+          meetingPointAcknowledgedCount: card.meetingPointAcknowledgedCount,
+          meetingPointAcknowledgedByMe: card.meetingPointAcknowledgedByMe,
+          waitingAtPickupCount: card.waitingAtPickupCount,
+          waitingAtPickupByMe: card.waitingAtPickupByMe,
+          canMarkWaitingAtPickup: card.canMarkWaitingAtPickup,
+          boardedCount: card.boardedCount,
+          boardedByMe: card.boardedByMe,
+          canMarkBoarded: card.canMarkBoarded,
+          driverDepartedForPickupAt: card.driverDepartedForPickupAt,
+          driverArrivedAtPickupAt: card.driverArrivedAtPickupAt,
+          driverUnderwayToWorksiteAt: card.driverUnderwayToWorksiteAt,
+          driverArrivedAtWorksiteAt: card.driverArrivedAtWorksiteAt,
+          driverEnRouteToPickup: card.driverEnRouteToPickup,
+          driverArrivedAtPickup: card.driverArrivedAtPickup,
+          driverUnderwayToWorksite: card.driverUnderwayToWorksite,
+          driverArrivedAtWorksite: card.driverArrivedAtWorksite,
+          canMarkDriverEnRoute: card.canMarkDriverEnRoute,
+          canMarkDriverArrived: card.canMarkDriverArrived,
+          canMarkJourneyUnderway: card.canMarkJourneyUnderway,
+          canMarkArrivedAtWorksite: card.canMarkArrivedAtWorksite,
+          driverDelayedAt: DateTime.now(),
+          driverDelayMinutes: minutes,
+          driverDelayed: true,
+          canMarkDriverDelayed: true,
+          driverDelayLabel: delayLabel,
+          progressPhase: card.progressPhase,
+          progressLabel: card.progressLabel,
+          progressSteps: card.progressSteps,
+          departureWindow: card.departureWindow,
+          plannedPickupLabel: card.plannedPickupLabel,
+          plannedDestinationLabel: card.plannedDestinationLabel,
+          vehicleSummary: card.vehicleSummary,
+          vehicleColour: card.vehicleColour,
+          vehicleRegistration: card.vehicleRegistration,
+          vehicleDisplay: card.vehicleDisplay,
+          driverFirstName: card.driverFirstName,
+          worksiteName: card.worksiteName,
+          workplaceName: card.workplaceName,
+          worksiteApproxLatitude: card.worksiteApproxLatitude,
+          worksiteApproxLongitude: card.worksiteApproxLongitude,
+          timingNote:
+              'Driver marked ${delayLabel.toLowerCase()}. Planned times are still the Circle timetable, not live traffic ETA.',
         ),
       );
     }).toList();
@@ -2180,6 +2274,11 @@ class AppController extends Notifier<AppState> {
           canMarkDriverArrived: false,
           canMarkJourneyUnderway: true,
           canMarkArrivedAtWorksite: true,
+          driverDelayedAt: card.driverDelayedAt,
+          driverDelayMinutes: card.driverDelayMinutes,
+          driverDelayed: card.driverDelayed,
+          canMarkDriverDelayed: card.canMarkDriverDelayed,
+          driverDelayLabel: card.driverDelayLabel,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
           plannedDestinationLabel: card.plannedDestinationLabel,
@@ -2250,6 +2349,11 @@ class AppController extends Notifier<AppState> {
           canMarkDriverArrived: false,
           canMarkJourneyUnderway: false,
           canMarkArrivedAtWorksite: true,
+          driverDelayedAt: card.driverDelayedAt,
+          driverDelayMinutes: card.driverDelayMinutes,
+          driverDelayed: card.driverDelayed,
+          canMarkDriverDelayed: card.canMarkDriverDelayed,
+          driverDelayLabel: card.driverDelayLabel,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
           plannedDestinationLabel: card.plannedDestinationLabel,
@@ -2320,6 +2424,11 @@ class AppController extends Notifier<AppState> {
           canMarkDriverArrived: false,
           canMarkJourneyUnderway: false,
           canMarkArrivedAtWorksite: false,
+          driverDelayedAt: card.driverDelayedAt,
+          driverDelayMinutes: card.driverDelayMinutes,
+          driverDelayed: card.driverDelayed,
+          canMarkDriverDelayed: false,
+          driverDelayLabel: card.driverDelayLabel,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
           plannedDestinationLabel: card.plannedDestinationLabel,

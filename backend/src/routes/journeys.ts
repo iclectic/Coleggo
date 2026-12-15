@@ -10,7 +10,11 @@ import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
 import { assertAttendanceTransition } from '../lib/attendanceStates';
 import { withIdempotency } from '../lib/idempotency';
-import { buildJourneyTripCard } from '../lib/journeyTripCard';
+import {
+  DRIVER_DELAY_MINUTE_PRESETS,
+  buildJourneyTripCard,
+  composeDriverDelayLabel,
+} from '../lib/journeyTripCard';
 import { assertTransition } from '../lib/journeyStates';
 import { notifyUser } from '../lib/notifyUser';
 import { prisma } from '../lib/prisma';
@@ -18,6 +22,7 @@ import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import {
   WORKPLACE_VERIFICATION_REQUIRED_FOR_ARRIVED_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_BACKUP_MESSAGE,
+  WORKPLACE_VERIFICATION_REQUIRED_FOR_DELAYED_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_ENROUTE_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_JOURNEY_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_PICKUP_MESSAGE,
@@ -30,6 +35,13 @@ import {
 import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
 
 const router = Router();
+
+const driverDelayBodySchema = z.object({
+  minutes: z.number().int().refine(
+    (value) => (DRIVER_DELAY_MINUTE_PRESETS as readonly number[]).includes(value),
+    { message: 'Delay minutes must be one of 5, 10, 15, 20 or 30.' },
+  ),
+});
 
 /**
  * Conflict rule for attendance: server upsert wins. Clients may queue offline
@@ -689,6 +701,144 @@ router.post('/:id/depart-for-pickup', requireAuth, withIdempotency, async (req: 
 });
 
 /**
+ * Manual driver signal: running late by a preset number of minutes.
+ * Not live traffic ETA; colleagues still see Circle timetable times on the trip card.
+ */
+router.post('/:id/driver-delayed', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const parsed = driverDelayBodySchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Invalid delay minutes.' });
+    return;
+  }
+  const rate = checkRateLimit(`driver-delayed:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many running-late signals. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'driver-delayed' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_DELAYED_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (
+    journey.state !== JourneyState.scheduled
+    && journey.state !== JourneyState.awaitingConfirmation
+    && journey.state !== JourneyState.confirmed
+  ) {
+    res.status(409).json({
+      error: `Cannot mark running late while the journey is ${journey.state}.`,
+    });
+    return;
+  }
+  if (journey.driverArrivedAtWorksiteAt) {
+    res.status(409).json({
+      error: 'Cannot mark running late after arrival at worksite.',
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  const leadMembership = journey.circle.memberships.find(
+    (member) =>
+      member.role === MembershipRole.organiser || member.role === MembershipRole.driver,
+  );
+  const assignedDriverId = journey.driverId ?? leadMembership?.profileId ?? null;
+  const canSignal =
+    Boolean(membership)
+    && !membership?.paused
+    && (
+      assignedDriverId === profile.id
+      || membership?.role === MembershipRole.organiser
+      || membership?.role === MembershipRole.driver
+      || membership?.role === MembershipRole.backupDriver
+    );
+  if (!canSignal) {
+    res.status(403).json({
+      error: 'Only the journey driver or Circle organiser can mark running late.',
+    });
+    return;
+  }
+  const minutes = parsed.data.minutes;
+  if (journey.driverDelayedAt && journey.driverDelayMinutes === minutes) {
+    res.json({
+      delayed: true,
+      alreadyMarked: true,
+      driverDelayedAt: journey.driverDelayedAt,
+      driverDelayMinutes: journey.driverDelayMinutes,
+      driverDelayLabel: composeDriverDelayLabel(journey.driverDelayMinutes),
+    });
+    return;
+  }
+  const delayedAt = new Date();
+  const updated = await prisma.journeyOccurrence.update({
+    where: { id },
+    data: {
+      driverDelayedAt: delayedAt,
+      driverDelayMinutes: minutes,
+      driverId: journey.driverId ?? profile.id,
+    },
+  });
+  await recordEvent({
+    type: 'journey_driver_delayed',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      driverProfileId: profile.id,
+      driverDelayedAt: delayedAt.toISOString(),
+      driverDelayMinutes: minutes,
+    },
+  });
+  const delayLabel = composeDriverDelayLabel(minutes) ?? `Running about ${minutes} minutes late`;
+  for (const member of journey.circle.memberships) {
+    if (member.profileId === profile.id || member.paused) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: NotificationType.system,
+      title: 'Driver running late',
+      body: `${profile.firstName} marked ${delayLabel.toLowerCase()}. Planned Circle times are unchanged; this is not live traffic ETA.`,
+      priority: NotificationPriority.actionRequired,
+    });
+  }
+  res.json({
+    delayed: true,
+    alreadyMarked: false,
+    driverDelayedAt: updated.driverDelayedAt,
+    driverDelayMinutes: updated.driverDelayMinutes,
+    driverDelayLabel: delayLabel,
+  });
+});
+
+/**
  * Manual driver signal: arrived at the agreed public pickup.
  * If heading-to-pickup was skipped, it is set at the same time.
  */
@@ -1344,6 +1494,8 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     && !journey.driverArrivedAtWorksiteAt;
   const canMarkArrivedAtWorksite =
     isDriverActor && !journey.driverArrivedAtWorksiteAt;
+  const canMarkDriverDelayed =
+    isDriverActor && !journey.driverArrivedAtWorksiteAt;
   const canMarkWaitingAtPickup =
     Boolean(myMembership)
     && !myMembership?.paused
@@ -1383,10 +1535,13 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     driverArrivedAtPickupAt: journey.driverArrivedAtPickupAt ?? null,
     driverUnderwayToWorksiteAt: journey.driverUnderwayToWorksiteAt ?? null,
     driverArrivedAtWorksiteAt: journey.driverArrivedAtWorksiteAt ?? null,
+    driverDelayedAt: journey.driverDelayedAt ?? null,
+    driverDelayMinutes: journey.driverDelayMinutes ?? null,
     canMarkDriverEnRoute,
     canMarkDriverArrived,
     canMarkJourneyUnderway,
     canMarkArrivedAtWorksite,
+    canMarkDriverDelayed,
   });
   return {
     id: journey.id,

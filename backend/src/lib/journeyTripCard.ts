@@ -40,6 +40,12 @@ export type JourneyTripCard = {
   canMarkDriverArrived: boolean;
   canMarkJourneyUnderway: boolean;
   canMarkArrivedAtWorksite: boolean;
+  driverDelayedAt: string | null;
+  driverDelayMinutes: number | null;
+  driverDelayed: boolean;
+  canMarkDriverDelayed: boolean;
+  /** Human-readable delay line, for example "Running about 10 minutes late". */
+  driverDelayLabel: string | null;
   /** Current commute stage from manual signals, not live GPS. */
   progressPhase: TripProgressPhase;
   progressLabel: string;
@@ -65,6 +71,15 @@ export type JourneyTripCard = {
   /** Honest copy: planned timetable, not live GPS traffic ETA. */
   timingNote: string;
 };
+
+/** Allowed whole-minute presets for a manual running-late estimate. */
+export const DRIVER_DELAY_MINUTE_PRESETS = [5, 10, 15, 20, 30] as const;
+
+export function composeDriverDelayLabel(minutes: number | null | undefined): string | null {
+  if (minutes == null || !Number.isFinite(minutes) || minutes <= 0) return null;
+  const rounded = Math.round(minutes);
+  return `Running about ${rounded} minutes late`;
+}
 
 export function composeVehicleDisplay(input: {
   vehicleSummary?: string | null;
@@ -180,10 +195,13 @@ export function buildJourneyTripCard(input: {
   driverArrivedAtPickupAt?: Date | string | null;
   driverUnderwayToWorksiteAt?: Date | string | null;
   driverArrivedAtWorksiteAt?: Date | string | null;
+  driverDelayedAt?: Date | string | null;
+  driverDelayMinutes?: number | null;
   canMarkDriverEnRoute?: boolean;
   canMarkDriverArrived?: boolean;
   canMarkJourneyUnderway?: boolean;
   canMarkArrivedAtWorksite?: boolean;
+  canMarkDriverDelayed?: boolean;
 }): JourneyTripCard {
   const window = parseDepartureWindow(input.departureWindow);
   const arrival = input.plannedWorksiteArrivalMinutes ?? null;
@@ -206,6 +224,15 @@ export function buildJourneyTripCard(input: {
   const departedAt = input.driverDepartedForPickupAt
     ? new Date(input.driverDepartedForPickupAt).toISOString()
     : null;
+  const delayedAt = input.driverDelayedAt
+    ? new Date(input.driverDelayedAt).toISOString()
+    : null;
+  const delayMinutes =
+    input.driverDelayMinutes != null && Number.isFinite(input.driverDelayMinutes)
+      ? Math.round(input.driverDelayMinutes)
+      : null;
+  const driverDelayed = Boolean(delayedAt) && delayMinutes != null && delayMinutes > 0;
+  const driverDelayLabel = driverDelayed ? composeDriverDelayLabel(delayMinutes) : null;
   const arrivedWorksite = Boolean(arrivedWorksiteAt);
   const underway = Boolean(underwayAt) && !arrivedWorksite;
   const boarded = (input.boardedCount ?? 0) > 0 && !underwayAt && !arrivedWorksite;
@@ -216,18 +243,33 @@ export function buildJourneyTripCard(input: {
   if (arrivedWorksite) {
     timingNote =
       'Driver has marked arrival at worksite. This is a manual signal, not live GPS confirmation.';
+  } else if (driverDelayed && underway) {
+    timingNote =
+      `Driver marked ${driverDelayLabel!.toLowerCase()}. Commute to worksite is underway. Planned worksite arrival is still the Circle timetable, not live traffic ETA.`;
   } else if (underway) {
     timingNote =
       'Commute to worksite is underway. Planned worksite arrival is still the Circle timetable, not live traffic ETA.';
+  } else if (driverDelayed && boarded) {
+    timingNote =
+      `Driver marked ${driverDelayLabel!.toLowerCase()}. One or more colleagues have boarded. Planned worksite arrival is still the Circle timetable, not live traffic ETA.`;
   } else if (boarded) {
     timingNote =
       'One or more colleagues have boarded. Planned worksite arrival is still the Circle timetable, not live traffic ETA.';
+  } else if (driverDelayed && arrived) {
+    timingNote =
+      `Driver marked ${driverDelayLabel!.toLowerCase()} and is at the agreed pickup. Worksite arrival is still the Circle plan, not live traffic ETA.`;
   } else if (arrived) {
     timingNote =
       'Driver has marked arrival at the agreed pickup. Worksite arrival is still the Circle plan, not live traffic ETA.';
+  } else if (driverDelayed && enRoute) {
+    timingNote =
+      `Driver marked ${driverDelayLabel!.toLowerCase()} while heading to pickup. Arrival window is still the Circle plan, not live traffic ETA.`;
   } else if (enRoute) {
     timingNote =
       'Driver has marked heading to the agreed pickup. Arrival window is still the Circle plan, not live traffic ETA.';
+  } else if (driverDelayed) {
+    timingNote =
+      `Driver marked ${driverDelayLabel!.toLowerCase()}. Planned times are still the Circle timetable, not live traffic ETA.`;
   } else if (hasMappedLandmark && hasMappedWorksite) {
     timingNote =
       'Times are the Circle plan for this journey, not live traffic ETA. Pickup and worksite have public map pins.';
@@ -283,6 +325,12 @@ export function buildJourneyTripCard(input: {
       Boolean(input.canMarkJourneyUnderway) && !underwayAt && !arrivedWorksiteAt,
     canMarkArrivedAtWorksite:
       Boolean(input.canMarkArrivedAtWorksite) && !arrivedWorksiteAt,
+    driverDelayedAt: delayedAt,
+    driverDelayMinutes: driverDelayed ? delayMinutes : null,
+    driverDelayed,
+    canMarkDriverDelayed:
+      Boolean(input.canMarkDriverDelayed) && !arrivedWorksiteAt,
+    driverDelayLabel,
     progressPhase: progress.progressPhase,
     progressLabel: progress.progressLabel,
     progressSteps: progress.progressSteps,
