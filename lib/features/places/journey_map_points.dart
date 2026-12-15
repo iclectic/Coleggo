@@ -4,6 +4,19 @@ import '../../data/models/location_share_pin.dart';
 import '../../data/models/meeting_place.dart';
 import '../../data/models/world_city.dart';
 
+/// Zoom when first focusing a bound meeting pin (during or before pulse).
+const double kMeetingPinFocusZoom = 14;
+
+/// Slightly tighter zoom once the pulse settles on the bound meeting pin.
+const double kMeetingPinSettleZoom = 15;
+
+/// How long the new-meeting-point pulse runs before the camera settles.
+const Duration kMeetingPinPulseDuration = Duration(seconds: 4);
+
+/// Zoom for a focused meeting pin, optionally after the pulse settles.
+double meetingPinCameraZoom({required bool settle}) =>
+    settle ? kMeetingPinSettleZoom : kMeetingPinFocusZoom;
+
 /// Collects map centres for the city map camera fit.
 List<LatLng> buildJourneyMapPoints({
   required WorldCity city,

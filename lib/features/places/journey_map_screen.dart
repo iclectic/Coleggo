@@ -13,6 +13,7 @@ import '../../data/models/world_city.dart';
 import '../state/providers.dart';
 import 'journey_map_points.dart';
 import 'landmark_detail_sheet.dart';
+import 'map_motion.dart';
 import 'pulsing_meeting_pin.dart';
 
 /// Interactive OpenStreetMap view of the preferred city, pickup, worksite and peer pins.
@@ -54,12 +55,27 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
     super.dispose();
   }
 
-  void _startMeetingPinPulse() {
+  void _settleOnMeetingPin(MeetingPlaceSuggestion place) {
+    if (!mounted) return;
+    setState(() => _pulseHighlightedPin = false);
+    _fitPins(focusPlace: place, settle: true);
+  }
+
+  void _startMeetingPinPulse(MeetingPlaceSuggestion place) {
     _pulseTimer?.cancel();
+    final reduceMotion = prefersReducedMapMotion(
+      context,
+      userPrefersReduced: ref.read(reduceMapMotionProvider),
+    );
     setState(() => _pulseHighlightedPin = true);
-    _pulseTimer = Timer(const Duration(seconds: 4), () {
-      if (!mounted) return;
-      setState(() => _pulseHighlightedPin = false);
+    if (reduceMotion) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _settleOnMeetingPin(place);
+      });
+      return;
+    }
+    _pulseTimer = Timer(kMeetingPinPulseDuration, () {
+      _settleOnMeetingPin(place);
     });
   }
 
@@ -172,11 +188,11 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
     );
   }
 
-  void _fitPins({MeetingPlaceSuggestion? focusPlace}) {
+  void _fitPins({MeetingPlaceSuggestion? focusPlace, bool settle = false}) {
     if (focusPlace != null) {
       _mapController.move(
         LatLng(focusPlace.approxLatitude, focusPlace.approxLongitude),
-        14,
+        meetingPinCameraZoom(settle: settle),
       );
       return;
     }
@@ -279,7 +295,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
         _highlightedPlaceId = place.id;
         _highlightedCircleName = target.circleName;
       });
-      _startMeetingPinPulse();
+      _startMeetingPinPulse(place);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         _fitPins(focusPlace: place);

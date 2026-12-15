@@ -123,4 +123,11 @@ void main() {
     );
     expect(filtered.map((place) => place.id), [hbf.id]);
   });
+
+  test('meetingPinCameraZoom tightens after the pulse settles', () {
+    expect(meetingPinCameraZoom(settle: false), kMeetingPinFocusZoom);
+    expect(meetingPinCameraZoom(settle: true), kMeetingPinSettleZoom);
+    expect(kMeetingPinSettleZoom, greaterThan(kMeetingPinFocusZoom));
+    expect(kMeetingPinPulseDuration, const Duration(seconds: 4));
+  });
 }
