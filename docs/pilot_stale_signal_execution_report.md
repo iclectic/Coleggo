@@ -17,7 +17,7 @@ Warn colleagues when an active manual trip signal is old enough that it may no l
 
 ## Deferred
 
-Per-signal stale thresholds tuned by phase (for example shorter for looking/last-call).
+None for this slice.
 
 ## Proof
 
