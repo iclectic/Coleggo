@@ -18,6 +18,8 @@ export interface MatchProfile {
   departureMinutes: number;
   availableSeats: number;
   vehicleSummary?: string | null;
+  vehicleColour?: string | null;
+  vehicleRegistration?: string | null;
 }
 
 export interface MatchReason {
@@ -60,6 +62,8 @@ export interface MatchResultDto {
     departureMinutes: number;
     availableSeats: number;
     vehicleSummary?: string | null;
+    vehicleColour?: string | null;
+    vehicleRegistration?: string | null;
     worksiteId: string;
   };
   score: number;
@@ -263,6 +267,8 @@ export function scoreMatch(user: MatchProfile, candidate: MatchProfile): MatchRe
       departureMinutes: candidate.departureMinutes,
       availableSeats: candidate.availableSeats,
       vehicleSummary: candidate.vehicleSummary,
+      vehicleColour: candidate.vehicleColour ?? null,
+      vehicleRegistration: candidate.vehicleRegistration ?? null,
       worksiteId: candidate.worksiteId,
     },
     score,

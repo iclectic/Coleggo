@@ -19,6 +19,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _vehicle = TextEditingController();
+  final _vehicleColour = TextEditingController();
+  final _vehicleRegistration = TextEditingController();
   CommuteRole _role = CommuteRole.passenger;
   late String _area;
   final Set<int> _days = {1, 2, 3};
@@ -37,6 +39,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     if (existing != null) {
       _name.text = existing.firstName;
       _vehicle.text = existing.vehicleSummary ?? '';
+      _vehicleColour.text = existing.vehicleColour ?? '';
+      _vehicleRegistration.text = existing.vehicleRegistration ?? '';
       _role = existing.role;
       _area = existing.homeArea;
       _days
@@ -74,6 +78,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
   void dispose() {
     _name.dispose();
     _vehicle.dispose();
+    _vehicleColour.dispose();
+    _vehicleRegistration.dispose();
     super.dispose();
   }
 
@@ -121,6 +127,13 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       availableSeats: _role.canDrive ? _seats : 0,
       vehicleSummary: _role.canDrive && _vehicle.text.trim().isNotEmpty
           ? _vehicle.text.trim()
+          : null,
+      vehicleColour: _role.canDrive && _vehicleColour.text.trim().isNotEmpty
+          ? _vehicleColour.text.trim()
+          : null,
+      vehicleRegistration:
+          _role.canDrive && _vehicleRegistration.text.trim().isNotEmpty
+          ? _vehicleRegistration.text.trim().toUpperCase()
           : null,
     );
     await ref
@@ -328,10 +341,38 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                   TextFormField(
                     controller: _vehicle,
                     decoration: const InputDecoration(
-                      labelText: 'Vehicle summary',
-                      hintText: 'For example, blue compact hybrid',
-                      helperText: 'Do not enter a registration number',
+                      labelText: 'Vehicle type',
+                      hintText: 'For example, hatchback or estate',
+                      helperText:
+                          'Shown to Circle colleagues for pickup recognition',
                     ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _vehicleColour,
+                    decoration: const InputDecoration(
+                      labelText: 'Vehicle colour',
+                      hintText: 'For example, Grey',
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: _vehicleRegistration,
+                    textCapitalization: TextCapitalization.characters,
+                    decoration: const InputDecoration(
+                      labelText: 'Registration (optional)',
+                      hintText: 'For example, AB12 CDE',
+                      helperText:
+                          'Shared only with Circle colleagues on the trip card',
+                    ),
+                    validator: (value) {
+                      final trimmed = value?.trim() ?? '';
+                      if (trimmed.isEmpty) return null;
+                      if (!RegExp(r'^[A-Za-z0-9 ]{2,10}$').hasMatch(trimmed)) {
+                        return 'Use 2–10 letters, numbers or spaces';
+                      }
+                      return null;
+                    },
                   ),
                 ],
                 const SizedBox(height: 30),

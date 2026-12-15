@@ -2,7 +2,7 @@
 
 ## Profiles
 
-`CommuterProfile` represents a verified colleague’s commute-facing profile: first name, initials, role, workplace, worksite, approximate area, broad corridor, days, preferred times, vehicle summary, shift pattern, practical requirements and commute preferences.
+`CommuterProfile` represents a verified colleague’s commute-facing profile: first name, initials, role, workplace, worksite, approximate area, broad corridor, days, preferred times, vehicle summary, optional vehicle colour and registration for pickup recognition, shift pattern, practical requirements and commute preferences.
 
 ## Workplaces
 

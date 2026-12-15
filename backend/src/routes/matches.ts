@@ -31,6 +31,8 @@ function toMatchProfile(profile: {
   departureMinutes: number;
   availableSeats: number;
   vehicleSummary: string | null;
+  vehicleColour: string | null;
+  vehicleRegistration: string | null;
 }): MatchProfile {
   return {
     id: profile.id,
@@ -48,6 +50,8 @@ function toMatchProfile(profile: {
     departureMinutes: profile.departureMinutes,
     availableSeats: profile.availableSeats,
     vehicleSummary: profile.vehicleSummary,
+    vehicleColour: profile.vehicleColour,
+    vehicleRegistration: profile.vehicleRegistration,
   };
 }
 

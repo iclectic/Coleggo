@@ -32,6 +32,8 @@ class CommuterProfile {
     required this.departureMinutes,
     this.availableSeats = 0,
     this.vehicleSummary,
+    this.vehicleColour,
+    this.vehicleRegistration,
     this.verifiedWorkplace = true,
     this.privateLocation,
     this.shiftPattern,
@@ -58,7 +60,23 @@ class CommuterProfile {
   final int departureMinutes;
   final int availableSeats;
   final String? vehicleSummary;
+  final String? vehicleColour;
+  final String? vehicleRegistration;
   final bool verifiedWorkplace;
+
+  /// Colour + summary + registration for pickup recognition among colleagues.
+  String? get vehicleDisplay {
+    final colour = vehicleColour?.trim() ?? '';
+    final summary = vehicleSummary?.trim() ?? '';
+    final registration = vehicleRegistration?.trim().toUpperCase() ?? '';
+    final body = [colour, summary].where((part) => part.isNotEmpty).join(' ');
+    if (body.isNotEmpty && registration.isNotEmpty) {
+      return '$body · $registration';
+    }
+    if (body.isNotEmpty) return body;
+    if (registration.isNotEmpty) return registration;
+    return null;
+  }
   final PrivateCommuteLocation? privateLocation;
   final ShiftPattern? shiftPattern;
   final List<AccessibilityRequirement> accessibilityRequirements;
@@ -83,6 +101,8 @@ class CommuterProfile {
     int? departureMinutes,
     int? availableSeats,
     String? vehicleSummary,
+    String? vehicleColour,
+    String? vehicleRegistration,
     bool? verifiedWorkplace,
     PrivateCommuteLocation? privateLocation,
     ShiftPattern? shiftPattern,
@@ -108,6 +128,8 @@ class CommuterProfile {
     departureMinutes: departureMinutes ?? this.departureMinutes,
     availableSeats: availableSeats ?? this.availableSeats,
     vehicleSummary: vehicleSummary ?? this.vehicleSummary,
+    vehicleColour: vehicleColour ?? this.vehicleColour,
+    vehicleRegistration: vehicleRegistration ?? this.vehicleRegistration,
     verifiedWorkplace: verifiedWorkplace ?? this.verifiedWorkplace,
     privateLocation: privateLocation ?? this.privateLocation,
     shiftPattern: shiftPattern ?? this.shiftPattern,
@@ -139,6 +161,8 @@ class CommuterProfile {
     'departureMinutes': departureMinutes,
     'availableSeats': availableSeats,
     'vehicleSummary': vehicleSummary,
+    'vehicleColour': vehicleColour,
+    'vehicleRegistration': vehicleRegistration,
     'verifiedWorkplace': verifiedWorkplace,
     'privateLocation': privateLocation?.toJson(),
     'shiftPattern': shiftPattern?.toJson(),
@@ -170,6 +194,8 @@ class CommuterProfile {
     departureMinutes: json['departureMinutes'] as int,
     availableSeats: json['availableSeats'] as int? ?? 0,
     vehicleSummary: json['vehicleSummary'] as String?,
+    vehicleColour: json['vehicleColour'] as String?,
+    vehicleRegistration: json['vehicleRegistration'] as String?,
     verifiedWorkplace: json['verifiedWorkplace'] as bool? ?? true,
     privateLocation: json['privateLocation'] == null
         ? null

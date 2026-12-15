@@ -25,6 +25,8 @@ class BackendAuthRepository implements AuthRepository {
     required CommuteRole role,
     int availableSeats = 0,
     String? vehicleSummary,
+    String? vehicleColour,
+    String? vehicleRegistration,
   }) async {
     try {
       final response = await _client.post<Map<String, dynamic>>(
@@ -43,6 +45,8 @@ class BackendAuthRepository implements AuthRepository {
           'role': role.name,
           'availableSeats': availableSeats,
           'vehicleSummary': vehicleSummary,
+          'vehicleColour': vehicleColour,
+          'vehicleRegistration': vehicleRegistration,
         },
       );
       final data = response.data!;
@@ -342,6 +346,8 @@ class BackendAuthRepository implements AuthRepository {
         'role': profile.role.name,
         'availableSeats': profile.availableSeats,
         'vehicleSummary': profile.vehicleSummary,
+        'vehicleColour': profile.vehicleColour,
+        'vehicleRegistration': profile.vehicleRegistration,
       },
       'commute': {
         'days': commute.days.toList(),
@@ -456,6 +462,8 @@ class BackendAuthRepository implements AuthRepository {
       departureMinutes: json['departureMinutes'] as int,
       availableSeats: json['availableSeats'] as int? ?? 0,
       vehicleSummary: json['vehicleSummary'] as String?,
+      vehicleColour: json['vehicleColour'] as String?,
+      vehicleRegistration: json['vehicleRegistration'] as String?,
       verifiedWorkplace: json['workplaceVerified'] as bool? ?? false,
     );
   }

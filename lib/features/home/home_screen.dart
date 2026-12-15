@@ -499,12 +499,13 @@ class _NextJourneyCard extends ConsumerWidget {
               child: const Text('Mark arrived at worksite'),
             ),
           ],
-          if (journey?.tripCard?.vehicleSummary != null) ...[
+          if (journey?.tripCard?.vehicleDisplay != null ||
+              journey?.tripCard?.vehicleSummary != null) ...[
             const SizedBox(height: 4),
             Text(
               journey!.tripCard!.driverFirstName == null
-                  ? 'Vehicle: ${journey!.tripCard!.vehicleSummary}'
-                  : 'Vehicle: ${journey!.tripCard!.vehicleSummary} (${journey!.tripCard!.driverFirstName})',
+                  ? 'Vehicle: ${journey!.tripCard!.vehicleDisplay ?? journey!.tripCard!.vehicleSummary}'
+                  : 'Vehicle: ${journey!.tripCard!.vehicleDisplay ?? journey!.tripCard!.vehicleSummary} (${journey!.tripCard!.driverFirstName})',
             ),
           ],
           if (journey != null && journey!.arrivalTargetMinutes > 0) ...[

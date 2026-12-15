@@ -479,6 +479,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 236. Passenger waiting-at-pickup signal on trip card (manual, not live GPS). **Done** (`docs/pilot_waiting_pickup_execution_report.md`).
 237. Trip card progress phase from manual commute signals. **Done** (`docs/pilot_trip_progress_execution_report.md`).
 238. Expand UK public meeting-place catalogue across more cities. **Done** (`docs/pilot_uk_places_expand_execution_report.md`).
+239. Structured vehicle colour and registration on the trip card for pickup recognition. **Done** (`docs/pilot_vehicle_details_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
