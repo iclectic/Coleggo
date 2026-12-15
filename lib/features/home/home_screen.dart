@@ -38,6 +38,14 @@ class HomeScreen extends ConsumerWidget {
         : state.journeys
               .where((journey) => journey.circleId == activeCircle.id)
               .firstOrNull;
+    final nextCircleIds = state.journeys
+        .map((journey) => journey.circleId)
+        .where((id) => id.isNotEmpty)
+        .toSet()
+        .toList();
+    final nextCircleChoices = state.circles
+        .where((circle) => nextCircleIds.contains(circle.id))
+        .toList();
     final reliability = state.reliabilityProfiles.firstOrNull;
     final accepted = state.requests
         .where((item) => item.status == RequestStatus.accepted)
@@ -109,6 +117,31 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(height: 4),
               const Text('Your private workplace commute network.'),
               const SizedBox(height: 20),
+              if (nextCircleChoices.length > 1) ...[
+                Text(
+                  'Choose which Circle journey to follow',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final circle in nextCircleChoices)
+                      ChoiceChip(
+                        label: Text(circle.name),
+                        selected: circle.id == state.activeCircleId,
+                        onSelected: (selected) {
+                          if (!selected) return;
+                          ref
+                              .read(appControllerProvider.notifier)
+                              .selectActiveCircle(circle.id);
+                        },
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+              ],
               _NextJourneyCard(
                 circle: activeCircle,
                 journey: nextJourney,

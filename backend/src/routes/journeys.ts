@@ -188,12 +188,28 @@ router.get('/next', requireAuth, async (req: AuthRequest, res) => {
     });
   const completedToday = pickEarliestCompletedNextJourney(completedCandidates);
   const journey = preferActiveNextJourney(activeJourney, completedToday);
+  const candidatePool = activeJourney
+    ? activeCandidates
+    : completedCandidates;
   if (!journey) {
-    res.json({ journey: null, circleCount: circleIds.length });
+    res.json({
+      journey: null,
+      journeys: [],
+      circleCount: circleIds.length,
+    });
     return;
   }
+  const orderedCandidates = [
+    journey,
+    ...candidatePool.filter((item) => item.id !== journey.id),
+  ];
+  const journeys = [];
+  for (const candidate of orderedCandidates) {
+    journeys.push(await toJourneyDto(candidate, profile.id));
+  }
   res.json({
-    journey: await toJourneyDto(journey, profile.id),
+    journey: journeys[0] ?? null,
+    journeys,
     circleCount: circleIds.length,
   });
 });
