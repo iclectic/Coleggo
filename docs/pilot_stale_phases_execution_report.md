@@ -16,7 +16,7 @@ Tune soft stale warnings by trip phase so short-lived pickup micro-signals and p
 
 ## Deferred
 
-Optional longer threshold for boarded and worksite-arrival marks once the commute is underway.
+None for this slice.
 
 ## Proof
 
