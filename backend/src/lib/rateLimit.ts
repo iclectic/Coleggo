@@ -326,6 +326,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Moderation queue reads',
   },
+  {
+    keyPrefix: 'legal-holds-read:',
+    limit: 60,
+    windowMs: 60_000,
+    description: 'Legal hold list reads',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{
