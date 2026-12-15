@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import '../../data/models/location_share_pin.dart';
 import '../../data/models/meeting_place.dart';
 import '../../data/models/world_city.dart';
+import '../../data/services/backend_api_client.dart';
 
 /// Zoom when first focusing a bound meeting pin (during or before pulse).
 const double kMeetingPinFocusZoom = 14;
@@ -132,6 +133,25 @@ bool shouldRunPeerPinRefreshTimer({
     return true;
   }
   return shouldRefreshPeerPinAgeLabels(pins);
+}
+
+/// Whether share polling should wait out a rate-limit backoff window.
+bool shouldSkipSharePollForBackoff({
+  required DateTime now,
+  DateTime? backoffUntil,
+}) {
+  if (backoffUntil == null) return false;
+  return now.isBefore(backoffUntil);
+}
+
+/// How long to pause share polls after a 429 / Retry-After style message.
+Duration mapSharePollBackoffDuration(String? rateLimitMessage) {
+  final seconds = outboxRetryDelaySeconds(
+    rateLimitMessage,
+    fallback: 60,
+    cap: 120,
+  );
+  return Duration(seconds: seconds);
 }
 
 /// Collects map centres for the city map camera fit.

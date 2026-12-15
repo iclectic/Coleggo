@@ -300,4 +300,30 @@ void main() {
       isFalse,
     );
   });
+
+  test('map share poll backoff honours Retry-After style wait copy', () {
+    final now = DateTime.utc(2026, 12, 15, 12);
+    expect(
+      shouldSkipSharePollForBackoff(
+        now: now,
+        backoffUntil: now.add(const Duration(seconds: 30)),
+      ),
+      isTrue,
+    );
+    expect(
+      shouldSkipSharePollForBackoff(
+        now: now.add(const Duration(seconds: 31)),
+        backoffUntil: now.add(const Duration(seconds: 30)),
+      ),
+      isFalse,
+    );
+    expect(
+      mapSharePollBackoffDuration('Too many requests. Please wait 45 seconds.'),
+      const Duration(seconds: 45),
+    );
+    expect(
+      mapSharePollBackoffDuration(null),
+      const Duration(seconds: 60),
+    );
+  });
 }
