@@ -179,6 +179,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot journey underway | Driver can mark the shared commute underway to worksite | `docs/pilot_journey_underway_execution_report.md` |
 | Pilot arrived worksite | Driver can mark arrival at worksite without live GPS | `docs/pilot_arrived_worksite_execution_report.md` |
 | Pilot worksite Maps link | Open shared worksite destination in external Maps | `docs/pilot_worksite_maps_link_execution_report.md` |
+| Pilot commute directions | Open suggested pickup-to-worksite driving directions in Maps | `docs/pilot_commute_directions_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |

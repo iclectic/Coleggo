@@ -226,6 +226,7 @@
 | Journey underway to worksite | Done | `docs/pilot_journey_underway_execution_report.md` |
 | Arrived at worksite signal | Done | `docs/pilot_arrived_worksite_execution_report.md` |
 | Open worksite in external Maps | Done | `docs/pilot_worksite_maps_link_execution_report.md` |
+| Pickup-to-worksite directions | Done | `docs/pilot_commute_directions_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
