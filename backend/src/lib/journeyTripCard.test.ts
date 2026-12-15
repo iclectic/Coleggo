@@ -804,6 +804,50 @@ describe('buildJourneyTripCard', () => {
     );
   });
 
+  it('suggests mark boarded after driver last call', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverLastCallAt: '2026-12-15T07:18:00.000Z',
+      canMarkBoarded: true,
+    });
+    expect(card.suggestMarkBoarded).toBe(true);
+    expect(card.suggestMarkBoardedLabel).toMatch(/last call/i);
+    expect(card.timingNote).toMatch(/mark that you have boarded/i);
+    expect(card.summaryCopy).toMatch(/Board now: Driver has given last call/);
+  });
+
+  it('suggests mark boarded after driver ready for boarding', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverReadyToBoardAt: '2026-12-15T07:17:00.000Z',
+      canMarkBoarded: true,
+    });
+    expect(card.suggestMarkBoarded).toBe(true);
+    expect(card.suggestMarkBoardedLabel).toMatch(/ready for boarding/i);
+    expect(card.canMarkBoarded).toBe(true);
+  });
+
+  it('does not suggest boarded when the passenger already boarded', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverLastCallAt: '2026-12-15T07:18:00.000Z',
+      canMarkBoarded: true,
+      boardedByMe: true,
+      boardedCount: 1,
+    });
+    expect(card.suggestMarkBoarded).toBe(false);
+    expect(card.canMarkBoarded).toBe(false);
+  });
+
   it('suggests mark underway when all travelling passengers have boarded', () => {
     const card = buildJourneyTripCard({
       departureWindow: '07:10-07:25',
