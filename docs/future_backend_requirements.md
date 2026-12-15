@@ -147,6 +147,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Highlight bound Circle meeting point on the city map after save
 - Animated pulse on newly bound city-map meeting pins
 - Optional reduced-motion preference for city-map pin animations
+- Settle city-map camera on newly bound meeting pins after pulse
 - Driver journey-underway-to-worksite signal on trip card (manual, not live GPS)
 - Driver arrived-at-worksite signal on trip card (manual, not live GPS)
 - Open worksite destination in external Maps (Google Maps URL; no embedded SDK)
