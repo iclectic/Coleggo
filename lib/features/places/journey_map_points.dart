@@ -271,6 +271,14 @@ int? _landmarkSuggestionScore(String needle, MeetingPlaceSuggestion place) {
 /// Default radius when capping spelling suggestions to nearby curated hits.
 const double kLandmarkSuggestionMaxDistanceKm = 40;
 
+/// Ranking origin for landmark spelling suggestions: device when known, else city.
+LatLng landmarkSuggestionNearPoint({
+  required WorldCity city,
+  LatLng? devicePoint,
+}) {
+  return devicePoint ?? LatLng(city.latitude, city.longitude);
+}
+
 /// Suggest curated landmarks when an exact filter miss looks like a typo.
 ///
 /// When [nearLatitude]/[nearLongitude] are set, candidates beyond
