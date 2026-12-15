@@ -5916,6 +5916,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     canClearJourneyComplete,
     thanksCount,
     thankedByMe,
+    thankedDriverAt: myAck?.thankedDriverAt ?? null,
     canThankDriver,
     canClearThanks,
     allEligibleThanked,
