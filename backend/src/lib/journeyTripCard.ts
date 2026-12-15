@@ -28,6 +28,12 @@ export type JourneyTripCard = {
   boardedCount: number;
   boardedByMe: boolean;
   canMarkBoarded: boolean;
+  /** Circle seat capacity for this journey. */
+  seatCapacity: number | null;
+  /** Members confirmed travelling for this occurrence. */
+  confirmedCount: number;
+  /** Human-readable seat fill, for example "2 of 4 seats confirmed · 1 boarded". */
+  seatFillLabel: string | null;
   driverDepartedForPickupAt: string | null;
   driverArrivedAtPickupAt: string | null;
   driverUnderwayToWorksiteAt: string | null;
@@ -91,6 +97,36 @@ export function composeDriverDelayLabel(minutes: number | null | undefined): str
   if (minutes == null || !Number.isFinite(minutes) || minutes <= 0) return null;
   const rounded = Math.round(minutes);
   return `Running about ${rounded} minutes late`;
+}
+
+export function composeSeatFillLabel(input: {
+  seatCapacity?: number | null;
+  confirmedCount?: number | null;
+  boardedCount?: number | null;
+}): string | null {
+  const seats =
+    input.seatCapacity != null && Number.isFinite(input.seatCapacity) && input.seatCapacity > 0
+      ? Math.round(input.seatCapacity)
+      : null;
+  const confirmed =
+    input.confirmedCount != null && Number.isFinite(input.confirmedCount)
+      ? Math.max(0, Math.round(input.confirmedCount))
+      : 0;
+  const boarded =
+    input.boardedCount != null && Number.isFinite(input.boardedCount)
+      ? Math.max(0, Math.round(input.boardedCount))
+      : 0;
+  if (seats == null && confirmed === 0 && boarded === 0) return null;
+  if (seats != null && boarded > 0) {
+    return `${confirmed} of ${seats} seats confirmed · ${boarded} boarded`;
+  }
+  if (seats != null) {
+    return `${confirmed} of ${seats} seats confirmed`;
+  }
+  if (boarded > 0) {
+    return `${confirmed} confirmed · ${boarded} boarded`;
+  }
+  return `${confirmed} confirmed`;
 }
 
 export function composeVehicleDisplay(input: {
@@ -203,6 +239,8 @@ export function buildJourneyTripCard(input: {
   boardedCount?: number;
   boardedByMe?: boolean;
   canMarkBoarded?: boolean;
+  seatCapacity?: number | null;
+  confirmedCount?: number | null;
   driverDepartedForPickupAt?: Date | string | null;
   driverArrivedAtPickupAt?: Date | string | null;
   driverUnderwayToWorksiteAt?: Date | string | null;
@@ -325,6 +363,19 @@ export function buildJourneyTripCard(input: {
     boardedByMe: input.boardedByMe ?? false,
     canMarkBoarded:
       Boolean(input.canMarkBoarded) && !input.boardedByMe && !arrivedWorksite,
+    seatCapacity:
+      input.seatCapacity != null && Number.isFinite(input.seatCapacity) && input.seatCapacity > 0
+        ? Math.round(input.seatCapacity)
+        : null,
+    confirmedCount:
+      input.confirmedCount != null && Number.isFinite(input.confirmedCount)
+        ? Math.max(0, Math.round(input.confirmedCount))
+        : 0,
+    seatFillLabel: composeSeatFillLabel({
+      seatCapacity: input.seatCapacity,
+      confirmedCount: input.confirmedCount,
+      boardedCount: input.boardedCount,
+    }),
     driverDepartedForPickupAt: departedAt,
     driverArrivedAtPickupAt: arrivedAt,
     driverUnderwayToWorksiteAt: underwayAt,

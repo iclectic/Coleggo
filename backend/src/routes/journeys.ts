@@ -1718,6 +1718,8 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     boardedCount,
     boardedByMe: Boolean(myAck?.boardedAt),
     canMarkBoarded,
+    seatCapacity: journey.circle.seats ?? null,
+    confirmedCount: confirmed,
     driverDepartedForPickupAt: journey.driverDepartedForPickupAt ?? null,
     driverArrivedAtPickupAt: journey.driverArrivedAtPickupAt ?? null,
     driverUnderwayToWorksiteAt: journey.driverUnderwayToWorksiteAt ?? null,

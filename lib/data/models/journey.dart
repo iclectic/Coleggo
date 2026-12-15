@@ -156,6 +156,9 @@ class JourneyTripCard {
     this.boardedCount = 0,
     this.boardedByMe = false,
     this.canMarkBoarded = false,
+    this.seatCapacity,
+    this.confirmedCount = 0,
+    this.seatFillLabel,
     this.driverDepartedForPickupAt,
     this.driverArrivedAtPickupAt,
     this.driverUnderwayToWorksiteAt,
@@ -206,6 +209,9 @@ class JourneyTripCard {
   final int boardedCount;
   final bool boardedByMe;
   final bool canMarkBoarded;
+  final int? seatCapacity;
+  final int confirmedCount;
+  final String? seatFillLabel;
   final DateTime? driverDepartedForPickupAt;
   final DateTime? driverArrivedAtPickupAt;
   final DateTime? driverUnderwayToWorksiteAt;
@@ -268,6 +274,9 @@ class JourneyTripCard {
         boardedCount: json['boardedCount'] as int? ?? 0,
         boardedByMe: json['boardedByMe'] == true,
         canMarkBoarded: json['canMarkBoarded'] == true,
+        seatCapacity: json['seatCapacity'] as int?,
+        confirmedCount: json['confirmedCount'] as int? ?? 0,
+        seatFillLabel: json['seatFillLabel'] as String?,
         driverDepartedForPickupAt: json['driverDepartedForPickupAt'] == null
             ? null
             : DateTime.tryParse(json['driverDepartedForPickupAt'] as String),

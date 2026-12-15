@@ -487,6 +487,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 244. Flutter workplace catalogue exposes worksite public coordinates. **Done** (`docs/pilot_worksite_coords_client_execution_report.md`).
 245. Driver running-late estimate on trip card (manual minutes, not live traffic ETA). **Done** (`docs/pilot_driver_delayed_execution_report.md`).
 246. Post-trip peer commute feedback for drivers and passengers (behavioural tags, not star ratings). **Done** (`docs/pilot_commute_feedback_execution_report.md`).
+247. Trip card seat fill from Circle capacity, confirmations and boarding. **Done** (`docs/pilot_seat_fill_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
