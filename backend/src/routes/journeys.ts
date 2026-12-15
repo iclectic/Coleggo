@@ -4653,10 +4653,20 @@ router.post('/:id/thanks', requireAuth, withIdempotency, async (req: AuthRequest
     where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
   });
   if (existing?.thankedDriverAt) {
+    const existingAttendances = await prisma.attendance.findMany({
+      where: { journeyId: id },
+      select: { profileId: true, status: true, thankedDriverAt: true },
+    });
     res.json({
       thanked: true,
       alreadyMarked: true,
       thankedDriverAt: existing.thankedDriverAt,
+      allEligibleThanked: areAllEligiblePassengersThanked({
+        driverProfileId,
+        memberships: journey.circle.memberships,
+        attendances: existingAttendances,
+        driverArrivedAtWorksiteAt: journey.driverArrivedAtWorksiteAt,
+      }),
     });
     return;
   }
@@ -4698,10 +4708,51 @@ router.post('/:id/thanks', requireAuth, withIdempotency, async (req: AuthRequest
       priority: NotificationPriority.normal,
     });
   }
+  const thanksAttendances = await prisma.attendance.findMany({
+    where: { journeyId: id },
+    select: { profileId: true, status: true, thankedDriverAt: true },
+  });
+  const allEligibleThanked = areAllEligiblePassengersThanked({
+    driverProfileId,
+    memberships: journey.circle.memberships,
+    attendances: thanksAttendances,
+    driverArrivedAtWorksiteAt: journey.driverArrivedAtWorksiteAt,
+  });
+  if (allEligibleThanked) {
+    await recordEvent({
+      type: 'journey_all_eligible_thanked',
+      actorUserId: req.userId,
+      subjectType: 'journey',
+      subjectId: id,
+      payload: {
+        attendanceId: attendance.id,
+        thankedDriverAt: thankedAt.toISOString(),
+        driverProfileId,
+      },
+    });
+    for (const member of journey.circle.memberships) {
+      if (member.profileId === profile.id || member.paused) continue;
+      const isDriverRecipient =
+        member.profileId === driverProfileId
+        || member.role === MembershipRole.organiser
+        || member.role === MembershipRole.driver
+        || member.role === MembershipRole.backupDriver;
+      if (!isDriverRecipient) continue;
+      await notifyUser({
+        userId: member.profile.userId,
+        type: NotificationType.system,
+        title: 'All colleagues said thanks',
+        body:
+          'Every eligible colleague has thanked you for this commute. This is a courtesy signal, not a tip or payment.',
+        priority: NotificationPriority.normal,
+      });
+    }
+  }
   res.json({
     thanked: true,
     alreadyMarked: false,
     thankedDriverAt: attendance.thankedDriverAt,
+    allEligibleThanked,
   });
 });
 
