@@ -110,6 +110,20 @@ describe('Pilot observability', () => {
     expect(listed.body.events.length).toBeGreaterThan(0);
     expect(listed.body.events[0].platform).toBe('ios');
 
+    resetRateLimits();
+    for (let i = 0; i < 60; i += 1) {
+      const ok = await request(app)
+        .get('/telemetry/events')
+        .set('Authorization', `Bearer ${token}`);
+      expect(ok.status).toBe(200);
+    }
+    const telemetryReadLimited = await request(app)
+      .get('/telemetry/events')
+      .set('Authorization', `Bearer ${token}`);
+    expect(telemetryReadLimited.status).toBe(429);
+    expect(telemetryReadLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
+
     const traces = await request(app)
       .get('/telemetry/traces')
       .set('Authorization', `Bearer ${token}`);

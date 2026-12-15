@@ -77,6 +77,14 @@ router.post('/events', requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.get('/events', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`telemetry-read:${req.userId ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many telemetry reads. Try again shortly.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const events = await prisma.clientTelemetryEvent.findMany({
     where: { userId: req.userId },
     orderBy: { createdAt: 'desc' },
@@ -96,6 +104,14 @@ router.get('/events', requireAuth, async (req: AuthRequest, res) => {
 
 /** Mock OTEL JSON dump for staging on-call. */
 router.get('/traces', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`telemetry-read:${req.userId ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many telemetry reads. Try again shortly.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const limit = Number(req.query.limit ?? 50);
   const spans = listMockSpans(Number.isFinite(limit) ? limit : 50);
   res.json({
@@ -106,7 +122,15 @@ router.get('/traces', requireAuth, async (req: AuthRequest, res) => {
 });
 
 /** Pilot mock attestation policy for facilitator diagnostics. */
-router.get('/attestation', requireAuth, (_req: AuthRequest, res) => {
+router.get('/attestation', requireAuth, (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`telemetry-read:${req.userId ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many telemetry reads. Try again shortly.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   res.json({
     provider: 'mock',
     header: 'X-Coleggo-Attestation',
