@@ -62,6 +62,16 @@ describe('Phase 1 production seam', () => {
     const response = await request(app).get('/workplaces');
     expect(response.status).toBe(200);
     expect(response.body.workplaces[0].name).toBe('Green Corridor Co');
+
+    resetRateLimits();
+    for (let i = 0; i < 60; i += 1) {
+      const ok = await request(app).get('/workplaces');
+      expect(ok.status).toBe(200);
+    }
+    const workplacesPublicLimited = await request(app).get('/workplaces');
+    expect(workplacesPublicLimited.status).toBe(429);
+    expect(workplacesPublicLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
   });
 
   it('registers organiser and passenger, then verifies workplace', async () => {

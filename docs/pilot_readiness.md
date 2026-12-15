@@ -176,6 +176,7 @@
 | Validation pack read rate limit | Done | `docs/pilot_validation_read_limit_execution_report.md` |
 | Workplace membership read rate limit | Done | `docs/pilot_workplaces_read_limit_execution_report.md` |
 | Manual job catalogue rate limit | Done | `docs/pilot_jobs_catalog_limit_execution_report.md` |
+| Public workplace catalogue rate limit | Done | `docs/pilot_workplaces_public_limit_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
