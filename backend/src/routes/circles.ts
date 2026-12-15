@@ -800,7 +800,12 @@ router.post('/:id/pause-participation', requireAuth, withIdempotency, async (req
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
   const rate = checkRateLimit(`pause-participation:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many participation pause updates. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many participation pause updates. Try again shortly.',
+      { actorUserId: req.userId, keyPrefix: 'pause-participation' },
+    );
     return;
   }
   const schema = z.object({ paused: z.boolean() });

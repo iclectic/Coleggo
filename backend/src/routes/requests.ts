@@ -76,7 +76,12 @@ router.get('/mine', requireAuth, async (req: AuthRequest, res) => {
 router.post('/:id/cancel', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`request-cancel:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many request cancellations. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many request cancellations. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'request-cancel' },
+    );
     return;
   }
   const id = paramId(req, 'id');
