@@ -612,14 +612,17 @@ describe('buildJourneyTripCard', () => {
       workplaceName: 'Green Corridor',
       passengerArrivedAtWorksiteCount: 2,
       passengerArrivedAtWorksiteByMe: true,
+      passengerArrivedAtWorksiteAt: '2026-12-15T07:40:00.000Z',
       canMarkPassengerArrivedAtWorksite: true,
       passengerArrivedAtWorksiteMembers: [
         { profileId: 'p1', firstName: 'Alex' },
         { profileId: 'p2', firstName: 'Jordan' },
       ],
+      now: '2026-12-15T07:46:00.000Z',
     });
     expect(card.passengerArrivedAtWorksiteCount).toBe(2);
     expect(card.passengerArrivedAtWorksiteByMe).toBe(true);
+    expect(card.passengerArrivedAtWorksiteAgeLabel).toBe('about 6 minutes ago');
     expect(card.canMarkPassengerArrivedAtWorksite).toBe(false);
     expect(card.canClearPassengerArrivedAtWorksite).toBe(false);
     expect(card.passengerArrivedAtWorksiteLabel).toBe(
@@ -629,7 +632,9 @@ describe('buildJourneyTripCard', () => {
       /At worksite: Alex and Jordan have arrived at worksite/,
     );
     expect(card.progressPhase).toBe('passengers_at_worksite');
-    expect(card.progressLabel).toBe('Colleagues arrived at worksite');
+    expect(card.progressLabel).toMatch(
+      /colleagues arrived at worksite · about 6 minutes ago/i,
+    );
     expect(card.timingNote).toMatch(/colleagues have marked arrival at worksite/i);
   });
 
@@ -1054,6 +1059,7 @@ describe('buildJourneyTripCard', () => {
       workplaceName: 'Green Corridor',
       passengerDelayedCount: 2,
       passengerDelayedByMe: true,
+      passengerDelayedAt: '2026-12-15T07:02:00.000Z',
       passengerDelayMinutes: 10,
       passengerDelayedMembers: [
         { profileId: 'p1', firstName: 'Alex', delayMinutes: 10 },
@@ -1061,9 +1067,11 @@ describe('buildJourneyTripCard', () => {
       ],
       canMarkPassengerDelayed: true,
       canClearPassengerDelayed: true,
+      now: '2026-12-15T07:10:00.000Z',
     });
     expect(card.passengerDelayedCount).toBe(2);
     expect(card.passengerDelayedByMe).toBe(true);
+    expect(card.passengerDelayedAgeLabel).toBe('about 8 minutes ago');
     expect(card.passengerDelayMinutes).toBe(10);
     expect(card.passengerDelayLabel).toBe('Running about 10 minutes late to pickup');
     expect(card.passengerDelaySummaryLabel).toBe(

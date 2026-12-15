@@ -16,7 +16,7 @@ Show relative ages for the viewer's own walking, waiting, spotted-vehicle, and b
 
 ## Deferred
 
-Relative ages for passenger worksite-arrival and delay signals.
+Relative ages for passenger worksite-arrival and delay signals. **Done** as item 310 (`docs/pilot_worksite_passenger_age_execution_report.md`).
 
 ## Proof
 
