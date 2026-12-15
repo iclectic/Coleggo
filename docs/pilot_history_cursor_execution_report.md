@@ -1,0 +1,27 @@
+# Pilot keyset cursor paging for journey history
+
+**Date:** 15 December 2026  
+**Branch:** `cursor/pilot-history-cursor-1a1a`  
+**Roadmap item:** 361
+
+## Goal
+
+Page completed and archived Circle journey history with stable keyset cursors so Load more stays consistent as newer trips land, without inventing live GPS.
+
+## Delivered
+
+1. `GET /journeys/recent` accepts `cursor` and returns `nextCursor`  
+2. Prisma `cursor` / `skip: 1` keyset paging preferred over offset  
+3. Offset / `nextOffset` kept for older clients  
+4. Flutter history list Load more uses `nextCursor` when present  
+
+## Deferred
+
+Circle or state filters on the history list.
+
+## Proof
+
+```bash
+cd backend && npx tsc --noEmit && npm test -- --testPathPattern='recentJourneys'
+dart analyze lib/data/models/recent_journey_page.dart lib/features/home/journey_history_list_screen.dart lib/data/repositories/backend_journey_repository.dart lib/data/repositories/local_repositories.dart lib/features/state/app_controller.dart
+```

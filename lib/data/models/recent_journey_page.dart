@@ -7,6 +7,8 @@ class RecentJourneyPage {
     required this.offset,
     required this.hasMore,
     this.nextOffset,
+    this.cursor,
+    this.nextCursor,
   });
 
   final List<RecentJourneySummary> journeys;
@@ -14,6 +16,8 @@ class RecentJourneyPage {
   final int offset;
   final bool hasMore;
   final int? nextOffset;
+  final String? cursor;
+  final String? nextCursor;
 
   factory RecentJourneyPage.fromJson(Map<String, dynamic> json) {
     final listed = json['journeys'] as List<dynamic>? ?? const [];
@@ -26,6 +30,8 @@ class RecentJourneyPage {
       offset: json['offset'] as int? ?? 0,
       hasMore: json['hasMore'] == true,
       nextOffset: json['nextOffset'] as int?,
+      cursor: json['cursor'] as String?,
+      nextCursor: json['nextCursor'] as String?,
     );
   }
 }

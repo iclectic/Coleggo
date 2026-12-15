@@ -46,8 +46,10 @@ import { notifyUser } from '../lib/notifyUser';
 import { prisma } from '../lib/prisma';
 import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import {
+  normalizeRecentJourneyCursor,
   normalizeRecentJourneyLimit,
   normalizeRecentJourneyOffset,
+  nextRecentJourneyCursor,
   toRecentJourneySummary,
   trimRecentJourneyOverfetch,
 } from '../lib/recentJourneys';
@@ -269,9 +271,14 @@ router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
   const limit = normalizeRecentJourneyLimit(
     typeof req.query.limit === 'string' ? Number(req.query.limit) : null,
   );
-  const offset = normalizeRecentJourneyOffset(
-    typeof req.query.offset === 'string' ? Number(req.query.offset) : null,
+  const cursor = normalizeRecentJourneyCursor(
+    typeof req.query.cursor === 'string' ? req.query.cursor : null,
   );
+  const offset = cursor
+    ? 0
+    : normalizeRecentJourneyOffset(
+      typeof req.query.offset === 'string' ? Number(req.query.offset) : null,
+    );
   const memberships = await prisma.circleMembership.findMany({
     where: { profileId: profile.id },
     select: { circleId: true },
@@ -282,13 +289,29 @@ router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
       journeys: [],
       limit,
       offset,
+      cursor: null,
       hasMore: false,
       nextOffset: null,
+      nextCursor: null,
       circleCount: 0,
     });
     return;
   }
-  // Page at the database so history is not capped by an in-memory fetch window.
+  // Prefer keyset cursor paging; keep offset for older clients.
+  let pageCursor = cursor;
+  if (pageCursor) {
+    const cursorRow = await prisma.journeyOccurrence.findFirst({
+      where: {
+        id: pageCursor,
+        circleId: { in: circleIds },
+        state: { in: [JourneyState.completed, JourneyState.archived] },
+      },
+      select: { id: true },
+    });
+    if (!cursorRow) {
+      pageCursor = null;
+    }
+  }
   const rows = await prisma.journeyOccurrence.findMany({
     where: {
       circleId: { in: circleIds },
@@ -299,7 +322,9 @@ router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
       { scheduledFor: 'desc' },
       { id: 'desc' },
     ],
-    skip: offset,
+    ...(pageCursor
+      ? { cursor: { id: pageCursor }, skip: 1 }
+      : { skip: offset }),
     take: limit + 1,
     include: {
       circle: {
@@ -309,7 +334,11 @@ router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
       },
     },
   });
-  const page = trimRecentJourneyOverfetch(rows, limit, offset);
+  const page = trimRecentJourneyOverfetch(
+    rows,
+    limit,
+    pageCursor ? 0 : offset,
+  );
   const recent = page.items.map((journey) =>
     toRecentJourneySummary({
       id: journey.id,
@@ -323,6 +352,7 @@ router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
       meetingPointLabel: journey.circle.meetingPointLabel,
     }),
   );
+  const nextCursor = nextRecentJourneyCursor(recent, page.hasMore);
   res.json({
     journeys: recent.map((journey) => ({
       id: journey.id,
@@ -337,8 +367,10 @@ router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
     })),
     limit: page.limit,
     offset: page.offset,
+    cursor: pageCursor,
     hasMore: page.hasMore,
-    nextOffset: page.hasMore ? page.offset + page.limit : null,
+    nextOffset: page.hasMore && !pageCursor ? page.offset + page.limit : null,
+    nextCursor,
     circleCount: circleIds.length,
   });
 });
