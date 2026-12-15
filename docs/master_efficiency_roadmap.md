@@ -605,6 +605,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 362. Filter journey history by completed or archived state. **Done** (`docs/pilot_history_state_filter_execution_report.md`).
 363. Filter journey history by Circle. **Done** (`docs/pilot_history_circle_filter_execution_report.md`).
 364. Suggest mark commute underway when all travelling passengers have boarded. **Done** (`docs/pilot_suggest_underway_execution_report.md`).
+365. Auto-mark commute underway when all travelling passengers have boarded. **Done** (`docs/pilot_auto_underway_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

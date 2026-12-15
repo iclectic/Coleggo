@@ -12,6 +12,7 @@ import { recordEvent } from '../lib/audit';
 import { assertAttendanceTransition } from '../lib/attendanceStates';
 import { tryAutoArriveAtWorksite } from '../lib/autoArriveAtWorksite';
 import { tryAutoCompleteSettledJourney } from '../lib/autoCompleteSettledJourney';
+import { tryAutoMarkJourneyUnderway } from '../lib/autoMarkJourneyUnderway';
 import { composeThanksCostShareNudge } from '../lib/costShareSuggestion';
 import {
   buildCommuteFeedbackTargets,
@@ -1678,6 +1679,7 @@ router.post('/:id/boarded', requireAuth, withIdempotency, async (req: AuthReques
       circle: {
         include: {
           memberships: { include: { profile: true } },
+          worksite: true,
         },
       },
     },
@@ -1783,11 +1785,81 @@ router.post('/:id/boarded', requireAuth, withIdempotency, async (req: AuthReques
       priority: NotificationPriority.actionRequired,
     });
   }
+  const journeyAttendances = await prisma.attendance.findMany({
+    where: { journeyId: id },
+    select: {
+      profileId: true,
+      boardedAt: true,
+      status: true,
+    },
+  });
+  const allTravellingBoarded =
+    !journey.driverUnderwayToWorksiteAt
+    && !journey.driverArrivedAtWorksiteAt
+    && areAllTravellingPassengersBoarded({
+      driverProfileId,
+      attendances: journeyAttendances,
+    });
+  let driverAutoUnderway = false;
+  let driverUnderwayToWorksiteAt = journey.driverUnderwayToWorksiteAt;
+  if (allTravellingBoarded) {
+    await recordEvent({
+      type: 'journey_all_travelling_boarded',
+      actorUserId: req.userId,
+      subjectType: 'journey',
+      subjectId: id,
+      payload: {
+        attendanceId: attendance.id,
+        boardedAt: boardedAt.toISOString(),
+      },
+    });
+    const autoUnderway = await tryAutoMarkJourneyUnderway(prisma, {
+      journeyId: id,
+      state: journey.state,
+      driverId: journey.driverId,
+      driverUnderwayToWorksiteAt: journey.driverUnderwayToWorksiteAt,
+      driverArrivedAtWorksiteAt: journey.driverArrivedAtWorksiteAt,
+      driverArrivedAtPickupAt: journey.driverArrivedAtPickupAt,
+      driverDepartedForPickupAt: journey.driverDepartedForPickupAt,
+      meetingPointLabel: journey.circle.meetingPointLabel,
+      worksiteName: journey.circle.worksite.name,
+      memberships: journey.circle.memberships,
+      attendances: journeyAttendances,
+      actorUserId: req.userId,
+      actorProfileId: profile.id,
+      now: boardedAt,
+    });
+    driverAutoUnderway = autoUnderway.autoUnderway;
+    driverUnderwayToWorksiteAt =
+      autoUnderway.underwayAt ?? journey.driverUnderwayToWorksiteAt;
+    if (!autoUnderway.autoUnderway) {
+      for (const member of journey.circle.memberships) {
+        if (member.profileId === profile.id || member.paused) continue;
+        const isDriverRecipient =
+          member.profileId === driverProfileId
+          || member.role === MembershipRole.organiser
+          || member.role === MembershipRole.driver
+          || member.role === MembershipRole.backupDriver;
+        if (!isDriverRecipient) continue;
+        await notifyUser({
+          userId: member.profile.userId,
+          type: NotificationType.system,
+          title: 'All travelling colleagues boarded',
+          body:
+            'All travelling colleagues have boarded. Mark commute underway when ready. This is a manual signal, not live GPS.',
+          priority: NotificationPriority.actionRequired,
+        });
+      }
+    }
+  }
   res.json({
     boarded: true,
     alreadyMarked: false,
     boardedAt: attendance.boardedAt,
     meetingPointLabel: journey.circle.meetingPointLabel,
+    allTravellingBoarded,
+    driverAutoUnderway,
+    driverUnderwayToWorksiteAt,
   });
 });
 
