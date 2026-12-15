@@ -734,11 +734,21 @@ class _NextJourneyCard extends ConsumerWidget {
               ),
             if ((journey!.tripCard!.suggestRefreshStaleSignalLabel ?? '')
                 .trim()
-                .isNotEmpty)
+                .isNotEmpty) ...[
               Text(
                 journey!.tripCard!.suggestRefreshStaleSignalLabel!,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
+              if (journey!.tripCard!.suggestRefreshStaleSignal) ...[
+                const SizedBox(height: 8),
+                FilledButton(
+                  onPressed: () => ref
+                      .read(appControllerProvider.notifier)
+                      .refreshProgressSignal(journey!.id),
+                  child: const Text('Confirm still accurate'),
+                ),
+              ],
+            ],
             if (journey!.tripCard!.progressSteps.isNotEmpty) ...[
               const SizedBox(height: 6),
               Text(

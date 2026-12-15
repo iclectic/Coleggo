@@ -1411,7 +1411,7 @@ describe('buildJourneyTripCard', () => {
     expect(card.progressStaleHint).toBe('may be out of date');
     expect(card.suggestRefreshStaleSignal).toBe(true);
     expect(card.suggestRefreshStaleSignalLabel).toMatch(
-      /clear it if it is no longer accurate/i,
+      /confirm it is still accurate/i,
     );
   });
 

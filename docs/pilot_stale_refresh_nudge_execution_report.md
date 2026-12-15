@@ -16,7 +16,7 @@ When the primary trip progress mark may be out of date and the viewer can clear 
 
 ## Deferred
 
-One-tap reconfirm that refreshes the same mark without clearing first.
+None for this slice.
 
 ## Proof
 

@@ -1926,7 +1926,7 @@ export function buildJourneyTripCard(input: {
   const suggestRefreshStaleSignal =
     Boolean(progressStaleHint) && canClearProgressSignal;
   const suggestRefreshStaleSignalLabel = suggestRefreshStaleSignal
-    ? 'This progress mark may be out of date. Clear it if it is no longer accurate.'
+    ? 'This progress mark may be out of date. Confirm it is still accurate, or clear it if not.'
     : null;
   const progressLabelWithAge = progressAgePure
     ? `${progress.progressLabel} · ${progressAgePure}`
