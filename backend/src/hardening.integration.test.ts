@@ -317,6 +317,20 @@ describe('Pilot hardening steps', () => {
     );
     expect(expiredRow.requesterProfileId).toBeTruthy();
 
+    resetRateLimits();
+    for (let i = 0; i < 60; i += 1) {
+      const ok = await request(app)
+        .get('/requests/mine')
+        .set('Authorization', `Bearer ${token}`);
+      expect(ok.status).toBe(200);
+    }
+    const requestsMineLimited = await request(app)
+      .get('/requests/mine')
+      .set('Authorization', `Bearer ${token}`);
+    expect(requestsMineLimited.status).toBe(429);
+    expect(requestsMineLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
+
     const suggestion = await request(app)
       .get(`/circles/${circleId}/cost-share-suggestion?band=medium`)
       .set('Authorization', `Bearer ${token}`);

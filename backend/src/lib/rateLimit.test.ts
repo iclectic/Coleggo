@@ -54,6 +54,7 @@ describe('rateLimit diagnostics', () => {
     checkRateLimit('notif-list:user-1', 60, 60_000);
     checkRateLimit('circles-read:user-1', 60, 60_000);
     checkRateLimit('journeys-next:user-1', 60, 60_000);
+    checkRateLimit('requests-mine:user-1', 60, 60_000);
 
     const snapshot = snapshotUserRateLimits('user-1', 'profile-1');
     const join = snapshot.find((item) => item.key === 'join');
@@ -100,6 +101,7 @@ describe('rateLimit diagnostics', () => {
     const notifList = snapshot.find((item) => item.key === 'notif-list');
     const circlesRead = snapshot.find((item) => item.key === 'circles-read');
     const journeysNext = snapshot.find((item) => item.key === 'journeys-next');
+    const requestsMine = snapshot.find((item) => item.key === 'requests-mine');
 
     expect(join?.used).toBe(2);
     expect(join?.remaining).toBe(8);
@@ -188,6 +190,8 @@ describe('rateLimit diagnostics', () => {
     expect(circlesRead?.remaining).toBe(59);
     expect(journeysNext?.used).toBe(1);
     expect(journeysNext?.remaining).toBe(59);
-    expect(snapshot).toHaveLength(45);
+    expect(requestsMine?.used).toBe(1);
+    expect(requestsMine?.remaining).toBe(59);
+    expect(snapshot).toHaveLength(46);
   });
 });
