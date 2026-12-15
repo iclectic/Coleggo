@@ -1,3 +1,4 @@
+import { composeThanksCostShareNudge } from './costShareSuggestion';
 import { parseDepartureWindow } from './jobs/generateJourneys';
 import { isPastWorkingDay, workingDayExpiresAt } from './workingDayExpiry';
 import { completedTripContextRoute } from './tripDeepLink';
@@ -263,6 +264,16 @@ export type JourneyTripCard = {
   suggestThankDriver: boolean;
   /** Prompt copy when suggestThankDriver is true. */
   suggestThankDriverLabel: string | null;
+  /** True after the viewer thanks and the Circle has an optional cost-share. */
+  suggestCostShareAfterThanks: boolean;
+  /** Soft cost-share reminder copy after thanks; not a tip or payment rail. */
+  suggestCostShareAfterThanksLabel: string | null;
+  /** Circle cost-share agreement text when the after-thanks nudge is active. */
+  costShareAgreement: string | null;
+  /** Suggested amount in pence when the after-thanks nudge is active. */
+  costShareAmountPence: number | null;
+  /** Honest disclaimer that settlement stays outside the app. */
+  costShareDisclaimer: string | null;
   driverDelayedAt: string | null;
   driverDelayMinutes: number | null;
   driverDelayed: boolean;
@@ -1103,6 +1114,7 @@ export function composeTripSummaryCopy(input: {
   suggestLeaveFeedbackLabel?: string | null;
   suggestMarkJourneyCompleteLabel?: string | null;
   suggestThankDriverLabel?: string | null;
+  suggestCostShareAfterThanksLabel?: string | null;
   feedbackPendingLabel?: string | null;
   journeyCompleted?: boolean;
   completedTripDeepLink?: string | null;
@@ -1198,6 +1210,9 @@ export function composeTripSummaryCopy(input: {
       : null,
     input.suggestThankDriverLabel?.trim()
       ? `Thank-you: ${input.suggestThankDriverLabel.trim()}`
+      : null,
+    input.suggestCostShareAfterThanksLabel?.trim()
+      ? `Cost-share: ${input.suggestCostShareAfterThanksLabel.trim()}`
       : null,
     input.suggestMarkJourneyCompleteLabel?.trim()
       ? `Complete: ${input.suggestMarkJourneyCompleteLabel.trim()}`
@@ -1496,6 +1511,8 @@ export function buildJourneyTripCard(input: {
   canClearThanks?: boolean;
   thanksExpiresAt?: Date | string | null;
   thanksWorkingDayNote?: string | null;
+  costShareAgreement?: string | null;
+  costShareAmountPence?: number | null;
   allEligibleThanked?: boolean;
   thanksMembers?: Array<{
     profileId: string;
@@ -1735,6 +1752,17 @@ export function buildJourneyTripCard(input: {
       ? 'This commute is marked complete. Thank the driver when ready. This is a courtesy signal, not a tip or payment.'
       : 'Thank the driver for this commute when ready. This is a courtesy signal, not a tip or payment.')
     : null;
+  const costShareNudge = composeThanksCostShareNudge({
+    thankedByMe,
+    costShareAgreement: input.costShareAgreement,
+    costShareAmountPence: input.costShareAmountPence,
+  });
+  const suggestCostShareAfterThanks = costShareNudge.suggestCostShareAfterThanks;
+  const suggestCostShareAfterThanksLabel =
+    costShareNudge.suggestCostShareAfterThanksLabel;
+  const costShareAgreement = costShareNudge.costShareAgreement;
+  const costShareAmountPence = costShareNudge.costShareAmountPence;
+  const costShareDisclaimer = costShareNudge.costShareDisclaimer;
   const canLeaveFeedback =
     Boolean(input.canLeaveFeedback)
     && arrivedWorksite
@@ -2562,6 +2590,11 @@ export function buildJourneyTripCard(input: {
     thanksPendingLabel,
     suggestThankDriver,
     suggestThankDriverLabel,
+    suggestCostShareAfterThanks,
+    suggestCostShareAfterThanksLabel,
+    costShareAgreement,
+    costShareAmountPence,
+    costShareDisclaimer,
     driverDelayedAt: delayedAt,
     driverDelayMinutes: driverDelayed ? delayMinutes : null,
     driverDelayed,
@@ -2804,6 +2837,7 @@ export function buildJourneyTripCard(input: {
       feedbackPendingLabel,
       suggestLeaveFeedbackLabel,
       suggestThankDriverLabel,
+      suggestCostShareAfterThanksLabel,
       suggestMarkJourneyCompleteLabel,
       journeyCompleted,
       completedTripDeepLink: journeyCompleted
