@@ -154,6 +154,23 @@ Duration mapSharePollBackoffDuration(String? rateLimitMessage) {
   return Duration(seconds: seconds);
 }
 
+/// Quiet chip copy while share polling is paused for a rate limit.
+String? mapSharePollBackoffChipLabel({
+  required DateTime now,
+  DateTime? backoffUntil,
+}) {
+  if (backoffUntil == null) return null;
+  final remaining = backoffUntil.difference(now);
+  if (remaining.inSeconds <= 0) return null;
+  final secs = remaining.inSeconds;
+  if (secs == 1) return 'Colleague pins paused · 1 s';
+  if (secs < 60) return 'Colleague pins paused · $secs s';
+  final mins = (secs + 59) ~/ 60;
+  return mins == 1
+      ? 'Colleague pins paused · about 1 min'
+      : 'Colleague pins paused · about $mins min';
+}
+
 /// Collects map centres for the city map camera fit.
 List<LatLng> buildJourneyMapPoints({
   required WorldCity city,

@@ -607,7 +607,31 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
         ),
     ];
 
+    final backoffChipLabel = mapSharePollBackoffChipLabel(
+      now: _ageNow,
+      backoffUntil: _sharePollBackoffUntil,
+    );
     final chips = <Widget>[
+      if (backoffChipLabel != null)
+        Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: ActionChip(
+            avatar: Icon(
+              Icons.hourglass_top,
+              color: Theme.of(context).colorScheme.outline,
+            ),
+            label: Text(backoffChipLabel),
+            onPressed: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'Colleague pin updates paused briefly after too many requests. Ages still refresh locally.',
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
       if (highlighted != null)
         Padding(
           padding: const EdgeInsets.only(right: 8),
