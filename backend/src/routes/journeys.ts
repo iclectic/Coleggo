@@ -34,6 +34,7 @@ import {
   WORKPLACE_VERIFICATION_REQUIRED_FOR_PICKUP_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_UNDERWAY_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_WAITING_PICKUP_MESSAGE,
+  WORKPLACE_VERIFICATION_REQUIRED_FOR_WALKING_PICKUP_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_BOARDED_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_WORKSITE_ARRIVED_MESSAGE,
   isVerificationCurrent,
@@ -312,6 +313,145 @@ router.post('/:id/acknowledge-meeting-point', requireAuth, withIdempotency, asyn
  * Manual passenger/member signal: waiting at the agreed public pickup.
  * Not live GPS; driver sees readiness without continuous location sharing.
  */
+/**
+ * Manual passenger/member signal: on the way to the agreed public pickup.
+ * Not live GPS; driver sees who has started walking or travelling to the landmark.
+ */
+router.post('/:id/walking-to-pickup', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`walking-pickup:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many on-the-way-to-pickup signals. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'walking-pickup' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_WALKING_PICKUP_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (!journey.circle.meetingPointLabel) {
+    res.status(409).json({
+      error: 'This Circle has not set an agreed pickup point yet.',
+    });
+    return;
+  }
+  if (
+    journey.state !== JourneyState.scheduled
+    && journey.state !== JourneyState.awaitingConfirmation
+    && journey.state !== JourneyState.confirmed
+  ) {
+    res.status(409).json({
+      error: `Cannot mark on the way to pickup while the journey is ${journey.state}.`,
+    });
+    return;
+  }
+  if (journey.driverArrivedAtWorksiteAt) {
+    res.status(409).json({
+      error: 'Cannot mark on the way to pickup after the commute has arrived at worksite.',
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  if (!membership || membership.paused) {
+    res.status(403).json({ error: 'Only active Circle members can mark on the way to pickup.' });
+    return;
+  }
+  const existing = await prisma.attendance.findUnique({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+  });
+  if (existing?.walkingToPickupAt) {
+    res.json({
+      walking: true,
+      alreadyMarked: true,
+      walkingToPickupAt: existing.walkingToPickupAt,
+      meetingPointLabel: journey.circle.meetingPointLabel,
+    });
+    return;
+  }
+  const walkingAt = new Date();
+  const attendance = await prisma.attendance.upsert({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+    create: {
+      journeyId: id,
+      profileId: profile.id,
+      status: AttendanceStatus.unsure,
+      meetingPointAcknowledgedAt: walkingAt,
+      walkingToPickupAt: walkingAt,
+    },
+    update: {
+      walkingToPickupAt: walkingAt,
+      meetingPointAcknowledgedAt: existing?.meetingPointAcknowledgedAt ?? walkingAt,
+    },
+  });
+  await recordEvent({
+    type: 'journey_walking_to_pickup',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      attendanceId: attendance.id,
+      meetingPointLabel: journey.circle.meetingPointLabel,
+      walkingToPickupAt: walkingAt.toISOString(),
+    },
+  });
+  const leadMembership = journey.circle.memberships.find(
+    (member) =>
+      member.role === MembershipRole.organiser || member.role === MembershipRole.driver,
+  );
+  const driverProfileId = journey.driverId ?? leadMembership?.profileId ?? null;
+  for (const member of journey.circle.memberships) {
+    if (member.profileId === profile.id || member.paused) continue;
+    const isDriverRecipient =
+      member.profileId === driverProfileId
+      || member.role === MembershipRole.organiser
+      || member.role === MembershipRole.driver
+      || member.role === MembershipRole.backupDriver;
+    if (!isDriverRecipient) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: NotificationType.system,
+      title: 'Colleague on the way to pickup',
+      body: `${profile.firstName} is on the way to ${journey.circle.meetingPointLabel}. This is a manual signal, not live GPS.`,
+      priority: NotificationPriority.actionRequired,
+    });
+  }
+  res.json({
+    walking: true,
+    alreadyMarked: false,
+    walkingToPickupAt: attendance.walkingToPickupAt,
+    meetingPointLabel: journey.circle.meetingPointLabel,
+  });
+});
+
 router.post('/:id/waiting-at-pickup', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const id = paramId(req, 'id');
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
@@ -400,10 +540,12 @@ router.post('/:id/waiting-at-pickup', requireAuth, withIdempotency, async (req: 
       profileId: profile.id,
       status: AttendanceStatus.unsure,
       meetingPointAcknowledgedAt: waitingAt,
+      walkingToPickupAt: waitingAt,
       waitingAtPickupAt: waitingAt,
     },
     update: {
       waitingAtPickupAt: waitingAt,
+      walkingToPickupAt: existing?.walkingToPickupAt ?? waitingAt,
       meetingPointAcknowledgedAt: existing?.meetingPointAcknowledgedAt ?? waitingAt,
     },
   });
@@ -539,6 +681,7 @@ router.post('/:id/boarded', requireAuth, withIdempotency, async (req: AuthReques
       profileId: profile.id,
       status: AttendanceStatus.travelling,
       meetingPointAcknowledgedAt: boardedAt,
+      walkingToPickupAt: boardedAt,
       waitingAtPickupAt: boardedAt,
       boardedAt,
     },
@@ -546,6 +689,7 @@ router.post('/:id/boarded', requireAuth, withIdempotency, async (req: AuthReques
       boardedAt,
       status: AttendanceStatus.travelling,
       meetingPointAcknowledgedAt: existing?.meetingPointAcknowledgedAt ?? boardedAt,
+      walkingToPickupAt: existing?.walkingToPickupAt ?? boardedAt,
       waitingAtPickupAt: existing?.waitingAtPickupAt ?? boardedAt,
     },
   });
@@ -1742,6 +1886,9 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
   const waitingAtPickupCount = journey.attendances.filter(
     (a: { waitingAtPickupAt: Date | null }) => Boolean(a.waitingAtPickupAt),
   ).length;
+  const walkingToPickupCount = journey.attendances.filter(
+    (a: { walkingToPickupAt: Date | null }) => Boolean(a.walkingToPickupAt),
+  ).length;
   const boardedCount = journey.attendances.filter(
     (a: { boardedAt: Date | null }) => Boolean(a.boardedAt),
   ).length;
@@ -1786,6 +1933,13 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     Boolean(myMembership)
     && !myMembership?.paused
     && Boolean(journey.circle.meetingPointLabel)
+    && !myAck?.waitingAtPickupAt
+    && !journey.driverArrivedAtWorksiteAt;
+  const canMarkWalkingToPickup =
+    Boolean(myMembership)
+    && !myMembership?.paused
+    && Boolean(journey.circle.meetingPointLabel)
+    && !myAck?.walkingToPickupAt
     && !myAck?.waitingAtPickupAt
     && !journey.driverArrivedAtWorksiteAt;
   const canMarkBoarded =
@@ -1836,6 +1990,9 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     waitingAtPickupCount,
     waitingAtPickupByMe: Boolean(myAck?.waitingAtPickupAt),
     canMarkWaitingAtPickup,
+    walkingToPickupCount,
+    walkingToPickupByMe: Boolean(myAck?.walkingToPickupAt),
+    canMarkWalkingToPickup,
     boardedCount,
     boardedByMe: Boolean(myAck?.boardedAt),
     canMarkBoarded,

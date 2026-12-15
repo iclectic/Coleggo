@@ -153,6 +153,9 @@ class JourneyTripCard {
     this.waitingAtPickupCount = 0,
     this.waitingAtPickupByMe = false,
     this.canMarkWaitingAtPickup = false,
+    this.walkingToPickupCount = 0,
+    this.walkingToPickupByMe = false,
+    this.canMarkWalkingToPickup = false,
     this.boardedCount = 0,
     this.boardedByMe = false,
     this.canMarkBoarded = false,
@@ -208,6 +211,9 @@ class JourneyTripCard {
   final int waitingAtPickupCount;
   final bool waitingAtPickupByMe;
   final bool canMarkWaitingAtPickup;
+  final int walkingToPickupCount;
+  final bool walkingToPickupByMe;
+  final bool canMarkWalkingToPickup;
   final int boardedCount;
   final bool boardedByMe;
   final bool canMarkBoarded;
@@ -275,6 +281,9 @@ class JourneyTripCard {
         waitingAtPickupCount: json['waitingAtPickupCount'] as int? ?? 0,
         waitingAtPickupByMe: json['waitingAtPickupByMe'] == true,
         canMarkWaitingAtPickup: json['canMarkWaitingAtPickup'] == true,
+        walkingToPickupCount: json['walkingToPickupCount'] as int? ?? 0,
+        walkingToPickupByMe: json['walkingToPickupByMe'] == true,
+        canMarkWalkingToPickup: json['canMarkWalkingToPickup'] == true,
         boardedCount: json['boardedCount'] as int? ?? 0,
         boardedByMe: json['boardedByMe'] == true,
         canMarkBoarded: json['canMarkBoarded'] == true,

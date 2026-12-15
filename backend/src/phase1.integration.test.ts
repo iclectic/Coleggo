@@ -895,6 +895,23 @@ describe('Phase 1 production seam', () => {
     expect(nextAfterAck.body.journey.tripCard.meetingPointAcknowledgedByMe).toBe(true);
     expect(nextAfterAck.body.journey.tripCard.meetingPointAcknowledgedCount).toBeGreaterThanOrEqual(1);
 
+    const passengerWalking = await request(app)
+      .post(`/journeys/${journeyId}/walking-to-pickup`)
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .set('Idempotency-Key', 'walking-passenger-1')
+      .send({});
+    expect(passengerWalking.status).toBe(200);
+    expect(passengerWalking.body.walking).toBe(true);
+    expect(passengerWalking.body.walkingToPickupAt).toBeTruthy();
+
+    const nextAfterWalking = await request(app)
+      .get('/journeys/next')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(nextAfterWalking.status).toBe(200);
+    expect(nextAfterWalking.body.journey.tripCard.walkingToPickupByMe).toBe(true);
+    expect(nextAfterWalking.body.journey.tripCard.walkingToPickupCount).toBeGreaterThanOrEqual(1);
+    expect(nextAfterWalking.body.journey.tripCard.canMarkWalkingToPickup).toBe(false);
+
     const passengerWaiting = await request(app)
       .post(`/journeys/${journeyId}/waiting-at-pickup`)
       .set('Authorization', `Bearer ${passengerToken}`)
@@ -911,6 +928,8 @@ describe('Phase 1 production seam', () => {
     expect(nextAfterWaiting.body.journey.tripCard.waitingAtPickupByMe).toBe(true);
     expect(nextAfterWaiting.body.journey.tripCard.waitingAtPickupCount).toBeGreaterThanOrEqual(1);
     expect(nextAfterWaiting.body.journey.tripCard.canMarkWaitingAtPickup).toBe(false);
+    expect(nextAfterWaiting.body.journey.tripCard.walkingToPickupByMe).toBe(true);
+    expect(nextAfterWaiting.body.journey.tripCard.canMarkWalkingToPickup).toBe(false);
 
     const passengerBoarded = await request(app)
       .post(`/journeys/${journeyId}/boarded`)

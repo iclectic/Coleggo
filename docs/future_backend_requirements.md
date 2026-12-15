@@ -155,6 +155,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Trip card seat fill from Circle capacity, confirmations and boarding
 - Copyable plain-text trip summary from the next-journey card
 - Clear driver running-late estimate on the trip card
+- Passenger on-the-way-to-pickup signal on trip card (manual, not live GPS)
 
 ## Remaining (deferred)
 

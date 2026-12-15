@@ -1914,6 +1914,95 @@ class AppController extends Notifier<AppState> {
     await _setAndPersist(state.copyWith(journeys: journeys.value!));
   }
 
+  Future<void> markWalkingToPickup(String journeyId) async {
+    final journeyRepo = ref.read(journeyRepositoryProvider);
+    final result = await journeyRepo.markWalkingToPickup(
+      journeyId: journeyId,
+      idempotencyKey:
+          'walking-pickup-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'Could not mark on the way to pickup.',
+      );
+      return;
+    }
+    final journeys = await journeyRepo.getJourneys();
+    if (!journeys.hasError && journeys.value != null) {
+      await _setAndPersist(state.copyWith(journeys: journeys.value!));
+      return;
+    }
+    final optimistic = state.journeys.map((journey) {
+      if (journey.id != journeyId) return journey;
+      final card = journey.tripCard;
+      if (card == null) return journey;
+      return journey.copyWith(
+        tripCard: JourneyTripCard(
+          meetingPointLabel: card.meetingPointLabel,
+          meetingPlaceId: card.meetingPlaceId,
+          meetingPlaceApproxLatitude: card.meetingPlaceApproxLatitude,
+          meetingPlaceApproxLongitude: card.meetingPlaceApproxLongitude,
+          meetingPointAcknowledgedCount:
+              card.meetingPointAcknowledgedByMe
+                  ? card.meetingPointAcknowledgedCount
+                  : card.meetingPointAcknowledgedCount + 1,
+          meetingPointAcknowledgedByMe: true,
+          waitingAtPickupCount: card.waitingAtPickupCount,
+          waitingAtPickupByMe: card.waitingAtPickupByMe,
+          canMarkWaitingAtPickup: card.canMarkWaitingAtPickup,
+          walkingToPickupCount: card.walkingToPickupByMe
+              ? card.walkingToPickupCount
+              : card.walkingToPickupCount + 1,
+          walkingToPickupByMe: true,
+          canMarkWalkingToPickup: false,
+          boardedCount: card.boardedCount,
+          boardedByMe: card.boardedByMe,
+          canMarkBoarded: card.canMarkBoarded,
+          seatCapacity: card.seatCapacity,
+          confirmedCount: card.confirmedCount,
+          seatFillLabel: card.seatFillLabel,
+          driverDepartedForPickupAt: card.driverDepartedForPickupAt,
+          driverArrivedAtPickupAt: card.driverArrivedAtPickupAt,
+          driverUnderwayToWorksiteAt: card.driverUnderwayToWorksiteAt,
+          driverArrivedAtWorksiteAt: card.driverArrivedAtWorksiteAt,
+          driverEnRouteToPickup: card.driverEnRouteToPickup,
+          driverArrivedAtPickup: card.driverArrivedAtPickup,
+          driverUnderwayToWorksite: card.driverUnderwayToWorksite,
+          driverArrivedAtWorksite: card.driverArrivedAtWorksite,
+          canMarkDriverEnRoute: card.canMarkDriverEnRoute,
+          canMarkDriverArrived: card.canMarkDriverArrived,
+          canMarkJourneyUnderway: card.canMarkJourneyUnderway,
+          canMarkArrivedAtWorksite: card.canMarkArrivedAtWorksite,
+          driverDelayedAt: card.driverDelayedAt,
+          driverDelayMinutes: card.driverDelayMinutes,
+          driverDelayed: card.driverDelayed,
+          canMarkDriverDelayed: card.canMarkDriverDelayed,
+          canClearDriverDelayed: card.canClearDriverDelayed,
+          driverDelayLabel: card.driverDelayLabel,
+          feedbackTargets: card.feedbackTargets,
+          canLeaveFeedback: card.canLeaveFeedback,
+          feedbackTagOptions: card.feedbackTagOptions,
+          departureWindow: card.departureWindow,
+          plannedPickupLabel: card.plannedPickupLabel,
+          plannedDestinationLabel: card.plannedDestinationLabel,
+          vehicleSummary: card.vehicleSummary,
+          vehicleColour: card.vehicleColour,
+          vehicleRegistration: card.vehicleRegistration,
+          vehicleDisplay: card.vehicleDisplay,
+          driverFirstName: card.driverFirstName,
+          worksiteName: card.worksiteName,
+          workplaceName: card.workplaceName,
+          worksiteApproxLatitude: card.worksiteApproxLatitude,
+          worksiteApproxLongitude: card.worksiteApproxLongitude,
+          timingNote: card.timingNote,
+          summaryCopy: card.summaryCopy,
+        ),
+      );
+    }).toList();
+    await _setAndPersist(state.copyWith(journeys: optimistic));
+  }
+
   Future<void> markWaitingAtPickup(String journeyId) async {
     final journeyRepo = ref.read(journeyRepositoryProvider);
     final result = await journeyRepo.markWaitingAtPickup(
@@ -1953,6 +2042,11 @@ class AppController extends Notifier<AppState> {
               : card.waitingAtPickupCount + 1,
           waitingAtPickupByMe: true,
           canMarkWaitingAtPickup: false,
+          walkingToPickupCount: card.walkingToPickupByMe
+              ? card.walkingToPickupCount
+              : card.walkingToPickupCount + 1,
+          walkingToPickupByMe: true,
+          canMarkWalkingToPickup: false,
           boardedCount: card.boardedCount,
           boardedByMe: card.boardedByMe,
           canMarkBoarded: card.canMarkBoarded,
@@ -2038,6 +2132,11 @@ class AppController extends Notifier<AppState> {
               : card.waitingAtPickupCount + 1,
           waitingAtPickupByMe: true,
           canMarkWaitingAtPickup: false,
+          walkingToPickupCount: card.walkingToPickupByMe
+              ? card.walkingToPickupCount
+              : card.walkingToPickupCount + 1,
+          walkingToPickupByMe: true,
+          canMarkWalkingToPickup: false,
           boardedCount: card.boardedByMe
               ? card.boardedCount
               : card.boardedCount + 1,
@@ -2118,6 +2217,9 @@ class AppController extends Notifier<AppState> {
           waitingAtPickupCount: card.waitingAtPickupCount,
           waitingAtPickupByMe: card.waitingAtPickupByMe,
           canMarkWaitingAtPickup: card.canMarkWaitingAtPickup,
+          walkingToPickupCount: card.walkingToPickupCount,
+          walkingToPickupByMe: card.walkingToPickupByMe,
+          canMarkWalkingToPickup: card.canMarkWalkingToPickup,
           boardedCount: card.boardedCount,
           boardedByMe: card.boardedByMe,
           canMarkBoarded: card.canMarkBoarded,
@@ -2202,6 +2304,9 @@ class AppController extends Notifier<AppState> {
           waitingAtPickupCount: card.waitingAtPickupCount,
           waitingAtPickupByMe: card.waitingAtPickupByMe,
           canMarkWaitingAtPickup: card.canMarkWaitingAtPickup,
+          walkingToPickupCount: card.walkingToPickupCount,
+          walkingToPickupByMe: card.walkingToPickupByMe,
+          canMarkWalkingToPickup: card.canMarkWalkingToPickup,
           boardedCount: card.boardedCount,
           boardedByMe: card.boardedByMe,
           canMarkBoarded: card.canMarkBoarded,
@@ -2287,6 +2392,9 @@ class AppController extends Notifier<AppState> {
           waitingAtPickupCount: card.waitingAtPickupCount,
           waitingAtPickupByMe: card.waitingAtPickupByMe,
           canMarkWaitingAtPickup: card.canMarkWaitingAtPickup,
+          walkingToPickupCount: card.walkingToPickupCount,
+          walkingToPickupByMe: card.walkingToPickupByMe,
+          canMarkWalkingToPickup: card.canMarkWalkingToPickup,
           boardedCount: card.boardedCount,
           boardedByMe: card.boardedByMe,
           canMarkBoarded: card.canMarkBoarded,
@@ -2373,6 +2481,9 @@ class AppController extends Notifier<AppState> {
           waitingAtPickupCount: card.waitingAtPickupCount,
           waitingAtPickupByMe: card.waitingAtPickupByMe,
           canMarkWaitingAtPickup: card.canMarkWaitingAtPickup,
+          walkingToPickupCount: card.walkingToPickupCount,
+          walkingToPickupByMe: card.walkingToPickupByMe,
+          canMarkWalkingToPickup: card.canMarkWalkingToPickup,
           boardedCount: card.boardedCount,
           boardedByMe: card.boardedByMe,
           canMarkBoarded: card.canMarkBoarded,
@@ -2456,6 +2567,9 @@ class AppController extends Notifier<AppState> {
           waitingAtPickupCount: card.waitingAtPickupCount,
           waitingAtPickupByMe: card.waitingAtPickupByMe,
           canMarkWaitingAtPickup: card.canMarkWaitingAtPickup,
+          walkingToPickupCount: card.walkingToPickupCount,
+          walkingToPickupByMe: card.walkingToPickupByMe,
+          canMarkWalkingToPickup: card.canMarkWalkingToPickup,
           boardedCount: card.boardedCount,
           boardedByMe: card.boardedByMe,
           canMarkBoarded: card.canMarkBoarded,
@@ -2555,6 +2669,9 @@ class AppController extends Notifier<AppState> {
           waitingAtPickupCount: card.waitingAtPickupCount,
           waitingAtPickupByMe: card.waitingAtPickupByMe,
           canMarkWaitingAtPickup: card.canMarkWaitingAtPickup,
+          walkingToPickupCount: card.walkingToPickupCount,
+          walkingToPickupByMe: card.walkingToPickupByMe,
+          canMarkWalkingToPickup: card.canMarkWalkingToPickup,
           boardedCount: card.boardedCount,
           boardedByMe: card.boardedByMe,
           canMarkBoarded: card.canMarkBoarded,
@@ -2640,6 +2757,9 @@ class AppController extends Notifier<AppState> {
           waitingAtPickupCount: card.waitingAtPickupCount,
           waitingAtPickupByMe: card.waitingAtPickupByMe,
           canMarkWaitingAtPickup: card.canMarkWaitingAtPickup,
+          walkingToPickupCount: card.walkingToPickupCount,
+          walkingToPickupByMe: card.walkingToPickupByMe,
+          canMarkWalkingToPickup: card.canMarkWalkingToPickup,
           boardedCount: card.boardedCount,
           boardedByMe: card.boardedByMe,
           canMarkBoarded: card.canMarkBoarded,
