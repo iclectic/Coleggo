@@ -131,6 +131,7 @@ describe('rateLimit diagnostics', () => {
     checkRateLimit('jobs-catalog:user-1', 60, 60_000);
     checkRateLimit('meeting-places:user-1', 60, 60_000);
     checkRateLimit('world-cities:user-1', 60, 60_000);
+    checkRateLimit('location-share:user-1', 30, 60_000);
     checkRateLimit('waiting-pickup:user-1', 20, 60_000);
     checkRateLimit('spot-vehicle:user-1', 20, 60_000);
     checkRateLimit('walking-pickup:user-1', 20, 60_000);
@@ -217,6 +218,7 @@ describe('rateLimit diagnostics', () => {
     const jobsCatalog = snapshot.find((item) => item.key === 'jobs-catalog');
     const meetingPlaces = snapshot.find((item) => item.key === 'meeting-places');
     const worldCities = snapshot.find((item) => item.key === 'world-cities');
+    const locationShare = snapshot.find((item) => item.key === 'location-share');
     const waitingPickup = snapshot.find((item) => item.key === 'waiting-pickup');
     const walkingPickup = snapshot.find((item) => item.key === 'walking-pickup');
     const passengerBoarded = snapshot.find((item) => item.key === 'passenger-boarded');
@@ -356,6 +358,8 @@ describe('rateLimit diagnostics', () => {
     expect(meetingPlaces?.remaining).toBe(59);
     expect(worldCities?.used).toBe(1);
     expect(worldCities?.remaining).toBe(59);
+    expect(locationShare?.used).toBe(1);
+    expect(locationShare?.remaining).toBe(29);
     expect(waitingPickup?.used).toBe(1);
     expect(waitingPickup?.remaining).toBe(19);
     expect(walkingPickup?.used).toBe(1);
@@ -400,7 +404,7 @@ describe('rateLimit diagnostics', () => {
     expect(driverDelayed?.remaining).toBe(19);
     expect(commuteFeedback?.used).toBe(1);
     expect(commuteFeedback?.remaining).toBe(29);
-    expect(snapshot).toHaveLength(89);
+    expect(snapshot).toHaveLength(90);
   });
 
   it('snapshots remaining capacity for known IP policies', () => {

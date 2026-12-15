@@ -611,7 +611,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 368. Suggest mark boarded when the driver is ready or gives last call. **Done** (`docs/pilot_suggest_boarded_execution_report.md`).
 369. Suggest waiting at pickup when the driver has arrived. **Done** (`docs/pilot_suggest_waiting_execution_report.md`).
 370. Worldwide city catalogue and city-scoped map framing. **Done** (`docs/pilot_world_cities_execution_report.md`).
-371. Journey-only opt-in approximate colleague location pins on the city map (privacy-preserving; not continuous home GPS).
+371. Journey-only opt-in approximate colleague location pins. **Done** (`docs/pilot_journey_peer_pins_execution_report.md`).
+372. Device GPS opt-in to refresh journey location shares (still coarsened; never continuous home tracking).
 
 ## Critique of earlier plans (keep / change / drop)
 

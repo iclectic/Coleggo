@@ -93,7 +93,7 @@ class _CityScreenState extends ConsumerState<CityScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Live colleague pins stay opt-in and come next. Exact home addresses are never shown.',
+                'On an active journey, colleagues can opt in to share approximate pins from Home. Exact home addresses are never shown.',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),

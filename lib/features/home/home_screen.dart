@@ -15,6 +15,7 @@ import '../../core/widgets/profile_avatar.dart';
 import '../../data/models/commute_circle.dart';
 import '../../data/models/commute_request.dart';
 import '../../data/models/journey.dart';
+import '../../data/models/location_share_pin.dart';
 import '../../data/models/ride_request.dart';
 import '../state/providers.dart';
 
@@ -173,6 +174,10 @@ class HomeScreen extends ConsumerWidget {
                 fallback:
                     '${profile.homeArea} to $worksite · ${formatDays(commute.days)}',
               ),
+              if (nextJourney != null) ...[
+                const SizedBox(height: 12),
+                _JourneyLocationShareSection(journey: nextJourney),
+              ],
               const SizedBox(height: 16),
               _ActionCentre(
                 pendingIncoming: pendingIncoming,
@@ -1916,6 +1921,157 @@ class _NextJourneyCard extends ConsumerWidget {
       ),
     ),
   );
+  }
+}
+
+/// Journey-only opt-in approximate peer pins (coarsened; not continuous home GPS).
+class _JourneyLocationShareSection extends ConsumerStatefulWidget {
+  const _JourneyLocationShareSection({required this.journey});
+
+  final JourneyOccurrence journey;
+
+  @override
+  ConsumerState<_JourneyLocationShareSection> createState() =>
+      _JourneyLocationShareSectionState();
+}
+
+class _JourneyLocationShareSectionState
+    extends ConsumerState<_JourneyLocationShareSection> {
+  JourneyLocationShares _shares = const JourneyLocationShares(
+    sharingByMe: false,
+    pins: [],
+  );
+  bool _loading = true;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
+
+  @override
+  void didUpdateWidget(covariant _JourneyLocationShareSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.journey.id != widget.journey.id) {
+      _reload();
+    }
+  }
+
+  Future<void> _reload() async {
+    setState(() => _loading = true);
+    final shares = await ref
+        .read(appControllerProvider.notifier)
+        .loadJourneyLocationShares(widget.journey.id);
+    if (!mounted) return;
+    setState(() {
+      _shares = shares;
+      _loading = false;
+    });
+  }
+
+  Future<void> _toggleShare(bool enable) async {
+    setState(() => _busy = true);
+    final notifier = ref.read(appControllerProvider.notifier);
+    JourneyLocationShares? next;
+    if (enable) {
+      final city = notifier.loadPreferredCity();
+      final trip = widget.journey.tripCard;
+      final latitude =
+          trip?.meetingPlaceApproxLatitude ?? city.latitude;
+      final longitude =
+          trip?.meetingPlaceApproxLongitude ?? city.longitude;
+      next = await notifier.shareJourneyLocation(
+        journeyId: widget.journey.id,
+        latitude: latitude,
+        longitude: longitude,
+      );
+    } else {
+      next = await notifier.clearJourneyLocationShare(widget.journey.id);
+    }
+    if (!mounted) return;
+    setState(() {
+      if (next != null) _shares = next;
+      _busy = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final backendOn = ref.watch(backendModeEnabledProvider);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Colleague locations',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Optional for this journey only. Pins are approximate and coarsened. Exact home addresses are never shared.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+            ),
+            const SizedBox(height: 12),
+            if (!backendOn)
+              const Text(
+                'Turn on backend mode to share approximate location with Circle colleagues on this commute.',
+              )
+            else if (_loading)
+              const Center(child: CircularProgressIndicator())
+            else ...[
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Share my approximate location'),
+                subtitle: Text(
+                  _shares.sharingByMe
+                      ? 'Visible to Circle colleagues until you stop or the journey completes'
+                      : 'Uses your city or pickup landmark, coarsened for privacy',
+                ),
+                value: _shares.sharingByMe,
+                onChanged: _busy ? null : _toggleShare,
+              ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: _busy ? null : _reload,
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Refresh colleague pins'),
+                ),
+              ),
+              if (_shares.pins.isEmpty)
+                const Text('No colleagues are sharing location on this journey yet.')
+              else
+                for (final pin in _shares.pins)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: ProfileAvatar(initials: pin.initials),
+                    title: Text(pin.isMe ? '${pin.firstName} (you)' : pin.firstName),
+                    subtitle: Text(
+                      'Approx ${pin.approxLatitude.toStringAsFixed(3)}, ${pin.approxLongitude.toStringAsFixed(3)}',
+                    ),
+                    trailing: IconButton(
+                      tooltip: 'Open in Maps',
+                      onPressed: () => openPickupInMaps(
+                        context,
+                        latitude: pin.approxLatitude,
+                        longitude: pin.approxLongitude,
+                        label: '${pin.firstName} approximate location',
+                      ),
+                      icon: const Icon(Icons.map_outlined),
+                    ),
+                  ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 }
 
