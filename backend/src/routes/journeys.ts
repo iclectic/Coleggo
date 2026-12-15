@@ -18,6 +18,7 @@ import { withIdempotency } from '../lib/idempotency';
 import {
   DRIVER_DELAY_MINUTE_PRESETS,
   PASSENGER_DELAY_MINUTE_PRESETS,
+  areAllBoardedArrivedAtWorksite,
   buildJourneyTripCard,
   composeDriverDelayLabel,
   composePassengerDelayLabel,
@@ -1512,10 +1513,51 @@ router.post('/:id/passenger-arrive-at-worksite', requireAuth, withIdempotency, a
       priority: NotificationPriority.normal,
     });
   }
+  const journeyAttendances = await prisma.attendance.findMany({
+    where: { journeyId: id },
+    select: {
+      boardedAt: true,
+      passengerArrivedAtWorksiteAt: true,
+      status: true,
+    },
+  });
+  const allBoardedArrived =
+    !journey.driverArrivedAtWorksiteAt
+    && areAllBoardedArrivedAtWorksite(journeyAttendances);
+  if (allBoardedArrived) {
+    await recordEvent({
+      type: 'journey_all_boarded_arrived_worksite',
+      actorUserId: req.userId,
+      subjectType: 'journey',
+      subjectId: id,
+      payload: {
+        attendanceId: attendance.id,
+        passengerArrivedAtWorksiteAt: arrivedAt.toISOString(),
+      },
+    });
+    for (const member of journey.circle.memberships) {
+      if (member.profileId === profile.id || member.paused) continue;
+      const isDriverRecipient =
+        member.profileId === driverProfileId
+        || member.role === MembershipRole.organiser
+        || member.role === MembershipRole.driver
+        || member.role === MembershipRole.backupDriver;
+      if (!isDriverRecipient) continue;
+      await notifyUser({
+        userId: member.profile.userId,
+        type: NotificationType.system,
+        title: 'All colleagues marked worksite arrival',
+        body:
+          'All boarded colleagues have marked arrival at worksite. Confirm arrived at worksite when ready. This is a manual signal, not live GPS.',
+        priority: NotificationPriority.actionRequired,
+      });
+    }
+  }
   res.json({
     arrivedAtWorksite: true,
     alreadyMarked: false,
     passengerArrivedAtWorksiteAt: attendance.passengerArrivedAtWorksiteAt,
+    allBoardedArrivedAtWorksite: allBoardedArrived,
   });
 });
 

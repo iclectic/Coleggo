@@ -1,4 +1,5 @@
 import {
+  areAllBoardedArrivedAtWorksite,
   buildJourneyTripCard,
   composeDriverDelayLabel,
   composePassengerDelayLabel,
@@ -6,6 +7,53 @@ import {
   composeSeatFillLabel,
   composeTripSummaryCopy,
 } from './journeyTripCard';
+
+describe('areAllBoardedArrivedAtWorksite', () => {
+  it('is false with no boarded travellers', () => {
+    expect(areAllBoardedArrivedAtWorksite([])).toBe(false);
+    expect(
+      areAllBoardedArrivedAtWorksite([
+        { boardedAt: null, passengerArrivedAtWorksiteAt: null, status: 'travelling' },
+      ]),
+    ).toBe(false);
+  });
+
+  it('is true only when every boarded traveller has marked worksite arrival', () => {
+    expect(
+      areAllBoardedArrivedAtWorksite([
+        {
+          boardedAt: '2026-12-15T07:20:00.000Z',
+          passengerArrivedAtWorksiteAt: '2026-12-15T07:40:00.000Z',
+          status: 'travelling',
+        },
+        {
+          boardedAt: '2026-12-15T07:21:00.000Z',
+          passengerArrivedAtWorksiteAt: null,
+          status: 'travelling',
+        },
+      ]),
+    ).toBe(false);
+    expect(
+      areAllBoardedArrivedAtWorksite([
+        {
+          boardedAt: '2026-12-15T07:20:00.000Z',
+          passengerArrivedAtWorksiteAt: '2026-12-15T07:40:00.000Z',
+          status: 'travelling',
+        },
+        {
+          boardedAt: '2026-12-15T07:21:00.000Z',
+          passengerArrivedAtWorksiteAt: '2026-12-15T07:41:00.000Z',
+          status: 'travelling',
+        },
+        {
+          boardedAt: null,
+          passengerArrivedAtWorksiteAt: null,
+          status: 'notTravelling',
+        },
+      ]),
+    ).toBe(true);
+  });
+});
 
 describe('buildJourneyTripCard', () => {
   it('exposes meeting point, vehicle and planned timetable fields', () => {
