@@ -6,6 +6,7 @@ import { archiveCompletedJourneys } from '../lib/jobs/archiveCompletedJourneys';
 import { expireCommuteFeedback } from '../lib/jobs/expireCommuteFeedback';
 import { expireDelaySignals } from '../lib/jobs/expireDelaySignals';
 import { expirePendingRequests } from '../lib/jobs/expireRequests';
+import { expireSkipSignals } from '../lib/jobs/expireSkipSignals';
 import { expireThanksSignals } from '../lib/jobs/expireThanksSignals';
 import { generateUpcomingJourneys } from '../lib/jobs/generateJourneys';
 import { pauseUnverifiedMemberships } from '../lib/jobs/pauseUnverifiedMemberships';
@@ -111,6 +112,13 @@ router.get('/catalog', requireAuth, async (req: AuthRequest, res) => {
           'Clear driver and passenger delay marks once their UTC working day has ended.',
       },
       {
+        id: 'expire-skip-signals',
+        path: '/jobs/expire-skip-signals',
+        title: 'Expire skip-today signals',
+        description:
+          'Clear skip-today marks once their UTC working day has ended.',
+      },
+      {
         id: 'apply-retention',
         path: '/jobs/apply-retention',
         title: 'Apply retention',
@@ -194,6 +202,15 @@ router.post('/expire-delay-signals', requireAuth, async (req: AuthRequest, res) 
   if (!manualJobsAllowed(res)) return;
   if (!(await checkManualJobRate(req, res))) return;
   const result = await expireDelaySignals(prisma, {
+    actorUserId: req.userId ?? null,
+  });
+  res.json(result);
+});
+
+router.post('/expire-skip-signals', requireAuth, async (req: AuthRequest, res) => {
+  if (!manualJobsAllowed(res)) return;
+  if (!(await checkManualJobRate(req, res))) return;
+  const result = await expireSkipSignals(prisma, {
     actorUserId: req.userId ?? null,
   });
   res.json(result);

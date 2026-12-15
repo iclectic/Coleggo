@@ -293,6 +293,8 @@ export type JourneyTripCard = {
   canSkipToday: boolean;
   /** Own undo for cannot-make-this-pickup before worksite arrival. */
   canClearSkipToday: boolean;
+  /** Short note that skip-today marks clear after the working day. */
+  skipWorkingDayNote: string | null;
   /** First names of colleagues who cannot make this pickup (privacy-safe given names only). */
   skippedTodayMembers: Array<{
     profileId: string;
@@ -1504,6 +1506,7 @@ export function buildJourneyTripCard(input: {
   skippedTodayAt?: Date | string | null;
   canSkipToday?: boolean;
   canClearSkipToday?: boolean;
+  skipWorkingDayNote?: string | null;
   skippedTodayMembers?: Array<{
     profileId: string;
     firstName: string;
@@ -2582,6 +2585,13 @@ export function buildJourneyTripCard(input: {
       Boolean(input.canClearSkipToday)
       && Boolean(input.skippedTodayByMe)
       && !arrivedWorksiteAt,
+    skipWorkingDayNote: (
+      typeof input.skipWorkingDayNote === 'string'
+        ? input.skipWorkingDayNote.trim() || null
+        : input.skippedTodayByMe || (input.skippedTodayCount ?? 0) > 0
+          ? 'Skip-today marks clear after the working day (UTC).'
+          : null
+    ),
     skippedTodayMembers: (input.skippedTodayMembers ?? [])
       .map((member) => ({
         profileId: member.profileId,

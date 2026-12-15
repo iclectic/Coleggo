@@ -1212,6 +1212,15 @@ class _NextJourneyCard extends ConsumerWidget {
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
+          if ((journey?.tripCard?.skipWorkingDayNote ?? '')
+              .trim()
+              .isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              journey!.tripCard!.skipWorkingDayNote!,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
           if (journey?.tripCard?.canSkipToday == true) ...[
             const SizedBox(height: 8),
             OutlinedButton(

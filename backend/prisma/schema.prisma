@@ -234,6 +234,7 @@ enum DomainEventType {
   journey_delay_signal_refreshed
   journey_delay_signal_expired
   journey_skip_signal_refreshed
+  journey_passenger_skip_expired
   journey_ack_signal_refreshed
   journey_thanks_signal_refreshed
   journey_feedback_signal_refreshed
