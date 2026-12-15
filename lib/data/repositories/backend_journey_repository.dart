@@ -386,6 +386,23 @@ class BackendJourneyRepository implements JourneyRepository {
   }
 
   @override
+  Future<RepositoryResult<void>> refreshAckSignal({
+    required String journeyId,
+    String? idempotencyKey,
+  }) async {
+    try {
+      await _client.post<Map<String, dynamic>>(
+        '/journeys/$journeyId/refresh-ack-signal',
+        data: const <String, dynamic>{},
+        idempotencyKey: idempotencyKey,
+      );
+      return const RepositoryResult.data(null);
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  @override
   Future<RepositoryResult<void>> markDriverDelayed({
     required String journeyId,
     required int minutes,

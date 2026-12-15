@@ -195,6 +195,7 @@ export type JourneyTripCard = {
   driverDelayedMayBeStale: boolean;
   /** Relative age for the viewer's pickup acknowledgement. */
   meetingPointAcknowledgedAgeLabel: string | null;
+  meetingPointAcknowledgedMayBeStale: boolean;
   /** Relative age for the viewer's cannot-make-this-pickup skip. */
   skippedTodayAgeLabel: string | null;
   skippedTodayMayBeStale: boolean;
@@ -361,6 +362,10 @@ export type JourneyTripCard = {
   suggestRefreshStaleSkipToday: boolean;
   /** Prompt copy when suggestRefreshStaleSkipToday is true. */
   suggestRefreshStaleSkipTodayLabel: string | null;
+  /** True when the viewer can reconfirm a stale pickup acknowledgement. */
+  suggestRefreshStaleMeetingPointAck: boolean;
+  /** Prompt copy when suggestRefreshStaleMeetingPointAck is true. */
+  suggestRefreshStaleMeetingPointAckLabel: string | null;
   progressSteps: TripProgressStep[];
   departureWindow: string;
   departureWindowStartMinutes: number | null;
@@ -1867,6 +1872,15 @@ export function buildJourneyTripCard(input: {
   const meetingPointAcknowledgedAgeLabel = input.meetingPointAcknowledgedByMe
     ? composeSignalAgeLabel(input.meetingPointAcknowledgedAt, signalNow)
     : null;
+  const meetingPointAcknowledgedMayBeStale = input.meetingPointAcknowledgedByMe
+    ? Boolean(
+      composeSignalStaleHint(
+        input.meetingPointAcknowledgedAt,
+        signalNow,
+        activeAgeOptions,
+      ),
+    )
+    : false;
   const skippedTodayAgeLabel = input.skippedTodayByMe
     ? composeSignalAgeLabel(input.skippedTodayAt, signalNow)
     : null;
@@ -2011,6 +2025,22 @@ export function buildJourneyTripCard(input: {
     !journeyCompleted && skippedTodayMayBeStale && canClearSkipTodayForRefresh;
   const suggestRefreshStaleSkipTodayLabel = suggestRefreshStaleSkipToday
     ? 'This skip mark may be out of date. Confirm you still cannot make this pickup, or clear it if you can.'
+    : null;
+  const canClearMeetingPointAckForRefresh =
+    Boolean(input.canClearMeetingPointAcknowledged)
+    && Boolean(input.meetingPointAcknowledgedByMe)
+    && !input.walkingToPickupByMe
+    && !input.waitingAtPickupByMe
+    && !input.boardedByMe
+    && !input.spottedVehicleByMe
+    && !input.passengerDelayedByMe
+    && !arrivedWorksite;
+  const suggestRefreshStaleMeetingPointAck =
+    !journeyCompleted
+    && meetingPointAcknowledgedMayBeStale
+    && canClearMeetingPointAckForRefresh;
+  const suggestRefreshStaleMeetingPointAckLabel = suggestRefreshStaleMeetingPointAck
+    ? 'This pickup acknowledgement may be out of date. Confirm it is still accurate, or clear it if not.'
     : null;
   const progressLabelWithAge = progressAgePure
     ? `${progress.progressLabel} · ${progressAgePure}`
@@ -2322,6 +2352,7 @@ export function buildJourneyTripCard(input: {
     driverDelayedAgeLabel,
     driverDelayedMayBeStale,
     meetingPointAcknowledgedAgeLabel,
+    meetingPointAcknowledgedMayBeStale,
     skippedTodayAgeLabel,
     skippedTodayMayBeStale,
     thankedDriverAgeLabel,
@@ -2461,6 +2492,8 @@ export function buildJourneyTripCard(input: {
     suggestRefreshStaleDelayLabel,
     suggestRefreshStaleSkipToday,
     suggestRefreshStaleSkipTodayLabel,
+    suggestRefreshStaleMeetingPointAck,
+    suggestRefreshStaleMeetingPointAckLabel,
     progressSteps: progress.progressSteps,
     departureWindow: input.departureWindow,
     departureWindowStartMinutes: window?.start ?? null,
