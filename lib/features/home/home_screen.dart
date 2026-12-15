@@ -931,6 +931,18 @@ class _NextJourneyCard extends ConsumerWidget {
               '${journey!.confirmedCount} of ${journey!.memberIds.length} members confirmed for tomorrow',
             ),
           ],
+          if ((journey?.tripCard?.confirmedLabel ?? '').trim().isNotEmpty ||
+              (journey?.tripCard?.confirmedCount ?? 0) > 0) ...[
+            const SizedBox(height: 4),
+            Text(
+              (journey!.tripCard!.confirmedLabel ?? '').trim().isNotEmpty
+                  ? journey!.tripCard!.confirmedLabel!
+                  : (journey!.tripCard!.confirmedByMe
+                      ? 'You are confirmed · ${journey!.tripCard!.confirmedCount} member(s) confirmed for this journey'
+                      : '${journey!.tripCard!.confirmedCount} member(s) confirmed for this journey'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
           if (journey?.tripCard?.summaryCopy != null &&
               journey!.tripCard!.summaryCopy!.trim().isNotEmpty) ...[
             const SizedBox(height: 8),

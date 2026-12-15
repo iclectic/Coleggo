@@ -213,6 +213,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot clear underway | Drivers can clear the commute-underway signal | `docs/pilot_clear_underway_execution_report.md` |
 | Pilot clear worksite | Drivers can clear the arrived-at-worksite signal | `docs/pilot_clear_worksite_execution_report.md` |
 | Pilot clear ack | Passengers can clear the pickup acknowledgement | `docs/pilot_clear_ack_execution_report.md` |
+| Pilot confirmed roster | Trip card names colleagues confirmed travelling for the journey | `docs/pilot_confirmed_roster_execution_report.md` |
 | Pilot seat fill | Trip card shows confirmed and boarded seats against Circle capacity | `docs/pilot_seat_fill_execution_report.md` |
 | Pilot trip summary copy | Copy plain-text trip summary from the next-journey card | `docs/pilot_trip_summary_copy_execution_report.md` |
 | Pilot clear delay | Drivers can clear a running-late estimate on the trip card | `docs/pilot_clear_delay_execution_report.md` |
