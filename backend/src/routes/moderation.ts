@@ -75,7 +75,12 @@ router.get('/reports', requireAuth, async (req: AuthRequest, res) => {
 router.patch('/reports/:id', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`moderation-review:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many moderation review attempts. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many moderation review attempts. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'moderation-review' },
+    );
     return;
   }
   const id = paramId(req, 'id');
