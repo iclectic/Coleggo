@@ -232,6 +232,22 @@ class ConfirmedTravellingMember {
       );
 }
 
+class AwaitingConfirmationMember {
+  const AwaitingConfirmationMember({
+    required this.profileId,
+    required this.firstName,
+  });
+
+  final String profileId;
+  final String firstName;
+
+  factory AwaitingConfirmationMember.fromJson(Map<String, dynamic> json) =>
+      AwaitingConfirmationMember(
+        profileId: json['profileId'] as String? ?? '',
+        firstName: json['firstName'] as String? ?? 'Colleague',
+      );
+}
+
 class PassengerDelayedMember {
   const PassengerDelayedMember({
     required this.profileId,
@@ -330,6 +346,10 @@ class JourneyTripCard {
     this.confirmedByMe = false,
     this.confirmedMembers = const [],
     this.confirmedLabel,
+    this.awaitingConfirmationCount = 0,
+    this.awaitingConfirmationByMe = false,
+    this.awaitingConfirmationMembers = const [],
+    this.awaitingConfirmationLabel,
     this.seatFillLabel,
     this.driverDepartedForPickupAt,
     this.driverArrivedAtPickupAt,
@@ -444,6 +464,10 @@ class JourneyTripCard {
   final bool confirmedByMe;
   final List<ConfirmedTravellingMember> confirmedMembers;
   final String? confirmedLabel;
+  final int awaitingConfirmationCount;
+  final bool awaitingConfirmationByMe;
+  final List<AwaitingConfirmationMember> awaitingConfirmationMembers;
+  final String? awaitingConfirmationLabel;
   final String? seatFillLabel;
   final DateTime? driverDepartedForPickupAt;
   final DateTime? driverArrivedAtPickupAt;
@@ -590,6 +614,15 @@ class JourneyTripCard {
                 item as Map<String, dynamic>))
             .toList(),
         confirmedLabel: json['confirmedLabel'] as String?,
+        awaitingConfirmationCount:
+            json['awaitingConfirmationCount'] as int? ?? 0,
+        awaitingConfirmationByMe: json['awaitingConfirmationByMe'] == true,
+        awaitingConfirmationMembers:
+            (json['awaitingConfirmationMembers'] as List<dynamic>? ?? const [])
+                .map((item) => AwaitingConfirmationMember.fromJson(
+                    item as Map<String, dynamic>))
+                .toList(),
+        awaitingConfirmationLabel: json['awaitingConfirmationLabel'] as String?,
         seatFillLabel: json['seatFillLabel'] as String?,
         driverDepartedForPickupAt: json['driverDepartedForPickupAt'] == null
             ? null

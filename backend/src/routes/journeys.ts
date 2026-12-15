@@ -4548,6 +4548,25 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
         || 'Colleague',
     }),
   );
+  const attendanceStatusByProfileId = new Map(
+    (journey.attendances ?? []).map(
+      (a: { profileId: string; status: AttendanceStatus }) => [a.profileId, a.status],
+    ),
+  );
+  const awaitingConfirmationMembers = (journey.circle.memberships ?? [])
+    .filter((member: { paused?: boolean }) => !member.paused)
+    .filter((member: { profileId: string }) => {
+      const status = attendanceStatusByProfileId.get(member.profileId);
+      return !status || status === AttendanceStatus.unsure;
+    })
+    .map((member: { profileId: string; profile?: { firstName?: string } }) => ({
+      profileId: member.profileId,
+      firstName:
+        member.profile?.firstName?.trim()
+        || membershipNameById.get(member.profileId)
+        || 'Colleague',
+    }));
+  const awaitingConfirmationCount = awaitingConfirmationMembers.length;
   const expectedAttendances = journey.attendances.filter(
     (a: { status: AttendanceStatus; boardedAt: Date | null }) =>
       a.status === AttendanceStatus.travelling && !a.boardedAt,
@@ -4836,6 +4855,12 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     confirmedCount: confirmed,
     confirmedByMe: myAck?.status === AttendanceStatus.travelling,
     confirmedMembers,
+    awaitingConfirmationCount,
+    awaitingConfirmationByMe:
+      Boolean(myMembership)
+      && !myMembership?.paused
+      && (!myAck || myAck.status === AttendanceStatus.unsure),
+    awaitingConfirmationMembers,
     driverDepartedForPickupAt: journey.driverDepartedForPickupAt ?? null,
     driverArrivedAtPickupAt: journey.driverArrivedAtPickupAt ?? null,
     driverLookingAtPickupAt: journey.driverLookingAtPickupAt ?? null,
