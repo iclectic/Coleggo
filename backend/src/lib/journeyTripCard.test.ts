@@ -120,7 +120,7 @@ describe('buildJourneyTripCard', () => {
     expect(card.feedbackTagOptions).toEqual([]);
     expect(card.progressPhase).toBe('planned');
     expect(card.progressLabel).toBe('Planned commute');
-    expect(card.progressSteps).toHaveLength(7);
+    expect(card.progressSteps).toHaveLength(8);
     expect(card.progressSteps[0]?.current).toBe(true);
     expect(card.timingNote).toMatch(/not live traffic ETA/i);
     expect(card.summaryCopy).toContain('Coleggo journey summary');
@@ -610,6 +610,49 @@ describe('buildJourneyTripCard', () => {
     expect(card.suggestLeaveFeedbackLabel).toBeNull();
   });
 
+  it('suggests mark journey complete after worksite arrival', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
+      canMarkJourneyComplete: true,
+    });
+    expect(card.journeyCompleted).toBe(false);
+    expect(card.canMarkJourneyComplete).toBe(true);
+    expect(card.suggestMarkJourneyComplete).toBe(true);
+    expect(card.suggestMarkJourneyCompleteLabel).toMatch(/mark this commute complete/i);
+    expect(card.summaryCopy).toMatch(
+      /Complete: Mark this commute complete when ready/,
+    );
+  });
+
+  it('marks journey complete without claiming live GPS confirmation', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
+      journeyCompleted: true,
+      canMarkJourneyComplete: true,
+      canClearArrivedAtWorksite: true,
+      canLeaveFeedback: true,
+      feedbackTargets: [
+        { profileId: 'p1', firstName: 'Alex', alreadySubmitted: false },
+      ],
+    });
+    expect(card.journeyCompleted).toBe(true);
+    expect(card.progressPhase).toBe('completed');
+    expect(card.progressLabel).toBe('Commute complete');
+    expect(card.canMarkJourneyComplete).toBe(false);
+    expect(card.suggestMarkJourneyComplete).toBe(false);
+    expect(card.canClearArrivedAtWorksite).toBe(false);
+    expect(card.canLeaveFeedback).toBe(false);
+    expect(card.timingNote).toMatch(/marked complete/i);
+  });
+
   it('allows clear passenger arrived-at-worksite when already marked', () => {
     const card = buildJourneyTripCard({
       departureWindow: '07:10-07:25',
@@ -1064,7 +1107,13 @@ describe('buildJourneyTripCard', () => {
     expect(card.canClearArrivedAtWorksite).toBe(true);
     expect(card.progressPhase).toBe('arrived_at_worksite');
     expect(card.progressLabel).toMatch(/arrived at worksite/i);
-    expect(card.progressSteps.every((step) => step.done)).toBe(true);
+    expect(
+      card.progressSteps
+        .filter((step) => step.id !== 'completed')
+        .every((step) => step.done),
+    ).toBe(true);
+    expect(card.progressSteps.find((step) => step.id === 'completed')?.done)
+      .toBe(false);
     expect(card.timingNote).toMatch(/arrival at worksite/i);
   });
 

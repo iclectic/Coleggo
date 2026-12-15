@@ -282,6 +282,7 @@
 | Suggest driver confirm worksite arrival | Done | `docs/pilot_suggest_arrived_execution_report.md` |
 | Notify driver all boarded at worksite | Done | `docs/pilot_all_worksite_notify_execution_report.md` |
 | Suggest leave commute feedback | Done | `docs/pilot_feedback_nudge_execution_report.md` |
+| Mark commute complete | Done | `docs/pilot_journey_complete_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

@@ -999,6 +999,36 @@ class _NextJourneyCard extends ConsumerWidget {
               child: const Text('Clear arrived at worksite'),
             ),
           ],
+          if (journey?.tripCard?.canMarkJourneyComplete == true) ...[
+            if ((journey!.tripCard!.suggestMarkJourneyCompleteLabel ?? '')
+                    .trim()
+                    .isNotEmpty ||
+                journey!.tripCard!.suggestMarkJourneyComplete) ...[
+              const SizedBox(height: 8),
+              Text(
+                (journey!.tripCard!.suggestMarkJourneyCompleteLabel ?? '')
+                        .trim()
+                        .isNotEmpty
+                    ? journey!.tripCard!.suggestMarkJourneyCompleteLabel!
+                    : 'Mark this commute complete when ready.',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+            const SizedBox(height: 8),
+            FilledButton(
+              onPressed: () => ref
+                  .read(appControllerProvider.notifier)
+                  .markJourneyComplete(journey!.id),
+              child: const Text('Mark commute complete'),
+            ),
+          ],
+          if (journey?.tripCard?.journeyCompleted == true) ...[
+            const SizedBox(height: 8),
+            Text(
+              'This commute is marked complete.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
           if (journey?.tripCard != null &&
               (journey!.tripCard!.canLeaveFeedback ||
                   journey!.tripCard!.feedbackTargets
