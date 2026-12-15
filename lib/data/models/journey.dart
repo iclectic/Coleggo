@@ -104,6 +104,22 @@ class TripProgressStep {
       );
 }
 
+class WalkingToPickupMember {
+  const WalkingToPickupMember({
+    required this.profileId,
+    required this.firstName,
+  });
+
+  final String profileId;
+  final String firstName;
+
+  factory WalkingToPickupMember.fromJson(Map<String, dynamic> json) =>
+      WalkingToPickupMember(
+        profileId: json['profileId'] as String? ?? '',
+        firstName: json['firstName'] as String? ?? 'Colleague',
+      );
+}
+
 class BoardedMember {
   const BoardedMember({
     required this.profileId,
@@ -207,6 +223,8 @@ class JourneyTripCard {
     this.walkingToPickupCount = 0,
     this.walkingToPickupByMe = false,
     this.canMarkWalkingToPickup = false,
+    this.walkingToPickupMembers = const [],
+    this.walkingToPickupLabel,
     this.boardedCount = 0,
     this.boardedByMe = false,
     this.canMarkBoarded = false,
@@ -286,6 +304,8 @@ class JourneyTripCard {
   final int walkingToPickupCount;
   final bool walkingToPickupByMe;
   final bool canMarkWalkingToPickup;
+  final List<WalkingToPickupMember> walkingToPickupMembers;
+  final String? walkingToPickupLabel;
   final int boardedCount;
   final bool boardedByMe;
   final bool canMarkBoarded;
@@ -379,6 +399,10 @@ class JourneyTripCard {
         walkingToPickupCount: json['walkingToPickupCount'] as int? ?? 0,
         walkingToPickupByMe: json['walkingToPickupByMe'] == true,
         canMarkWalkingToPickup: json['canMarkWalkingToPickup'] == true,
+        walkingToPickupMembers: (json['walkingToPickupMembers'] as List<dynamic>? ?? const [])
+            .map((item) => WalkingToPickupMember.fromJson(item as Map<String, dynamic>))
+            .toList(),
+        walkingToPickupLabel: json['walkingToPickupLabel'] as String?,
         boardedCount: json['boardedCount'] as int? ?? 0,
         boardedByMe: json['boardedByMe'] == true,
         canMarkBoarded: json['canMarkBoarded'] == true,

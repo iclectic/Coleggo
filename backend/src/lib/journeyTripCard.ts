@@ -37,6 +37,13 @@ export type JourneyTripCard = {
   walkingToPickupCount: number;
   walkingToPickupByMe: boolean;
   canMarkWalkingToPickup: boolean;
+  /** First names of colleagues on the way to the agreed public pickup. */
+  walkingToPickupMembers: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
+  /** Human-readable walking roster, for example "Alex and Jordan are on the way to pickup". */
+  walkingToPickupLabel: string | null;
   boardedCount: number;
   boardedByMe: boolean;
   canMarkBoarded: boolean;
@@ -271,6 +278,39 @@ export function composeBoardedLabel(input: {
   return `${head} and ${tail} have boarded`;
 }
 
+
+export function composeWalkingToPickupLabel(input: {
+  members?: Array<{ firstName?: string | null }> | null;
+  walkingToPickupCount?: number | null;
+  walkingToPickupByMe?: boolean;
+}): string | null {
+  const names = (input.members ?? [])
+    .map((member) => member.firstName?.trim())
+    .filter((name): name is string => Boolean(name));
+  const uniqueNames = [...new Set(names)];
+  const count = Math.max(
+    Math.round(input.walkingToPickupCount ?? 0),
+    uniqueNames.length,
+  );
+  if (count <= 0) return null;
+  if (uniqueNames.length === 0) {
+    return input.walkingToPickupByMe
+      ? (count === 1
+        ? 'You are on the way to pickup'
+        : `You and ${count - 1} colleague(s) are on the way to pickup`)
+      : `${count} member(s) on the way to pickup`;
+  }
+  if (uniqueNames.length === 1) {
+    return `${uniqueNames[0]} is on the way to pickup`;
+  }
+  if (uniqueNames.length === 2) {
+    return `${uniqueNames[0]} and ${uniqueNames[1]} are on the way to pickup`;
+  }
+  const head = uniqueNames.slice(0, -1).join(', ');
+  const tail = uniqueNames[uniqueNames.length - 1];
+  return `${head} and ${tail} are on the way to pickup`;
+}
+
 export function composeTripSummaryCopy(input: {
   workplaceName?: string | null;
   worksiteName?: string | null;
@@ -286,6 +326,7 @@ export function composeTripSummaryCopy(input: {
   skippedTodayLabel?: string | null;
   waitingAtPickupLabel?: string | null;
   boardedLabel?: string | null;
+  walkingToPickupLabel?: string | null;
 }): string {
   const lines = [
     'Coleggo journey summary',
@@ -318,6 +359,9 @@ export function composeTripSummaryCopy(input: {
       : null,
     input.boardedLabel?.trim()
       ? `Boarded: ${input.boardedLabel.trim()}`
+      : null,
+    input.walkingToPickupLabel?.trim()
+      ? `On the way: ${input.walkingToPickupLabel.trim()}`
       : null,
     input.progressLabel?.trim() ? `Progress: ${input.progressLabel.trim()}` : null,
     input.driverDelayLabel?.trim()
@@ -473,6 +517,10 @@ export function buildJourneyTripCard(input: {
   walkingToPickupCount?: number;
   walkingToPickupByMe?: boolean;
   canMarkWalkingToPickup?: boolean;
+  walkingToPickupMembers?: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
   boardedCount?: number;
   boardedByMe?: boolean;
   canMarkBoarded?: boolean;
@@ -677,6 +725,17 @@ export function buildJourneyTripCard(input: {
       && !input.walkingToPickupByMe
       && !input.waitingAtPickupByMe
       && !arrivedWorksite,
+    walkingToPickupMembers: (input.walkingToPickupMembers ?? [])
+      .map((member) => ({
+        profileId: member.profileId,
+        firstName: member.firstName?.trim() || 'Colleague',
+      }))
+      .filter((member) => Boolean(member.profileId)),
+    walkingToPickupLabel: composeWalkingToPickupLabel({
+      members: input.walkingToPickupMembers,
+      walkingToPickupCount: input.walkingToPickupCount,
+      walkingToPickupByMe: input.walkingToPickupByMe,
+    }),
     boardedCount: input.boardedCount ?? 0,
     boardedByMe: input.boardedByMe ?? false,
     canMarkBoarded:
@@ -826,6 +885,11 @@ export function buildJourneyTripCard(input: {
         members: input.boardedMembers,
         boardedCount: input.boardedCount,
         boardedByMe: input.boardedByMe,
+      }),
+      walkingToPickupLabel: composeWalkingToPickupLabel({
+        members: input.walkingToPickupMembers,
+        walkingToPickupCount: input.walkingToPickupCount,
+        walkingToPickupByMe: input.walkingToPickupByMe,
       }),
     }),
   };

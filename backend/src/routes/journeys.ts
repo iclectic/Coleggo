@@ -2603,9 +2603,10 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     (a: { waitingAtPickupAt: Date | null }) => Boolean(a.waitingAtPickupAt),
   );
   const waitingAtPickupCount = waitingAttendances.length;
-  const walkingToPickupCount = journey.attendances.filter(
+  const walkingAttendances = journey.attendances.filter(
     (a: { walkingToPickupAt: Date | null }) => Boolean(a.walkingToPickupAt),
-  ).length;
+  );
+  const walkingToPickupCount = walkingAttendances.length;
   const passengerDelayedCount = journey.attendances.filter(
     (a: { passengerDelayedAt: Date | null; passengerDelayMinutes: number | null }) =>
       Boolean(a.passengerDelayedAt) && a.passengerDelayMinutes != null && a.passengerDelayMinutes > 0,
@@ -2632,6 +2633,15 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     }),
   );
   const waitingAtPickupMembers = waitingAttendances.map(
+    (a: { profileId: string; profile?: { firstName?: string } }) => ({
+      profileId: a.profileId,
+      firstName:
+        a.profile?.firstName?.trim()
+        || membershipNameById.get(a.profileId)
+        || 'Colleague',
+    }),
+  );
+  const walkingToPickupMembers = walkingAttendances.map(
     (a: { profileId: string; profile?: { firstName?: string } }) => ({
       profileId: a.profileId,
       firstName:
@@ -2789,6 +2799,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     walkingToPickupCount,
     walkingToPickupByMe: Boolean(myAck?.walkingToPickupAt),
     canMarkWalkingToPickup,
+    walkingToPickupMembers,
     passengerDelayedCount,
     passengerDelayedByMe: Boolean(myAck?.passengerDelayedAt),
     passengerDelayMinutes: myAck?.passengerDelayMinutes ?? null,
