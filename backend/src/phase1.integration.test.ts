@@ -971,25 +971,6 @@ describe('Phase 1 production seam', () => {
     expect(nextAfterWaiting.body.journey.tripCard.passengerDelayedByMe).toBe(false);
     expect(nextAfterWaiting.body.journey.tripCard.canMarkPassengerDelayed).toBe(false);
 
-    const passengerBoarded = await request(app)
-      .post(`/journeys/${journeyId}/boarded`)
-      .set('Authorization', `Bearer ${passengerToken}`)
-      .set('Idempotency-Key', 'boarded-passenger-1')
-      .send({});
-    expect(passengerBoarded.status).toBe(200);
-    expect(passengerBoarded.body.boarded).toBe(true);
-    expect(passengerBoarded.body.boardedAt).toBeTruthy();
-
-    const nextAfterBoarded = await request(app)
-      .get('/journeys/next')
-      .set('Authorization', `Bearer ${passengerToken}`);
-    expect(nextAfterBoarded.status).toBe(200);
-    expect(nextAfterBoarded.body.journey.tripCard.boardedByMe).toBe(true);
-    expect(nextAfterBoarded.body.journey.tripCard.boardedCount).toBeGreaterThanOrEqual(1);
-    expect(nextAfterBoarded.body.journey.tripCard.canMarkBoarded).toBe(false);
-    expect(nextAfterBoarded.body.journey.tripCard.progressPhase).toBe('passengers_boarded');
-    expect(nextAfterBoarded.body.journey.tripCard.progressLabel).toMatch(/boarded/i);
-
     const passengerEnrouteDenied = await request(app)
       .post(`/journeys/${journeyId}/depart-for-pickup`)
       .set('Authorization', `Bearer ${passengerToken}`)
@@ -1011,9 +992,7 @@ describe('Phase 1 production seam', () => {
       .set('Authorization', `Bearer ${passengerToken}`);
     expect(nextAfterEnroute.status).toBe(200);
     expect(nextAfterEnroute.body.journey.tripCard.driverEnRouteToPickup).toBe(true);
-    // Passenger already boarded earlier in this flow, so boarded timing wins over en-route copy.
-    expect(nextAfterEnroute.body.journey.tripCard.timingNote).toMatch(/have boarded/i);
-    expect(nextAfterEnroute.body.journey.tripCard.progressPhase).toBe('passengers_boarded');
+    expect(nextAfterEnroute.body.journey.tripCard.progressPhase).toBe('driver_en_route_to_pickup');
 
     const driverArrived = await request(app)
       .post(`/journeys/${journeyId}/arrive-at-pickup`)
@@ -1030,8 +1009,7 @@ describe('Phase 1 production seam', () => {
     expect(nextAfterArrived.status).toBe(200);
     expect(nextAfterArrived.body.journey.tripCard.driverArrivedAtPickup).toBe(true);
     expect(nextAfterArrived.body.journey.tripCard.driverEnRouteToPickup).toBe(false);
-    expect(nextAfterArrived.body.journey.tripCard.timingNote).toMatch(/have boarded/i);
-    expect(nextAfterArrived.body.journey.tripCard.progressPhase).toBe('passengers_boarded');
+    expect(nextAfterArrived.body.journey.tripCard.progressPhase).toBe('driver_at_pickup');
 
     const driverLooking = await request(app)
       .post(`/journeys/${journeyId}/looking-at-pickup`)
@@ -1049,6 +1027,30 @@ describe('Phase 1 production seam', () => {
     expect(nextAfterLooking.body.journey.tripCard.driverLookingAtPickup).toBe(true);
     expect(nextAfterLooking.body.journey.tripCard.canMarkDriverLooking).toBe(false);
 
+    const passengerBoarded = await request(app)
+      .post(`/journeys/${journeyId}/boarded`)
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .set('Idempotency-Key', 'boarded-passenger-1')
+      .send({});
+    expect(passengerBoarded.status).toBe(200);
+    expect(passengerBoarded.body.boarded).toBe(true);
+    expect(passengerBoarded.body.boardedAt).toBeTruthy();
+    expect(passengerBoarded.body.allTravellingBoarded).toBe(true);
+    expect(passengerBoarded.body.driverAutoUnderway).toBe(true);
+    expect(passengerBoarded.body.driverUnderwayToWorksiteAt).toBeTruthy();
+
+    const nextAfterBoarded = await request(app)
+      .get('/journeys/next')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(nextAfterBoarded.status).toBe(200);
+    expect(nextAfterBoarded.body.journey.tripCard.boardedByMe).toBe(true);
+    expect(nextAfterBoarded.body.journey.tripCard.boardedCount).toBeGreaterThanOrEqual(1);
+    expect(nextAfterBoarded.body.journey.tripCard.canMarkBoarded).toBe(false);
+    expect(nextAfterBoarded.body.journey.tripCard.driverUnderwayToWorksite).toBe(true);
+    expect(nextAfterBoarded.body.journey.tripCard.progressPhase).toBe('commute_underway');
+    expect(nextAfterBoarded.body.journey.tripCard.progressLabel).toMatch(/underway/i);
+    expect(nextAfterBoarded.body.journey.tripCard.timingNote).toMatch(/underway/i);
+
     const driverUnderway = await request(app)
       .post(`/journeys/${journeyId}/underway-to-worksite`)
       .set('Authorization', `Bearer ${organiserToken}`)
@@ -1056,6 +1058,7 @@ describe('Phase 1 production seam', () => {
       .send({});
     expect(driverUnderway.status).toBe(200);
     expect(driverUnderway.body.underway).toBe(true);
+    expect(driverUnderway.body.alreadyMarked).toBe(true);
     expect(driverUnderway.body.driverUnderwayToWorksiteAt).toBeTruthy();
 
     const nextAfterUnderway = await request(app)
