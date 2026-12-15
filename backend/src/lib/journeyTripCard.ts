@@ -197,6 +197,7 @@ export type JourneyTripCard = {
   meetingPointAcknowledgedAgeLabel: string | null;
   /** Relative age for the viewer's cannot-make-this-pickup skip. */
   skippedTodayAgeLabel: string | null;
+  skippedTodayMayBeStale: boolean;
   /** Relative age for the viewer's thank-you to the driver. */
   thankedDriverAgeLabel: string | null;
   /** Relative age for the viewer's latest commute feedback submission. */
@@ -356,6 +357,10 @@ export type JourneyTripCard = {
   suggestRefreshStalePassengerDelayed: boolean;
   /** Prompt when either delay estimate may be out of date. */
   suggestRefreshStaleDelayLabel: string | null;
+  /** True when the viewer can reconfirm a stale skip-today mark. */
+  suggestRefreshStaleSkipToday: boolean;
+  /** Prompt copy when suggestRefreshStaleSkipToday is true. */
+  suggestRefreshStaleSkipTodayLabel: string | null;
   progressSteps: TripProgressStep[];
   departureWindow: string;
   departureWindowStartMinutes: number | null;
@@ -1865,6 +1870,9 @@ export function buildJourneyTripCard(input: {
   const skippedTodayAgeLabel = input.skippedTodayByMe
     ? composeSignalAgeLabel(input.skippedTodayAt, signalNow)
     : null;
+  const skippedTodayMayBeStale = input.skippedTodayByMe
+    ? Boolean(composeSignalStaleHint(input.skippedTodayAt, signalNow, activeAgeOptions))
+    : false;
   const thankedDriverAgeLabel = thankedByMe
     ? composeSignalAgeLabel(input.thankedDriverAt, signalNow)
     : null;
@@ -1995,6 +2003,15 @@ export function buildJourneyTripCard(input: {
     suggestRefreshStaleDriverDelayed || suggestRefreshStalePassengerDelayed
       ? 'A delay estimate may be out of date. Confirm it is still accurate, or clear it if not.'
       : null;
+  const canClearSkipTodayForRefresh =
+    Boolean(input.canClearSkipToday)
+    && Boolean(input.skippedTodayByMe)
+    && !arrivedWorksite;
+  const suggestRefreshStaleSkipToday =
+    !journeyCompleted && skippedTodayMayBeStale && canClearSkipTodayForRefresh;
+  const suggestRefreshStaleSkipTodayLabel = suggestRefreshStaleSkipToday
+    ? 'This skip mark may be out of date. Confirm you still cannot make this pickup, or clear it if you can.'
+    : null;
   const progressLabelWithAge = progressAgePure
     ? `${progress.progressLabel} · ${progressAgePure}`
     : progress.progressLabel;
@@ -2306,6 +2323,7 @@ export function buildJourneyTripCard(input: {
     driverDelayedMayBeStale,
     meetingPointAcknowledgedAgeLabel,
     skippedTodayAgeLabel,
+    skippedTodayMayBeStale,
     thankedDriverAgeLabel,
     feedbackSubmittedAgeLabel,
     driverUnderwayAgeLabel,
@@ -2441,6 +2459,8 @@ export function buildJourneyTripCard(input: {
     suggestRefreshStaleDriverDelayed,
     suggestRefreshStalePassengerDelayed,
     suggestRefreshStaleDelayLabel,
+    suggestRefreshStaleSkipToday,
+    suggestRefreshStaleSkipTodayLabel,
     progressSteps: progress.progressSteps,
     departureWindow: input.departureWindow,
     departureWindowStartMinutes: window?.start ?? null,
