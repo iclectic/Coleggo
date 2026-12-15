@@ -5002,7 +5002,7 @@ class AppController extends Notifier<AppState> {
     List<MeetingPlaceSuggestion> filterLocal() {
       final needle = query.trim().toLowerCase();
       final city = cityId?.trim().toLowerCase() ?? '';
-      var catalog = localUkMeetingPlaces.toList();
+      var catalog = localWorldMeetingPlaces.toList();
       if (city.isNotEmpty) {
         catalog = catalog.where((place) => place.cityId == city).toList();
       } else {
