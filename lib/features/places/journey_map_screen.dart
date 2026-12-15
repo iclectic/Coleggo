@@ -92,9 +92,34 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
   }
 
   void _clearLandmarkFilter() {
+    final previous = _landmarkQuery;
+    if (previous.trim().isEmpty) return;
     _landmarkSearchController.clear();
     setState(() => _landmarkQuery = '');
     _scheduleLandmarkFilterSave(_city.id, '');
+    _scheduleLandmarkFilterFit();
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(landmarkFilterClearedSnackMessage()),
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () => _restoreLandmarkFilter(previous),
+        ),
+      ),
+    );
+  }
+
+  void _restoreLandmarkFilter(String query) {
+    if (!mounted) return;
+    _landmarkSearchController.value = TextEditingValue(
+      text: query,
+      selection: TextSelection.collapsed(offset: query.length),
+    );
+    setState(() => _landmarkQuery = query);
+    _scheduleLandmarkFilterSave(_city.id, query);
     _scheduleLandmarkFilterFit();
   }
 
