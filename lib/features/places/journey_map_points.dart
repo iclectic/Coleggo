@@ -201,7 +201,7 @@ String? landmarkFilterEmptyLabel({
   required List<MeetingPlaceSuggestion> filtered,
 }) {
   if (query.trim().isEmpty || filtered.isNotEmpty) return null;
-  return 'No matching public pickups';
+  return 'No matching public pickups · Clear';
 }
 
 /// Map points for a landmark-filter camera fit (filtered public pickups only).

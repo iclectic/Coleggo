@@ -91,6 +91,13 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
     super.dispose();
   }
 
+  void _clearLandmarkFilter() {
+    _landmarkSearchController.clear();
+    setState(() => _landmarkQuery = '');
+    _scheduleLandmarkFilterSave(_city.id, '');
+    _scheduleLandmarkFilterFit();
+  }
+
   void _scheduleLandmarkFilterSave(String cityId, String query) {
     _landmarkFilterSaveTimer?.cancel();
     _landmarkFilterSaveTimer = Timer(const Duration(milliseconds: 400), () {
@@ -709,7 +716,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
       if (emptyFilterLabel != null)
         Padding(
           padding: const EdgeInsets.only(right: 8),
-          child: Chip(
+          child: ActionChip(
             avatar: Icon(
               Icons.search_off,
               color: Theme.of(context).colorScheme.outline,
@@ -717,6 +724,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
             label: Text(emptyFilterLabel),
             backgroundColor:
                 Theme.of(context).colorScheme.surfaceContainerHighest,
+            onPressed: _clearLandmarkFilter,
           ),
         ),
       if (highlighted != null)
@@ -840,12 +848,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
                     ? null
                     : IconButton(
                         tooltip: 'Clear filter',
-                        onPressed: () {
-                          _landmarkSearchController.clear();
-                          setState(() => _landmarkQuery = '');
-                          _scheduleLandmarkFilterSave(_city.id, '');
-                          _scheduleLandmarkFilterFit();
-                        },
+                        onPressed: _clearLandmarkFilter,
                         icon: const Icon(Icons.clear),
                       ),
               ),
