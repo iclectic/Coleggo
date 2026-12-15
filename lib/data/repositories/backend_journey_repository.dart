@@ -422,12 +422,16 @@ class BackendJourneyRepository implements JourneyRepository {
   @override
   Future<RepositoryResult<void>> refreshFeedbackSignal({
     required String journeyId,
+    String? aboutProfileId,
     String? idempotencyKey,
   }) async {
     try {
       await _client.post<Map<String, dynamic>>(
         '/journeys/$journeyId/refresh-feedback-signal',
-        data: const <String, dynamic>{},
+        data: <String, dynamic>{
+          if (aboutProfileId != null && aboutProfileId.isNotEmpty)
+            'aboutProfileId': aboutProfileId,
+        },
         idempotencyKey: idempotencyKey,
       );
       return const RepositoryResult.data(null);

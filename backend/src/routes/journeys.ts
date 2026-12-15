@@ -97,6 +97,10 @@ const refreshDelayBodySchema = z.object({
   role: z.enum(['driver', 'passenger']),
 });
 
+const refreshFeedbackBodySchema = z.object({
+  aboutProfileId: z.string().min(1).optional(),
+});
+
 /**
  * Conflict rule for attendance: server upsert wins. Clients may queue offline
  * confirmations and replay with Idempotency-Key; the latest accepted server
@@ -6014,11 +6018,19 @@ router.post('/:id/feedback', requireAuth, withIdempotency, async (req: AuthReque
 
 /**
  * One-tap reconfirm of commute feedback timestamps.
- * Re-stamps updatedAt on the viewer's feedback rows without inventing live GPS.
+ * Optional aboutProfileId targets one colleague; otherwise refreshes all of the viewer's rows.
+ * Re-stamps updatedAt without inventing live GPS.
  */
 router.post('/:id/refresh-feedback-signal', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const id = paramId(req, 'id');
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const parsed = refreshFeedbackBodySchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({
+      error: parsed.error.issues[0]?.message ?? 'Invalid feedback refresh request.',
+    });
+    return;
+  }
   const rate = checkRateLimit(`refresh-feedback:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
     await respondRateLimited(
@@ -6070,19 +6082,30 @@ router.post('/:id/refresh-feedback-signal', requireAuth, withIdempotency, async 
     });
     return;
   }
+  const aboutProfileId = parsed.data.aboutProfileId ?? null;
   const existing = await prisma.journeyFeedback.findMany({
-    where: { journeyId: id, fromProfileId: profile.id },
+    where: {
+      journeyId: id,
+      fromProfileId: profile.id,
+      ...(aboutProfileId ? { aboutProfileId } : {}),
+    },
     select: { id: true, aboutProfileId: true },
   });
   if (existing.length === 0) {
     res.status(409).json({
-      error: 'No commute feedback is available to refresh.',
+      error: aboutProfileId
+        ? 'No commute feedback for that colleague is available to refresh.'
+        : 'No commute feedback is available to refresh.',
     });
     return;
   }
   const refreshedAt = new Date();
   await prisma.journeyFeedback.updateMany({
-    where: { journeyId: id, fromProfileId: profile.id },
+    where: {
+      journeyId: id,
+      fromProfileId: profile.id,
+      ...(aboutProfileId ? { aboutProfileId } : {}),
+    },
     data: { updatedAt: refreshedAt },
   });
   await recordEvent({
@@ -6094,11 +6117,13 @@ router.post('/:id/refresh-feedback-signal', requireAuth, withIdempotency, async 
       refreshedAt: refreshedAt.toISOString(),
       aboutProfileIds: existing.map((row) => row.aboutProfileId),
       count: existing.length,
+      targeted: Boolean(aboutProfileId),
     },
   });
   res.json({
     refreshed: true,
     refreshedAt: refreshedAt.toISOString(),
+    aboutProfileId,
     count: existing.length,
   });
 });

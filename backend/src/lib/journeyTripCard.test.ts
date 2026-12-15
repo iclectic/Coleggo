@@ -1583,9 +1583,40 @@ describe('buildJourneyTripCard', () => {
     expect(card.feedbackSubmittedAgeLabel).toBe('about 25 minutes ago');
     expect(card.feedbackSubmittedMayBeStale).toBe(true);
     expect(card.suggestRefreshStaleFeedback).toBe(true);
+    expect(card.feedbackTargets[0]?.submittedMayBeStale).toBe(true);
+    expect(card.feedbackTargets[0]?.suggestRefreshStale).toBe(true);
     expect(card.suggestRefreshStaleFeedbackLabel).toMatch(
-      /confirm it is still accurate/i,
+      /confirm each stale colleague mark/i,
     );
+  });
+
+  it('suggests per-target reconfirm when only one feedback row is stale', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverArrivedAtWorksiteAt: '2026-12-15T08:00:00.000Z',
+      feedbackSubmittedAt: '2026-12-15T08:20:00.000Z',
+      feedbackTargets: [
+        {
+          profileId: 'p-driver',
+          firstName: 'Amina',
+          alreadySubmitted: true,
+          submittedAt: '2026-12-15T08:05:00.000Z',
+        },
+        {
+          profileId: 'p-colleague',
+          firstName: 'Jordan',
+          alreadySubmitted: true,
+          submittedAt: '2026-12-15T08:20:00.000Z',
+        },
+      ],
+      now: '2026-12-15T08:30:00.000Z',
+    });
+    expect(card.feedbackTargets[0]?.suggestRefreshStale).toBe(true);
+    expect(card.feedbackTargets[1]?.suggestRefreshStale).toBe(false);
+    expect(card.suggestRefreshStaleFeedback).toBe(true);
   });
 
   it('uses a longer stale threshold for boarded and worksite arrivals', () => {

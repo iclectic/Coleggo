@@ -2509,12 +2509,16 @@ class AppController extends Notifier<AppState> {
     }
   }
 
-  Future<void> refreshFeedbackSignal(String journeyId) async {
+  Future<void> refreshFeedbackSignal(
+    String journeyId, {
+    String? aboutProfileId,
+  }) async {
     final journeyRepo = ref.read(journeyRepositoryProvider);
     final result = await journeyRepo.refreshFeedbackSignal(
       journeyId: journeyId,
+      aboutProfileId: aboutProfileId,
       idempotencyKey:
-          'refresh-feedback-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
+          'refresh-feedback-$journeyId-${aboutProfileId ?? 'all'}-${DateTime.now().millisecondsSinceEpoch}',
     );
     if (result.hasError) {
       state = state.copyWith(
@@ -4288,6 +4292,8 @@ class AppController extends Notifier<AppState> {
                     alreadySubmitted: true,
                     submittedAt: DateTime.now().toUtc(),
                     submittedAgeLabel: 'just now',
+                    submittedMayBeStale: false,
+                    suggestRefreshStale: false,
                   )
                 : target,
           )
