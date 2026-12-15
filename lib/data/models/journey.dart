@@ -85,6 +85,8 @@ class JourneyBackupPlan {
 class JourneyTripCard {
   const JourneyTripCard({
     this.meetingPointLabel,
+    this.meetingPointAcknowledgedCount = 0,
+    this.meetingPointAcknowledgedByMe = false,
     this.departureWindow,
     this.vehicleSummary,
     this.driverFirstName,
@@ -94,6 +96,8 @@ class JourneyTripCard {
   });
 
   final String? meetingPointLabel;
+  final int meetingPointAcknowledgedCount;
+  final bool meetingPointAcknowledgedByMe;
   final String? departureWindow;
   final String? vehicleSummary;
   final String? driverFirstName;
@@ -103,6 +107,10 @@ class JourneyTripCard {
 
   factory JourneyTripCard.fromJson(Map<String, dynamic> json) => JourneyTripCard(
         meetingPointLabel: json['meetingPointLabel'] as String?,
+        meetingPointAcknowledgedCount:
+            json['meetingPointAcknowledgedCount'] as int? ?? 0,
+        meetingPointAcknowledgedByMe:
+            json['meetingPointAcknowledgedByMe'] == true,
         departureWindow: json['departureWindow'] as String?,
         vehicleSummary: json['vehicleSummary'] as String?,
         driverFirstName: json['driverFirstName'] as String?,

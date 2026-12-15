@@ -299,7 +299,7 @@ describe('rateLimit diagnostics', () => {
     expect(workplacesRead?.remaining).toBe(59);
     expect(jobsCatalog?.used).toBe(1);
     expect(jobsCatalog?.remaining).toBe(59);
-    expect(snapshot).toHaveLength(57);
+    expect(snapshot).toHaveLength(58);
   });
 
   it('snapshots remaining capacity for known IP policies', () => {

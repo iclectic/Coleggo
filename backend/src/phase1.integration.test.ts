@@ -861,7 +861,24 @@ describe('Phase 1 production seam', () => {
     expect(next.body.journey.tripCard.departureWindowStartMinutes).toBe(430);
     expect(next.body.journey.tripCard.plannedWorksiteArrivalMinutes).toBe(510);
     expect(next.body.journey.tripCard.timingNote).toMatch(/not live traffic ETA/i);
+    expect(next.body.journey.tripCard.meetingPointAcknowledgedByMe).toBe(false);
     journeyId = next.body.journey.id;
+
+    const ackPickup = await request(app)
+      .post(`/journeys/${journeyId}/acknowledge-meeting-point`)
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .set('Idempotency-Key', 'pickup-ack-1')
+      .send({});
+    expect(ackPickup.status).toBe(200);
+    expect(ackPickup.body.acknowledged).toBe(true);
+    expect(ackPickup.body.meetingPointLabel).toContain('Sparkbrook');
+
+    const nextAfterAck = await request(app)
+      .get('/journeys/next')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(nextAfterAck.status).toBe(200);
+    expect(nextAfterAck.body.journey.tripCard.meetingPointAcknowledgedByMe).toBe(true);
+    expect(nextAfterAck.body.journey.tripCard.meetingPointAcknowledgedCount).toBeGreaterThanOrEqual(1);
 
     resetRateLimits();
     for (let i = 0; i < 60; i += 1) {

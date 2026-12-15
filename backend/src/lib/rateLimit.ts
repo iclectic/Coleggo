@@ -82,6 +82,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     description: 'Journey confirmations',
   },
   {
+    keyPrefix: 'pickup-ack:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Journey pickup acknowledgements',
+  },
+  {
     keyPrefix: 'message:',
     limit: 20,
     windowMs: 60_000,

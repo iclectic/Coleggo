@@ -1888,6 +1888,18 @@ class AppController extends Notifier<AppState> {
     });
   }
 
+  Future<void> acknowledgeMeetingPoint(String journeyId) async {
+    final journeyRepo = ref.read(journeyRepositoryProvider);
+    final result = await journeyRepo.acknowledgeMeetingPoint(
+      journeyId: journeyId,
+      idempotencyKey: 'pickup-ack-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    if (result.hasError) return;
+    final journeys = await journeyRepo.getJourneys();
+    if (journeys.hasError || journeys.value == null) return;
+    await _setAndPersist(state.copyWith(journeys: journeys.value!));
+  }
+
   Future<void> cancelJourney(String journeyId, {String? reason}) async {
     final journey = state.journeys
         .where((item) => item.id == journeyId)

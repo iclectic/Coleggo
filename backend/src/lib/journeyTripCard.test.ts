@@ -17,6 +17,8 @@ describe('buildJourneyTripCard', () => {
     expect(card.departureWindowStartMinutes).toBe(430);
     expect(card.departureWindowEndMinutes).toBe(445);
     expect(card.plannedWorksiteArrivalMinutes).toBe(510);
+    expect(card.meetingPointAcknowledgedCount).toBe(0);
+    expect(card.meetingPointAcknowledgedByMe).toBe(false);
     expect(card.timingNote).toMatch(/not live traffic ETA/i);
   });
 
