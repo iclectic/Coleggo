@@ -3492,6 +3492,26 @@ class AppController extends Notifier<AppState> {
     await _setAndPersist(state.copyWith(journeys: optimistic));
   }
 
+  Future<void> clearDriverEnRoute(String journeyId) async {
+    final journeyRepo = ref.read(journeyRepositoryProvider);
+    final result = await journeyRepo.clearDriverEnRoute(
+      journeyId: journeyId,
+      idempotencyKey:
+          'clear-enroute-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'Could not clear heading to pickup.',
+      );
+      return;
+    }
+    final journeys = await journeyRepo.getJourneys();
+    if (!journeys.hasError && journeys.value != null) {
+      await _setAndPersist(state.copyWith(journeys: journeys.value!));
+    }
+  }
+
   Future<void> clearDriverLookingAtPickup(String journeyId) async {
     final journeyRepo = ref.read(journeyRepositoryProvider);
     final result = await journeyRepo.clearDriverLookingAtPickup(

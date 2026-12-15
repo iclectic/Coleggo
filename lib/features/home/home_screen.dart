@@ -682,6 +682,15 @@ class _NextJourneyCard extends ConsumerWidget {
               child: const Text('Mark heading to pickup'),
             ),
           ],
+          if (journey?.tripCard?.canClearDriverEnRoute == true) ...[
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => ref
+                  .read(appControllerProvider.notifier)
+                  .clearDriverEnRoute(journey!.id),
+              child: const Text('Clear heading to pickup'),
+            ),
+          ],
           if (journey?.tripCard?.canMarkDriverDelayed == true) ...[
             const SizedBox(height: 8),
             Text(

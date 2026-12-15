@@ -511,6 +511,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 268. Clear on-the-way-to-pickup signal on the trip card. **Done** (`docs/pilot_clear_walking_execution_report.md`).
 269. Clear waiting-at-pickup signal on the trip card. **Done** (`docs/pilot_clear_waiting_execution_report.md`).
 270. Clear boarded signal on the trip card. **Done** (`docs/pilot_clear_boarded_execution_report.md`).
+271. Clear heading-to-pickup signal on the trip card. **Done** (`docs/pilot_clear_enroute_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
