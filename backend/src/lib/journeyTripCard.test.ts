@@ -25,6 +25,10 @@ describe('buildJourneyTripCard', () => {
     expect(card.meetingPlaceId).toBeNull();
     expect(card.driverEnRouteToPickup).toBe(false);
     expect(card.canMarkDriverEnRoute).toBe(false);
+    expect(card.progressPhase).toBe('planned');
+    expect(card.progressLabel).toBe('Planned commute');
+    expect(card.progressSteps).toHaveLength(5);
+    expect(card.progressSteps[0]?.current).toBe(true);
     expect(card.timingNote).toMatch(/not live traffic ETA/i);
   });
 
@@ -125,6 +129,9 @@ describe('buildJourneyTripCard', () => {
     expect(card.driverArrivedAtWorksite).toBe(true);
     expect(card.driverUnderwayToWorksite).toBe(false);
     expect(card.canMarkArrivedAtWorksite).toBe(false);
+    expect(card.progressPhase).toBe('arrived_at_worksite');
+    expect(card.progressLabel).toMatch(/arrived at worksite/i);
+    expect(card.progressSteps.every((step) => step.done)).toBe(true);
     expect(card.timingNote).toMatch(/arrival at worksite/i);
   });
 

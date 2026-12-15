@@ -82,6 +82,28 @@ class JourneyBackupPlan {
       );
 }
 
+class TripProgressStep {
+  const TripProgressStep({
+    required this.id,
+    required this.label,
+    required this.done,
+    required this.current,
+  });
+
+  final String id;
+  final String label;
+  final bool done;
+  final bool current;
+
+  factory TripProgressStep.fromJson(Map<String, dynamic> json) =>
+      TripProgressStep(
+        id: json['id'] as String? ?? 'planned',
+        label: json['label'] as String? ?? 'Planned commute',
+        done: json['done'] == true,
+        current: json['current'] == true,
+      );
+}
+
 class JourneyTripCard {
   const JourneyTripCard({
     this.meetingPointLabel,
@@ -105,6 +127,9 @@ class JourneyTripCard {
     this.canMarkDriverArrived = false,
     this.canMarkJourneyUnderway = false,
     this.canMarkArrivedAtWorksite = false,
+    this.progressPhase,
+    this.progressLabel,
+    this.progressSteps = const [],
     this.departureWindow,
     this.vehicleSummary,
     this.driverFirstName,
@@ -134,6 +159,9 @@ class JourneyTripCard {
   final bool canMarkDriverArrived;
   final bool canMarkJourneyUnderway;
   final bool canMarkArrivedAtWorksite;
+  final String? progressPhase;
+  final String? progressLabel;
+  final List<TripProgressStep> progressSteps;
   final String? departureWindow;
   final String? vehicleSummary;
   final String? driverFirstName;
@@ -180,6 +208,12 @@ class JourneyTripCard {
         canMarkDriverArrived: json['canMarkDriverArrived'] == true,
         canMarkJourneyUnderway: json['canMarkJourneyUnderway'] == true,
         canMarkArrivedAtWorksite: json['canMarkArrivedAtWorksite'] == true,
+        progressPhase: json['progressPhase'] as String?,
+        progressLabel: json['progressLabel'] as String?,
+        progressSteps: (json['progressSteps'] as List<dynamic>? ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(TripProgressStep.fromJson)
+            .toList(),
         departureWindow: json['departureWindow'] as String?,
         vehicleSummary: json['vehicleSummary'] as String?,
         driverFirstName: json['driverFirstName'] as String?,

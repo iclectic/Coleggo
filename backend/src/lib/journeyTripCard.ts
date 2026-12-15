@@ -1,5 +1,19 @@
 import { parseDepartureWindow } from './jobs/generateJourneys';
 
+export type TripProgressPhase =
+  | 'planned'
+  | 'driver_en_route_to_pickup'
+  | 'driver_at_pickup'
+  | 'commute_underway'
+  | 'arrived_at_worksite';
+
+export type TripProgressStep = {
+  id: TripProgressPhase;
+  label: string;
+  done: boolean;
+  current: boolean;
+};
+
 export type JourneyTripCard = {
   meetingPointLabel: string | null;
   meetingPlaceId: string | null;
@@ -22,6 +36,10 @@ export type JourneyTripCard = {
   canMarkDriverArrived: boolean;
   canMarkJourneyUnderway: boolean;
   canMarkArrivedAtWorksite: boolean;
+  /** Current commute stage from manual signals, not live GPS. */
+  progressPhase: TripProgressPhase;
+  progressLabel: string;
+  progressSteps: TripProgressStep[];
   departureWindow: string;
   departureWindowStartMinutes: number | null;
   departureWindowEndMinutes: number | null;
@@ -33,6 +51,52 @@ export type JourneyTripCard = {
   /** Honest copy: planned timetable, not live GPS traffic ETA. */
   timingNote: string;
 };
+
+function buildProgress(input: {
+  enRoute: boolean;
+  arrivedPickup: boolean;
+  underway: boolean;
+  arrivedWorksite: boolean;
+}): {
+  progressPhase: TripProgressPhase;
+  progressLabel: string;
+  progressSteps: TripProgressStep[];
+} {
+  let progressPhase: TripProgressPhase = 'planned';
+  if (input.arrivedWorksite) progressPhase = 'arrived_at_worksite';
+  else if (input.underway) progressPhase = 'commute_underway';
+  else if (input.arrivedPickup) progressPhase = 'driver_at_pickup';
+  else if (input.enRoute) progressPhase = 'driver_en_route_to_pickup';
+
+  const labels: Record<TripProgressPhase, string> = {
+    planned: 'Planned commute',
+    driver_en_route_to_pickup: 'Driver heading to pickup',
+    driver_at_pickup: 'Driver at pickup',
+    commute_underway: 'Commute underway to worksite',
+    arrived_at_worksite: 'Arrived at worksite',
+  };
+
+  const order: TripProgressPhase[] = [
+    'planned',
+    'driver_en_route_to_pickup',
+    'driver_at_pickup',
+    'commute_underway',
+    'arrived_at_worksite',
+  ];
+  const currentIndex = order.indexOf(progressPhase);
+  const progressSteps = order.map((id, index) => ({
+    id,
+    label: labels[id],
+    done: index < currentIndex || (progressPhase === 'arrived_at_worksite' && id === 'arrived_at_worksite'),
+    current: id === progressPhase,
+  }));
+
+  return {
+    progressPhase,
+    progressLabel: labels[progressPhase],
+    progressSteps,
+  };
+}
 
 export function buildJourneyTripCard(input: {
   departureWindow: string;
@@ -99,6 +163,12 @@ export function buildJourneyTripCard(input: {
     timingNote =
       'Times are the Circle plan for this journey, not live traffic ETA. Pickup has a public landmark pin for a future map view.';
   }
+  const progress = buildProgress({
+    enRoute,
+    arrivedPickup: arrived,
+    underway,
+    arrivedWorksite,
+  });
   return {
     meetingPointLabel: input.meetingPointLabel?.trim() || null,
     meetingPlaceId: input.meetingPlaceId ?? null,
@@ -133,6 +203,9 @@ export function buildJourneyTripCard(input: {
       Boolean(input.canMarkJourneyUnderway) && !underwayAt && !arrivedWorksiteAt,
     canMarkArrivedAtWorksite:
       Boolean(input.canMarkArrivedAtWorksite) && !arrivedWorksiteAt,
+    progressPhase: progress.progressPhase,
+    progressLabel: progress.progressLabel,
+    progressSteps: progress.progressSteps,
     departureWindow: input.departureWindow,
     departureWindowStartMinutes: window?.start ?? null,
     departureWindowEndMinutes: window?.end ?? null,

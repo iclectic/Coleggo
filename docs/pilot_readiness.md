@@ -228,6 +228,7 @@
 | Open worksite in external Maps | Done | `docs/pilot_worksite_maps_link_execution_report.md` |
 | Pickup-to-worksite directions | Done | `docs/pilot_commute_directions_execution_report.md` |
 | Waiting at pickup signal | Done | `docs/pilot_waiting_pickup_execution_report.md` |
+| Trip card progress phase | Done | `docs/pilot_trip_progress_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
