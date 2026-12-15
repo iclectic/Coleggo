@@ -16,7 +16,7 @@ Let colleagues filter completed and archived journey history to one of their Cir
 
 ## Deferred
 
-Combined saved filter presets beyond state + Circle.
+Combined saved filter presets beyond state + Circle. **Done** in item 366 (`docs/pilot_history_presets_execution_report.md`).
 
 ## Proof
 

@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../data/models/recent_journey.dart';
+import '../../data/services/journey_history_filter_prefs.dart';
 import '../state/providers.dart';
 
 enum _HistoryStateFilter { all, completed, archived }
@@ -28,6 +29,7 @@ class _JourneyHistoryListScreenState
   String? _error;
   _HistoryStateFilter _stateFilter = _HistoryStateFilter.all;
   String? _circleId;
+  bool _restoredPrefs = false;
 
   String get _stateQuery => switch (_stateFilter) {
         _HistoryStateFilter.completed => 'completed',
@@ -35,10 +37,38 @@ class _JourneyHistoryListScreenState
         _HistoryStateFilter.all => 'all',
       };
 
+  JourneyHistoryFilterPrefs get _prefs =>
+      JourneyHistoryFilterPrefs(ref.read(sharedPreferencesProvider));
+
   @override
   void initState() {
     super.initState();
-    Future<void>.microtask(() => _load(reset: true));
+    Future<void>.microtask(_restoreAndLoad);
+  }
+
+  Future<void> _restoreAndLoad() async {
+    if (!_restoredPrefs) {
+      final prefs = _prefs;
+      final savedState = prefs.loadStateFilter();
+      final savedCircleId = prefs.loadCircleId();
+      final circles = ref.read(appControllerProvider).circles;
+      final circleStillValid = savedCircleId == null
+          || circles.any((circle) => circle.id == savedCircleId);
+      setState(() {
+        _stateFilter = switch (savedState) {
+          'completed' => _HistoryStateFilter.completed,
+          'archived' => _HistoryStateFilter.archived,
+          _ => _HistoryStateFilter.all,
+        };
+        _circleId = circleStillValid ? savedCircleId : null;
+        _restoredPrefs = true;
+      });
+    }
+    await _load(reset: true);
+  }
+
+  Future<void> _persistFilters() async {
+    await _prefs.save(state: _stateQuery, circleId: _circleId);
   }
 
   Future<void> _load({required bool reset}) async {
@@ -86,6 +116,7 @@ class _JourneyHistoryListScreenState
     final selected = next.first;
     if (selected == _stateFilter) return;
     setState(() => _stateFilter = selected);
+    _persistFilters();
     _load(reset: true);
   }
 
@@ -97,12 +128,61 @@ class _JourneyHistoryListScreenState
             : normalised;
     if (circleId == _circleId) return;
     setState(() => _circleId = circleId);
+    _persistFilters();
     _load(reset: true);
+  }
+
+  void _onPresetSelected(JourneyHistoryFilterPreset preset) {
+    final nextState = switch (preset.state) {
+      'completed' => _HistoryStateFilter.completed,
+      'archived' => _HistoryStateFilter.archived,
+      _ => _HistoryStateFilter.all,
+    };
+    final nextCircle = preset.circleId?.trim();
+    final circleId =
+        nextCircle == null || nextCircle.isEmpty ? null : nextCircle;
+    if (nextState == _stateFilter && circleId == _circleId) return;
+    setState(() {
+      _stateFilter = nextState;
+      _circleId = circleId;
+    });
+    _persistFilters();
+    _load(reset: true);
+  }
+
+  String get _emptyMessage {
+    final circleScoped = _circleId != null;
+    if (_stateFilter == _HistoryStateFilter.archived) {
+      return circleScoped
+          ? 'No archived journeys for this Circle yet.'
+          : 'No archived journeys yet.';
+    }
+    if (_stateFilter == _HistoryStateFilter.completed) {
+      return circleScoped
+          ? 'No completed journeys for this Circle yet.'
+          : 'No completed journeys yet.';
+    }
+    return circleScoped
+        ? 'No completed journeys for this Circle yet.'
+        : 'No completed journeys yet.';
   }
 
   @override
   Widget build(BuildContext context) {
-    final circles = ref.watch(appControllerProvider).circles;
+    final appState = ref.watch(appControllerProvider);
+    final circles = appState.circles;
+    final activeCircleId = appState.activeCircleId;
+    String? activeCircleName;
+    for (final circle in circles) {
+      if (circle.id == activeCircleId) {
+        activeCircleName = circle.name;
+        break;
+      }
+    }
+    final presets = buildJourneyHistoryFilterPresets(
+      activeCircleId: activeCircleId,
+      activeCircleName: activeCircleName,
+    );
     return Scaffold(
       appBar: AppBar(
         title: const Text('Journey history'),
@@ -129,6 +209,29 @@ class _JourneyHistoryListScreenState
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 12),
+                    Text(
+                      'Quick filters',
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final preset in presets)
+                          FilterChip(
+                            label: Text(preset.label),
+                            selected: preset.matches(
+                              state: _stateQuery,
+                              circleId: _circleId,
+                            ),
+                            onSelected: _loading
+                                ? null
+                                : (_) => _onPresetSelected(preset),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
                     SegmentedButton<_HistoryStateFilter>(
                       segments: const [
                         ButtonSegment(
@@ -180,11 +283,7 @@ class _JourneyHistoryListScreenState
                       Text(_error!, style: Theme.of(context).textTheme.bodyMedium)
                     else if (_journeys.isEmpty)
                       Text(
-                        _stateFilter == _HistoryStateFilter.archived
-                            ? 'No archived journeys yet.'
-                            : _stateFilter == _HistoryStateFilter.completed
-                                ? 'No completed journeys yet.'
-                                : 'No completed journeys yet.',
+                        _emptyMessage,
                         style: Theme.of(context).textTheme.bodyMedium,
                       )
                     else ...[
