@@ -224,6 +224,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Circle pause or resume',
   },
+  {
+    keyPrefix: 'circle-settings:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Circle settings updates',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{
