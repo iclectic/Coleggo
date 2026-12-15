@@ -16,7 +16,7 @@ When every travelling passenger has boarded, prompt the driver to mark the commu
 
 ## Deferred
 
-Automatic driver underway marking from passenger boarded signals.
+Automatic driver underway marking from passenger boarded signals. **Done** in item 365 (`docs/pilot_auto_underway_execution_report.md`).
 
 ## Proof
 
