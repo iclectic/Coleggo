@@ -207,6 +207,89 @@ String? landmarkFilterEmptyLabel({
 /// Snackbar copy after the city-map landmark filter is cleared.
 String landmarkFilterClearedSnackMessage() => 'Public pickup filter cleared.';
 
+/// Chip label for a suggested landmark spelling on a filter miss.
+String landmarkFilterSuggestionChipLabel(MeetingPlaceSuggestion place) =>
+    'Try ${place.label}';
+
+int _landmarkTokenDistance(String a, String b) {
+  if (a == b) return 0;
+  if (a.isEmpty) return b.length;
+  if (b.isEmpty) return a.length;
+  final rows = List<List<int>>.generate(
+    a.length + 1,
+    (i) => List<int>.filled(b.length + 1, 0),
+  );
+  for (var i = 0; i <= a.length; i++) {
+    rows[i][0] = i;
+  }
+  for (var j = 0; j <= b.length; j++) {
+    rows[0][j] = j;
+  }
+  for (var i = 1; i <= a.length; i++) {
+    for (var j = 1; j <= b.length; j++) {
+      final cost = a[i - 1] == b[j - 1] ? 0 : 1;
+      final deletion = rows[i - 1][j] + 1;
+      final insertion = rows[i][j - 1] + 1;
+      final substitution = rows[i - 1][j - 1] + cost;
+      rows[i][j] = [
+        deletion,
+        insertion,
+        substitution,
+      ].reduce((value, next) => value < next ? value : next);
+    }
+  }
+  return rows[a.length][b.length];
+}
+
+Iterable<String> _landmarkSearchTokens(String value) {
+  return value
+      .toLowerCase()
+      .split(RegExp(r'[^a-z0-9äöüßàáâãåæçèéêëìíîïñòóôõøùúûüýÿ]+'))
+      .where((token) => token.isNotEmpty);
+}
+
+int? _landmarkSuggestionScore(String needle, MeetingPlaceSuggestion place) {
+  if (needle.length < 3) return null;
+  var best = 1 << 20;
+  for (final token in [
+    ..._landmarkSearchTokens(place.label),
+    ..._landmarkSearchTokens(place.locality),
+  ]) {
+    final direct = _landmarkTokenDistance(needle, token);
+    if (direct < best) best = direct;
+    if (token.length > needle.length) {
+      final head = token.substring(0, needle.length);
+      final headDistance = _landmarkTokenDistance(needle, head);
+      if (headDistance < best) best = headDistance;
+    }
+  }
+  final maxDistance = needle.length >= 6 ? 2 : 1;
+  if (best > maxDistance) return null;
+  return best;
+}
+
+/// Suggest curated landmarks when an exact filter miss looks like a typo.
+List<MeetingPlaceSuggestion> suggestLandmarkSpellings(
+  List<MeetingPlaceSuggestion> places, {
+  required String query,
+  int limit = 3,
+}) {
+  final needle = query.trim().toLowerCase();
+  if (needle.length < 3 || limit <= 0) return const [];
+  final scored = <({MeetingPlaceSuggestion place, int score})>[];
+  for (final place in places) {
+    final score = _landmarkSuggestionScore(needle, place);
+    if (score == null) continue;
+    scored.add((place: place, score: score));
+  }
+  scored.sort((a, b) {
+    final byScore = a.score.compareTo(b.score);
+    if (byScore != 0) return byScore;
+    return a.place.label.compareTo(b.place.label);
+  });
+  return scored.take(limit).map((entry) => entry.place).toList();
+}
+
 /// Map points for a landmark-filter camera fit (filtered public pickups only).
 List<LatLng> landmarkFilterCameraPoints(
   List<MeetingPlaceSuggestion> filtered,

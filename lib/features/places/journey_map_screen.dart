@@ -113,6 +113,10 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
   }
 
   void _restoreLandmarkFilter(String query) {
+    _applyLandmarkFilterQuery(query);
+  }
+
+  void _applyLandmarkFilterQuery(String query) {
     if (!mounted) return;
     _landmarkSearchController.value = TextEditingValue(
       text: query,
@@ -472,16 +476,22 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
     );
   }
 
-  List<MeetingPlaceSuggestion> get _mapPlaces {
+  List<MeetingPlaceSuggestion> get _curatedMapPlaces {
     final trip = _journey?.tripCard;
-    final curated = filterCuratedPlacesForMap(
+    return filterCuratedPlacesForMap(
       places: _curatedPlaces,
       agreedLatitude: trip?.meetingPlaceApproxLatitude,
       agreedLongitude: trip?.meetingPlaceApproxLongitude,
       agreedPlaceId: trip?.meetingPlaceId,
       highlightedPlaceId: _highlightedPlaceId,
     );
-    return filterPlacesByLandmarkQuery(curated, query: _landmarkQuery);
+  }
+
+  List<MeetingPlaceSuggestion> get _mapPlaces {
+    return filterPlacesByLandmarkQuery(
+      _curatedMapPlaces,
+      query: _landmarkQuery,
+    );
   }
 
   void _fitPins({MeetingPlaceSuggestion? focusPlace, bool settle = false}) {
@@ -717,6 +727,12 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
       query: _landmarkQuery,
       filtered: mapPlaces,
     );
+    final spellingSuggestions = emptyFilterLabel == null
+        ? const <MeetingPlaceSuggestion>[]
+        : suggestLandmarkSpellings(
+            _curatedMapPlaces,
+            query: _landmarkQuery,
+          );
     final chips = <Widget>[
       if (backoffChipLabel != null)
         Padding(
@@ -750,6 +766,18 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
             backgroundColor:
                 Theme.of(context).colorScheme.surfaceContainerHighest,
             onPressed: _clearLandmarkFilter,
+          ),
+        ),
+      for (final place in spellingSuggestions)
+        Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: ActionChip(
+            avatar: Icon(
+              Icons.lightbulb_outline,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+            label: Text(landmarkFilterSuggestionChipLabel(place)),
+            onPressed: () => _applyLandmarkFilterQuery(place.label),
           ),
         ),
       if (highlighted != null)
