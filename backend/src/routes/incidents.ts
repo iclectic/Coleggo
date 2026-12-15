@@ -12,6 +12,14 @@ const router = Router();
 
 /** Worksite-scoped incident queue for facilitators. */
 router.get('/', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`incidents-read:${req.userId ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many incident queue reads. Try again shortly.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
   if (!profile) {
     res.status(404).json({ error: 'Profile not found' });

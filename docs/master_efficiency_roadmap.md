@@ -414,6 +414,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 173. Next journey read per-user rate limit. **Done** (`docs/pilot_journeys_next_limit_execution_report.md`).
 174. Request inbox read per-user rate limit. **Done** (`docs/pilot_requests_mine_limit_execution_report.md`).
 175. Circle message inbox read per-user rate limit. **Done** (`docs/pilot_messages_read_limit_execution_report.md`).
+176. Incident queue read per-user rate limit. **Done** (`docs/pilot_incidents_read_limit_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
