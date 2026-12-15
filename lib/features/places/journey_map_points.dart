@@ -207,9 +207,28 @@ String? landmarkFilterEmptyLabel({
 /// Snackbar copy after the city-map landmark filter is cleared.
 String landmarkFilterClearedSnackMessage() => 'Public pickup filter cleared.';
 
+/// Quiet distance copy for a suggested landmark from the ranking origin.
+String landmarkSuggestionDistanceLabel(double km) {
+  if (km < 0.5) return 'under 1 km';
+  if (km < 9.5) {
+    final tenths = (km * 10).round() / 10;
+    if (tenths == tenths.roundToDouble()) {
+      return '${tenths.round()} km';
+    }
+    return '${tenths.toStringAsFixed(1)} km';
+  }
+  return '${km.round()} km';
+}
+
 /// Chip label for a suggested landmark spelling on a filter miss.
-String landmarkFilterSuggestionChipLabel(MeetingPlaceSuggestion place) =>
-    'Try ${place.label}';
+String landmarkFilterSuggestionChipLabel(
+  MeetingPlaceSuggestion place, {
+  double? distanceKm,
+}) {
+  final base = 'Try ${place.label}';
+  if (distanceKm == null) return base;
+  return '$base · ${landmarkSuggestionDistanceLabel(distanceKm)}';
+}
 
 int _landmarkTokenDistance(String a, String b) {
   if (a == b) return 0;

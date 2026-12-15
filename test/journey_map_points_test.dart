@@ -440,6 +440,22 @@ void main() {
       landmarkFilterSuggestionChipLabel(hbf),
       'Try ${hbf.label}',
     );
+    expect(
+      landmarkSuggestionDistanceLabel(0.2),
+      'under 1 km',
+    );
+    expect(
+      landmarkSuggestionDistanceLabel(1.4),
+      '1.4 km',
+    );
+    expect(
+      landmarkSuggestionDistanceLabel(12.2),
+      '12 km',
+    );
+    expect(
+      landmarkFilterSuggestionChipLabel(hbf, distanceKm: 1.4),
+      'Try ${hbf.label} · 1.4 km',
+    );
   });
 
   test('suggestLandmarkSpellings prefers nearer curated hits', () {

@@ -643,7 +643,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 400. Suggest curated landmark spellings when the city-map filter misses. **Done** (`docs/pilot_map_landmark_suggest_execution_report.md`).
 401. Cap city-map landmark spelling suggestions to the nearest curated hits. **Done** (`docs/pilot_map_landmark_suggest_near_execution_report.md`).
 402. Prefer device location when ranking city-map landmark spelling suggestions. **Done** (`docs/pilot_map_landmark_suggest_device_execution_report.md`).
-403. Show how far suggested landmarks are from the ranking origin.
+403. Show how far suggested landmarks are from the ranking origin. **Done** (`docs/pilot_map_landmark_suggest_distance_execution_report.md`).
+404. Shorten long landmark suggestion chip labels on the city map.
 
 ## Critique of earlier plans (keep / change / drop)
 
