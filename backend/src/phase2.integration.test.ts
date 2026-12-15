@@ -290,6 +290,22 @@ describe('Phase 2 workplace operating system', () => {
     expect(demoteLead.status).toBe(409);
     expect(demoteLead.body.error).toMatch(/cannot be demoted/i);
 
+    resetRateLimits();
+    for (let i = 0; i < 10; i += 1) {
+      const ok = await request(app)
+        .post(`/circles/${circleId}/backup-driver`)
+        .set('Authorization', `Bearer ${organiserToken}`)
+        .set('Idempotency-Key', `backup-driver-limit-${i}`)
+        .send({ profileId: passengerProfileId });
+      expect(ok.status).toBe(200);
+    }
+    const backupLimited = await request(app)
+      .post(`/circles/${circleId}/backup-driver`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'backup-driver-limit-blocked')
+      .send({ profileId: passengerProfileId });
+    expect(backupLimited.status).toBe(429);
+
     const soleLeadLeave = await request(app)
       .post(`/circles/${circleId}/leave`)
       .set('Authorization', `Bearer ${organiserToken}`)
