@@ -415,6 +415,36 @@ describe('Phase 1 production seam', () => {
       });
     expect(migrateInvalid.status).toBe(400);
 
+    const unverifiedOrganiser = await request(app).post('/auth/register').send({
+      email: 'draft@greencorridor.example',
+      password: 'Password123!',
+      firstName: 'Draft',
+      initials: 'DR',
+      worksiteId,
+      homeArea: 'Sparkbrook',
+      corridor: 'Sparkbrook to riverside',
+      days: [1, 3, 5],
+      arrivalMinutes: 510,
+      departureMinutes: 1050,
+      role: 'driver',
+      availableSeats: 2,
+    });
+    expect(unverifiedOrganiser.status).toBe(201);
+    const blockedCreate = await request(app)
+      .post('/auth/migrate')
+      .set('Authorization', `Bearer ${unverifiedOrganiser.body.accessToken}`)
+      .send({
+        circles: [{
+          name: 'Should Not Create',
+          shiftLabel: 'Early',
+          days: [1, 3, 5],
+          departureWindow: '07:10-07:25',
+          seats: 2,
+        }],
+      });
+    expect(blockedCreate.status).toBe(403);
+    expect(blockedCreate.body.error).toMatch(/Verify your workplace email before creating/i);
+
     const migrated = await request(app)
       .post('/auth/migrate')
       .set('Authorization', `Bearer ${organiserToken}`)

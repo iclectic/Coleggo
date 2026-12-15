@@ -209,6 +209,7 @@
 | Workplace OIDC trust alignment | Done | `docs/pilot_oidc_workplace_trust_execution_report.md` |
 | Match discovery verification gate | Done | `docs/pilot_match_verify_gate_execution_report.md` |
 | Circle join verification gate | Done | `docs/pilot_join_verify_gate_execution_report.md` |
+| Circle create verification gate | Done | `docs/pilot_create_verify_gate_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

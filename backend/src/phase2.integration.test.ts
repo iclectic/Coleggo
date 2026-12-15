@@ -167,6 +167,21 @@ describe('Phase 2 workplace operating system', () => {
     expect(organiser.status).toBe(201);
     organiserToken = organiser.body.accessToken;
 
+    const organiserStart = await request(app)
+      .post('/auth/verify-workplace/start')
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .send({ email: 'ops@riverworks.example' });
+    expect(organiserStart.status).toBe(200);
+    const organiserVerified = await request(app)
+      .post('/auth/verify-workplace')
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .send({
+        email: 'ops@riverworks.example',
+        code: organiserStart.body.mockCode,
+      });
+    expect(organiserVerified.status).toBe(200);
+    expect(organiserVerified.body.verified).toBe(true);
+
     const passenger = await request(app).post('/auth/register').send({
       email: 'pat@riverworks-partners.example',
       password: 'Password123!',

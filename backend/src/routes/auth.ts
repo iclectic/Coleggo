@@ -22,6 +22,7 @@ import {
   socialProviderStatus,
 } from '../lib/socialOauth';
 import {
+  WORKPLACE_VERIFICATION_REQUIRED_FOR_CREATE_MESSAGE,
   emailMatchesWorkplace,
   isVerificationCurrent,
   verificationExpiresAt,
@@ -2048,7 +2049,7 @@ router.post('/migrate', requireAuth, async (req: AuthRequest, res) => {
   const data = parsed.data;
   const user = await prisma.user.findUnique({
     where: { id: req.userId },
-    include: { profile: { include: { worksite: true } } },
+    include: { profile: { include: { worksite: { include: { workplace: true } } } } },
   });
   if (!user?.profile) {
     await recordEvent({
@@ -2063,6 +2064,20 @@ router.post('/migrate', requireAuth, async (req: AuthRequest, res) => {
   }
 
   const profile = user.profile;
+  if (
+    data.circles.length > 0 &&
+    !isVerificationCurrent(profile, profile.worksite.workplace)
+  ) {
+    await recordEvent({
+      type: 'auth_migrate_failed',
+      actorUserId: req.userId,
+      subjectType: 'user',
+      subjectId: req.userId!,
+      payload: { reason: 'workplace_verification_required' },
+    });
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_CREATE_MESSAGE });
+    return;
+  }
   const role = data.profile?.role ?? profile.role;
   const days = data.profile?.days ?? data.commute?.days ?? profile.days;
   const arrivalMinutes = data.profile?.arrivalMinutes ?? data.commute?.arrivalMinutes ?? profile.arrivalMinutes;
