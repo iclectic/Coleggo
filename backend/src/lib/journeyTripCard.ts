@@ -9,10 +9,13 @@ export type JourneyTripCard = {
   meetingPointAcknowledgedByMe: boolean;
   driverDepartedForPickupAt: string | null;
   driverArrivedAtPickupAt: string | null;
+  driverUnderwayToWorksiteAt: string | null;
   driverEnRouteToPickup: boolean;
   driverArrivedAtPickup: boolean;
+  driverUnderwayToWorksite: boolean;
   canMarkDriverEnRoute: boolean;
   canMarkDriverArrived: boolean;
+  canMarkJourneyUnderway: boolean;
   departureWindow: string;
   departureWindowStartMinutes: number | null;
   departureWindowEndMinutes: number | null;
@@ -40,8 +43,10 @@ export function buildJourneyTripCard(input: {
   meetingPointAcknowledgedByMe?: boolean;
   driverDepartedForPickupAt?: Date | string | null;
   driverArrivedAtPickupAt?: Date | string | null;
+  driverUnderwayToWorksiteAt?: Date | string | null;
   canMarkDriverEnRoute?: boolean;
   canMarkDriverArrived?: boolean;
+  canMarkJourneyUnderway?: boolean;
 }): JourneyTripCard {
   const window = parseDepartureWindow(input.departureWindow);
   const arrival = input.plannedWorksiteArrivalMinutes ?? null;
@@ -49,17 +54,24 @@ export function buildJourneyTripCard(input: {
     Boolean(input.meetingPlaceId)
     && input.meetingPlaceApproxLatitude != null
     && input.meetingPlaceApproxLongitude != null;
+  const underwayAt = input.driverUnderwayToWorksiteAt
+    ? new Date(input.driverUnderwayToWorksiteAt).toISOString()
+    : null;
   const arrivedAt = input.driverArrivedAtPickupAt
     ? new Date(input.driverArrivedAtPickupAt).toISOString()
     : null;
   const departedAt = input.driverDepartedForPickupAt
     ? new Date(input.driverDepartedForPickupAt).toISOString()
     : null;
-  const arrived = Boolean(arrivedAt);
-  const enRoute = Boolean(departedAt) && !arrived;
+  const underway = Boolean(underwayAt);
+  const arrived = Boolean(arrivedAt) && !underway;
+  const enRoute = Boolean(departedAt) && !arrivedAt && !underway;
   let timingNote =
     'Times are the Circle plan for this journey, not live traffic ETA. Live map tracking comes later.';
-  if (arrived) {
+  if (underway) {
+    timingNote =
+      'Commute to worksite is underway. Planned worksite arrival is still the Circle timetable, not live traffic ETA.';
+  } else if (arrived) {
     timingNote =
       'Driver has marked arrival at the agreed pickup. Worksite arrival is still the Circle plan, not live traffic ETA.';
   } else if (enRoute) {
@@ -78,10 +90,14 @@ export function buildJourneyTripCard(input: {
     meetingPointAcknowledgedByMe: input.meetingPointAcknowledgedByMe ?? false,
     driverDepartedForPickupAt: departedAt,
     driverArrivedAtPickupAt: arrivedAt,
+    driverUnderwayToWorksiteAt: underwayAt,
     driverEnRouteToPickup: enRoute,
     driverArrivedAtPickup: arrived,
-    canMarkDriverEnRoute: Boolean(input.canMarkDriverEnRoute) && !departedAt && !arrived,
-    canMarkDriverArrived: Boolean(input.canMarkDriverArrived) && !arrived,
+    driverUnderwayToWorksite: underway,
+    canMarkDriverEnRoute:
+      Boolean(input.canMarkDriverEnRoute) && !departedAt && !arrivedAt && !underway,
+    canMarkDriverArrived: Boolean(input.canMarkDriverArrived) && !arrivedAt && !underway,
+    canMarkJourneyUnderway: Boolean(input.canMarkJourneyUnderway) && !underway,
     departureWindow: input.departureWindow,
     departureWindowStartMinutes: window?.start ?? null,
     departureWindowEndMinutes: window?.end ?? null,

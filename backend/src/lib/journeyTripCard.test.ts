@@ -64,11 +64,30 @@ describe('buildJourneyTripCard', () => {
       driverDepartedForPickupAt: '2026-12-15T07:05:00.000Z',
       driverArrivedAtPickupAt: '2026-12-15T07:12:00.000Z',
       canMarkDriverArrived: true,
+      canMarkJourneyUnderway: true,
     });
     expect(card.driverArrivedAtPickup).toBe(true);
     expect(card.driverEnRouteToPickup).toBe(false);
     expect(card.canMarkDriverArrived).toBe(false);
+    expect(card.canMarkJourneyUnderway).toBe(true);
     expect(card.timingNote).toMatch(/arrival at the agreed pickup/i);
+  });
+
+  it('marks commute underway to worksite without claiming live traffic ETA', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverDepartedForPickupAt: '2026-12-15T07:05:00.000Z',
+      driverArrivedAtPickupAt: '2026-12-15T07:12:00.000Z',
+      driverUnderwayToWorksiteAt: '2026-12-15T07:18:00.000Z',
+      canMarkJourneyUnderway: true,
+    });
+    expect(card.driverUnderwayToWorksite).toBe(true);
+    expect(card.driverArrivedAtPickup).toBe(false);
+    expect(card.canMarkJourneyUnderway).toBe(false);
+    expect(card.timingNote).toMatch(/underway/i);
   });
 
   it('tolerates a missing meeting point and invalid window', () => {
