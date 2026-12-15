@@ -805,6 +805,14 @@ describe('Phase 1 production seam', () => {
     );
     resetRateLimits();
 
+    const meetingPoint = await request(app)
+      .patch(`/circles/${circleId}`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'meeting-point-trip-card')
+      .send({ meetingPointLabel: 'Sparkbrook station forecourt' });
+    expect(meetingPoint.status).toBe(200);
+    expect(meetingPoint.body.circle.meetingPointLabel).toContain('Sparkbrook');
+
     const jobs = await request(app)
       .post('/jobs/generate-journeys')
       .set('Authorization', `Bearer ${organiserToken}`);
@@ -848,6 +856,11 @@ describe('Phase 1 production seam', () => {
       .set('Authorization', `Bearer ${passengerToken}`);
     expect(next.status).toBe(200);
     expect(next.body.journey).toBeTruthy();
+    expect(next.body.journey.tripCard.meetingPointLabel).toContain('Sparkbrook');
+    expect(next.body.journey.tripCard.vehicleSummary).toBe('Grey hatchback');
+    expect(next.body.journey.tripCard.departureWindowStartMinutes).toBe(430);
+    expect(next.body.journey.tripCard.plannedWorksiteArrivalMinutes).toBe(510);
+    expect(next.body.journey.tripCard.timingNote).toMatch(/not live traffic ETA/i);
     journeyId = next.body.journey.id;
 
     resetRateLimits();
