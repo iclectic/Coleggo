@@ -225,7 +225,12 @@ router.get('/me/invitation', requireAuth, async (req: AuthRequest, res) => {
 router.post('/me/invitation/rotate', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`invite-rotate:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many invitation rotations. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many invitation rotations. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'invite-rotate' },
+    );
     return;
   }
   const profile = await prisma.profile.findUnique({

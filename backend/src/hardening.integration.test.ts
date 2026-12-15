@@ -833,5 +833,82 @@ describe('Pilot hardening steps', () => {
         return payload?.keyPrefix === 'push-test';
       }),
     ).toBe(true);
+    resetRateLimits();
+
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const response = await request(app)
+        .post('/workplaces/me/invitation/rotate')
+        .set('Authorization', `Bearer ${token}`);
+      expect([200, 403, 429]).toContain(response.status);
+    }
+    const inviteRotateLimited = await request(app)
+      .post('/workplaces/me/invitation/rotate')
+      .set('Authorization', `Bearer ${token}`);
+    expect(inviteRotateLimited.status).toBe(429);
+    expect(inviteRotateLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'invite-rotate';
+      }),
+    ).toBe(true);
+    resetRateLimits();
+
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const response = await request(app)
+        .post('/jobs/expire-requests')
+        .set('Authorization', `Bearer ${token}`);
+      expect([200, 403, 429]).toContain(response.status);
+    }
+    const manualJobLimited = await request(app)
+      .post('/jobs/expire-requests')
+      .set('Authorization', `Bearer ${token}`);
+    expect(manualJobLimited.status).toBe(429);
+    expect(manualJobLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'manual-job';
+      }),
+    ).toBe(true);
+    resetRateLimits();
+
+    for (let attempt = 0; attempt < 30; attempt += 1) {
+      const response = await request(app)
+        .post('/telemetry/events')
+        .set('Authorization', `Bearer ${token}`)
+        .send({});
+      expect([400, 429]).toContain(response.status);
+    }
+    const telemetryLimited = await request(app)
+      .post('/telemetry/events')
+      .set('Authorization', `Bearer ${token}`)
+      .send({});
+    expect(telemetryLimited.status).toBe(429);
+    expect(telemetryLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'telemetry';
+      }),
+    ).toBe(true);
   });
 });

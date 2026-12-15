@@ -194,6 +194,7 @@
 | Participation rate-limit audit | Done | `docs/pilot_participation_rate_audit_execution_report.md` |
 | Notification and legal hold rate-limit audit | Done | `docs/pilot_notif_hold_rate_audit_execution_report.md` |
 | Push rate-limit audit | Done | `docs/pilot_push_rate_audit_execution_report.md` |
+| Ops write rate-limit audit | Done | `docs/pilot_ops_write_rate_audit_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

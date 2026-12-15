@@ -17,10 +17,18 @@ function manualJobsAllowed(res: import('express').Response): boolean {
   return true;
 }
 
-function checkManualJobRate(req: AuthRequest, res: import('express').Response): boolean {
+async function checkManualJobRate(
+  req: AuthRequest,
+  res: import('express').Response,
+): Promise<boolean> {
   const rate = checkRateLimit(`manual-job:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many manual job runs. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many manual job runs. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'manual-job' },
+    );
     return false;
   }
   return true;
@@ -76,7 +84,7 @@ router.get('/catalog', requireAuth, async (req: AuthRequest, res) => {
 
 router.post('/generate-journeys', requireAuth, async (req: AuthRequest, res) => {
   if (!manualJobsAllowed(res)) return;
-  if (!checkManualJobRate(req, res)) return;
+  if (!(await checkManualJobRate(req, res))) return;
   const result = await generateUpcomingJourneys(prisma, {
     actorUserId: req.userId ?? null,
   });
@@ -85,7 +93,7 @@ router.post('/generate-journeys', requireAuth, async (req: AuthRequest, res) => 
 
 router.post('/advance-confirmation-windows', requireAuth, async (req: AuthRequest, res) => {
   if (!manualJobsAllowed(res)) return;
-  if (!checkManualJobRate(req, res)) return;
+  if (!(await checkManualJobRate(req, res))) return;
   const result = await advanceConfirmationWindows(prisma, {
     actorUserId: req.userId ?? null,
   });
@@ -94,7 +102,7 @@ router.post('/advance-confirmation-windows', requireAuth, async (req: AuthReques
 
 router.post('/apply-retention', requireAuth, async (req: AuthRequest, res) => {
   if (!manualJobsAllowed(res)) return;
-  if (!checkManualJobRate(req, res)) return;
+  if (!(await checkManualJobRate(req, res))) return;
   const result = await applyRetention(prisma, {
     actorUserId: req.userId ?? null,
   });
@@ -103,7 +111,7 @@ router.post('/apply-retention', requireAuth, async (req: AuthRequest, res) => {
 
 router.post('/expire-requests', requireAuth, async (req: AuthRequest, res) => {
   if (!manualJobsAllowed(res)) return;
-  if (!checkManualJobRate(req, res)) return;
+  if (!(await checkManualJobRate(req, res))) return;
   const result = await expirePendingRequests(prisma, {
     actorUserId: req.userId ?? null,
   });
