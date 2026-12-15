@@ -759,6 +759,14 @@ router.post('/:id/pause-participation', requireAuth, withIdempotency, async (req
 });
 
 router.post('/:id/leave', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`circle-leave:${req.userId ?? 'unknown'}`, 10, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many circle leave attempts. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const id = paramId(req, 'id');
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
   const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });

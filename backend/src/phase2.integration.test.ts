@@ -283,6 +283,22 @@ describe('Phase 2 workplace operating system', () => {
     expect(soleLeadLeave.status).toBe(409);
     expect(soleLeadLeave.body.error).toMatch(/only organiser/i);
 
+    resetRateLimits();
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const response = await request(app)
+        .post(`/circles/${circleId}/leave`)
+        .set('Authorization', `Bearer ${organiserToken}`)
+        .set('Idempotency-Key', `leave-probe-${attempt}`);
+      expect([409, 429]).toContain(response.status);
+    }
+    const leaveLimited = await request(app)
+      .post(`/circles/${circleId}/leave`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'leave-probe-overflow');
+    expect(leaveLimited.status).toBe(429);
+    expect(leaveLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
+
     const audit = await request(app)
       .get('/metrics/audit-events')
       .set('Authorization', `Bearer ${organiserToken}`);
