@@ -7,6 +7,10 @@ import {
   type MatchProfile,
 } from '../lib/matching';
 import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
+import {
+  WORKPLACE_VERIFICATION_REQUIRED_MESSAGE,
+  isVerificationCurrent,
+} from '../lib/workplaceAccess';
 import { requireAuth, type AuthRequest } from '../middleware/auth';
 
 const router = Router();
@@ -47,6 +51,20 @@ function toMatchProfile(profile: {
   };
 }
 
+async function loadVerifiedProfile(userId: string | undefined) {
+  const profile = await prisma.profile.findUnique({
+    where: { userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    return { kind: 'missing' as const };
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    return { kind: 'unverified' as const, profile };
+  }
+  return { kind: 'ok' as const, profile };
+}
+
 router.get('/', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`match:${req.userId ?? 'unknown'}`, 30, 60_000);
   if (!rate.allowed) {
@@ -58,22 +76,32 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
     );
     return;
   }
-  const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
-  if (!profile) {
+  const loaded = await loadVerifiedProfile(req.userId);
+  if (loaded.kind === 'missing') {
     res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (loaded.kind === 'unverified') {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_MESSAGE });
     return;
   }
 
   const candidates = await prisma.profile.findMany({
     where: {
-      worksiteId: profile.worksiteId,
-      id: { not: profile.id },
+      worksiteId: loaded.profile.worksiteId,
+      id: { not: loaded.profile.id },
+      workplaceVerified: true,
     },
+    include: { worksite: { include: { workplace: true } } },
   });
 
+  const trusted = candidates.filter((candidate) =>
+    isVerificationCurrent(candidate, candidate.worksite.workplace),
+  );
+
   const matches = rankMatches(
-    toMatchProfile(profile),
-    candidates.map(toMatchProfile),
+    toMatchProfile(loaded.profile),
+    trusted.map(toMatchProfile),
   );
 
   res.json({ matches, weightCaps: MATCH_WEIGHT_CAPS });
@@ -90,23 +118,29 @@ router.get('/:candidateProfileId', requireAuth, async (req: AuthRequest, res) =>
     );
     return;
   }
-  const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
-  if (!profile) {
+  const loaded = await loadVerifiedProfile(req.userId);
+  if (loaded.kind === 'missing') {
     res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (loaded.kind === 'unverified') {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_MESSAGE });
     return;
   }
   const candidateId = String(req.params.candidateProfileId);
   const candidate = await prisma.profile.findFirst({
     where: {
       id: candidateId,
-      worksiteId: profile.worksiteId,
+      worksiteId: loaded.profile.worksiteId,
+      workplaceVerified: true,
     },
+    include: { worksite: { include: { workplace: true } } },
   });
-  if (!candidate) {
+  if (!candidate || !isVerificationCurrent(candidate, candidate.worksite.workplace)) {
     res.status(404).json({ error: 'Match candidate not found' });
     return;
   }
-  const match = scoreMatch(toMatchProfile(profile), toMatchProfile(candidate));
+  const match = scoreMatch(toMatchProfile(loaded.profile), toMatchProfile(candidate));
   res.json({ match, weightCaps: MATCH_WEIGHT_CAPS });
 });
 

@@ -72,3 +72,7 @@ export function verificationExpiresAt(
   expiresAt.setUTCDate(expiresAt.getUTCDate() + verificationValidDays);
   return expiresAt;
 }
+
+/** Discovery trust: current workplace verification is required before colleague matching. */
+export const WORKPLACE_VERIFICATION_REQUIRED_MESSAGE =
+  'Verify your workplace email before discovering colleagues.';
