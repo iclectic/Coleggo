@@ -614,7 +614,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 371. Journey-only opt-in approximate colleague location pins. **Done** (`docs/pilot_journey_peer_pins_execution_report.md`).
 372. Device GPS opt-in to refresh journey location shares. **Done** (`docs/pilot_device_gps_share_execution_report.md`).
 373. Embedded interactive city map with journey peer pins (OpenStreetMap or maps SDK). **Done** (`docs/pilot_city_map_execution_report.md`).
-374. Expand curated public meeting places across more world cities.
+374. Expand curated public meeting places across more world cities. **Done** (`docs/pilot_world_places_execution_report.md`).
+375. Densify neighbourhood public pickups for the top commuting cities.
 
 ## Critique of earlier plans (keep / change / drop)
 

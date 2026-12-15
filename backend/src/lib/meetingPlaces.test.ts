@@ -24,6 +24,18 @@ describe('meetingPlaces', () => {
     expect(berlin.length).toBeGreaterThanOrEqual(2);
     expect(berlin.every((place) => place.cityId === 'de-berlin')).toBe(true);
     expect(berlin.every((place) => place.region === 'DE')).toBe(true);
+
+    const madrid = searchMeetingPlaces({ cityId: 'es-madrid' });
+    expect(madrid.length).toBeGreaterThanOrEqual(2);
+    expect(madrid.every((place) => place.region === 'ES')).toBe(true);
+
+    const lagos = searchMeetingPlaces({ cityId: 'ng-lagos' });
+    expect(lagos.length).toBeGreaterThanOrEqual(2);
+
+    const coveredCityIds = new Set(
+      WORLD_MEETING_PLACE_CATALOG.map((place) => place.cityId).filter(Boolean),
+    );
+    expect(coveredCityIds.size).toBeGreaterThanOrEqual(40);
   });
 
   it('filters by locality or label query', () => {
