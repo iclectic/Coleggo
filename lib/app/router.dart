@@ -21,6 +21,7 @@ import '../features/notifications/push_deliveries_screen.dart';
 import '../features/auth/auth_screen.dart';
 import '../features/auth/linked_accounts_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
+import '../features/places/city_screen.dart';
 import '../features/profile/offline_outbox_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/profile/profile_setup_screen.dart';
@@ -146,6 +147,10 @@ GoRouter createRouter(AppState state) {
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: '/city',
+        builder: (context, state) => const CityScreen(),
       ),
       GoRoute(
         path: '/journeys/history',

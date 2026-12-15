@@ -18,6 +18,7 @@ import '../../data/services/client_telemetry_service.dart';
 import '../../data/services/local_storage_service.dart';
 import '../../data/services/matching_service.dart';
 import '../../data/services/offline_outbox_service.dart';
+import '../../data/services/preferred_city_prefs.dart';
 import '../../data/services/token_storage_service.dart';
 import 'app_controller.dart';
 
@@ -37,6 +38,21 @@ final storageServiceProvider = Provider(
 final offlineOutboxServiceProvider = Provider(
   (ref) => OfflineOutboxService(ref.watch(sharedPreferencesProvider)),
 );
+
+final preferredCityPrefsProvider = Provider(
+  (ref) => PreferredCityPrefs(ref.watch(sharedPreferencesProvider)),
+);
+
+class PreferredCityRevision extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
+
+/// Bumped when the preferred map city changes so home/profile rebuild.
+final preferredCityRevisionProvider =
+    NotifierProvider<PreferredCityRevision, int>(PreferredCityRevision.new);
 
 final tokenStorageServiceProvider = Provider(
   (ref) => const TokenStorageService(_secureStorage),

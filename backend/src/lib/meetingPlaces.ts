@@ -5,14 +5,17 @@ export type MeetingPlaceSuggestion = {
   /** Approximate public landmark only; never a home address. */
   approxLatitude: number;
   approxLongitude: number;
-  region: 'GB';
+  /** ISO 3166-1 alpha-2 country code. */
+  region: string;
+  /** Optional link to WORLD_CITY_CATALOG for city-scoped search. */
+  cityId?: string;
 };
 
 /**
- * Curated UK public pickup landmarks for the pilot.
+ * Curated public pickup landmarks worldwide (started as UK pilot, now multi-city).
  * Live Google/Mapbox place search stays deferred until credentials are validated.
  */
-export const UK_MEETING_PLACE_CATALOG: MeetingPlaceSuggestion[] = [
+export const WORLD_MEETING_PLACE_CATALOG: MeetingPlaceSuggestion[] = [
   {
     id: 'gb-bhm-new-st',
     label: 'Birmingham New Street station forecourt',
@@ -20,6 +23,7 @@ export const UK_MEETING_PLACE_CATALOG: MeetingPlaceSuggestion[] = [
     approxLatitude: 52.4778,
     approxLongitude: -1.8986,
     region: 'GB',
+    cityId: 'gb-birmingham',
   },
   {
     id: 'gb-bhm-moor-st',
@@ -28,6 +32,7 @@ export const UK_MEETING_PLACE_CATALOG: MeetingPlaceSuggestion[] = [
     approxLatitude: 52.4791,
     approxLongitude: -1.8925,
     region: 'GB',
+    cityId: 'gb-birmingham',
   },
   {
     id: 'gb-sol-station',
@@ -36,6 +41,7 @@ export const UK_MEETING_PLACE_CATALOG: MeetingPlaceSuggestion[] = [
     approxLatitude: 52.4144,
     approxLongitude: -1.7559,
     region: 'GB',
+    cityId: 'gb-birmingham',
   },
   {
     id: 'gb-selly-oak-station',
@@ -44,6 +50,7 @@ export const UK_MEETING_PLACE_CATALOG: MeetingPlaceSuggestion[] = [
     approxLatitude: 52.4471,
     approxLongitude: -1.9358,
     region: 'GB',
+    cityId: 'gb-birmingham',
   },
   {
     id: 'gb-kings-heath',
@@ -52,6 +59,7 @@ export const UK_MEETING_PLACE_CATALOG: MeetingPlaceSuggestion[] = [
     approxLatitude: 52.4365,
     approxLongitude: -1.8932,
     region: 'GB',
+    cityId: 'gb-birmingham',
   },
   {
     id: 'gb-moseley',
@@ -60,6 +68,7 @@ export const UK_MEETING_PLACE_CATALOG: MeetingPlaceSuggestion[] = [
     approxLatitude: 52.4466,
     approxLongitude: -1.8878,
     region: 'GB',
+    cityId: 'gb-birmingham',
   },
   {
     id: 'gb-harborne',
@@ -68,6 +77,7 @@ export const UK_MEETING_PLACE_CATALOG: MeetingPlaceSuggestion[] = [
     approxLatitude: 52.4597,
     approxLongitude: -1.9436,
     region: 'GB',
+    cityId: 'gb-birmingham',
   },
   {
     id: 'gb-sutton',
@@ -76,6 +86,7 @@ export const UK_MEETING_PLACE_CATALOG: MeetingPlaceSuggestion[] = [
     approxLatitude: 52.5647,
     approxLongitude: -1.8249,
     region: 'GB',
+    cityId: 'gb-birmingham',
   },
   {
     id: 'gb-man-picc',
@@ -84,6 +95,7 @@ export const UK_MEETING_PLACE_CATALOG: MeetingPlaceSuggestion[] = [
     approxLatitude: 53.4774,
     approxLongitude: -2.2309,
     region: 'GB',
+    cityId: 'gb-manchester',
   },
   {
     id: 'gb-lon-euston',
@@ -92,6 +104,7 @@ export const UK_MEETING_PLACE_CATALOG: MeetingPlaceSuggestion[] = [
     approxLatitude: 51.5282,
     approxLongitude: -0.1337,
     region: 'GB',
+    cityId: 'gb-london',
   },
   {
     id: 'gb-lon-london-bridge',
@@ -100,6 +113,7 @@ export const UK_MEETING_PLACE_CATALOG: MeetingPlaceSuggestion[] = [
     approxLatitude: 51.5054,
     approxLongitude: -0.0865,
     region: 'GB',
+    cityId: 'gb-london',
   },
   {
     id: 'gb-edi-wavy',
@@ -108,6 +122,7 @@ export const UK_MEETING_PLACE_CATALOG: MeetingPlaceSuggestion[] = [
     approxLatitude: 55.952,
     approxLongitude: -3.1899,
     region: 'GB',
+    cityId: 'gb-edinburgh',
   },
   {
     id: 'gb-glw-central',
@@ -116,6 +131,7 @@ export const UK_MEETING_PLACE_CATALOG: MeetingPlaceSuggestion[] = [
     approxLatitude: 55.859,
     approxLongitude: -4.258,
     region: 'GB',
+    cityId: 'gb-glasgow',
   },
   {
     id: 'gb-lpl-lime-st',
@@ -132,6 +148,7 @@ export const UK_MEETING_PLACE_CATALOG: MeetingPlaceSuggestion[] = [
     approxLatitude: 53.7955,
     approxLongitude: -1.5491,
     region: 'GB',
+    cityId: 'gb-leeds',
   },
   {
     id: 'gb-brs-temple-meads',
@@ -140,6 +157,7 @@ export const UK_MEETING_PLACE_CATALOG: MeetingPlaceSuggestion[] = [
     approxLatitude: 51.4491,
     approxLongitude: -2.5803,
     region: 'GB',
+    cityId: 'gb-bristol',
   },
   {
     id: 'gb-cfd-central',
@@ -148,6 +166,7 @@ export const UK_MEETING_PLACE_CATALOG: MeetingPlaceSuggestion[] = [
     approxLatitude: 51.4757,
     approxLongitude: -3.1786,
     region: 'GB',
+    cityId: 'gb-cardiff',
   },
   {
     id: 'gb-ncl-central',
@@ -212,6 +231,7 @@ export const UK_MEETING_PLACE_CATALOG: MeetingPlaceSuggestion[] = [
     approxLatitude: 54.5953,
     approxLongitude: -5.917,
     region: 'GB',
+    cityId: 'gb-belfast',
   },
   {
     id: 'gb-cov-station',
@@ -220,6 +240,7 @@ export const UK_MEETING_PLACE_CATALOG: MeetingPlaceSuggestion[] = [
     approxLatitude: 52.4008,
     approxLongitude: -1.5135,
     region: 'GB',
+    cityId: 'gb-birmingham',
   },
   {
     id: 'gb-lcy-canary',
@@ -228,18 +249,148 @@ export const UK_MEETING_PLACE_CATALOG: MeetingPlaceSuggestion[] = [
     approxLatitude: 51.5054,
     approxLongitude: -0.0215,
     region: 'GB',
+    cityId: 'gb-london',
+  },
+  {
+    id: 'de-ber-hbf',
+    label: 'Berlin Hauptbahnhof Europaplatz entrance',
+    locality: 'Berlin',
+    approxLatitude: 52.5251,
+    approxLongitude: 13.3694,
+    region: 'DE',
+    cityId: 'de-berlin',
+  },
+  {
+    id: 'de-ber-alexanderplatz',
+    label: 'Alexanderplatz public square edge',
+    locality: 'Berlin',
+    approxLatitude: 52.5219,
+    approxLongitude: 13.4132,
+    region: 'DE',
+    cityId: 'de-berlin',
+  },
+  {
+    id: 'de-ber-ostbahnhof',
+    label: 'Berlin Ostbahnhof forecourt',
+    locality: 'Berlin',
+    approxLatitude: 52.5105,
+    approxLongitude: 13.4347,
+    region: 'DE',
+    cityId: 'de-berlin',
+  },
+  {
+    id: 'de-muc-hbf',
+    label: 'Munich Hauptbahnhof Bahnhofplatz',
+    locality: 'Munich',
+    approxLatitude: 48.1402,
+    approxLongitude: 11.5583,
+    region: 'DE',
+    cityId: 'de-munich',
+  },
+  {
+    id: 'fr-par-gare-lyon',
+    label: 'Paris Gare de Lyon Place Louis Armand',
+    locality: 'Paris',
+    approxLatitude: 48.8443,
+    approxLongitude: 2.3744,
+    region: 'FR',
+    cityId: 'fr-paris',
+  },
+  {
+    id: 'fr-par-nord',
+    label: 'Paris Gare du Nord forecourt',
+    locality: 'Paris',
+    approxLatitude: 48.8809,
+    approxLongitude: 2.3553,
+    region: 'FR',
+    cityId: 'fr-paris',
+  },
+  {
+    id: 'nl-ams-centraal',
+    label: 'Amsterdam Centraal station plaza',
+    locality: 'Amsterdam',
+    approxLatitude: 52.3791,
+    approxLongitude: 4.9003,
+    region: 'NL',
+    cityId: 'nl-amsterdam',
+  },
+  {
+    id: 'us-nyc-gct',
+    label: 'Grand Central Terminal Vanderbilt Avenue entrance',
+    locality: 'New York',
+    approxLatitude: 40.7527,
+    approxLongitude: -73.9772,
+    region: 'US',
+    cityId: 'us-new-york',
+  },
+  {
+    id: 'us-nyc-penn',
+    label: 'Moynihan Train Hall 8th Avenue entrance',
+    locality: 'New York',
+    approxLatitude: 40.7506,
+    approxLongitude: -73.9935,
+    region: 'US',
+    cityId: 'us-new-york',
+  },
+  {
+    id: 'au-syd-central',
+    label: 'Sydney Central station Eddy Avenue entrance',
+    locality: 'Sydney',
+    approxLatitude: -33.8832,
+    approxLongitude: 151.2069,
+    region: 'AU',
+    cityId: 'au-sydney',
+  },
+  {
+    id: 'jp-tyo-tokyo-st',
+    label: 'Tokyo Station Marunouchi central exit',
+    locality: 'Tokyo',
+    approxLatitude: 35.6812,
+    approxLongitude: 139.7671,
+    region: 'JP',
+    cityId: 'jp-tokyo',
+  },
+  {
+    id: 'ng-los-cms',
+    label: 'CMS Lagos public plaza edge',
+    locality: 'Lagos',
+    approxLatitude: 6.451,
+    approxLongitude: 3.391,
+    region: 'NG',
+    cityId: 'ng-lagos',
+  },
+  {
+    id: 'ie-dub-connolly',
+    label: 'Dublin Connolly station forecourt',
+    locality: 'Dublin',
+    approxLatitude: 53.352,
+    approxLongitude: -6.247,
+    region: 'IE',
+    cityId: 'ie-dublin',
   },
 ];
+
+/** @deprecated Prefer WORLD_MEETING_PLACE_CATALOG; kept for existing UK pilot imports. */
+export const UK_MEETING_PLACE_CATALOG = WORLD_MEETING_PLACE_CATALOG.filter(
+  (place) => place.region === 'GB',
+);
 
 export function searchMeetingPlaces(options: {
   query?: string;
   region?: string;
+  cityId?: string;
   limit?: number;
 }): MeetingPlaceSuggestion[] {
-  const region = (options.region ?? 'GB').toUpperCase();
+  const region = (options.region ?? '').trim().toUpperCase();
+  const cityId = (options.cityId ?? '').trim().toLowerCase();
   const query = (options.query ?? '').trim().toLowerCase();
   const limit = Math.min(Math.max(options.limit ?? 8, 1), 30);
-  const catalog = UK_MEETING_PLACE_CATALOG.filter((place) => place.region === region);
+  let catalog = WORLD_MEETING_PLACE_CATALOG;
+  if (cityId) {
+    catalog = catalog.filter((place) => place.cityId === cityId);
+  } else if (region) {
+    catalog = catalog.filter((place) => place.region === region);
+  }
   if (!query) {
     return catalog.slice(0, limit);
   }
@@ -254,14 +405,14 @@ export function searchMeetingPlaces(options: {
 export function findMeetingPlaceById(id: string): MeetingPlaceSuggestion | null {
   const needle = id.trim();
   if (!needle) return null;
-  return UK_MEETING_PLACE_CATALOG.find((place) => place.id === needle) ?? null;
+  return WORLD_MEETING_PLACE_CATALOG.find((place) => place.id === needle) ?? null;
 }
 
 export function findMeetingPlaceByLabel(label: string): MeetingPlaceSuggestion | null {
   const needle = label.trim().toLowerCase();
   if (!needle) return null;
   return (
-    UK_MEETING_PLACE_CATALOG.find((place) => place.label.toLowerCase() === needle) ?? null
+    WORLD_MEETING_PLACE_CATALOG.find((place) => place.label.toLowerCase() === needle) ?? null
   );
 }
 

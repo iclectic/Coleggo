@@ -17,6 +17,7 @@ import '../../data/models/meeting_place.dart';
 import '../../data/models/notification_record.dart';
 import '../../data/models/recent_journey_page.dart';
 import '../../data/models/ride_request.dart';
+import '../../data/models/world_city.dart';
 import '../../data/repositories/backend_domain_repositories.dart';
 import '../../data/repositories/repository_interfaces.dart';
 import '../../data/services/backend_api_client.dart';
@@ -4741,16 +4742,136 @@ class AppController extends Notifier<AppState> {
     await _setAndPersist(state.copyWith(journeys: optimistic));
   }
 
-  /// Curated UK public pickup landmarks. Live Google/Mapbox search stays deferred.
+  /// Preferred map-framing city for this device (defaults to Birmingham pilot).
+  WorldCity loadPreferredCity() {
+    final saved = ref.read(preferredCityPrefsProvider).load();
+    if (saved != null) return saved;
+    return findLocalWorldCityById(defaultWorldCityId) ?? localWorldCities.first;
+  }
+
+  Future<void> savePreferredCity(WorldCity city) async {
+    await ref.read(preferredCityPrefsProvider).save(city);
+    ref.read(preferredCityRevisionProvider.notifier).bump();
+  }
+
+  /// Curated worldwide cities for map framing.
+  Future<List<WorldCity>> searchWorldCities({
+    String query = '',
+    String? countryCode,
+  }) async {
+    List<WorldCity> filterLocal() {
+      final needle = query.trim().toLowerCase();
+      final country = countryCode?.trim().toUpperCase() ?? '';
+      var catalog = localWorldCities.toList();
+      if (country.isNotEmpty) {
+        catalog = catalog.where((city) => city.countryCode == country).toList();
+      }
+      if (needle.isEmpty) {
+        catalog.sort((a, b) => a.name.compareTo(b.name));
+        return catalog;
+      }
+      return catalog
+          .where(
+            (city) =>
+                city.name.toLowerCase().contains(needle) ||
+                city.countryName.toLowerCase().contains(needle) ||
+                city.countryCode.toLowerCase().contains(needle),
+          )
+          .toList();
+    }
+
+    if (!ref.read(backendModeEnabledProvider)) {
+      return filterLocal();
+    }
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>(
+            '/places/cities',
+            queryParameters: {
+              if (query.trim().isNotEmpty) 'q': query.trim(),
+              if (countryCode != null && countryCode.trim().isNotEmpty)
+                'country': countryCode.trim().toUpperCase(),
+            },
+          );
+      final cities = (response.data?['cities'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(WorldCity.fromJson)
+          .where((city) => city.id.isNotEmpty && city.name.isNotEmpty)
+          .toList();
+      if (cities.isNotEmpty) return cities;
+    } on DioException {
+      // Fall through to the local catalogue when the seam is unavailable.
+    }
+    return filterLocal();
+  }
+
+  /// Nearest curated city centre from approximate device coordinates.
+  Future<WorldCity?> nearestWorldCity({
+    required double latitude,
+    required double longitude,
+  }) async {
+    if (!ref.read(backendModeEnabledProvider)) {
+      WorldCity? best;
+      var bestDistance = double.infinity;
+      for (final city in localWorldCities) {
+        final dLat = city.latitude - latitude;
+        final dLng = city.longitude - longitude;
+        final distance = dLat * dLat + dLng * dLng;
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = city;
+        }
+      }
+      return best;
+    }
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>(
+            '/places/cities/nearest',
+            queryParameters: {
+              'lat': latitude.toString(),
+              'lng': longitude.toString(),
+            },
+          );
+      final raw = response.data?['city'];
+      if (raw is Map<String, dynamic>) {
+        final city = WorldCity.fromJson(raw);
+        if (city.id.isNotEmpty) return city;
+      }
+    } on DioException {
+      // Fall through to local nearest-city estimate.
+    }
+    WorldCity? best;
+    var bestDistance = double.infinity;
+    for (final city in localWorldCities) {
+      final dLat = city.latitude - latitude;
+      final dLng = city.longitude - longitude;
+      final distance = dLat * dLat + dLng * dLng;
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = city;
+      }
+    }
+    return best;
+  }
+
+  /// Curated public pickup landmarks worldwide. Live Google/Mapbox search stays deferred.
   Future<List<MeetingPlaceSuggestion>> searchMeetingPlaces({
     String query = '',
     String region = 'GB',
+    String? cityId,
   }) async {
     List<MeetingPlaceSuggestion> filterLocal() {
       final needle = query.trim().toLowerCase();
-      final catalog = localUkMeetingPlaces
-          .where((place) => place.region == region)
-          .toList();
+      final city = cityId?.trim().toLowerCase() ?? '';
+      var catalog = localUkMeetingPlaces.toList();
+      if (city.isNotEmpty) {
+        catalog = catalog.where((place) => place.cityId == city).toList();
+      } else {
+        catalog = catalog.where((place) => place.region == region).toList();
+      }
       if (needle.isEmpty) return catalog;
       return catalog
           .where(
@@ -4771,7 +4892,10 @@ class AppController extends Notifier<AppState> {
             '/places/meeting',
             queryParameters: {
               if (query.trim().isNotEmpty) 'q': query.trim(),
-              'region': region,
+              if (cityId != null && cityId.trim().isNotEmpty)
+                'cityId': cityId.trim()
+              else
+                'region': region,
             },
           );
       final places = (response.data?['places'] as List<dynamic>? ?? const [])

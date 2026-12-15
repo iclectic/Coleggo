@@ -597,6 +597,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Public meeting-place catalogue searches',
   },
+  {
+    keyPrefix: 'world-cities:',
+    limit: 60,
+    windowMs: 60_000,
+    description: 'Worldwide city catalogue and nearest-city lookups',
+  },
 ];
 
 /** Known per-IP policies for facilitator diagnostics (not a security control surface). */

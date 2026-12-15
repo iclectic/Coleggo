@@ -3,6 +3,7 @@ import {
   resolveCircleMeetingPlace,
   searchMeetingPlaces,
   UK_MEETING_PLACE_CATALOG,
+  WORLD_MEETING_PLACE_CATALOG,
 } from './meetingPlaces';
 
 describe('meetingPlaces', () => {
@@ -13,6 +14,16 @@ describe('meetingPlaces', () => {
     );
     const localities = new Set(UK_MEETING_PLACE_CATALOG.map((place) => place.locality));
     expect(localities.size).toBeGreaterThanOrEqual(14);
+  });
+
+  it('includes worldwide landmarks and filters by city', () => {
+    expect(WORLD_MEETING_PLACE_CATALOG.some((place) => place.cityId === 'de-berlin')).toBe(
+      true,
+    );
+    const berlin = searchMeetingPlaces({ cityId: 'de-berlin' });
+    expect(berlin.length).toBeGreaterThanOrEqual(2);
+    expect(berlin.every((place) => place.cityId === 'de-berlin')).toBe(true);
+    expect(berlin.every((place) => place.region === 'DE')).toBe(true);
   });
 
   it('filters by locality or label query', () => {
