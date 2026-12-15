@@ -4,6 +4,7 @@ import { applyRetention } from '../lib/jobs/applyRetention';
 import { advanceConfirmationWindows } from '../lib/jobs/confirmationWindows';
 import { expirePendingRequests } from '../lib/jobs/expireRequests';
 import { generateUpcomingJourneys } from '../lib/jobs/generateJourneys';
+import { pauseUnverifiedMemberships } from '../lib/jobs/pauseUnverifiedMemberships';
 import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import { requireAuth, type AuthRequest } from '../middleware/auth';
 
@@ -83,6 +84,13 @@ router.get('/catalog', requireAuth, async (req: AuthRequest, res) => {
         title: 'Apply retention',
         description: 'Purge aged moderation, idempotency and removed-message records.',
       },
+      {
+        id: 'pause-unverified-memberships',
+        path: '/jobs/pause-unverified-memberships',
+        title: 'Pause unverified memberships',
+        description:
+          'Pause Circle participation for colleagues whose workplace verification has lapsed.',
+      },
     ],
   });
 });
@@ -118,6 +126,15 @@ router.post('/expire-requests', requireAuth, async (req: AuthRequest, res) => {
   if (!manualJobsAllowed(res)) return;
   if (!(await checkManualJobRate(req, res))) return;
   const result = await expirePendingRequests(prisma, {
+    actorUserId: req.userId ?? null,
+  });
+  res.json(result);
+});
+
+router.post('/pause-unverified-memberships', requireAuth, async (req: AuthRequest, res) => {
+  if (!manualJobsAllowed(res)) return;
+  if (!(await checkManualJobRate(req, res))) return;
+  const result = await pauseUnverifiedMemberships(prisma, {
     actorUserId: req.userId ?? null,
   });
   res.json(result);

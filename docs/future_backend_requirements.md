@@ -128,6 +128,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Circle messaging requires current workplace verification
 - Circle accept requires current verification for organiser and joinee
 - Journey confirm and backup require current workplace verification
+- Pause Circle memberships when workplace verification lapses
 
 ## Remaining (deferred)
 
