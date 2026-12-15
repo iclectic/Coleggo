@@ -100,7 +100,7 @@ router.get('/catalog', requireAuth, async (req: AuthRequest, res) => {
         path: '/jobs/archive-completed-journeys',
         title: 'Archive completed journeys',
         description:
-          'Archive completed journeys once their UTC working day has ended.',
+          'Archive completed journeys once their workplace completed-window hours elapse.',
       },
       {
         id: 'apply-retention',

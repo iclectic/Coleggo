@@ -583,6 +583,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 340. Timed auto-expiry of peer commute feedback after the working day. **Done** (`docs/pilot_feedback_expiry_execution_report.md`).
 341. Timed auto-expiry of thank-you signals after the working day. **Done** (`docs/pilot_thanks_expiry_execution_report.md`).
 342. Timed auto-archive of completed journeys after the working day. **Done** (`docs/pilot_complete_archive_execution_report.md`).
+343. Workplace completed-window hours also drive completed-journey archive. **Done** (`docs/pilot_archive_window_hours_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

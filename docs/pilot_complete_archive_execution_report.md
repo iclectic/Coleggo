@@ -17,7 +17,7 @@ Archive completed journeys after the UTC working day so clear-complete does not 
 
 ## Deferred
 
-Workplace-configurable archive hour presets beyond the shared UTC working-day boundary.
+Workplace-configurable archive hour presets beyond the shared UTC working-day boundary. **Done** in item 343 (`docs/pilot_archive_window_hours_execution_report.md`).
 
 ## Proof
 

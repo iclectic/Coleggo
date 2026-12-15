@@ -5,11 +5,14 @@ import {
   type PrismaClient,
 } from '@prisma/client';
 import { assertTransition } from '../journeyStates';
-import { workingDayExpiryCutoff } from '../workingDayExpiry';
+import {
+  isCompletedJourneyPastArchiveWindow,
+  normalizeCompletedNextJourneyWindowHours,
+} from '../nextJourney';
 
 /**
- * Archive completed journeys once their UTC working day has ended.
- * Keeps clear-complete available only during the same working day.
+ * Archive completed journeys once their workplace completed-window hours elapse.
+ * Keeps clear-complete aligned with the next-journey board window.
  */
 export async function archiveCompletedJourneys(
   prisma: PrismaClient,
@@ -17,18 +20,40 @@ export async function archiveCompletedJourneys(
 ) {
   const now = options?.now ?? new Date();
   const actorUserId = options?.actorUserId ?? null;
-  const cutoff = workingDayExpiryCutoff(now);
+  const broadCutoff = new Date(now.getTime() - 2 * 60 * 60 * 1000);
 
-  const stale = await prisma.journeyOccurrence.findMany({
+  const candidates = await prisma.journeyOccurrence.findMany({
     where: {
       state: JourneyState.completed,
-      driverMarkedCompleteAt: { not: null, lt: cutoff },
+      driverMarkedCompleteAt: { not: null, lt: broadCutoff },
     },
     select: {
       id: true,
       state: true,
       driverMarkedCompleteAt: true,
+      circle: {
+        select: {
+          worksite: {
+            select: {
+              workplace: {
+                select: { completedNextJourneyWindowHours: true },
+              },
+            },
+          },
+        },
+      },
     },
+  });
+
+  const stale = candidates.filter((journey) => {
+    const hours = normalizeCompletedNextJourneyWindowHours(
+      journey.circle.worksite.workplace.completedNextJourneyWindowHours,
+    );
+    return isCompletedJourneyPastArchiveWindow(
+      journey.driverMarkedCompleteAt,
+      hours,
+      now,
+    );
   });
 
   let archived = 0;
@@ -50,11 +75,15 @@ export async function archiveCompletedJourneys(
       subjectId: journeyIds[0] ?? 'completed-journey-archive',
       payload: {
         archived,
-        cutoff: cutoff.toISOString(),
+        broadCutoff: broadCutoff.toISOString(),
         journeyIds,
       },
     },
   });
 
-  return { archived, cutoff: cutoff.toISOString(), journeyCount: journeyIds.length };
+  return {
+    archived,
+    broadCutoff: broadCutoff.toISOString(),
+    journeyCount: journeyIds.length,
+  };
 }

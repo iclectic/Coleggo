@@ -2508,7 +2508,7 @@ export function buildJourneyTripCard(input: {
         : null),
     journeyCompleteWorkingDayNote: input.journeyCompleteWorkingDayNote?.trim()
       || (canClearJourneyComplete
-        ? 'Completed journeys archive after the working day (UTC).'
+        ? 'Completed journeys archive after the workplace completed window.'
         : null),
     suggestMarkJourneyComplete,
     suggestMarkJourneyCompleteLabel,

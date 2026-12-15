@@ -139,7 +139,7 @@ class _InvitationScreenState extends ConsumerState<InvitationScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'How long a completed commute stays on the next-journey board for clear-complete.',
+                  'How long a completed commute stays on the next-journey board for clear-complete, and when it archives.',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 8),
