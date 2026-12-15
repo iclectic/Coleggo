@@ -1249,20 +1249,6 @@ export function buildJourneyTripCard(input: {
   const suggestMarkArrivedAtWorksiteLabel = suggestMarkArrivedAtWorksite
     ? 'Colleagues have marked arrival. Confirm arrived at worksite when ready.'
     : null;
-  const canMarkJourneyComplete =
-    Boolean(input.canMarkJourneyComplete)
-    && arrivedWorksite
-    && !journeyCompleted;
-  const canClearJourneyComplete =
-    Boolean(input.canClearJourneyComplete) && journeyCompleted;
-  const suggestMarkJourneyComplete = canMarkJourneyComplete;
-  const suggestMarkJourneyCompleteLabel = suggestMarkJourneyComplete
-    ? 'Mark this commute complete when ready.'
-    : null;
-  const suggestCopyTripSummary = journeyCompleted;
-  const suggestCopyTripSummaryLabel = suggestCopyTripSummary
-    ? 'Copy this completed trip summary to share the Circle plan outside the app.'
-    : null;
   const feedbackPendingMembers = (input.feedbackTargets ?? [])
     .filter((target) => !target.alreadySubmitted)
     .map((target) => ({
@@ -1271,6 +1257,22 @@ export function buildJourneyTripCard(input: {
     }))
     .filter((member) => Boolean(member.profileId));
   const feedbackPendingCount = feedbackPendingMembers.length;
+  const canMarkJourneyComplete =
+    Boolean(input.canMarkJourneyComplete)
+    && arrivedWorksite
+    && !journeyCompleted;
+  const canClearJourneyComplete =
+    Boolean(input.canClearJourneyComplete) && journeyCompleted;
+  const suggestMarkJourneyComplete = canMarkJourneyComplete;
+  const suggestMarkJourneyCompleteLabel = suggestMarkJourneyComplete
+    ? (feedbackPendingCount === 0
+      ? 'Peer feedback is up to date. Mark this commute complete when ready.'
+      : 'You still have pending peer feedback. Mark this commute complete when ready.')
+    : null;
+  const suggestCopyTripSummary = journeyCompleted;
+  const suggestCopyTripSummaryLabel = suggestCopyTripSummary
+    ? 'Copy this completed trip summary to share the Circle plan outside the app.'
+    : null;
   const canLeaveFeedback =
     Boolean(input.canLeaveFeedback)
     && arrivedWorksite
