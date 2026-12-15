@@ -12,6 +12,10 @@ import { assessMessageBody } from '../lib/messageSafety';
 import { notifyUser } from '../lib/notifyUser';
 import { prisma } from '../lib/prisma';
 import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
+import {
+  WORKPLACE_VERIFICATION_REQUIRED_FOR_MESSAGE_MESSAGE,
+  isVerificationCurrent,
+} from '../lib/workplaceAccess';
 import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
 
 const router = Router();
@@ -20,9 +24,19 @@ const MESSAGE_RATE_LIMIT = 20;
 const MESSAGE_RATE_WINDOW_MS = 60_000;
 
 async function requireCircleMember(userId: string, circleId: string) {
-  const profile = await prisma.profile.findUnique({ where: { userId } });
+  const profile = await prisma.profile.findUnique({
+    where: { userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
   if (!profile) {
     return { ok: false as const, error: 'Profile not found', status: 404 as const };
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    return {
+      ok: false as const,
+      error: WORKPLACE_VERIFICATION_REQUIRED_FOR_MESSAGE_MESSAGE,
+      status: 403 as const,
+    };
   }
   const membership = await prisma.circleMembership.findUnique({
     where: { circleId_profileId: { circleId, profileId: profile.id } },

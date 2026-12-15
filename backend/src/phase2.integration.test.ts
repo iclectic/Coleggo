@@ -617,6 +617,37 @@ describe('Phase 2 workplace operating system', () => {
   });
 
   it('supports secure circle messaging, reporting and corridor metrics', async () => {
+    await prisma.profile.update({
+      where: { id: passengerProfileId },
+      data: { workplaceVerified: false, verifiedAt: null },
+    });
+    const blockedMessage = await request(app)
+      .post(`/circles/${circleId}/messages`)
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .set('Idempotency-Key', 'msg-unverified')
+      .send({ body: 'Should be blocked until verified.' });
+    expect(blockedMessage.status).toBe(403);
+    expect(blockedMessage.body.error).toMatch(/Verify your workplace email before messaging/i);
+    const blockedInbox = await request(app)
+      .get(`/circles/${circleId}/messages`)
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(blockedInbox.status).toBe(403);
+
+    const reverifyStart = await request(app)
+      .post('/auth/verify-workplace/start')
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .send({ email: 'pat@riverworks-partners.example' });
+    expect(reverifyStart.status).toBe(200);
+    const reverify = await request(app)
+      .post('/auth/verify-workplace')
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .send({
+        email: 'pat@riverworks-partners.example',
+        code: reverifyStart.body.mockCode,
+      });
+    expect(reverify.status).toBe(200);
+    expect(reverify.body.verified).toBe(true);
+
     const sent = await request(app)
       .post(`/circles/${circleId}/messages`)
       .set('Authorization', `Bearer ${passengerToken}`)

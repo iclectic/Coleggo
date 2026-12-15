@@ -88,3 +88,7 @@ export const WORKPLACE_VERIFICATION_REQUIRED_FOR_CREATE_MESSAGE =
 /** Invitation trust: current workplace verification is required before rotating invite codes. */
 export const WORKPLACE_VERIFICATION_REQUIRED_FOR_INVITE_MESSAGE =
   'Verify your workplace email before rotating the invitation code.';
+
+/** Messaging trust: current workplace verification is required before Circle messages. */
+export const WORKPLACE_VERIFICATION_REQUIRED_FOR_MESSAGE_MESSAGE =
+  'Verify your workplace email before messaging colleagues.';
