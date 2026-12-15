@@ -18,7 +18,7 @@ Clear passenger thank-you marks after the UTC working day so courtesy signals do
 
 ## Deferred
 
-Timed auto-archive of completed journeys after the working day.
+Timed auto-archive of completed journeys after the working day. **Done** in item 342 (`docs/pilot_complete_archive_execution_report.md`).
 
 ## Proof
 

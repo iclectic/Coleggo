@@ -5397,6 +5397,12 @@ router.post('/:id/clear-complete', requireAuth, withIdempotency, async (req: Aut
     });
     return;
   }
+  if (isPastWorkingDay(journey.driverMarkedCompleteAt)) {
+    res.status(409).json({
+      error: 'Completed journeys cannot be cleared after the working day.',
+    });
+    return;
+  }
   assertTransition(JourneyState.completed, JourneyState.confirmed);
   const updated = await prisma.journeyOccurrence.update({
     where: { id },
@@ -6804,7 +6810,16 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     isDriverActor
     && Boolean(journey.driverArrivedAtWorksiteAt)
     && !journeyCompleted;
-  const canClearJourneyComplete = isDriverActor && journeyCompleted;
+  const completedWithinWorkingDay = journeyCompleted
+    && !isPastWorkingDay(journey.driverMarkedCompleteAt);
+  const canClearJourneyComplete = isDriverActor && completedWithinWorkingDay;
+  const journeyCompleteExpiresAt = completedWithinWorkingDay
+    && journey.driverMarkedCompleteAt
+    ? workingDayExpiresAt(journey.driverMarkedCompleteAt)
+    : null;
+  const journeyCompleteWorkingDayNote = completedWithinWorkingDay
+    ? 'Completed journeys archive after the working day (UTC).'
+    : null;
   const canMarkDriverDelayed =
     isDriverActor && !journey.driverArrivedAtWorksiteAt;
   const canClearDriverDelayed =
@@ -7174,6 +7189,8 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     driverMarkedCompleteAt: journey.driverMarkedCompleteAt ?? null,
     canMarkJourneyComplete,
     canClearJourneyComplete,
+    journeyCompleteExpiresAt,
+    journeyCompleteWorkingDayNote,
     thanksCount,
     thankedByMe,
     thankedDriverAt: thankedByMe ? myThanksAt : null,

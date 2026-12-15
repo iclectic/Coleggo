@@ -1520,6 +1520,15 @@ class _NextJourneyCard extends ConsumerWidget {
             ],
           ],
           if (journey?.tripCard?.canClearJourneyComplete == true) ...[
+            if ((journey!.tripCard!.journeyCompleteWorkingDayNote ?? '')
+                .trim()
+                .isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                journey!.tripCard!.journeyCompleteWorkingDayNote!,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
             const SizedBox(height: 8),
             OutlinedButton(
               onPressed: () => ref
