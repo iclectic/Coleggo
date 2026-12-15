@@ -183,6 +183,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot landmark sheet | City-map pickup detail sheet with Maps and copy actions | `docs/pilot_landmark_sheet_execution_report.md` |
 | Pilot map bind meeting | Set Circle meeting point from a city-map landmark | `docs/pilot_map_bind_meeting_execution_report.md` |
 | Pilot map meeting highlight | Highlight bound Circle meeting point on the city map | `docs/pilot_map_meeting_highlight_execution_report.md` |
+| Pilot meeting pin pulse | Brief pulse on a newly bound city-map meeting pin | `docs/pilot_meeting_pin_pulse_execution_report.md` |
 | Pilot meeting-place bind | Circle and trip card store curated landmark id and approx public coords | `docs/pilot_meeting_place_bind_execution_report.md` |
 | Pilot driver en-route | Driver can mark heading to the agreed pickup without live GPS | `docs/pilot_driver_enroute_execution_report.md` |
 | Pilot driver arrived | Driver can mark arrival at the agreed pickup without live GPS | `docs/pilot_driver_arrived_execution_report.md` |

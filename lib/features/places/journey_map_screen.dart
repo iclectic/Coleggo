@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +13,7 @@ import '../../data/models/world_city.dart';
 import '../state/providers.dart';
 import 'journey_map_points.dart';
 import 'landmark_detail_sheet.dart';
+import 'pulsing_meeting_pin.dart';
 
 /// Interactive OpenStreetMap view of the preferred city, pickup, worksite and peer pins.
 class JourneyMapScreen extends ConsumerStatefulWidget {
@@ -34,6 +37,8 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
   LatLng? _devicePoint;
   String? _highlightedPlaceId;
   String? _highlightedCircleName;
+  bool _pulseHighlightedPin = false;
+  Timer? _pulseTimer;
   bool _loading = true;
 
   @override
@@ -44,8 +49,18 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
 
   @override
   void dispose() {
+    _pulseTimer?.cancel();
     _mapController.dispose();
     super.dispose();
+  }
+
+  void _startMeetingPinPulse() {
+    _pulseTimer?.cancel();
+    setState(() => _pulseHighlightedPin = true);
+    _pulseTimer = Timer(const Duration(seconds: 4), () {
+      if (!mounted) return;
+      setState(() => _pulseHighlightedPin = false);
+    });
   }
 
   Future<void> _load() async {
@@ -264,6 +279,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
         _highlightedPlaceId = place.id;
         _highlightedCircleName = target.circleName;
       });
+      _startMeetingPinPulse();
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         _fitPins(focusPlace: place);
@@ -328,17 +344,21 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
           label: trip.meetingPointLabel ?? 'Agreed pickup',
         ),
       if (highlighted != null)
-        _pinMarker(
+        Marker(
           point: LatLng(
             highlighted.approxLatitude,
             highlighted.approxLongitude,
           ),
-          color: Colors.indigo,
-          icon: Icons.hail,
-          label: _highlightedCircleName == null
-              ? 'Circle meeting point · ${highlighted.label}'
-              : '$_highlightedCircleName meeting point · ${highlighted.label}',
-          onTap: () => _openLandmark(highlighted),
+          width: 56,
+          height: 56,
+          alignment: Alignment.bottomCenter,
+          child: PulsingMeetingPin(
+            pulsing: _pulseHighlightedPin,
+            tooltip: _highlightedCircleName == null
+                ? 'Circle meeting point · ${highlighted.label}'
+                : '$_highlightedCircleName meeting point · ${highlighted.label}',
+            onTap: () => _openLandmark(highlighted),
+          ),
         ),
       if (trip?.worksiteApproxLatitude != null &&
           trip?.worksiteApproxLongitude != null)

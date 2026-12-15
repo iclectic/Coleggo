@@ -621,7 +621,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 378. Landmark detail sheet from city-map pickup pins. **Done** (`docs/pilot_landmark_sheet_execution_report.md`).
 379. Bind Circle meeting point from the city-map landmark sheet. **Done** (`docs/pilot_map_bind_meeting_execution_report.md`).
 380. Highlight the bound Circle meeting point after map landmark save. **Done** (`docs/pilot_map_meeting_highlight_execution_report.md`).
-381. Animated pulse on the newly bound city-map meeting pin.
+381. Animated pulse on the newly bound city-map meeting pin. **Done** (`docs/pilot_meeting_pin_pulse_execution_report.md`).
+382. Optional reduced-motion preference for city-map pin animations.
 
 ## Critique of earlier plans (keep / change / drop)
 
