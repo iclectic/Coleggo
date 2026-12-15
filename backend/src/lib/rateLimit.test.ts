@@ -1,8 +1,55 @@
+import type { Response } from 'express';
 import {
   checkRateLimit,
   resetRateLimits,
+  respondRateLimited,
   snapshotUserRateLimits,
 } from './rateLimit';
+
+describe('respondRateLimited', () => {
+  it('sets Retry-After and returns retryAfterSeconds in the body', () => {
+    const headers: Record<string, string> = {};
+    let statusCode = 0;
+    let body: unknown;
+    const res = {
+      setHeader(name: string, value: string) {
+        headers[name] = value;
+      },
+      status(code: number) {
+        statusCode = code;
+        return {
+          json(payload: unknown) {
+            body = payload;
+          },
+        };
+      },
+    } as unknown as Response;
+
+    respondRateLimited(res, { retryAfterSeconds: 12 }, 'Too many attempts. Please wait a minute.');
+
+    expect(statusCode).toBe(429);
+    expect(headers['Retry-After']).toBe('12');
+    expect(body).toEqual({
+      error: 'Too many attempts. Please wait a minute.',
+      retryAfterSeconds: 12,
+    });
+  });
+
+  it('floors missing retryAfterSeconds to 60', () => {
+    const headers: Record<string, string> = {};
+    const res = {
+      setHeader(name: string, value: string) {
+        headers[name] = value;
+      },
+      status() {
+        return { json() {} };
+      },
+    } as unknown as Response;
+
+    respondRateLimited(res, { retryAfterSeconds: 0 }, 'Too many attempts. Please wait a minute.');
+    expect(headers['Retry-After']).toBe('60');
+  });
+});
 
 describe('rateLimit diagnostics', () => {
   beforeEach(() => {

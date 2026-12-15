@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { evaluateAttestationHeader } from '../lib/deviceAttestation';
 import { listMockSpans, recordMockSpan } from '../lib/mockOtel';
 import { prisma } from '../lib/prisma';
-import { checkRateLimit } from '../lib/rateLimit';
+import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import { toTelemetryPlatform } from '../lib/telemetryPlatform';
 import { requireAuth, type AuthRequest } from '../middleware/auth';
 
@@ -22,7 +22,7 @@ const eventSchema = z.object({
 router.post('/events', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`telemetry:${req.userId}`, 30, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({ error: 'Too many telemetry events. Try again shortly.' });
+    respondRateLimited(res, rate, 'Too many telemetry events. Try again shortly.');
     return;
   }
 
@@ -79,10 +79,7 @@ router.post('/events', requireAuth, async (req: AuthRequest, res) => {
 router.get('/events', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`telemetry-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many telemetry reads. Try again shortly.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many telemetry reads. Try again shortly.');
     return;
   }
   const events = await prisma.clientTelemetryEvent.findMany({
@@ -106,10 +103,7 @@ router.get('/events', requireAuth, async (req: AuthRequest, res) => {
 router.get('/traces', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`telemetry-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many telemetry reads. Try again shortly.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many telemetry reads. Try again shortly.');
     return;
   }
   const limit = Number(req.query.limit ?? 50);
@@ -125,10 +119,7 @@ router.get('/traces', requireAuth, async (req: AuthRequest, res) => {
 router.get('/attestation', requireAuth, (req: AuthRequest, res) => {
   const rate = checkRateLimit(`telemetry-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many telemetry reads. Try again shortly.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many telemetry reads. Try again shortly.');
     return;
   }
   res.json({

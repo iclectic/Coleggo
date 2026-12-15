@@ -87,6 +87,9 @@ describe('Pilot social OAuth', () => {
     const authStatusLimited = await request(app).get('/auth/oauth/status');
     expect(authStatusLimited.status).toBe(429);
     expect(authStatusLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(authStatusLimited.headers['retry-after']).toBe(
+      String(authStatusLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const start = await request(app).get('/auth/oauth/google/start');
@@ -101,6 +104,7 @@ describe('Pilot social OAuth', () => {
     const startLimited = await request(app).get('/auth/oauth/google/start');
     expect(startLimited.status).toBe(429);
     expect(startLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(startLimited.headers['retry-after']).toBe(String(startLimited.body.retryAfterSeconds));
     resetRateLimits();
 
     const created = await request(app)

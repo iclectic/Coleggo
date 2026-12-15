@@ -13,7 +13,7 @@ import { withIdempotency } from '../lib/idempotency';
 import { assertTransition } from '../lib/journeyStates';
 import { notifyUser } from '../lib/notifyUser';
 import { prisma } from '../lib/prisma';
-import { checkRateLimit } from '../lib/rateLimit';
+import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
 
 const router = Router();
@@ -27,7 +27,7 @@ const router = Router();
 router.get('/next', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`journeys-next:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({ error: 'Too many journey reads. Try again shortly.' });
+    respondRateLimited(res, rate, 'Too many journey reads. Try again shortly.');
     return;
   }
   const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
@@ -94,7 +94,7 @@ router.post('/:id/confirm', requireAuth, withIdempotency, async (req: AuthReques
 
   const rate = checkRateLimit(`confirm:${req.userId}`, 30, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({ error: 'Too many confirmation attempts. Please wait a minute.' });
+    respondRateLimited(res, rate, 'Too many confirmation attempts. Please wait a minute.');
     return;
   }
 
@@ -163,10 +163,7 @@ router.post('/:id/confirm', requireAuth, withIdempotency, async (req: AuthReques
 router.post('/:id/cancel', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`journey-cancel:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many journey cancellations. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many journey cancellations. Please wait a minute.');
     return;
   }
   const id = paramId(req, 'id');
@@ -251,10 +248,7 @@ router.post('/:id/cancel', requireAuth, withIdempotency, async (req: AuthRequest
 router.post('/:id/backup', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`journey-backup:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many journey backup nominations. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many journey backup nominations. Please wait a minute.');
     return;
   }
   const id = paramId(req, 'id');

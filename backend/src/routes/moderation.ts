@@ -5,7 +5,7 @@ import { recordEvent } from '../lib/audit';
 import { assertDeliveryTransition } from '../lib/deliveryStates';
 import { withIdempotency } from '../lib/idempotency';
 import { assertModerationTransition } from '../lib/moderationStates';
-import { checkRateLimit } from '../lib/rateLimit';
+import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import { prisma } from '../lib/prisma';
 import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
 
@@ -15,10 +15,7 @@ const router = Router();
 router.get('/reports', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`moderation-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many moderation queue reads. Try again shortly.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many moderation queue reads. Try again shortly.');
     return;
   }
   const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
@@ -78,10 +75,7 @@ router.get('/reports', requireAuth, async (req: AuthRequest, res) => {
 router.patch('/reports/:id', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`moderation-review:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many moderation review attempts. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many moderation review attempts. Please wait a minute.');
     return;
   }
   const id = paramId(req, 'id');

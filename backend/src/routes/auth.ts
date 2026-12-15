@@ -5,7 +5,7 @@ import { recordEvent } from '../lib/audit';
 import { hasActiveLegalHold } from '../lib/legalHold';
 import { exchangeOidcCode, oidcAuthorizeUrl, oidcExchangeReady } from '../lib/oidc';
 import { prisma } from '../lib/prisma';
-import { checkRateLimit } from '../lib/rateLimit';
+import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import { getRuntimeConfig } from '../lib/runtimeConfig';
 import {
   exchangeSocialCode,
@@ -115,10 +115,7 @@ async function authPayload(userId: string) {
 router.post('/register', async (req, res) => {
   const rate = checkRateLimit(`register:${req.ip ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many registration attempts. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many registration attempts. Please wait a minute.');
     return;
   }
   const parsed = registerSchema.safeParse(req.body);
@@ -238,10 +235,7 @@ router.post('/register', async (req, res) => {
 router.post('/redeem-invite', async (req, res) => {
   const rate = checkRateLimit(`invite-resolve:${req.ip ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many invitation lookups. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many invitation lookups. Please wait a minute.');
     return;
   }
   const schema = z.object({ invitationCode: z.string().min(4) });
@@ -314,10 +308,7 @@ router.post('/redeem-invite', async (req, res) => {
 router.post('/login', async (req, res) => {
   const rate = checkRateLimit(`login:${req.ip ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many sign-in attempts. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many sign-in attempts. Please wait a minute.');
     return;
   }
   const parsed = loginSchema.safeParse(req.body);
@@ -371,10 +362,7 @@ router.post('/login', async (req, res) => {
 router.get('/oidc/status', async (req, res) => {
   const rate = checkRateLimit(`auth-status:${req.ip ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many auth status reads. Try again shortly.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many auth status reads. Try again shortly.');
     return;
   }
   const config = getRuntimeConfig();
@@ -396,10 +384,7 @@ router.get('/oidc/status', async (req, res) => {
 router.get('/oidc/start', async (req, res) => {
   const rate = checkRateLimit(`oidc-start:${req.ip ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many workplace SSO start attempts. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many workplace SSO start attempts. Please wait a minute.');
     return;
   }
   const config = getRuntimeConfig();
@@ -423,10 +408,7 @@ router.get('/oidc/start', async (req, res) => {
 router.post('/oidc/callback', async (req, res) => {
   const rate = checkRateLimit(`oidc-callback:${req.ip ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many workplace SSO attempts. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many workplace SSO attempts. Please wait a minute.');
     return;
   }
   const schema = z.object({
@@ -547,10 +529,7 @@ router.post('/oidc/callback', async (req, res) => {
 router.get('/oauth/status', async (req, res) => {
   const rate = checkRateLimit(`auth-status:${req.ip ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many auth status reads. Try again shortly.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many auth status reads. Try again shortly.');
     return;
   }
   const config = getRuntimeConfig();
@@ -564,10 +543,7 @@ router.get('/oauth/status', async (req, res) => {
 router.get('/oauth/:provider/status', async (req, res) => {
   const rate = checkRateLimit(`auth-status:${req.ip ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many auth status reads. Try again shortly.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many auth status reads. Try again shortly.');
     return;
   }
   const provider = String(req.params.provider ?? '');
@@ -581,10 +557,7 @@ router.get('/oauth/:provider/status', async (req, res) => {
 router.get('/oauth/:provider/start', async (req, res) => {
   const rate = checkRateLimit(`social-oauth-start:${req.ip ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many social sign-in start attempts. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many social sign-in start attempts. Please wait a minute.');
     return;
   }
   const provider = String(req.params.provider ?? '');
@@ -614,10 +587,7 @@ router.get('/oauth/:provider/start', async (req, res) => {
 router.post('/oauth/:provider/callback', async (req, res) => {
   const rate = checkRateLimit(`social-oauth:${req.ip ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many social sign-in attempts. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many social sign-in attempts. Please wait a minute.');
     return;
   }
   const provider = String(req.params.provider ?? '');
@@ -763,10 +733,7 @@ router.post('/oauth/:provider/callback', async (req, res) => {
 router.post('/oauth/:provider/link', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`social-link:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many social link attempts. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many social link attempts. Please wait a minute.');
     return;
   }
   const provider = String(req.params.provider ?? '');
@@ -903,10 +870,7 @@ router.post('/oauth/:provider/link', requireAuth, async (req: AuthRequest, res) 
 router.get('/oauth/identities', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`auth-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many account reads. Try again shortly.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many account reads. Try again shortly.');
     return;
   }
   const user = await prisma.user.findUnique({
@@ -932,10 +896,7 @@ router.get('/oauth/identities', requireAuth, async (req: AuthRequest, res) => {
 router.post('/set-password', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`set-password:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many password updates. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many password updates. Please wait a minute.');
     return;
   }
   const schema = z.object({
@@ -1005,10 +966,7 @@ router.post('/set-password', requireAuth, async (req: AuthRequest, res) => {
 router.delete('/oauth/:provider/link', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`social-unlink:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many social unlink attempts. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many social unlink attempts. Please wait a minute.');
     return;
   }
   const provider = String(req.params.provider ?? '');
@@ -1082,10 +1040,7 @@ const registerAccountSchema = z.object({
 router.post('/register-account', async (req, res) => {
   const rate = checkRateLimit(`register-account:${req.ip ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many registration attempts. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many registration attempts. Please wait a minute.');
     return;
   }
   const parsed = registerAccountSchema.safeParse(req.body);
@@ -1198,10 +1153,7 @@ router.post('/register-account', async (req, res) => {
 router.post('/refresh', async (req, res) => {
   const rate = checkRateLimit(`refresh:${req.ip ?? 'unknown'}`, 30, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many token refresh attempts. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many token refresh attempts. Please wait a minute.');
     return;
   }
   const schema = z.object({ refreshToken: z.string().min(1) });
@@ -1258,10 +1210,7 @@ router.post('/refresh', async (req, res) => {
 router.post('/logout', async (req, res) => {
   const rate = checkRateLimit(`logout:${req.ip ?? 'unknown'}`, 30, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many sign-out attempts. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many sign-out attempts. Please wait a minute.');
     return;
   }
   const schema = z.object({ refreshToken: z.string().min(1) });
@@ -1312,10 +1261,7 @@ router.post('/logout', async (req, res) => {
 router.post('/logout-all', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`logout-all:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many sign-out-everywhere attempts. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many sign-out-everywhere attempts. Please wait a minute.');
     return;
   }
   if (!req.userId) {
@@ -1343,10 +1289,7 @@ router.post('/logout-all', requireAuth, async (req: AuthRequest, res) => {
 router.get('/me', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`auth-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many account reads. Try again shortly.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many account reads. Try again shortly.');
     return;
   }
   const user = await prisma.user.findUnique({
@@ -1366,10 +1309,7 @@ router.get('/me', requireAuth, async (req: AuthRequest, res) => {
 router.post('/verify-workplace', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`verify-workplace:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many workplace verification attempts. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many workplace verification attempts. Please wait a minute.');
     return;
   }
   const schema = z.object({ email: z.string().email() });
@@ -1445,10 +1385,7 @@ router.post('/verify-workplace', requireAuth, async (req: AuthRequest, res) => {
 router.get('/preferences', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`auth-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many account reads. Try again shortly.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many account reads. Try again shortly.');
     return;
   }
   const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
@@ -1465,10 +1402,7 @@ router.get('/preferences', requireAuth, async (req: AuthRequest, res) => {
 router.patch('/preferences', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`preferences:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many preference updates. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many preference updates. Please wait a minute.');
     return;
   }
   const schema = z.object({
@@ -1531,10 +1465,7 @@ router.patch('/preferences', requireAuth, async (req: AuthRequest, res) => {
 router.get('/privacy-status', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`auth-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many account reads. Try again shortly.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many account reads. Try again shortly.');
     return;
   }
   const user = await prisma.user.findUnique({
@@ -1566,10 +1497,7 @@ router.get('/privacy-status', requireAuth, async (req: AuthRequest, res) => {
 router.get('/export', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`account-export:${req.userId ?? 'unknown'}`, 5, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many account exports. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many account exports. Please wait a minute.');
     return;
   }
   const user = await prisma.user.findUnique({
@@ -1649,10 +1577,7 @@ router.get('/export', requireAuth, async (req: AuthRequest, res) => {
 router.delete('/account', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`account-delete:${req.userId ?? 'unknown'}`, 5, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many account deletion attempts. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many account deletion attempts. Please wait a minute.');
     return;
   }
   const user = await prisma.user.findUnique({
@@ -1712,10 +1637,7 @@ router.delete('/account', requireAuth, async (req: AuthRequest, res) => {
 router.post('/migrate', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`migrate:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many migration attempts. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many migration attempts. Please wait a minute.');
     return;
   }
   const parsed = migrateSchema.safeParse(req.body);

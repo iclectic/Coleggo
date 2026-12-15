@@ -3,7 +3,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
 import { prisma } from '../lib/prisma';
-import { checkRateLimit } from '../lib/rateLimit';
+import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import { canManageLegalHolds } from '../lib/workplaceAccess';
 import { requireAuth, type AuthRequest } from '../middleware/auth';
 
@@ -56,10 +56,7 @@ async function requireLegalHoldManager(req: AuthRequest, res: import('express').
 router.get('/', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`legal-holds-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many legal hold list reads. Try again shortly.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many legal hold list reads. Try again shortly.');
     return;
   }
   const profile = await prisma.profile.findUnique({
@@ -94,10 +91,7 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
 router.post('/', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`legal-hold:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many legal hold changes. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many legal hold changes. Please wait a minute.');
     return;
   }
   const profile = await requireLegalHoldManager(req, res);
@@ -158,10 +152,7 @@ router.post('/', requireAuth, async (req: AuthRequest, res) => {
 router.post('/:id/release', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`legal-hold:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many legal hold changes. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many legal hold changes. Please wait a minute.');
     return;
   }
   const profile = await requireLegalHoldManager(req, res);

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma';
-import { checkRateLimit } from '../lib/rateLimit';
+import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import { buildReliabilityProfile } from '../lib/reliability';
 import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
 
@@ -9,7 +9,7 @@ const router = Router();
 router.get('/me', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`reliability:${req.userId ?? 'unknown'}`, 30, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({ error: 'Too many reliability requests. Try again shortly.' });
+    respondRateLimited(res, rate, 'Too many reliability requests. Try again shortly.');
     return;
   }
   const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
@@ -28,7 +28,7 @@ router.get('/me', requireAuth, async (req: AuthRequest, res) => {
 router.get('/:profileId', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`reliability:${req.userId ?? 'unknown'}`, 30, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({ error: 'Too many reliability requests. Try again shortly.' });
+    respondRateLimited(res, rate, 'Too many reliability requests. Try again shortly.');
     return;
   }
   const profileId = paramId(req, 'profileId');

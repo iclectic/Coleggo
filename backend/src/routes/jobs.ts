@@ -4,7 +4,7 @@ import { applyRetention } from '../lib/jobs/applyRetention';
 import { advanceConfirmationWindows } from '../lib/jobs/confirmationWindows';
 import { expirePendingRequests } from '../lib/jobs/expireRequests';
 import { generateUpcomingJourneys } from '../lib/jobs/generateJourneys';
-import { checkRateLimit } from '../lib/rateLimit';
+import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import { requireAuth, type AuthRequest } from '../middleware/auth';
 
 const router = Router();
@@ -20,10 +20,7 @@ function manualJobsAllowed(res: import('express').Response): boolean {
 function checkManualJobRate(req: AuthRequest, res: import('express').Response): boolean {
   const rate = checkRateLimit(`manual-job:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many manual job runs. Please wait a minute.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many manual job runs. Please wait a minute.');
     return false;
   }
   return true;
@@ -36,10 +33,7 @@ function checkManualJobRate(req: AuthRequest, res: import('express').Response): 
 router.get('/catalog', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`jobs-catalog:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({
-      error: 'Too many job catalogue reads. Try again shortly.',
-      retryAfterSeconds: rate.retryAfterSeconds,
-    });
+    respondRateLimited(res, rate, 'Too many job catalogue reads. Try again shortly.');
     return;
   }
   const allowed =

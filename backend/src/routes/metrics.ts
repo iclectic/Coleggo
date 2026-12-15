@@ -6,16 +6,16 @@ import {
   renderEfficiencyMarkdown,
 } from '../lib/efficiencyReport';
 import { prisma } from '../lib/prisma';
-import { checkRateLimit, snapshotUserRateLimits } from '../lib/rateLimit';
+import { checkRateLimit, respondRateLimited, snapshotUserRateLimits } from '../lib/rateLimit';
 import { getSloSnapshot } from '../lib/requestMetrics';
 import { requireAuth, type AuthRequest } from '../middleware/auth';
 
 const router = Router();
 
-function allowMetrics(req: AuthRequest, res: { status: (code: number) => { json: (body: unknown) => void } }): boolean {
+function allowMetrics(req: AuthRequest, res: import('express').Response): boolean {
   const rate = checkRateLimit(`metrics:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    res.status(429).json({ error: 'Too many metrics requests. Try again shortly.' });
+    respondRateLimited(res, rate, 'Too many metrics requests. Try again shortly.');
     return false;
   }
   return true;
