@@ -203,6 +203,7 @@ abstract interface class JourneyRepository {
     int offset = 0,
     String? cursor,
     String state = 'all',
+    String? circleId,
   });
   Future<RepositoryResult<JourneyOccurrence>> getJourneyById(String journeyId);
   Future<RepositoryResult<void>> confirmAttendance({

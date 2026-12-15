@@ -27,6 +27,7 @@ class _JourneyHistoryListScreenState
   String? _nextCursor;
   String? _error;
   _HistoryStateFilter _stateFilter = _HistoryStateFilter.all;
+  String? _circleId;
 
   String get _stateQuery => switch (_stateFilter) {
         _HistoryStateFilter.completed => 'completed',
@@ -56,6 +57,7 @@ class _JourneyHistoryListScreenState
           offset: reset ? 0 : (_nextOffset ?? _journeys.length),
           cursor: reset ? null : _nextCursor,
           state: _stateQuery,
+          circleId: _circleId,
         );
     if (!mounted) return;
     setState(() {
@@ -87,8 +89,20 @@ class _JourneyHistoryListScreenState
     _load(reset: true);
   }
 
+  void _onCircleFilterChanged(String? next) {
+    final normalised = next?.trim();
+    final circleId =
+        normalised == null || normalised.isEmpty || normalised == 'all'
+            ? null
+            : normalised;
+    if (circleId == _circleId) return;
+    setState(() => _circleId = circleId);
+    _load(reset: true);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final circles = ref.watch(appControllerProvider).circles;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Journey history'),
@@ -133,6 +147,34 @@ class _JourneyHistoryListScreenState
                       selected: {_stateFilter},
                       onSelectionChanged: _onStateFilterChanged,
                     ),
+                    if (circles.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      InputDecorator(
+                        decoration: const InputDecoration(
+                          labelText: 'Circle',
+                          border: OutlineInputBorder(),
+                          isDense: true,
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String>(
+                            isExpanded: true,
+                            value: _circleId ?? 'all',
+                            items: [
+                              const DropdownMenuItem(
+                                value: 'all',
+                                child: Text('All Circles'),
+                              ),
+                              for (final circle in circles)
+                                DropdownMenuItem(
+                                  value: circle.id,
+                                  child: Text(circle.name),
+                                ),
+                            ],
+                            onChanged: _loading ? null : _onCircleFilterChanged,
+                          ),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     if (_error != null)
                       Text(_error!, style: Theme.of(context).textTheme.bodyMedium)

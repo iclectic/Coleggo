@@ -443,10 +443,17 @@ class MockJourneyRepository implements JourneyRepository {
     int offset = 0,
     String? cursor,
     String state = 'all',
+    String? circleId,
   }) async {
     final normalisedState = state.trim().toLowerCase();
+    final requestedCircleId = circleId?.trim();
     final all = MockData.journeys()
         .where((journey) {
+          if (requestedCircleId != null &&
+              requestedCircleId.isNotEmpty &&
+              journey.circleId != requestedCircleId) {
+            return false;
+          }
           if (normalisedState == 'completed') {
             return journey.status == JourneyStatus.completed;
           }
@@ -493,6 +500,9 @@ class MockJourneyRepository implements JourneyRepository {
         state: normalisedState == 'completed' || normalisedState == 'archived'
             ? normalisedState
             : 'all',
+        circleId: requestedCircleId != null && requestedCircleId.isNotEmpty
+            ? requestedCircleId
+            : null,
       ),
     );
   }
