@@ -214,6 +214,10 @@ abstract interface class JourneyRepository {
     required String journeyId,
     String? idempotencyKey,
   });
+  Future<RepositoryResult<void>> markBoarded({
+    required String journeyId,
+    String? idempotencyKey,
+  });
   Future<RepositoryResult<void>> markDriverEnRoute({
     required String journeyId,
     String? idempotencyKey,

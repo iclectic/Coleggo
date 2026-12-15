@@ -389,6 +389,12 @@ class _NextJourneyCard extends ConsumerWidget {
                   : '${journey!.tripCard!.waitingAtPickupCount} member(s) waiting at pickup',
               style: Theme.of(context).textTheme.bodySmall,
             ),
+            Text(
+              journey!.tripCard!.boardedByMe
+                  ? 'You have boarded · ${journey!.tripCard!.boardedCount} member(s) boarded'
+                  : '${journey!.tripCard!.boardedCount} member(s) boarded',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
             if (!journey!.tripCard!.meetingPointAcknowledgedByMe) ...[
               const SizedBox(height: 8),
               OutlinedButton(
@@ -405,6 +411,15 @@ class _NextJourneyCard extends ConsumerWidget {
                     .read(appControllerProvider.notifier)
                     .markWaitingAtPickup(journey!.id),
                 child: const Text('I am waiting at pickup'),
+              ),
+            ],
+            if (journey!.tripCard!.canMarkBoarded) ...[
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => ref
+                    .read(appControllerProvider.notifier)
+                    .markBoarded(journey!.id),
+                child: const Text('I have boarded'),
               ),
             ],
           ],

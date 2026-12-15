@@ -132,3 +132,7 @@ export const WORKPLACE_VERIFICATION_REQUIRED_FOR_WORKSITE_ARRIVED_MESSAGE =
 /** Waiting-at-pickup trust: current workplace verification is required before signalling readiness at pickup. */
 export const WORKPLACE_VERIFICATION_REQUIRED_FOR_WAITING_PICKUP_MESSAGE =
   'Verify your workplace email before marking that you are waiting at pickup.';
+
+/** Boarded trust: current workplace verification is required before signalling that you have boarded. */
+export const WORKPLACE_VERIFICATION_REQUIRED_FOR_BOARDED_MESSAGE =
+  'Verify your workplace email before marking that you have boarded.';
