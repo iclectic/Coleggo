@@ -742,6 +742,45 @@ describe('Phase 1 production seam', () => {
     expect(catalog.body.jobs.some((job: { id: string }) => job.id === 'generate-journeys')).toBe(
       true,
     );
+    expect(
+      catalog.body.jobs.some((job: { id: string }) => job.id === 'pause-unverified-memberships'),
+    ).toBe(true);
+
+    const passengerForPause = await prisma.user.findFirst({
+      where: { email: 'passenger@greencorridor.example' },
+      include: { profile: true },
+    });
+    expect(passengerForPause?.profile).toBeTruthy();
+    await prisma.profile.update({
+      where: { id: passengerForPause!.profile!.id },
+      data: { workplaceVerified: false, verifiedAt: null },
+    });
+    const pauseJob = await request(app)
+      .post('/jobs/pause-unverified-memberships')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(pauseJob.status).toBe(200);
+    expect(pauseJob.body.paused).toBeGreaterThanOrEqual(1);
+    const pausedMembership = await prisma.circleMembership.findFirst({
+      where: { profileId: passengerForPause!.profile!.id, circleId, paused: true },
+    });
+    expect(pausedMembership).toBeTruthy();
+    const resumeVerifyStart = await request(app)
+      .post('/auth/verify-workplace/start')
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .send({ email: 'passenger@greencorridor.example' });
+    expect(resumeVerifyStart.status).toBe(200);
+    const resumeVerify = await request(app)
+      .post('/auth/verify-workplace')
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .send({
+        email: 'passenger@greencorridor.example',
+        code: resumeVerifyStart.body.mockCode,
+      });
+    expect(resumeVerify.status).toBe(200);
+    await prisma.circleMembership.updateMany({
+      where: { profileId: passengerForPause!.profile!.id, circleId },
+      data: { paused: false },
+    });
 
     resetRateLimits();
     for (let i = 0; i < 60; i += 1) {

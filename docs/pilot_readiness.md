@@ -214,6 +214,7 @@
 | Circle messaging verification gate | Done | `docs/pilot_message_verify_gate_execution_report.md` |
 | Circle accept verification gate | Done | `docs/pilot_accept_verify_gate_execution_report.md` |
 | Journey confirm verification gate | Done | `docs/pilot_journey_verify_gate_execution_report.md` |
+| Unverified membership pause job | Done | `docs/pilot_unverified_pause_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
