@@ -407,6 +407,82 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
   },
 ];
 
+/** Known per-IP policies for facilitator diagnostics (not a security control surface). */
+export const IP_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
+  {
+    keyPrefix: 'register:',
+    limit: 10,
+    windowMs: 60_000,
+    description: 'Full registration attempts',
+  },
+  {
+    keyPrefix: 'register-account:',
+    limit: 10,
+    windowMs: 60_000,
+    description: 'Lightweight account registration attempts',
+  },
+  {
+    keyPrefix: 'invite-resolve:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Invitation code lookups',
+  },
+  {
+    keyPrefix: 'login:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Sign-in attempts',
+  },
+  {
+    keyPrefix: 'auth-status:',
+    limit: 60,
+    windowMs: 60_000,
+    description: 'Auth provider status reads',
+  },
+  {
+    keyPrefix: 'oidc-start:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Workplace SSO start attempts',
+  },
+  {
+    keyPrefix: 'oidc-callback:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Workplace SSO callback attempts',
+  },
+  {
+    keyPrefix: 'social-oauth-start:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Social sign-in start attempts',
+  },
+  {
+    keyPrefix: 'social-oauth:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Social sign-in callback attempts',
+  },
+  {
+    keyPrefix: 'refresh:',
+    limit: 30,
+    windowMs: 60_000,
+    description: 'Token refresh attempts',
+  },
+  {
+    keyPrefix: 'logout:',
+    limit: 30,
+    windowMs: 60_000,
+    description: 'Sign-out attempts',
+  },
+  {
+    keyPrefix: 'workplaces-public:',
+    limit: 60,
+    windowMs: 60_000,
+    description: 'Public workplace catalogue reads',
+  },
+];
+
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{
   key: string;
   description: string;
