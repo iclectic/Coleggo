@@ -127,6 +127,27 @@ const clearFeedbackBodySchema = z.object({
  * write updates Attendance.updatedAt.
  */
 
+const journeyDetailInclude = {
+  circle: {
+    include: {
+      memberships: { include: { profile: true } },
+      worksite: { include: { workplace: true } },
+    },
+  },
+  attendances: { include: { profile: true } },
+  cancellations: true,
+  feedback: {
+    select: {
+      fromProfileId: true,
+      aboutProfileId: true,
+      updatedAt: true,
+      tags: true,
+    },
+  },
+} as const;
+
+const MAX_RECENT_JOURNEY_FETCH = 50;
+
 router.get('/next', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`journeys-next:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
@@ -169,24 +190,6 @@ router.get('/next', requireAuth, async (req: AuthRequest, res) => {
     new Date(),
     completedWindowHours,
   );
-  const nextJourneyInclude = {
-    circle: {
-      include: {
-        memberships: { include: { profile: true } },
-        worksite: { include: { workplace: true } },
-      },
-    },
-    attendances: { include: { profile: true } },
-    cancellations: true,
-    feedback: {
-      select: {
-        fromProfileId: true,
-        aboutProfileId: true,
-        updatedAt: true,
-        tags: true,
-      },
-    },
-  } as const;
   const activeCandidates = await prisma.journeyOccurrence.findMany({
     where: {
       circleId: { in: circleIds },
@@ -199,7 +202,7 @@ router.get('/next', requireAuth, async (req: AuthRequest, res) => {
       },
     },
     orderBy: { scheduledFor: 'asc' },
-    include: nextJourneyInclude,
+    include: journeyDetailInclude,
   });
   const activeJourney = pickEarliestActiveNextJourney(activeCandidates);
   const completedCandidates = activeJourney
@@ -212,7 +215,7 @@ router.get('/next', requireAuth, async (req: AuthRequest, res) => {
         driverMarkedCompleteAt: { gte: completedWindowStart },
       },
       orderBy: { scheduledFor: 'asc' },
-      include: nextJourneyInclude,
+      include: journeyDetailInclude,
     });
   const completedToday = pickEarliestCompletedNextJourney(completedCandidates);
   const journey = preferActiveNextJourney(activeJourney, completedToday);
@@ -243,8 +246,6 @@ router.get('/next', requireAuth, async (req: AuthRequest, res) => {
     completedNextJourneyWindowHours: completedWindowHours,
   });
 });
-
-const MAX_RECENT_JOURNEY_FETCH = 50;
 
 router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`journeys-recent:${req.userId ?? 'unknown'}`, 60, 60_000);
@@ -318,6 +319,49 @@ router.get('/recent', requireAuth, async (req: AuthRequest, res) => {
     })),
     limit,
     circleCount: circleIds.length,
+  });
+});
+
+router.get('/:id', requireAuth, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) {
+    res.status(400).json({ error: 'Invalid id' });
+    return;
+  }
+  const rate = checkRateLimit(`journeys-detail:${req.userId ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many journey detail reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'journeys-detail' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: journeyDetailInclude,
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  if (!membership) {
+    res.status(403).json({ error: 'You are not a member of this Circle journey.' });
+    return;
+  }
+  res.json({
+    journey: await toJourneyDto(journey, profile.id),
   });
 });
 

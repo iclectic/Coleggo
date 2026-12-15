@@ -520,6 +520,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     description: 'Recent journey history reads',
   },
   {
+    keyPrefix: 'journeys-detail:',
+    limit: 60,
+    windowMs: 60_000,
+    description: 'Journey detail reads',
+  },
+  {
     keyPrefix: 'requests-mine:',
     limit: 60,
     windowMs: 60_000,

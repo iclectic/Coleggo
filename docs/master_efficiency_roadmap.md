@@ -595,6 +595,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 352. Native share sheet for the completed trip summary. **Done** (`docs/pilot_complete_share_execution_report.md`).
 353. Static Maps links for pickup and worksite in shared trip summaries. **Done** (`docs/pilot_summary_maps_execution_report.md`).
 354. Recent completed and archived journey history on the home board. **Done** (`docs/pilot_journey_history_execution_report.md`).
+355. Tappable journey history detail with shareable trip summary. **Done** (`docs/pilot_history_detail_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

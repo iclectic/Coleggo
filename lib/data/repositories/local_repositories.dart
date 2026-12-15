@@ -457,6 +457,18 @@ class MockJourneyRepository implements JourneyRepository {
   }
 
   @override
+  Future<RepositoryResult<JourneyOccurrence>> getJourneyById(
+    String journeyId,
+  ) async {
+    for (final journey in MockData.journeys()) {
+      if (journey.id == journeyId) {
+        return RepositoryResult.data(journey);
+      }
+    }
+    return const RepositoryResult.failure('Journey not found');
+  }
+
+  @override
   Future<RepositoryResult<void>> confirmAttendance({
     required String journeyId,
     required JourneyAttendanceStatus status,

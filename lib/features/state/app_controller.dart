@@ -123,6 +123,15 @@ class AppController extends Notifier<AppState> {
     }
   }
 
+  Future<JourneyOccurrence?> loadJourneyDetail(String journeyId) async {
+    final result =
+        await ref.read(journeyRepositoryProvider).getJourneyById(journeyId);
+    if (result.hasError || result.value == null) {
+      return null;
+    }
+    return result.value;
+  }
+
   Future<Map<String, dynamic>?> loadAttendanceSummary(String circleId) async {
     if (!ref.read(backendModeEnabledProvider)) return null;
     try {
