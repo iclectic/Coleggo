@@ -148,6 +148,10 @@ export type JourneyTripCard = {
   suggestMarkArrivedAtWorksite: boolean;
   /** Prompt copy when suggestMarkArrivedAtWorksite is true. */
   suggestMarkArrivedAtWorksiteLabel: string | null;
+  /** True when the viewer still has pending peer feedback after worksite arrival. */
+  suggestLeaveFeedback: boolean;
+  /** Prompt copy when suggestLeaveFeedback is true. */
+  suggestLeaveFeedbackLabel: string | null;
   driverDelayedAt: string | null;
   driverDelayMinutes: number | null;
   driverDelayed: boolean;
@@ -711,6 +715,7 @@ export function composeTripSummaryCopy(input: {
   boardedLabel?: string | null;
   passengerArrivedAtWorksiteLabel?: string | null;
   allBoardedArrivedAtWorksiteLabel?: string | null;
+  suggestLeaveFeedbackLabel?: string | null;
   walkingToPickupLabel?: string | null;
 }): string {
   const lines = [
@@ -768,6 +773,9 @@ export function composeTripSummaryCopy(input: {
       : null,
     input.allBoardedArrivedAtWorksiteLabel?.trim()
       ? `Worksite check: ${input.allBoardedArrivedAtWorksiteLabel.trim()}`
+      : null,
+    input.suggestLeaveFeedbackLabel?.trim()
+      ? `Feedback: ${input.suggestLeaveFeedbackLabel.trim()}`
       : null,
     input.walkingToPickupLabel?.trim()
       ? `On the way: ${input.walkingToPickupLabel.trim()}`
@@ -1164,6 +1172,14 @@ export function buildJourneyTripCard(input: {
   const suggestMarkArrivedAtWorksiteLabel = suggestMarkArrivedAtWorksite
     ? 'Colleagues have marked arrival. Confirm arrived at worksite when ready.'
     : null;
+  const canLeaveFeedback =
+    Boolean(input.canLeaveFeedback)
+    && arrivedWorksite
+    && (input.feedbackTargets ?? []).some((target) => !target.alreadySubmitted);
+  const suggestLeaveFeedback = canLeaveFeedback;
+  const suggestLeaveFeedbackLabel = suggestLeaveFeedback
+    ? 'Share brief commute feedback for colleagues when ready.'
+    : null;
   const passengersAtWorksite =
     passengerArrivedCount > 0 && !arrivedWorksite;
   const underway = Boolean(underwayAt) && !arrivedWorksite && !passengersAtWorksite;
@@ -1188,7 +1204,10 @@ export function buildJourneyTripCard(input: {
     && !passengersAtWorksite;
   let timingNote =
     'Times are the Circle plan for this journey, not live traffic ETA. Live map tracking comes later.';
-  if (arrivedWorksite) {
+  if (arrivedWorksite && suggestLeaveFeedback) {
+    timingNote =
+      'Driver has marked arrival at worksite. Share brief commute feedback when ready. This is a manual signal, not live GPS confirmation.';
+  } else if (arrivedWorksite) {
     timingNote =
       'Driver has marked arrival at worksite. This is a manual signal, not live GPS confirmation.';
   } else if (allBoardedArrivedAtWorksite) {
@@ -1530,6 +1549,8 @@ export function buildJourneyTripCard(input: {
       Boolean(input.canClearArrivedAtWorksite) && Boolean(arrivedWorksiteAt),
     suggestMarkArrivedAtWorksite,
     suggestMarkArrivedAtWorksiteLabel,
+    suggestLeaveFeedback,
+    suggestLeaveFeedbackLabel,
     driverDelayedAt: delayedAt,
     driverDelayMinutes: driverDelayed ? delayMinutes : null,
     driverDelayed,
@@ -1606,10 +1627,7 @@ export function buildJourneyTripCard(input: {
       travellingToWorksiteByMe: input.travellingToWorksiteByMe,
     }),
     feedbackTargets: input.feedbackTargets ?? [],
-    canLeaveFeedback:
-      Boolean(input.canLeaveFeedback)
-      && arrivedWorksite
-      && (input.feedbackTargets ?? []).some((target) => !target.alreadySubmitted),
+    canLeaveFeedback,
     feedbackTagOptions: input.feedbackTagOptions ?? [],
     progressPhase: progress.progressPhase,
     progressLabel: progress.progressLabel,
@@ -1694,6 +1712,7 @@ export function buildJourneyTripCard(input: {
         passengerArrivedAtWorksiteByMe: input.passengerArrivedAtWorksiteByMe,
       }),
       allBoardedArrivedAtWorksiteLabel,
+      suggestLeaveFeedbackLabel,
       walkingToPickupLabel: composeWalkingToPickupLabel({
         members: input.walkingToPickupMembers,
         walkingToPickupCount: input.walkingToPickupCount,
