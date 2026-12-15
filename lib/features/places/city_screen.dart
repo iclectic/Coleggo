@@ -141,6 +141,8 @@ class _CityScreenState extends ConsumerState<CityScreen> {
                             ? null
                             : () async {
                                 setState(() => _loading = true);
+                                final messenger =
+                                    ScaffoldMessenger.of(context);
                                 final city = await ref
                                     .read(appControllerProvider.notifier)
                                     .detectPreferredCityFromDevice();
@@ -149,8 +151,6 @@ class _CityScreenState extends ConsumerState<CityScreen> {
                                   setState(() => _selected = city);
                                   await _reload();
                                   if (!mounted) return;
-                                  final messenger =
-                                      ScaffoldMessenger.of(context);
                                   messenger.showSnackBar(
                                     SnackBar(
                                       content: Text(
