@@ -55,6 +55,7 @@ export type JourneyTripCard = {
   walkingToPickupCount: number;
   walkingToPickupByMe: boolean;
   canMarkWalkingToPickup: boolean;
+  canClearWalkingToPickup: boolean;
   /** First names of colleagues on the way to the agreed public pickup. */
   walkingToPickupMembers: Array<{
     profileId: string;
@@ -708,6 +709,7 @@ export function buildJourneyTripCard(input: {
   walkingToPickupCount?: number;
   walkingToPickupByMe?: boolean;
   canMarkWalkingToPickup?: boolean;
+  canClearWalkingToPickup?: boolean;
   walkingToPickupMembers?: Array<{
     profileId: string;
     firstName: string;
@@ -980,6 +982,12 @@ export function buildJourneyTripCard(input: {
       Boolean(input.canMarkWalkingToPickup)
       && !input.walkingToPickupByMe
       && !input.waitingAtPickupByMe
+      && !arrivedWorksite,
+    canClearWalkingToPickup:
+      Boolean(input.canClearWalkingToPickup)
+      && Boolean(input.walkingToPickupByMe)
+      && !input.waitingAtPickupByMe
+      && !input.boardedByMe
       && !arrivedWorksite,
     walkingToPickupMembers: (input.walkingToPickupMembers ?? [])
       .map((member) => ({

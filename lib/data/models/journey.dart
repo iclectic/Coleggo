@@ -298,6 +298,7 @@ class JourneyTripCard {
     this.walkingToPickupCount = 0,
     this.walkingToPickupByMe = false,
     this.canMarkWalkingToPickup = false,
+    this.canClearWalkingToPickup = false,
     this.walkingToPickupMembers = const [],
     this.walkingToPickupLabel,
     this.boardedCount = 0,
@@ -397,6 +398,7 @@ class JourneyTripCard {
   final int walkingToPickupCount;
   final bool walkingToPickupByMe;
   final bool canMarkWalkingToPickup;
+  final bool canClearWalkingToPickup;
   final List<WalkingToPickupMember> walkingToPickupMembers;
   final String? walkingToPickupLabel;
   final int boardedCount;
@@ -520,6 +522,7 @@ class JourneyTripCard {
         walkingToPickupCount: json['walkingToPickupCount'] as int? ?? 0,
         walkingToPickupByMe: json['walkingToPickupByMe'] == true,
         canMarkWalkingToPickup: json['canMarkWalkingToPickup'] == true,
+        canClearWalkingToPickup: json['canClearWalkingToPickup'] == true,
         walkingToPickupMembers: (json['walkingToPickupMembers'] as List<dynamic>? ?? const [])
             .map((item) => WalkingToPickupMember.fromJson(item as Map<String, dynamic>))
             .toList(),
