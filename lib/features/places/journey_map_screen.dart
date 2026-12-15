@@ -40,6 +40,8 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
   String? _highlightedCircleName;
   bool _pulseHighlightedPin = false;
   Timer? _pulseTimer;
+  Timer? _ageTimer;
+  DateTime _ageNow = DateTime.now();
   WorldCity? _suggestedCity;
   bool _loading = true;
 
@@ -52,8 +54,23 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
   @override
   void dispose() {
     _pulseTimer?.cancel();
+    _ageTimer?.cancel();
     _mapController.dispose();
     super.dispose();
+  }
+
+  void _syncAgeRefreshTimer() {
+    final needsRefresh = shouldRefreshPeerPinAgeLabels(_shares.pins);
+    if (!needsRefresh) {
+      _ageTimer?.cancel();
+      _ageTimer = null;
+      return;
+    }
+    if (_ageTimer != null) return;
+    _ageTimer = Timer.periodic(kPeerPinAgeRefreshInterval, (_) {
+      if (!mounted) return;
+      setState(() => _ageNow = DateTime.now());
+    });
   }
 
   void _settleOnMeetingPin(MeetingPlaceSuggestion place) {
@@ -180,8 +197,10 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
       _highlightedPlaceId = highlight.placeId;
       _highlightedCircleName = highlight.circleName;
       _suggestedCity = suggestedCity;
+      _ageNow = DateTime.now();
       _loading = false;
     });
+    _syncAgeRefreshTimer();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -482,6 +501,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
                 isMe: pin.isMe,
                 sharedAt: pin.sharedAt,
                 stale: pin.stale,
+                now: _ageNow,
               )} (approximate)',
         ),
     ];
@@ -523,6 +543,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
                 isMe: pin.isMe,
                 sharedAt: pin.sharedAt,
                 stale: pin.stale,
+                now: _ageNow,
               ),
             ),
             onPressed: () => _mapController.move(

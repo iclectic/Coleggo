@@ -209,4 +209,37 @@ void main() {
       'stale',
     );
   });
+
+  test('shouldRefreshPeerPinAgeLabels only when pins have age signals', () {
+    expect(shouldRefreshPeerPinAgeLabels(const []), isFalse);
+    expect(
+      shouldRefreshPeerPinAgeLabels(const [
+        LocationSharePin(
+          profileId: 'p1',
+          firstName: 'Alex',
+          initials: 'A',
+          approxLatitude: 52.5,
+          approxLongitude: 13.4,
+          sharedAt: null,
+          isMe: false,
+        ),
+      ]),
+      isFalse,
+    );
+    expect(
+      shouldRefreshPeerPinAgeLabels([
+        LocationSharePin(
+          profileId: 'p1',
+          firstName: 'Alex',
+          initials: 'A',
+          approxLatitude: 52.5,
+          approxLongitude: 13.4,
+          sharedAt: DateTime.utc(2026, 12, 15),
+          isMe: false,
+        ),
+      ]),
+      isTrue,
+    );
+    expect(kPeerPinAgeRefreshInterval, const Duration(seconds: 30));
+  });
 }

@@ -98,6 +98,17 @@ String peerMapPinChipLabel({
   return '$name · $age';
 }
 
+/// How often city-map peer age labels recompute while the map stays open.
+const Duration kPeerPinAgeRefreshInterval = Duration(seconds: 30);
+
+/// Whether the city map should tick age labels for these pins.
+bool shouldRefreshPeerPinAgeLabels(Iterable<LocationSharePin> pins) {
+  for (final pin in pins) {
+    if (pin.sharedAt != null || pin.stale) return true;
+  }
+  return false;
+}
+
 /// Collects map centres for the city map camera fit.
 List<LatLng> buildJourneyMapPoints({
   required WorldCity city,
