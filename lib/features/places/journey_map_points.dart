@@ -37,8 +37,14 @@ List<MeetingPlaceSuggestion> filterCuratedPlacesForMap({
   double? agreedLatitude,
   double? agreedLongitude,
   String? agreedPlaceId,
+  String? highlightedPlaceId,
 }) {
   return places.where((place) {
+    if (highlightedPlaceId != null &&
+        highlightedPlaceId.isNotEmpty &&
+        place.id == highlightedPlaceId) {
+      return false;
+    }
     if (agreedPlaceId != null &&
         agreedPlaceId.isNotEmpty &&
         place.id == agreedPlaceId) {
@@ -51,4 +57,37 @@ List<MeetingPlaceSuggestion> filterCuratedPlacesForMap({
         (place.approxLongitude - agreedLongitude).abs() < 0.00005;
     return !(sameLat && sameLng);
   }).toList();
+}
+
+/// Resolve the Circle meeting-point landmark to highlight on the city map.
+MeetingPlaceSuggestion? resolveHighlightedMeetingPlace({
+  required List<MeetingPlaceSuggestion> places,
+  String? placeId,
+  String? label,
+  double? latitude,
+  double? longitude,
+}) {
+  if (placeId != null && placeId.isNotEmpty) {
+    for (final place in places) {
+      if (place.id == placeId) return place;
+    }
+  }
+  if (latitude != null && longitude != null) {
+    for (final place in places) {
+      final sameLat = (place.approxLatitude - latitude).abs() < 0.00005;
+      final sameLng = (place.approxLongitude - longitude).abs() < 0.00005;
+      if (sameLat && sameLng) return place;
+    }
+    final fallbackLabel = (label ?? '').trim();
+    if (fallbackLabel.isNotEmpty) {
+      return MeetingPlaceSuggestion(
+        id: placeId ?? 'circle-meeting',
+        label: fallbackLabel,
+        locality: 'Meeting point',
+        approxLatitude: latitude,
+        approxLongitude: longitude,
+      );
+    }
+  }
+  return null;
 }
