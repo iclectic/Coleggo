@@ -413,4 +413,32 @@ void main() {
       'Public pickup filter cleared.',
     );
   });
+
+  test('suggestLandmarkSpellings offers nearby curated labels on a miss', () {
+    expect(
+      suggestLandmarkSpellings(
+        const [hbf, alexanderplatz],
+        query: 'alexanderplaz',
+      ).map((place) => place.id),
+      [alexanderplatz.id],
+    );
+    expect(
+      suggestLandmarkSpellings(
+        const [hbf, alexanderplatz],
+        query: 'haupbahnhof',
+      ).map((place) => place.id),
+      [hbf.id],
+    );
+    expect(
+      suggestLandmarkSpellings(
+        const [hbf, alexanderplatz],
+        query: 'xyz',
+      ),
+      isEmpty,
+    );
+    expect(
+      landmarkFilterSuggestionChipLabel(hbf),
+      'Try ${hbf.label}',
+    );
+  });
 }

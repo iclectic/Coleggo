@@ -19,7 +19,7 @@ Unchanged: previous query stays on-device only for the snackbar lifetime.
 
 ## Deferred
 
-Suggested spelling alternatives when the filter misses; longer retention of cleared queries.
+Longer retention of cleared queries.
 
 ## Proof
 

@@ -19,7 +19,7 @@ Unchanged: local filter preference only.
 
 ## Deferred
 
-Suggested spelling alternatives.
+None for this slice.
 
 ## Proof
 
