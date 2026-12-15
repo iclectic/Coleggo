@@ -268,23 +268,47 @@ int? _landmarkSuggestionScore(String needle, MeetingPlaceSuggestion place) {
   return best;
 }
 
+/// Default radius when capping spelling suggestions to nearby curated hits.
+const double kLandmarkSuggestionMaxDistanceKm = 40;
+
 /// Suggest curated landmarks when an exact filter miss looks like a typo.
+///
+/// When [nearLatitude]/[nearLongitude] are set, candidates beyond
+/// [maxDistanceKm] are dropped and remaining ties prefer nearer hits.
 List<MeetingPlaceSuggestion> suggestLandmarkSpellings(
   List<MeetingPlaceSuggestion> places, {
   required String query,
   int limit = 3,
+  double? nearLatitude,
+  double? nearLongitude,
+  double maxDistanceKm = kLandmarkSuggestionMaxDistanceKm,
 }) {
   final needle = query.trim().toLowerCase();
   if (needle.length < 3 || limit <= 0) return const [];
-  final scored = <({MeetingPlaceSuggestion place, int score})>[];
+  final scored = <({MeetingPlaceSuggestion place, int score, double km})>[];
   for (final place in places) {
     final score = _landmarkSuggestionScore(needle, place);
     if (score == null) continue;
-    scored.add((place: place, score: score));
+    final km = nearLatitude == null || nearLongitude == null
+        ? 0.0
+        : haversineKm(
+            nearLatitude,
+            nearLongitude,
+            place.approxLatitude,
+            place.approxLongitude,
+          );
+    if (nearLatitude != null &&
+        nearLongitude != null &&
+        km > maxDistanceKm) {
+      continue;
+    }
+    scored.add((place: place, score: score, km: km));
   }
   scored.sort((a, b) {
     final byScore = a.score.compareTo(b.score);
     if (byScore != 0) return byScore;
+    final byDistance = a.km.compareTo(b.km);
+    if (byDistance != 0) return byDistance;
     return a.place.label.compareTo(b.place.label);
   });
   return scored.take(limit).map((entry) => entry.place).toList();

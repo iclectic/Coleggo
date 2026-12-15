@@ -441,4 +441,35 @@ void main() {
       'Try ${hbf.label}',
     );
   });
+
+  test('suggestLandmarkSpellings prefers nearer curated hits', () {
+    const distantHbf = MeetingPlaceSuggestion(
+      id: 'de-muc-hbf',
+      label: 'München Hauptbahnhof entrance',
+      locality: 'Munich',
+      approxLatitude: 48.1402,
+      approxLongitude: 11.5600,
+      region: 'DE',
+      cityId: 'de-munich',
+    );
+    expect(
+      suggestLandmarkSpellings(
+        const [distantHbf, hbf],
+        query: 'haupbahnhof',
+        nearLatitude: berlin.latitude,
+        nearLongitude: berlin.longitude,
+      ).map((place) => place.id),
+      [hbf.id],
+    );
+    expect(
+      suggestLandmarkSpellings(
+        const [distantHbf],
+        query: 'haupbahnhof',
+        nearLatitude: berlin.latitude,
+        nearLongitude: berlin.longitude,
+        maxDistanceKm: 40,
+      ),
+      isEmpty,
+    );
+  });
 }
