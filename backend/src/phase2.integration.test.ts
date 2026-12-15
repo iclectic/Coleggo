@@ -323,6 +323,22 @@ describe('Phase 2 workplace operating system', () => {
     expect(resumed.status).toBe(200);
     expect(['active', 'full']).toContain(resumed.body.circle.state);
 
+    resetRateLimits();
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const response = await request(app)
+        .post(`/circles/${circleId}/pause`)
+        .set('Authorization', `Bearer ${organiserToken}`)
+        .set('Idempotency-Key', `pause-probe-${attempt}`);
+      expect([200, 409, 429]).toContain(response.status);
+    }
+    const pauseLimited = await request(app)
+      .post(`/circles/${circleId}/pause`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'pause-probe-overflow');
+    expect(pauseLimited.status).toBe(429);
+    expect(pauseLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
+
     const pauseAudit = await request(app)
       .get('/metrics/audit-events')
       .set('Authorization', `Bearer ${organiserToken}`);

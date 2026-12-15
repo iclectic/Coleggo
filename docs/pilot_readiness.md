@@ -150,6 +150,7 @@
 | Circle join accept rate limit | Done | `docs/pilot_circle_accept_limit_execution_report.md` |
 | Circle join decline rate limit | Done | `docs/pilot_circle_decline_limit_execution_report.md` |
 | Circle leave rate limit | Done | `docs/pilot_circle_leave_limit_execution_report.md` |
+| Circle pause and resume rate limit | Done | `docs/pilot_circle_pause_limit_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
