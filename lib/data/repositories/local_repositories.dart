@@ -498,6 +498,21 @@ class MockJourneyRepository implements JourneyRepository {
       const RepositoryResult.data(null);
 
   @override
+  Future<RepositoryResult<void>> markPassengerDelayed({
+    required String journeyId,
+    required int minutes,
+    String? idempotencyKey,
+  }) async =>
+      const RepositoryResult.data(null);
+
+  @override
+  Future<RepositoryResult<void>> clearPassengerDelayed({
+    required String journeyId,
+    String? idempotencyKey,
+  }) async =>
+      const RepositoryResult.data(null);
+
+  @override
   Future<RepositoryResult<void>> markDriverArrivedAtPickup({
     required String journeyId,
     String? idempotencyKey,

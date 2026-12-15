@@ -1,6 +1,8 @@
 import {
   buildJourneyTripCard,
   composeDriverDelayLabel,
+  composePassengerDelayLabel,
+  composePassengerDelaySummaryLabel,
   composeSeatFillLabel,
   composeTripSummaryCopy,
 } from './journeyTripCard';
@@ -52,6 +54,13 @@ describe('buildJourneyTripCard', () => {
     expect(card.driverDelayMinutes).toBeNull();
     expect(card.driverDelayLabel).toBeNull();
     expect(card.canMarkDriverDelayed).toBe(false);
+    expect(card.passengerDelayedCount).toBe(0);
+    expect(card.passengerDelayedByMe).toBe(false);
+    expect(card.passengerDelayMinutes).toBeNull();
+    expect(card.passengerDelayLabel).toBeNull();
+    expect(card.passengerDelaySummaryLabel).toBeNull();
+    expect(card.canMarkPassengerDelayed).toBe(false);
+    expect(card.canClearPassengerDelayed).toBe(false);
     expect(card.feedbackTargets).toEqual([]);
     expect(card.canLeaveFeedback).toBe(false);
     expect(card.feedbackTagOptions).toEqual([]);
@@ -95,6 +104,35 @@ describe('buildJourneyTripCard', () => {
     expect(card.seatCapacity).toBe(4);
     expect(card.confirmedCount).toBe(3);
     expect(card.seatFillLabel).toBe('3 of 4 seats confirmed · 2 boarded');
+  });
+
+  it('exposes a passenger late-to-pickup estimate without claiming live traffic ETA', () => {
+    expect(composePassengerDelayLabel(10)).toBe('Running about 10 minutes late to pickup');
+    expect(composePassengerDelaySummaryLabel({
+      delayedCount: 2,
+      delayedByMe: true,
+      myDelayMinutes: 10,
+    })).toBe('You and 1 colleague(s) are running late to pickup');
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      passengerDelayedCount: 1,
+      passengerDelayedByMe: true,
+      passengerDelayMinutes: 10,
+      canMarkPassengerDelayed: true,
+      canClearPassengerDelayed: true,
+    });
+    expect(card.passengerDelayedCount).toBe(1);
+    expect(card.passengerDelayedByMe).toBe(true);
+    expect(card.passengerDelayMinutes).toBe(10);
+    expect(card.passengerDelayLabel).toBe('Running about 10 minutes late to pickup');
+    expect(card.passengerDelaySummaryLabel).toBe('Running about 10 minutes late to pickup');
+    expect(card.canMarkPassengerDelayed).toBe(false);
+    expect(card.canClearPassengerDelayed).toBe(true);
+    expect(card.timingNote).toMatch(/running about 10 minutes late to pickup/i);
+    expect(card.timingNote).toMatch(/not live traffic ETA/i);
   });
 
   it('exposes a manual running-late estimate without claiming live traffic ETA', () => {

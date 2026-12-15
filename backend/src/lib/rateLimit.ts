@@ -130,6 +130,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     description: 'Driver arrived-at-worksite signals',
   },
   {
+    keyPrefix: 'passenger-delayed:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Passenger running-late-to-pickup signals',
+  },
+  {
     keyPrefix: 'driver-delayed:',
     limit: 20,
     windowMs: 60_000,

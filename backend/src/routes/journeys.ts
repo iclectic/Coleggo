@@ -17,8 +17,10 @@ import {
 import { withIdempotency } from '../lib/idempotency';
 import {
   DRIVER_DELAY_MINUTE_PRESETS,
+  PASSENGER_DELAY_MINUTE_PRESETS,
   buildJourneyTripCard,
   composeDriverDelayLabel,
+  composePassengerDelayLabel,
 } from '../lib/journeyTripCard';
 import { assertTransition } from '../lib/journeyStates';
 import { notifyUser } from '../lib/notifyUser';
@@ -28,6 +30,7 @@ import {
   WORKPLACE_VERIFICATION_REQUIRED_FOR_ARRIVED_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_BACKUP_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_DELAYED_MESSAGE,
+  WORKPLACE_VERIFICATION_REQUIRED_FOR_PASSENGER_DELAYED_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_ENROUTE_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_FEEDBACK_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_JOURNEY_MESSAGE,
@@ -46,6 +49,13 @@ const router = Router();
 const driverDelayBodySchema = z.object({
   minutes: z.number().int().refine(
     (value) => (DRIVER_DELAY_MINUTE_PRESETS as readonly number[]).includes(value),
+    { message: 'Delay minutes must be one of 5, 10, 15, 20 or 30.' },
+  ),
+});
+
+const passengerDelayBodySchema = z.object({
+  minutes: z.number().int().refine(
+    (value) => (PASSENGER_DELAY_MINUTE_PRESETS as readonly number[]).includes(value),
     { message: 'Delay minutes must be one of 5, 10, 15, 20 or 30.' },
   ),
 });
@@ -406,10 +416,14 @@ router.post('/:id/walking-to-pickup', requireAuth, withIdempotency, async (req: 
       status: AttendanceStatus.unsure,
       meetingPointAcknowledgedAt: walkingAt,
       walkingToPickupAt: walkingAt,
+      passengerDelayedAt: null,
+      passengerDelayMinutes: null,
     },
     update: {
       walkingToPickupAt: walkingAt,
       meetingPointAcknowledgedAt: existing?.meetingPointAcknowledgedAt ?? walkingAt,
+      passengerDelayedAt: null,
+      passengerDelayMinutes: null,
     },
   });
   await recordEvent({
@@ -542,11 +556,15 @@ router.post('/:id/waiting-at-pickup', requireAuth, withIdempotency, async (req: 
       meetingPointAcknowledgedAt: waitingAt,
       walkingToPickupAt: waitingAt,
       waitingAtPickupAt: waitingAt,
+      passengerDelayedAt: null,
+      passengerDelayMinutes: null,
     },
     update: {
       waitingAtPickupAt: waitingAt,
       walkingToPickupAt: existing?.walkingToPickupAt ?? waitingAt,
       meetingPointAcknowledgedAt: existing?.meetingPointAcknowledgedAt ?? waitingAt,
+      passengerDelayedAt: null,
+      passengerDelayMinutes: null,
     },
   });
   await recordEvent({
@@ -684,6 +702,8 @@ router.post('/:id/boarded', requireAuth, withIdempotency, async (req: AuthReques
       walkingToPickupAt: boardedAt,
       waitingAtPickupAt: boardedAt,
       boardedAt,
+      passengerDelayedAt: null,
+      passengerDelayMinutes: null,
     },
     update: {
       boardedAt,
@@ -691,6 +711,8 @@ router.post('/:id/boarded', requireAuth, withIdempotency, async (req: AuthReques
       meetingPointAcknowledgedAt: existing?.meetingPointAcknowledgedAt ?? boardedAt,
       walkingToPickupAt: existing?.walkingToPickupAt ?? boardedAt,
       waitingAtPickupAt: existing?.waitingAtPickupAt ?? boardedAt,
+      passengerDelayedAt: null,
+      passengerDelayMinutes: null,
     },
   });
   await recordEvent({
@@ -1113,6 +1135,279 @@ router.post('/:id/clear-driver-delay', requireAuth, withIdempotency, async (req:
     driverDelayedAt: updated.driverDelayedAt,
     driverDelayMinutes: updated.driverDelayMinutes,
     driverDelayLabel: null,
+  });
+});
+
+/**
+ * Manual passenger/member signal: running late to the agreed public pickup.
+ * Not live traffic ETA; colleagues still see Circle timetable times on the trip card.
+ */
+router.post('/:id/passenger-delayed', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const parsed = passengerDelayBodySchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Invalid delay minutes.' });
+    return;
+  }
+  const rate = checkRateLimit(`passenger-delayed:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many late-to-pickup signals. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'passenger-delayed' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_PASSENGER_DELAYED_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (!journey.circle.meetingPointLabel) {
+    res.status(409).json({
+      error: 'This Circle has not set an agreed pickup point yet.',
+    });
+    return;
+  }
+  if (
+    journey.state !== JourneyState.scheduled
+    && journey.state !== JourneyState.awaitingConfirmation
+    && journey.state !== JourneyState.confirmed
+  ) {
+    res.status(409).json({
+      error: `Cannot mark late to pickup while the journey is ${journey.state}.`,
+    });
+    return;
+  }
+  if (journey.driverArrivedAtWorksiteAt) {
+    res.status(409).json({
+      error: 'Cannot mark late to pickup after arrival at worksite.',
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  if (!membership || membership.paused) {
+    res.status(403).json({ error: 'Only active Circle members can mark late to pickup.' });
+    return;
+  }
+  const existing = await prisma.attendance.findUnique({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+  });
+  if (existing?.walkingToPickupAt || existing?.waitingAtPickupAt || existing?.boardedAt) {
+    res.status(409).json({
+      error: 'Cannot mark late to pickup after heading to pickup, waiting, or boarding.',
+    });
+    return;
+  }
+  const minutes = parsed.data.minutes;
+  if (existing?.passengerDelayedAt && existing.passengerDelayMinutes === minutes) {
+    res.json({
+      delayed: true,
+      alreadyMarked: true,
+      passengerDelayedAt: existing.passengerDelayedAt,
+      passengerDelayMinutes: existing.passengerDelayMinutes,
+      passengerDelayLabel: composePassengerDelayLabel(existing.passengerDelayMinutes),
+    });
+    return;
+  }
+  const delayedAt = new Date();
+  const attendance = await prisma.attendance.upsert({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+    create: {
+      journeyId: id,
+      profileId: profile.id,
+      status: AttendanceStatus.unsure,
+      meetingPointAcknowledgedAt: delayedAt,
+      passengerDelayedAt: delayedAt,
+      passengerDelayMinutes: minutes,
+    },
+    update: {
+      passengerDelayedAt: delayedAt,
+      passengerDelayMinutes: minutes,
+      meetingPointAcknowledgedAt: existing?.meetingPointAcknowledgedAt ?? delayedAt,
+    },
+  });
+  await recordEvent({
+    type: 'journey_passenger_delayed',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      attendanceId: attendance.id,
+      passengerDelayedAt: delayedAt.toISOString(),
+      passengerDelayMinutes: minutes,
+      meetingPointLabel: journey.circle.meetingPointLabel,
+    },
+  });
+  const delayLabel =
+    composePassengerDelayLabel(minutes) ?? `Running about ${minutes} minutes late to pickup`;
+  const leadMembership = journey.circle.memberships.find(
+    (member) =>
+      member.role === MembershipRole.organiser || member.role === MembershipRole.driver,
+  );
+  const driverProfileId = journey.driverId ?? leadMembership?.profileId ?? null;
+  for (const member of journey.circle.memberships) {
+    if (member.profileId === profile.id || member.paused) continue;
+    const isDriverRecipient =
+      member.profileId === driverProfileId
+      || member.role === MembershipRole.organiser
+      || member.role === MembershipRole.driver
+      || member.role === MembershipRole.backupDriver;
+    if (!isDriverRecipient) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: NotificationType.system,
+      title: 'Colleague late to pickup',
+      body: `${profile.firstName} marked ${delayLabel.toLowerCase()}. Planned Circle times are unchanged; this is not live traffic ETA.`,
+      priority: NotificationPriority.actionRequired,
+    });
+  }
+  res.json({
+    delayed: true,
+    alreadyMarked: false,
+    passengerDelayedAt: attendance.passengerDelayedAt,
+    passengerDelayMinutes: attendance.passengerDelayMinutes,
+    passengerDelayLabel: delayLabel,
+  });
+});
+
+/**
+ * Clear a passenger late-to-pickup estimate once they are back on the Circle plan.
+ */
+router.post('/:id/clear-passenger-delay', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`passenger-delayed:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many late-to-pickup signals. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'passenger-delayed' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_PASSENGER_DELAYED_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (journey.driverArrivedAtWorksiteAt) {
+    res.status(409).json({
+      error: 'Cannot clear a late-to-pickup estimate after arrival at worksite.',
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  if (!membership || membership.paused) {
+    res.status(403).json({ error: 'Only active Circle members can clear a late-to-pickup estimate.' });
+    return;
+  }
+  const existing = await prisma.attendance.findUnique({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+  });
+  if (!existing?.passengerDelayedAt && existing?.passengerDelayMinutes == null) {
+    res.json({
+      delayed: false,
+      alreadyCleared: true,
+      passengerDelayedAt: null,
+      passengerDelayMinutes: null,
+      passengerDelayLabel: null,
+    });
+    return;
+  }
+  const attendance = await prisma.attendance.update({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+    data: {
+      passengerDelayedAt: null,
+      passengerDelayMinutes: null,
+    },
+  });
+  await recordEvent({
+    type: 'journey_passenger_delay_cleared',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      attendanceId: attendance.id,
+      previousDelayMinutes: existing?.passengerDelayMinutes ?? null,
+    },
+  });
+  const leadMembership = journey.circle.memberships.find(
+    (member) =>
+      member.role === MembershipRole.organiser || member.role === MembershipRole.driver,
+  );
+  const driverProfileId = journey.driverId ?? leadMembership?.profileId ?? null;
+  for (const member of journey.circle.memberships) {
+    if (member.profileId === profile.id || member.paused) continue;
+    const isDriverRecipient =
+      member.profileId === driverProfileId
+      || member.role === MembershipRole.organiser
+      || member.role === MembershipRole.driver
+      || member.role === MembershipRole.backupDriver;
+    if (!isDriverRecipient) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: NotificationType.system,
+      title: 'Colleague delay cleared',
+      body: `${profile.firstName} cleared their late-to-pickup estimate. Planned Circle times still apply; this is not live traffic ETA.`,
+      priority: NotificationPriority.normal,
+    });
+  }
+  res.json({
+    delayed: false,
+    alreadyCleared: false,
+    passengerDelayedAt: attendance.passengerDelayedAt,
+    passengerDelayMinutes: attendance.passengerDelayMinutes,
+    passengerDelayLabel: null,
   });
 });
 
@@ -1889,6 +2184,10 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
   const walkingToPickupCount = journey.attendances.filter(
     (a: { walkingToPickupAt: Date | null }) => Boolean(a.walkingToPickupAt),
   ).length;
+  const passengerDelayedCount = journey.attendances.filter(
+    (a: { passengerDelayedAt: Date | null; passengerDelayMinutes: number | null }) =>
+      Boolean(a.passengerDelayedAt) && a.passengerDelayMinutes != null && a.passengerDelayMinutes > 0,
+  ).length;
   const boardedCount = journey.attendances.filter(
     (a: { boardedAt: Date | null }) => Boolean(a.boardedAt),
   ).length;
@@ -1942,6 +2241,19 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     && !myAck?.walkingToPickupAt
     && !myAck?.waitingAtPickupAt
     && !journey.driverArrivedAtWorksiteAt;
+  const canMarkPassengerDelayed =
+    Boolean(myMembership)
+    && !myMembership?.paused
+    && Boolean(journey.circle.meetingPointLabel)
+    && !myAck?.walkingToPickupAt
+    && !myAck?.waitingAtPickupAt
+    && !myAck?.boardedAt
+    && !journey.driverArrivedAtWorksiteAt;
+  const canClearPassengerDelayed =
+    Boolean(myMembership)
+    && !myMembership?.paused
+    && !journey.driverArrivedAtWorksiteAt
+    && Boolean(myAck?.passengerDelayedAt || myAck?.passengerDelayMinutes != null);
   const canMarkBoarded =
     Boolean(myMembership)
     && !myMembership?.paused
@@ -1993,6 +2305,11 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     walkingToPickupCount,
     walkingToPickupByMe: Boolean(myAck?.walkingToPickupAt),
     canMarkWalkingToPickup,
+    passengerDelayedCount,
+    passengerDelayedByMe: Boolean(myAck?.passengerDelayedAt),
+    passengerDelayMinutes: myAck?.passengerDelayMinutes ?? null,
+    canMarkPassengerDelayed,
+    canClearPassengerDelayed,
     boardedCount,
     boardedByMe: Boolean(myAck?.boardedAt),
     canMarkBoarded,

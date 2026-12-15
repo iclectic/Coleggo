@@ -200,6 +200,8 @@ enum DomainEventType {
   journey_passenger_boarded
   journey_driver_delayed
   journey_driver_delay_cleared
+  journey_passenger_delayed
+  journey_passenger_delay_cleared
   journey_commute_feedback
   moderation_reported
   moderation_reviewed
@@ -550,6 +552,9 @@ model Attendance {
   waitingAtPickupAt          DateTime?
   /// When this member marked that they have boarded the shared commute (manual, not live GPS).
   boardedAt                  DateTime?
+  /// Manual running-late estimate toward pickup (whole minutes; not live GPS or traffic ETA).
+  passengerDelayedAt         DateTime?
+  passengerDelayMinutes      Int?
   updatedAt                  DateTime          @updatedAt
   journey                    JourneyOccurrence @relation(fields: [journeyId], references: [id], onDelete: Cascade)
   profile                    Profile           @relation(fields: [profileId], references: [id], onDelete: Cascade)

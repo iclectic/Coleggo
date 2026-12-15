@@ -546,6 +546,17 @@ class _NextJourneyCard extends ConsumerWidget {
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
+          if (journey?.tripCard?.passengerDelaySummaryLabel != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              journey!.tripCard!.passengerDelaySummaryLabel!,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            Text(
+              'Manual late-to-pickup estimate, not live traffic ETA',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
           if (journey?.tripCard?.canMarkDriverEnRoute == true) ...[
             const SizedBox(height: 8),
             FilledButton(
@@ -583,6 +594,36 @@ class _NextJourneyCard extends ConsumerWidget {
                   .read(appControllerProvider.notifier)
                   .clearDriverDelayed(journey!.id),
               child: const Text('Clear running-late estimate'),
+            ),
+          ],
+          if (journey?.tripCard?.canMarkPassengerDelayed == true) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Mark late to pickup',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final minutes in const [5, 10, 15, 20, 30])
+                  OutlinedButton(
+                    onPressed: () => ref
+                        .read(appControllerProvider.notifier)
+                        .markPassengerDelayed(journey!.id, minutes),
+                    child: Text('+$minutes min'),
+                  ),
+              ],
+            ),
+          ],
+          if (journey?.tripCard?.canClearPassengerDelayed == true) ...[
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => ref
+                  .read(appControllerProvider.notifier)
+                  .clearPassengerDelayed(journey!.id),
+              child: const Text('Clear late-to-pickup estimate'),
             ),
           ],
           if (journey?.tripCard?.canMarkDriverArrived == true) ...[

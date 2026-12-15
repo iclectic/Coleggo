@@ -895,6 +895,23 @@ describe('Phase 1 production seam', () => {
     expect(nextAfterAck.body.journey.tripCard.meetingPointAcknowledgedByMe).toBe(true);
     expect(nextAfterAck.body.journey.tripCard.meetingPointAcknowledgedCount).toBeGreaterThanOrEqual(1);
 
+    const passengerLate = await request(app)
+      .post(`/journeys/${journeyId}/passenger-delayed`)
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .set('Idempotency-Key', 'passenger-delayed-1')
+      .send({ minutes: 10 });
+    expect(passengerLate.status).toBe(200);
+    expect(passengerLate.body.delayed).toBe(true);
+    expect(passengerLate.body.passengerDelayMinutes).toBe(10);
+
+    const nextAfterLate = await request(app)
+      .get('/journeys/next')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(nextAfterLate.status).toBe(200);
+    expect(nextAfterLate.body.journey.tripCard.passengerDelayedByMe).toBe(true);
+    expect(nextAfterLate.body.journey.tripCard.passengerDelayMinutes).toBe(10);
+    expect(nextAfterLate.body.journey.tripCard.canClearPassengerDelayed).toBe(true);
+
     const passengerWalking = await request(app)
       .post(`/journeys/${journeyId}/walking-to-pickup`)
       .set('Authorization', `Bearer ${passengerToken}`)
@@ -911,6 +928,8 @@ describe('Phase 1 production seam', () => {
     expect(nextAfterWalking.body.journey.tripCard.walkingToPickupByMe).toBe(true);
     expect(nextAfterWalking.body.journey.tripCard.walkingToPickupCount).toBeGreaterThanOrEqual(1);
     expect(nextAfterWalking.body.journey.tripCard.canMarkWalkingToPickup).toBe(false);
+    expect(nextAfterWalking.body.journey.tripCard.passengerDelayedByMe).toBe(false);
+    expect(nextAfterWalking.body.journey.tripCard.canMarkPassengerDelayed).toBe(false);
 
     const passengerWaiting = await request(app)
       .post(`/journeys/${journeyId}/waiting-at-pickup`)
@@ -930,6 +949,8 @@ describe('Phase 1 production seam', () => {
     expect(nextAfterWaiting.body.journey.tripCard.canMarkWaitingAtPickup).toBe(false);
     expect(nextAfterWaiting.body.journey.tripCard.walkingToPickupByMe).toBe(true);
     expect(nextAfterWaiting.body.journey.tripCard.canMarkWalkingToPickup).toBe(false);
+    expect(nextAfterWaiting.body.journey.tripCard.passengerDelayedByMe).toBe(false);
+    expect(nextAfterWaiting.body.journey.tripCard.canMarkPassengerDelayed).toBe(false);
 
     const passengerBoarded = await request(app)
       .post(`/journeys/${journeyId}/boarded`)

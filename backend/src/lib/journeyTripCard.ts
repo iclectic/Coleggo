@@ -56,6 +56,15 @@ export type JourneyTripCard = {
   canClearDriverDelayed: boolean;
   /** Human-readable delay line, for example "Running about 10 minutes late". */
   driverDelayLabel: string | null;
+  passengerDelayedCount: number;
+  passengerDelayedByMe: boolean;
+  passengerDelayMinutes: number | null;
+  /** Own late-to-pickup label, for example "Running about 10 minutes late to pickup". */
+  passengerDelayLabel: string | null;
+  /** Circle-wide late-to-pickup summary for the trip card. */
+  passengerDelaySummaryLabel: string | null;
+  canMarkPassengerDelayed: boolean;
+  canClearPassengerDelayed: boolean;
   /** Peer commute feedback targets after arrival (behavioural tags, not stars). */
   feedbackTargets: Array<{
     profileId: string;
@@ -103,6 +112,32 @@ export function composeDriverDelayLabel(minutes: number | null | undefined): str
   if (minutes == null || !Number.isFinite(minutes) || minutes <= 0) return null;
   const rounded = Math.round(minutes);
   return `Running about ${rounded} minutes late`;
+}
+
+/** Same presets as driver delay; passenger late-to-pickup uses the same whole-minute choices. */
+export const PASSENGER_DELAY_MINUTE_PRESETS = DRIVER_DELAY_MINUTE_PRESETS;
+
+export function composePassengerDelayLabel(minutes: number | null | undefined): string | null {
+  if (minutes == null || !Number.isFinite(minutes) || minutes <= 0) return null;
+  const rounded = Math.round(minutes);
+  return `Running about ${rounded} minutes late to pickup`;
+}
+
+export function composePassengerDelaySummaryLabel(input: {
+  delayedCount: number;
+  delayedByMe: boolean;
+  myDelayMinutes?: number | null;
+}): string | null {
+  const count = Math.max(0, Math.round(input.delayedCount));
+  if (count <= 0) return null;
+  if (input.delayedByMe && count === 1) {
+    return composePassengerDelayLabel(input.myDelayMinutes)
+      ?? 'You are running late to pickup';
+  }
+  if (input.delayedByMe) {
+    return `You and ${count - 1} colleague(s) are running late to pickup`;
+  }
+  return `${count} colleague(s) running late to pickup`;
 }
 
 export function composeTripSummaryCopy(input: {
@@ -303,6 +338,11 @@ export function buildJourneyTripCard(input: {
   canMarkArrivedAtWorksite?: boolean;
   canMarkDriverDelayed?: boolean;
   canClearDriverDelayed?: boolean;
+  passengerDelayedCount?: number;
+  passengerDelayedByMe?: boolean;
+  passengerDelayMinutes?: number | null;
+  canMarkPassengerDelayed?: boolean;
+  canClearPassengerDelayed?: boolean;
   feedbackTargets?: Array<{
     profileId: string;
     firstName: string;
@@ -345,6 +385,20 @@ export function buildJourneyTripCard(input: {
       : null;
   const driverDelayed = Boolean(delayedAt) && delayMinutes != null && delayMinutes > 0;
   const driverDelayLabel = driverDelayed ? composeDriverDelayLabel(delayMinutes) : null;
+  const passengerDelayedCount = Math.max(0, Math.round(input.passengerDelayedCount ?? 0));
+  const passengerDelayedByMe = Boolean(input.passengerDelayedByMe);
+  const passengerDelayMinutes =
+    input.passengerDelayMinutes != null && Number.isFinite(input.passengerDelayMinutes)
+      ? Math.round(input.passengerDelayMinutes)
+      : null;
+  const passengerDelayLabel = passengerDelayedByMe
+    ? composePassengerDelayLabel(passengerDelayMinutes)
+    : null;
+  const passengerDelaySummaryLabel = composePassengerDelaySummaryLabel({
+    delayedCount: passengerDelayedCount,
+    delayedByMe: passengerDelayedByMe,
+    myDelayMinutes: passengerDelayMinutes,
+  });
   const arrivedWorksite = Boolean(arrivedWorksiteAt);
   const underway = Boolean(underwayAt) && !arrivedWorksite;
   const boarded = (input.boardedCount ?? 0) > 0 && !underwayAt && !arrivedWorksite;
@@ -382,6 +436,9 @@ export function buildJourneyTripCard(input: {
   } else if (driverDelayed) {
     timingNote =
       `Driver marked ${driverDelayLabel!.toLowerCase()}. Planned times are still the Circle timetable, not live traffic ETA.`;
+  } else if (passengerDelaySummaryLabel) {
+    timingNote =
+      `${passengerDelaySummaryLabel}. Planned times are still the Circle timetable, not live traffic ETA.`;
   } else if (hasMappedLandmark && hasMappedWorksite) {
     timingNote =
       'Times are the Circle plan for this journey, not live traffic ETA. Pickup and worksite have public map pins.';
@@ -480,6 +537,19 @@ export function buildJourneyTripCard(input: {
       && driverDelayed
       && !arrivedWorksiteAt,
     driverDelayLabel,
+    passengerDelayedCount,
+    passengerDelayedByMe,
+    passengerDelayMinutes: passengerDelayedByMe ? passengerDelayMinutes : null,
+    passengerDelayLabel,
+    passengerDelaySummaryLabel,
+    canMarkPassengerDelayed:
+      Boolean(input.canMarkPassengerDelayed)
+      && !passengerDelayedByMe
+      && !arrivedWorksiteAt,
+    canClearPassengerDelayed:
+      Boolean(input.canClearPassengerDelayed)
+      && passengerDelayedByMe
+      && !arrivedWorksiteAt,
     feedbackTargets: input.feedbackTargets ?? [],
     canLeaveFeedback:
       Boolean(input.canLeaveFeedback)
