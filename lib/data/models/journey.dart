@@ -352,17 +352,25 @@ class CommuteFeedbackTarget {
     required this.profileId,
     required this.firstName,
     this.alreadySubmitted = false,
+    this.submittedAt,
+    this.submittedAgeLabel,
   });
 
   final String profileId;
   final String firstName;
   final bool alreadySubmitted;
+  final DateTime? submittedAt;
+  final String? submittedAgeLabel;
 
   factory CommuteFeedbackTarget.fromJson(Map<String, dynamic> json) =>
       CommuteFeedbackTarget(
         profileId: json['profileId'] as String? ?? '',
         firstName: json['firstName'] as String? ?? 'Colleague',
         alreadySubmitted: json['alreadySubmitted'] == true,
+        submittedAt: json['submittedAt'] == null
+            ? null
+            : DateTime.tryParse(json['submittedAt'] as String),
+        submittedAgeLabel: json['submittedAgeLabel'] as String?,
       );
 }
 

@@ -16,7 +16,7 @@ Show a relative age for the viewer's latest commute feedback submission on the t
 
 ## Deferred
 
-Per-colleague feedback ages on each target row.
+Per-colleague feedback ages on each target row. **Done** as item 316 (`docs/pilot_feedback_target_age_execution_report.md`).
 
 ## Proof
 

@@ -5724,7 +5724,23 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     });
   const myFeedbackRows = feedbackRows.filter(
     (row: { fromProfileId: string }) => row.fromProfileId === currentProfileId,
-  );
+  ) as Array<{
+    fromProfileId: string;
+    aboutProfileId: string;
+    createdAt?: Date | string | null;
+  }>;
+  const submittedAtByProfileId: Record<string, string> = {};
+  let feedbackSubmittedAt: Date | null = null;
+  for (const row of myFeedbackRows) {
+    const createdAt = row.createdAt;
+    if (!createdAt) continue;
+    const next = createdAt instanceof Date ? createdAt : new Date(createdAt);
+    if (Number.isNaN(next.getTime())) continue;
+    submittedAtByProfileId[row.aboutProfileId] = next.toISOString();
+    if (!feedbackSubmittedAt || next.getTime() > feedbackSubmittedAt.getTime()) {
+      feedbackSubmittedAt = next;
+    }
+  }
   const feedbackTargets = buildCommuteFeedbackTargets({
     currentProfileId,
     members: (journey.circle.memberships ?? []).map(
@@ -5733,20 +5749,9 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
         firstName: member.profile?.firstName ?? 'Colleague',
       }),
     ),
-    submittedAboutIds: myFeedbackRows.map(
-      (row: { aboutProfileId: string }) => row.aboutProfileId,
-    ),
+    submittedAboutIds: Object.keys(submittedAtByProfileId),
+    submittedAtByProfileId,
   });
-  let feedbackSubmittedAt: Date | null = null;
-  for (const row of myFeedbackRows as Array<{ createdAt?: Date | string | null }>) {
-    const createdAt = row.createdAt;
-    if (!createdAt) continue;
-    const next = createdAt instanceof Date ? createdAt : new Date(createdAt);
-    if (Number.isNaN(next.getTime())) continue;
-    if (!feedbackSubmittedAt || next.getTime() > feedbackSubmittedAt.getTime()) {
-      feedbackSubmittedAt = next;
-    }
-  }
   const canLeaveFeedback =
     Boolean(myMembership)
     && !myMembership?.paused

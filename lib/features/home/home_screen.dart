@@ -1490,7 +1490,12 @@ class _CommuteFeedbackPanelState
         if (done.isNotEmpty) ...[
           const SizedBox(height: 6),
           Text(
-            'Feedback sent for ${done.map((target) => target.firstName).join(', ')}',
+            'Feedback sent for ${done.map((target) {
+              final age = (target.submittedAgeLabel ?? '').trim();
+              return age.isEmpty
+                  ? target.firstName
+                  : '${target.firstName} · $age';
+            }).join(', ')}',
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ],

@@ -296,6 +296,8 @@ export type JourneyTripCard = {
     profileId: string;
     firstName: string;
     alreadySubmitted: boolean;
+    submittedAt?: string | null;
+    submittedAgeLabel?: string | null;
   }>;
   canLeaveFeedback: boolean;
   feedbackTagOptions: Array<{
@@ -1372,6 +1374,8 @@ export function buildJourneyTripCard(input: {
     profileId: string;
     firstName: string;
     alreadySubmitted: boolean;
+    submittedAt?: string | Date | null;
+    submittedAgeLabel?: string | null;
   }>;
   /** When the viewer last submitted commute feedback for this journey, if known. */
   feedbackSubmittedAt?: Date | string | null;
@@ -2152,7 +2156,20 @@ export function buildJourneyTripCard(input: {
       travellingToWorksiteCount: input.travellingToWorksiteCount,
       travellingToWorksiteByMe: input.travellingToWorksiteByMe,
     }),
-    feedbackTargets: input.feedbackTargets ?? [],
+    feedbackTargets: (input.feedbackTargets ?? []).map((target) => ({
+      profileId: target.profileId,
+      firstName: target.firstName?.trim() || 'Colleague',
+      alreadySubmitted: Boolean(target.alreadySubmitted),
+      submittedAt: target.alreadySubmitted && target.submittedAt
+        ? (target.submittedAt instanceof Date
+          ? target.submittedAt.toISOString()
+          : String(target.submittedAt))
+        : null,
+      submittedAgeLabel: target.alreadySubmitted
+        ? (target.submittedAgeLabel
+          ?? composeSignalAgeLabel(target.submittedAt, signalNow))
+        : null,
+    })),
     canLeaveFeedback,
     feedbackTagOptions: input.feedbackTagOptions ?? [],
     feedbackPendingCount,

@@ -26,10 +26,25 @@ describe('commuteFeedback', () => {
         { profileId: 'p3', firstName: 'Casey' },
       ],
       submittedAboutIds: ['p2'],
+      submittedAtByProfileId: {
+        p2: '2026-12-15T07:48:00.000Z',
+      },
     });
     expect(targets).toEqual([
-      { profileId: 'p2', firstName: 'Blair', alreadySubmitted: true },
-      { profileId: 'p3', firstName: 'Casey', alreadySubmitted: false },
+      {
+        profileId: 'p2',
+        firstName: 'Blair',
+        alreadySubmitted: true,
+        submittedAt: '2026-12-15T07:48:00.000Z',
+        submittedAgeLabel: null,
+      },
+      {
+        profileId: 'p3',
+        firstName: 'Casey',
+        alreadySubmitted: false,
+        submittedAt: null,
+        submittedAgeLabel: null,
+      },
     ]);
   });
 });

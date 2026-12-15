@@ -746,7 +746,12 @@ describe('buildJourneyTripCard', () => {
       canLeaveFeedback: true,
       feedbackSubmittedAt: '2026-12-15T07:48:00.000Z',
       feedbackTargets: [
-        { profileId: 'p1', firstName: 'Alex', alreadySubmitted: true },
+        {
+          profileId: 'p1',
+          firstName: 'Alex',
+          alreadySubmitted: true,
+          submittedAt: '2026-12-15T07:48:00.000Z',
+        },
       ],
       now: '2026-12-15T07:53:00.000Z',
     });
@@ -756,6 +761,7 @@ describe('buildJourneyTripCard', () => {
     expect(card.feedbackPendingCount).toBe(0);
     expect(card.feedbackPendingLabel).toBeNull();
     expect(card.feedbackSubmittedAgeLabel).toBe('about 5 minutes ago');
+    expect(card.feedbackTargets[0]?.submittedAgeLabel).toBe('about 5 minutes ago');
   });
 
   it('suggests mark journey complete after worksite arrival', () => {
