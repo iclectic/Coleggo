@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
 import { assertAttendanceTransition } from '../lib/attendanceStates';
 import {
+  areAllPeerFeedbackSettled,
   buildCommuteFeedbackTargets,
   commuteFeedbackExpiresAt,
   isCommuteFeedbackExpired,
@@ -6089,12 +6090,103 @@ router.post('/:id/feedback', requireAuth, withIdempotency, async (req: AuthReque
     body: `${profile.firstName} left behavioural commute feedback after today's journey. This is not a star rating.`,
     priority: NotificationPriority.normal,
   });
+
+  let journeyAutoCompleted = false;
+  let autoCompletedAt: Date | null = null;
+  const openForAutoComplete =
+    journey.state === JourneyState.scheduled
+    || journey.state === JourneyState.awaitingConfirmation
+    || journey.state === JourneyState.confirmed;
+  if (openForAutoComplete && journey.driverArrivedAtWorksiteAt) {
+    const allFeedback = await prisma.journeyFeedback.findMany({
+      where: { journeyId: id },
+      select: {
+        fromProfileId: true,
+        aboutProfileId: true,
+        updatedAt: true,
+      },
+    });
+    const settled = areAllPeerFeedbackSettled({
+      memberships: journey.circle.memberships,
+      feedback: allFeedback,
+    });
+    if (settled) {
+      let fromState = journey.state;
+      if (
+        fromState === JourneyState.scheduled
+        || fromState === JourneyState.awaitingConfirmation
+      ) {
+        assertTransition(fromState, JourneyState.confirmed);
+        fromState = JourneyState.confirmed;
+      }
+      assertTransition(fromState, JourneyState.completed);
+      const leadMembership = journey.circle.memberships.find(
+        (member) =>
+          member.role === MembershipRole.organiser
+          || member.role === MembershipRole.driver,
+      );
+      const assignedDriverId = journey.driverId ?? leadMembership?.profileId ?? null;
+      autoCompletedAt = new Date();
+      await prisma.journeyOccurrence.update({
+        where: { id },
+        data: {
+          state: JourneyState.completed,
+          driverMarkedCompleteAt: autoCompletedAt,
+          driverId: journey.driverId ?? assignedDriverId ?? profile.id,
+        },
+      });
+      await recordEvent({
+        type: 'journey_completed',
+        actorUserId: req.userId,
+        subjectType: 'journey',
+        subjectId: id,
+        payload: {
+          worksiteId: journey.circle.worksiteId,
+          driverProfileId: journey.driverId ?? assignedDriverId ?? profile.id,
+          completedAt: autoCompletedAt.toISOString(),
+          previousState: journey.state,
+          autoCompleted: true,
+          reason: 'peer_feedback_settled',
+        },
+      });
+      const thanksAttendances = await prisma.attendance.findMany({
+        where: { journeyId: id },
+        select: { profileId: true, thankedDriverAt: true },
+      });
+      const thankedProfileIds = new Set(
+        thanksAttendances
+          .filter((row) => Boolean(row.thankedDriverAt))
+          .map((row) => row.profileId),
+      );
+      for (const member of journey.circle.memberships) {
+        if (member.paused) continue;
+        const canThankRecipient =
+          Boolean(assignedDriverId)
+          && member.profileId !== assignedDriverId
+          && !thankedProfileIds.has(member.profileId);
+        await notifyUser({
+          userId: member.profile.userId,
+          type: NotificationType.system,
+          title: 'Commute marked complete',
+          body: canThankRecipient
+            ? 'Peer feedback is complete, so this commute was marked complete. Thank the driver when ready if you have not already. This is a courtesy signal, not a tip or live GPS confirmation.'
+            : 'Peer feedback is complete, so this commute was marked complete. This is a manual signal, not live GPS confirmation.',
+          priority: NotificationPriority.normal,
+        });
+      }
+      journeyAutoCompleted = true;
+    }
+  }
+
   res.json({
     submitted: true,
     alreadySubmitted: false,
     aboutProfileId: created.aboutProfileId,
     tags: created.tags,
     tagOptions: listCommuteFeedbackTagOptions(),
+    allPeerFeedbackSettled: journeyAutoCompleted,
+    journeyAutoCompleted,
+    driverMarkedCompleteAt: autoCompletedAt,
   });
 });
 

@@ -589,6 +589,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 346. Separate organiser presets for archive versus next-board completed-journey hours. **Done** (`docs/pilot_archive_presets_execution_report.md`).
 347. Timed thank-you reminders after commute complete. **Done** (`docs/pilot_thanks_remind_execution_report.md`).
 348. Timed peer-feedback reminders after worksite arrival. **Done** (`docs/pilot_feedback_remind_execution_report.md`).
+349. Auto-complete the commute when all peer feedback is settled. **Done** (`docs/pilot_auto_complete_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

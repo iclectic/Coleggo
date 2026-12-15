@@ -1,5 +1,6 @@
 import { CommuteFeedbackTag } from '@prisma/client';
 import {
+  areAllPeerFeedbackSettled,
   buildCommuteFeedbackTargets,
   commuteFeedbackExpiresAt,
   commuteFeedbackTagLabel,
@@ -91,5 +92,47 @@ describe('commuteFeedback', () => {
       tags: [],
       tagLabels: [],
     });
+  });
+
+  it('detects when every active member has left peer feedback', () => {
+    const now = new Date('2026-12-15T12:00:00.000Z');
+    expect(
+      areAllPeerFeedbackSettled({
+        memberships: [
+          { profileId: 'p1' },
+          { profileId: 'p2' },
+          { profileId: 'p3', paused: true },
+        ],
+        feedback: [
+          {
+            fromProfileId: 'p1',
+            aboutProfileId: 'p2',
+            updatedAt: '2026-12-15T08:00:00.000Z',
+          },
+          {
+            fromProfileId: 'p2',
+            aboutProfileId: 'p1',
+            updatedAt: '2026-12-15T08:05:00.000Z',
+          },
+        ],
+        now,
+      }),
+    ).toBe(true);
+    expect(
+      areAllPeerFeedbackSettled({
+        memberships: [
+          { profileId: 'p1' },
+          { profileId: 'p2' },
+        ],
+        feedback: [
+          {
+            fromProfileId: 'p1',
+            aboutProfileId: 'p2',
+            updatedAt: '2026-12-15T08:00:00.000Z',
+          },
+        ],
+        now,
+      }),
+    ).toBe(false);
   });
 });

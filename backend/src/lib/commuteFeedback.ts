@@ -82,6 +82,41 @@ export function isCommuteFeedbackExpired(
   return isPastWorkingDay(updatedAt, now);
 }
 
+/**
+ * True when every active Circle member has left non-expired peer feedback
+ * about every other active member (at least two members required).
+ */
+export function areAllPeerFeedbackSettled(input: {
+  memberships?: Array<{
+    profileId: string;
+    paused?: boolean | null;
+  }> | null;
+  feedback?: Array<{
+    fromProfileId: string;
+    aboutProfileId: string;
+    updatedAt?: Date | string | null;
+  }> | null;
+  now?: Date;
+}): boolean {
+  const now = input.now ?? new Date();
+  const active = (input.memberships ?? []).filter((member) => !member.paused);
+  if (active.length < 2) return false;
+  const settledPairs = new Set(
+    (input.feedback ?? [])
+      .filter((row) => !isCommuteFeedbackExpired(row.updatedAt, now))
+      .map((row) => `${row.fromProfileId}:${row.aboutProfileId}`),
+  );
+  for (const from of active) {
+    for (const about of active) {
+      if (from.profileId === about.profileId) continue;
+      if (!settledPairs.has(`${from.profileId}:${about.profileId}`)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 export function buildCommuteFeedbackTargets(input: {
   currentProfileId: string;
   members: Array<{ profileId: string; firstName: string }>;
