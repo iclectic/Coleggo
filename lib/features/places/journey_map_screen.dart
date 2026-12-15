@@ -5,6 +5,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../app/route_observer.dart';
 import '../../data/models/commute_circle.dart';
 import '../../data/models/journey.dart';
 import '../../data/models/location_share_pin.dart';
@@ -27,7 +28,7 @@ class JourneyMapScreen extends ConsumerStatefulWidget {
 }
 
 class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, RouteAware {
   final _mapController = MapController();
   WorldCity _city = localWorldCities.first;
   JourneyOccurrence? _journey;
@@ -45,6 +46,8 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
   DateTime _ageNow = DateTime.now();
   WorldCity? _suggestedCity;
   bool _appInForeground = true;
+  bool _mapRouteCovered = false;
+  ModalRoute<void>? _mapRoute;
   bool _loading = true;
 
   @override
@@ -55,12 +58,50 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is PageRoute<void> && !identical(route, _mapRoute)) {
+      if (_mapRoute != null) {
+        coleggoRouteObserver.unsubscribe(this);
+      }
+      _mapRoute = route;
+      coleggoRouteObserver.subscribe(this, route);
+    }
+  }
+
+  @override
   void dispose() {
+    if (_mapRoute != null) {
+      coleggoRouteObserver.unsubscribe(this);
+    }
     WidgetsBinding.instance.removeObserver(this);
     _pulseTimer?.cancel();
     _ageTimer?.cancel();
     _mapController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didPushNext() {
+    _setMapRouteCovered(true);
+  }
+
+  @override
+  void didPopNext() {
+    _setMapRouteCovered(false);
+  }
+
+  void _setMapRouteCovered(bool covered) {
+    if (_mapRouteCovered == covered) return;
+    _mapRouteCovered = covered;
+    if (covered) {
+      _ageTimer?.cancel();
+      _ageTimer = null;
+      return;
+    }
+    _syncAgeRefreshTimer();
+    unawaited(_onPeerPinRefreshTick());
   }
 
   @override
@@ -83,6 +124,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
       hasJourney: _journey != null,
       pins: _shares.pins,
       appInForeground: _appInForeground,
+      mapRouteCovered: _mapRouteCovered,
     );
     if (!needsRefresh) {
       _ageTimer?.cancel();

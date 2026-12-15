@@ -155,6 +155,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Auto-refresh peer pin age labels while the city map stays open
 - Reload journey location shares on the city map age-refresh tick
 - Pause city-map share polling while the app is backgrounded
+- Pause city-map share polling when another route covers the map
 - Driver journey-underway-to-worksite signal on trip card (manual, not live GPS)
 - Driver arrived-at-worksite signal on trip card (manual, not live GPS)
 - Open worksite destination in external Maps (Google Maps URL; no embedded SDK)
