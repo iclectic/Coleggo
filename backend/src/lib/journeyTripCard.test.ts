@@ -1409,6 +1409,10 @@ describe('buildJourneyTripCard', () => {
     expect(card.progressLabel).toMatch(/heading to pickup · about 25 minutes ago$/i);
     expect(card.lastRefreshedLabel).toBe('Last refreshed about 25 minutes ago');
     expect(card.progressStaleHint).toBe('may be out of date');
+    expect(card.suggestRefreshStaleSignal).toBe(true);
+    expect(card.suggestRefreshStaleSignalLabel).toMatch(
+      /clear it if it is no longer accurate/i,
+    );
   });
 
   it('uses a shorter stale threshold for looking micro-signals', () => {

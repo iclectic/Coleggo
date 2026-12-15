@@ -334,6 +334,10 @@ export type JourneyTripCard = {
   lastRefreshedLabel: string | null;
   /** Soft stale hint for the primary progress signal, separate from age copy. */
   progressStaleHint: string | null;
+  /** True when the viewer can clear the current progress mark because it may be out of date. */
+  suggestRefreshStaleSignal: boolean;
+  /** Prompt copy when suggestRefreshStaleSignal is true. */
+  suggestRefreshStaleSignalLabel: string | null;
   progressSteps: TripProgressStep[];
   departureWindow: string;
   departureWindowStartMinutes: number | null;
@@ -1899,6 +1903,31 @@ export function buildJourneyTripCard(input: {
     signalNow,
     progressSignal.options,
   );
+  const canClearProgressSignal = journeyCompleted
+    ? false
+    : arrivedWorksite
+      ? Boolean(input.canClearArrivedAtWorksite)
+      : passengersAtWorksite
+        ? Boolean(input.canClearPassengerArrivedAtWorksite)
+          && Boolean(input.passengerArrivedAtWorksiteByMe)
+        : underway
+          ? Boolean(input.canClearJourneyUnderway)
+          : arrived
+            ? lastCall
+              ? Boolean(input.canClearDriverLastCall)
+              : looking
+                ? Boolean(input.canClearDriverLooking)
+                : readyToBoard
+                  ? Boolean(input.canClearDriverReadyToBoard)
+                  : Boolean(input.canClearDriverArrived)
+            : enRoute
+              ? Boolean(input.canClearDriverEnRoute)
+              : false;
+  const suggestRefreshStaleSignal =
+    Boolean(progressStaleHint) && canClearProgressSignal;
+  const suggestRefreshStaleSignalLabel = suggestRefreshStaleSignal
+    ? 'This progress mark may be out of date. Clear it if it is no longer accurate.'
+    : null;
   const progressLabelWithAge = progressAgePure
     ? `${progress.progressLabel} · ${progressAgePure}`
     : progress.progressLabel;
@@ -2334,6 +2363,8 @@ export function buildJourneyTripCard(input: {
     progressLabel: progressLabelWithAge,
     lastRefreshedLabel,
     progressStaleHint,
+    suggestRefreshStaleSignal,
+    suggestRefreshStaleSignalLabel,
     progressSteps: progress.progressSteps,
     departureWindow: input.departureWindow,
     departureWindowStartMinutes: window?.start ?? null,
