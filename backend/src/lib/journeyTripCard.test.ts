@@ -804,6 +804,38 @@ describe('buildJourneyTripCard', () => {
     );
   });
 
+  it('suggests waiting at pickup after the driver arrives', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverArrivedAtPickupAt: '2026-12-15T07:15:00.000Z',
+      canMarkWaitingAtPickup: true,
+    });
+    expect(card.suggestMarkWaitingAtPickup).toBe(true);
+    expect(card.suggestMarkWaitingAtPickupLabel).toMatch(/waiting when ready/i);
+    expect(card.timingNote).toMatch(/mark that you are waiting/i);
+    expect(card.summaryCopy).toMatch(
+      /Wait at pickup: Driver has arrived at the agreed pickup/,
+    );
+  });
+
+  it('does not suggest waiting once the driver has given last call', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverArrivedAtPickupAt: '2026-12-15T07:15:00.000Z',
+      driverLastCallAt: '2026-12-15T07:18:00.000Z',
+      canMarkWaitingAtPickup: true,
+      canMarkBoarded: true,
+    });
+    expect(card.suggestMarkWaitingAtPickup).toBe(false);
+    expect(card.suggestMarkBoarded).toBe(true);
+  });
+
   it('suggests mark boarded after driver last call', () => {
     const card = buildJourneyTripCard({
       departureWindow: '07:10-07:25',

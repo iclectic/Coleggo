@@ -41,6 +41,10 @@ export type JourneyTripCard = {
   waitingAtPickupCount: number;
   waitingAtPickupByMe: boolean;
   canMarkWaitingAtPickup: boolean;
+  /** True when the passenger should wait at pickup after the driver arrived. */
+  suggestMarkWaitingAtPickup: boolean;
+  /** Prompt copy when suggestMarkWaitingAtPickup is true. */
+  suggestMarkWaitingAtPickupLabel: string | null;
   canClearWaitingAtPickup: boolean;
   /** First names of colleagues waiting at the agreed public pickup. */
   waitingAtPickupMembers: Array<{
@@ -1143,6 +1147,7 @@ export function composeTripSummaryCopy(input: {
   travellingToWorksiteLabel?: string | null;
   meetingPointAcknowledgedLabel?: string | null;
   waitingAtPickupLabel?: string | null;
+  suggestMarkWaitingAtPickupLabel?: string | null;
   spottedVehicleLabel?: string | null;
   boardedLabel?: string | null;
   suggestMarkBoardedLabel?: string | null;
@@ -1228,6 +1233,9 @@ export function composeTripSummaryCopy(input: {
       : null,
     input.waitingAtPickupLabel?.trim()
       ? `Waiting: ${input.waitingAtPickupLabel.trim()}`
+      : null,
+    input.suggestMarkWaitingAtPickupLabel?.trim()
+      ? `Wait at pickup: ${input.suggestMarkWaitingAtPickupLabel.trim()}`
       : null,
     input.spottedVehicleLabel?.trim()
       ? `Spotted vehicle: ${input.spottedVehicleLabel.trim()}`
@@ -1867,6 +1875,22 @@ export function buildJourneyTripCard(input: {
     : null;
   const arrived =
     Boolean(arrivedAt) && !underwayAt && !arrivedWorksite && !passengersAtWorksite;
+  const canMarkWaitingAtPickup =
+    Boolean(input.canMarkWaitingAtPickup)
+    && !input.waitingAtPickupByMe
+    && !arrivedWorksite;
+  const suggestMarkWaitingAtPickup =
+    canMarkWaitingAtPickup
+    && (arrived || looking)
+    && !lastCall
+    && !readyToBoard
+    && !input.boardedByMe
+    && !underwayAt;
+  const suggestMarkWaitingAtPickupLabel = suggestMarkWaitingAtPickup
+    ? (looking
+      ? 'Driver is looking at the agreed pickup. Mark that you are waiting when ready.'
+      : 'Driver has arrived at the agreed pickup. Mark that you are waiting when ready.')
+    : null;
   const enRoute =
     Boolean(departedAt)
     && !arrivedAt
@@ -1926,6 +1950,9 @@ export function buildJourneyTripCard(input: {
   } else if (lastCall) {
     timingNote =
       'Driver has given last call at the agreed pickup. Board now if you are travelling. This is a manual signal, not live GPS.';
+  } else if (looking && suggestMarkWaitingAtPickup) {
+    timingNote =
+      'Driver is looking for a colleague at the agreed pickup. Mark that you are waiting when ready. This is a manual signal, not live GPS.';
   } else if (looking) {
     timingNote =
       'Driver is looking for a colleague at the agreed pickup. This is a manual signal, not live GPS.';
@@ -1935,6 +1962,12 @@ export function buildJourneyTripCard(input: {
   } else if (readyToBoard) {
     timingNote =
       'Driver is ready for boarding at the agreed pickup. This is a manual signal, not live GPS.';
+  } else if (driverDelayed && arrived && suggestMarkWaitingAtPickup) {
+    timingNote =
+      `Driver marked ${driverDelayLabel!.toLowerCase()} and is at the agreed pickup. Mark that you are waiting when ready. Worksite arrival is still the Circle plan, not live traffic ETA.`;
+  } else if (arrived && suggestMarkWaitingAtPickup) {
+    timingNote =
+      'Driver has marked arrival at the agreed pickup. Mark that you are waiting when ready. Worksite arrival is still the Circle plan, not live traffic ETA.';
   } else if (driverDelayed && arrived) {
     timingNote =
       `Driver marked ${driverDelayLabel!.toLowerCase()} and is at the agreed pickup. Worksite arrival is still the Circle plan, not live traffic ETA.`;
@@ -2368,8 +2401,9 @@ export function buildJourneyTripCard(input: {
     }),
     waitingAtPickupCount: input.waitingAtPickupCount ?? 0,
     waitingAtPickupByMe: input.waitingAtPickupByMe ?? false,
-    canMarkWaitingAtPickup:
-      Boolean(input.canMarkWaitingAtPickup) && !input.waitingAtPickupByMe && !arrivedWorksite,
+    canMarkWaitingAtPickup,
+    suggestMarkWaitingAtPickup,
+    suggestMarkWaitingAtPickupLabel,
     canClearWaitingAtPickup:
       Boolean(input.canClearWaitingAtPickup)
       && Boolean(input.waitingAtPickupByMe)
@@ -2907,6 +2941,7 @@ export function buildJourneyTripCard(input: {
         waitingAtPickupCount: input.waitingAtPickupCount,
         waitingAtPickupByMe: input.waitingAtPickupByMe,
       }),
+      suggestMarkWaitingAtPickupLabel,
       spottedVehicleLabel: composeSpottedVehicleLabel({
         members: input.spottedVehicleMembers,
         spottedVehicleCount: input.spottedVehicleCount,
