@@ -451,6 +451,11 @@ router.get('/:id/cost-share-suggestion', requireAuth, async (req: AuthRequest, r
 router.post('/:id/cost-share/apply', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const id = paramId(req, 'id');
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`cost-share-apply:${req.userId ?? 'unknown'}`, 10, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({ error: 'Too many cost-share updates. Try again shortly.' });
+    return;
+  }
   const schema = z.object({
     corridorBand: z.nativeEnum(CorridorBand).optional(),
     amountPence: z.number().int().min(0).max(5000).optional(),

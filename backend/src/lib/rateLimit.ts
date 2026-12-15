@@ -230,6 +230,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Circle settings updates',
   },
+  {
+    keyPrefix: 'cost-share-apply:',
+    limit: 10,
+    windowMs: 60_000,
+    description: 'Circle cost-share apply',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{
