@@ -85,6 +85,9 @@ class JourneyBackupPlan {
 class JourneyTripCard {
   const JourneyTripCard({
     this.meetingPointLabel,
+    this.meetingPlaceId,
+    this.meetingPlaceApproxLatitude,
+    this.meetingPlaceApproxLongitude,
     this.meetingPointAcknowledgedCount = 0,
     this.meetingPointAcknowledgedByMe = false,
     this.departureWindow,
@@ -96,6 +99,9 @@ class JourneyTripCard {
   });
 
   final String? meetingPointLabel;
+  final String? meetingPlaceId;
+  final double? meetingPlaceApproxLatitude;
+  final double? meetingPlaceApproxLongitude;
   final int meetingPointAcknowledgedCount;
   final bool meetingPointAcknowledgedByMe;
   final String? departureWindow;
@@ -105,8 +111,18 @@ class JourneyTripCard {
   final String? workplaceName;
   final String? timingNote;
 
+  bool get hasMappedPublicLandmark =>
+      meetingPlaceId != null &&
+      meetingPlaceApproxLatitude != null &&
+      meetingPlaceApproxLongitude != null;
+
   factory JourneyTripCard.fromJson(Map<String, dynamic> json) => JourneyTripCard(
         meetingPointLabel: json['meetingPointLabel'] as String?,
+        meetingPlaceId: json['meetingPlaceId'] as String?,
+        meetingPlaceApproxLatitude:
+            (json['meetingPlaceApproxLatitude'] as num?)?.toDouble(),
+        meetingPlaceApproxLongitude:
+            (json['meetingPlaceApproxLongitude'] as num?)?.toDouble(),
         meetingPointAcknowledgedCount:
             json['meetingPointAcknowledgedCount'] as int? ?? 0,
         meetingPointAcknowledgedByMe:

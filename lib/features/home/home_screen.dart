@@ -319,6 +319,11 @@ class _NextJourneyCard extends ConsumerWidget {
           if (journey?.tripCard?.meetingPointLabel != null) ...[
             const SizedBox(height: 8),
             Text('Pickup: ${journey!.tripCard!.meetingPointLabel}'),
+            if (journey!.tripCard!.hasMappedPublicLandmark)
+              Text(
+                'Public landmark pin ready for a future map view',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             Text(
               journey!.tripCard!.meetingPointAcknowledgedByMe
                   ? 'You acknowledged this pickup · ${journey!.tripCard!.meetingPointAcknowledgedCount} member(s) agreed'

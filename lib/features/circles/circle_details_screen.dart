@@ -80,7 +80,11 @@ class CircleDetailsScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 6),
-              Text('$worksiteName · ${circle.meetingPointArea}'),
+              Text(
+                circle.hasMappedPublicLandmark
+                    ? '$worksiteName · ${circle.meetingPointArea} (mapped public landmark)'
+                    : '$worksiteName · ${circle.meetingPointArea}',
+              ),
               if (circle.costShareAgreement != null) ...[
                 const SizedBox(height: 8),
                 Text(
@@ -241,9 +245,11 @@ class CircleDetailsScreen extends ConsumerWidget {
                           controller.dispose();
                           return;
                         }
-                        final label = await showDialog<String>(
+                        final selection =
+                            await showDialog<Map<String, String?>>(
                           context: context,
                           builder: (context) {
+                            String? selectedPlaceId = circle.meetingPlaceId;
                             return StatefulBuilder(
                               builder: (context, setDialogState) {
                                 return AlertDialog(
@@ -269,6 +275,7 @@ class CircleDetailsScreen extends ConsumerWidget {
                                           textCapitalization:
                                               TextCapitalization.sentences,
                                           onChanged: (value) async {
+                                            selectedPlaceId = null;
                                             final next = await notifier
                                                 .searchMeetingPlaces(
                                               query: value,
@@ -303,11 +310,12 @@ class CircleDetailsScreen extends ConsumerWidget {
                                                     place.locality,
                                                   ),
                                                   onTap: () {
-                                                    controller.text =
-                                                        place.label;
                                                     Navigator.pop(
                                                       context,
-                                                      place.label,
+                                                      {
+                                                        'label': place.label,
+                                                        'id': place.id,
+                                                      },
                                                     );
                                                   },
                                                 );
@@ -327,7 +335,10 @@ class CircleDetailsScreen extends ConsumerWidget {
                                     FilledButton(
                                       onPressed: () => Navigator.pop(
                                         context,
-                                        controller.text.trim(),
+                                        {
+                                          'label': controller.text.trim(),
+                                          'id': selectedPlaceId,
+                                        },
                                       ),
                                       child: const Text('Save'),
                                     ),
@@ -338,7 +349,9 @@ class CircleDetailsScreen extends ConsumerWidget {
                           },
                         );
                         controller.dispose();
-                        if (label == null) return;
+                        if (selection == null) return;
+                        final label = selection['label']?.trim() ?? '';
+                        final meetingPlaceId = selection['id'];
                         if (label.length < 3) {
                           if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
@@ -371,6 +384,7 @@ class CircleDetailsScreen extends ConsumerWidget {
                             .updateCircleDetails(
                               circleId: circle.id,
                               meetingPointLabel: label,
+                              meetingPlaceId: meetingPlaceId,
                             );
                       },
                       child: const Text('Edit meeting point'),

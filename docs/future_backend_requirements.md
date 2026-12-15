@@ -133,6 +133,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Journey trip card with vehicle, agreed pickup and planned timetable times
 - Journey pickup acknowledgement by verified Circle members
 - UK public meeting-place search seam (curated catalogue; live map provider deferred)
+- Bind curated meeting-place id and approx public coords to Circle and trip card
 
 ## Remaining (deferred)
 

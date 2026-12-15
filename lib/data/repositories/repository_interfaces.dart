@@ -162,6 +162,7 @@ abstract interface class CommuteCircleRepository {
     int? seats,
     List<int>? days,
     String? meetingPointLabel,
+    String? meetingPlaceId,
     String? departureWindow,
     String? costShareAgreement,
     int? costShareAmountPence,

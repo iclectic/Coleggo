@@ -468,6 +468,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 225. Journey trip card with vehicle, agreed pickup and planned timetable times. **Done** (`docs/pilot_trip_card_execution_report.md`).
 226. Journey pickup acknowledgement by verified Circle members. **Done** (`docs/pilot_pickup_ack_execution_report.md`).
 227. UK public meeting-place search seam (curated catalogue; no live map SDK). **Done** (`docs/pilot_meeting_places_execution_report.md`).
+228. Bind curated meeting-place id and approx public coords to Circle and trip card. **Done** (`docs/pilot_meeting_place_bind_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

@@ -24,6 +24,7 @@ import {
   assertCanNominateAsBackup,
   assertCanReceiveOrganiserTransfer,
 } from '../lib/membershipGuards';
+import { resolveCircleMeetingPlace } from '../lib/meetingPlaces';
 import { requestExpiresAt } from '../lib/requestExpiry';
 import { assertRequestTransition } from '../lib/requestStates';
 import {
@@ -75,6 +76,9 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
       state: circle.state,
       backupDriverId: circle.backupDriverId,
       meetingPointLabel: circle.meetingPointLabel,
+      meetingPlaceId: circle.meetingPlaceId,
+      meetingPlaceApproxLatitude: circle.meetingPlaceApproxLatitude,
+      meetingPlaceApproxLongitude: circle.meetingPlaceApproxLongitude,
       costShareAgreement: circle.costShareAgreement,
       costShareAmountPence: circle.costShareAmountPence,
       corridorBand: circle.corridorBand,
@@ -197,6 +201,9 @@ router.get('/:id', requireAuth, async (req: AuthRequest, res) => {
           }))
       : [],
     meetingPointLabel: circle.meetingPointLabel,
+    meetingPlaceId: circle.meetingPlaceId,
+    meetingPlaceApproxLatitude: circle.meetingPlaceApproxLatitude,
+    meetingPlaceApproxLongitude: circle.meetingPlaceApproxLongitude,
     costShareAgreement: circle.costShareAgreement,
     costShareAmountPence: circle.costShareAmountPence,
     corridorBand: circle.corridorBand,
@@ -328,6 +335,7 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
     days: z.array(z.number().int().min(1).max(7)).min(1).max(7).optional(),
     departureWindow: z.string().min(3).optional(),
     meetingPointLabel: z.string().min(3).max(120).nullable().optional(),
+    meetingPlaceId: z.string().min(3).max(64).nullable().optional(),
     costShareAgreement: z.string().min(3).max(500).nullable().optional(),
     costShareAmountPence: z.number().int().min(0).max(5000).nullable().optional(),
   });
@@ -359,6 +367,28 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
       return;
     }
   }
+  const meetingPointTouched =
+    parsed.data.meetingPointLabel !== undefined
+    || parsed.data.meetingPlaceId !== undefined;
+  let meetingPlaceData:
+    | {
+        meetingPointLabel: string | null;
+        meetingPlaceId: string | null;
+        meetingPlaceApproxLatitude: number | null;
+        meetingPlaceApproxLongitude: number | null;
+      }
+    | undefined;
+  if (meetingPointTouched) {
+    const resolved = resolveCircleMeetingPlace({
+      meetingPlaceId: parsed.data.meetingPlaceId,
+      meetingPointLabel: parsed.data.meetingPointLabel,
+    });
+    if ('error' in resolved) {
+      res.status(400).json({ error: resolved.error });
+      return;
+    }
+    meetingPlaceData = resolved;
+  }
   const uniqueDays = parsed.data.days
     ? [...new Set(parsed.data.days)].sort((a, b) => a - b)
     : undefined;
@@ -371,7 +401,7 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
       seats: parsed.data.seats,
       days: uniqueDays,
       departureWindow: parsed.data.departureWindow,
-      meetingPointLabel: parsed.data.meetingPointLabel,
+      ...(meetingPlaceData ?? {}),
       costShareAgreement: parsed.data.costShareAgreement,
       costShareAmountPence: parsed.data.costShareAmountPence,
       ...(clearsCostShare ? { corridorBand: null } : {}),
@@ -404,13 +434,16 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
       payload: { days: uniqueDays },
     });
   }
-  if (parsed.data.meetingPointLabel !== undefined) {
+  if (meetingPlaceData) {
     await recordEvent({
       type: 'circle_meeting_point_updated',
       actorUserId: req.userId,
       subjectType: 'circle',
       subjectId: id,
-      payload: { meetingPointLabel: parsed.data.meetingPointLabel },
+      payload: {
+        meetingPointLabel: meetingPlaceData.meetingPointLabel,
+        meetingPlaceId: meetingPlaceData.meetingPlaceId,
+      },
     });
   }
   const costShareTouched =
@@ -443,7 +476,7 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
   if (parsed.data.seats != null) settingChanges.push('seats');
   if (uniqueDays != null) settingChanges.push('commuting days');
   if (parsed.data.departureWindow != null) settingChanges.push('departure window');
-  if (parsed.data.meetingPointLabel !== undefined) settingChanges.push('meeting point');
+  if (meetingPlaceData) settingChanges.push('meeting point');
   if (costShareTouched) {
     settingChanges.push('cost-share');
   }

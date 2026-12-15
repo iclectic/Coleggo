@@ -1332,6 +1332,7 @@ class AppController extends Notifier<AppState> {
     int? seats,
     List<int>? days,
     String? meetingPointLabel,
+    String? meetingPlaceId,
     String? departureWindow,
     String? costShareAgreement,
     int? costShareAmountPence,
@@ -1341,6 +1342,7 @@ class AppController extends Notifier<AppState> {
       if (seats != null) 'seats': seats,
       if (days != null) 'days': days,
       if (meetingPointLabel != null) 'meetingPointLabel': meetingPointLabel,
+      if (meetingPlaceId != null) 'meetingPlaceId': meetingPlaceId,
       if (departureWindow != null) 'departureWindow': departureWindow,
       if (costShareAgreement != null) 'costShareAgreement': costShareAgreement,
       if (costShareAmountPence != null)
@@ -1356,6 +1358,7 @@ class AppController extends Notifier<AppState> {
           seats: seats,
           days: days,
           meetingPointLabel: meetingPointLabel,
+          meetingPlaceId: meetingPlaceId,
           departureWindow: departureWindow,
           costShareAgreement: costShareAgreement,
           costShareAmountPence: costShareAmountPence,
@@ -1371,12 +1374,22 @@ class AppController extends Notifier<AppState> {
         final parsed = departureWindow == null
             ? null
             : parseDepartureWindow(departureWindow);
+        final matched = meetingPlaceId == null
+            ? null
+            : localUkMeetingPlaces
+                .where((place) => place.id == meetingPlaceId)
+                .firstOrNull;
         final optimistic = state.circles.map((circle) {
           if (circle.id != circleId) return circle;
           return circle.copyWith(
             availableSeats: seats,
             days: days?.toSet(),
-            meetingPointArea: meetingPointLabel,
+            meetingPointArea: meetingPointLabel ?? matched?.label,
+            meetingPlaceId: meetingPlaceId ?? matched?.id,
+            meetingPlaceApproxLatitude: matched?.approxLatitude,
+            meetingPlaceApproxLongitude: matched?.approxLongitude,
+            clearMeetingPlaceBind:
+                meetingPointLabel != null && meetingPlaceId == null,
             departureWindowStartMinutes: parsed?.start,
             departureWindowEndMinutes: parsed?.end,
             costShareAgreement: costShareAgreement,
@@ -2206,6 +2219,7 @@ class AppController extends Notifier<AppState> {
           seats: payload['seats'] as int?,
           days: rawDays?.map((day) => (day as num).toInt()).toList(),
           meetingPointLabel: payload['meetingPointLabel'] as String?,
+          meetingPlaceId: payload['meetingPlaceId'] as String?,
           departureWindow: payload['departureWindow'] as String?,
           costShareAgreement: payload['costShareAgreement'] as String?,
           costShareAmountPence: payload['costShareAmountPence'] as int?,

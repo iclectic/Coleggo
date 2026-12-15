@@ -80,6 +80,9 @@ class CommuteCircle {
     required this.departureWindowEndMinutes,
     required this.arrivalTargetMinutes,
     required this.meetingPointArea,
+    this.meetingPlaceId,
+    this.meetingPlaceApproxLatitude,
+    this.meetingPlaceApproxLongitude,
     required this.availableSeats,
     required this.rules,
     required this.shiftPattern,
@@ -101,6 +104,9 @@ class CommuteCircle {
   final int departureWindowEndMinutes;
   final int arrivalTargetMinutes;
   final String meetingPointArea;
+  final String? meetingPlaceId;
+  final double? meetingPlaceApproxLatitude;
+  final double? meetingPlaceApproxLongitude;
   final int availableSeats;
   final List<String> rules;
   final ShiftPattern shiftPattern;
@@ -109,6 +115,11 @@ class CommuteCircle {
   final String? costShareAgreement;
   final int? costShareAmountPence;
   final String? corridorBand;
+
+  bool get hasMappedPublicLandmark =>
+      meetingPlaceId != null &&
+      meetingPlaceApproxLatitude != null &&
+      meetingPlaceApproxLongitude != null;
 
   bool get hasBackupDriver =>
       members.any((member) => member.role == CircleMemberRole.backupDriver);
@@ -119,6 +130,9 @@ class CommuteCircle {
     int? availableSeats,
     List<CircleActivity>? activity,
     String? meetingPointArea,
+    String? meetingPlaceId,
+    double? meetingPlaceApproxLatitude,
+    double? meetingPlaceApproxLongitude,
     Set<int>? days,
     int? departureWindowStartMinutes,
     int? departureWindowEndMinutes,
@@ -126,6 +140,7 @@ class CommuteCircle {
     int? costShareAmountPence,
     String? corridorBand,
     bool clearCostShare = false,
+    bool clearMeetingPlaceBind = false,
   }) => CommuteCircle(
     id: id,
     name: name,
@@ -140,6 +155,15 @@ class CommuteCircle {
         departureWindowEndMinutes ?? this.departureWindowEndMinutes,
     arrivalTargetMinutes: arrivalTargetMinutes,
     meetingPointArea: meetingPointArea ?? this.meetingPointArea,
+    meetingPlaceId: clearMeetingPlaceBind
+        ? null
+        : (meetingPlaceId ?? this.meetingPlaceId),
+    meetingPlaceApproxLatitude: clearMeetingPlaceBind
+        ? null
+        : (meetingPlaceApproxLatitude ?? this.meetingPlaceApproxLatitude),
+    meetingPlaceApproxLongitude: clearMeetingPlaceBind
+        ? null
+        : (meetingPlaceApproxLongitude ?? this.meetingPlaceApproxLongitude),
     availableSeats: availableSeats ?? this.availableSeats,
     rules: rules,
     shiftPattern: shiftPattern,
@@ -166,6 +190,9 @@ class CommuteCircle {
     'departureWindowEndMinutes': departureWindowEndMinutes,
     'arrivalTargetMinutes': arrivalTargetMinutes,
     'meetingPointArea': meetingPointArea,
+    'meetingPlaceId': meetingPlaceId,
+    'meetingPlaceApproxLatitude': meetingPlaceApproxLatitude,
+    'meetingPlaceApproxLongitude': meetingPlaceApproxLongitude,
     'availableSeats': availableSeats,
     'rules': rules,
     'shiftPattern': shiftPattern.toJson(),
@@ -194,6 +221,11 @@ class CommuteCircle {
     meetingPointArea: json['meetingPointArea'] as String? ??
         json['meetingPointLabel'] as String? ??
         'Public meeting point',
+    meetingPlaceId: json['meetingPlaceId'] as String?,
+    meetingPlaceApproxLatitude:
+        (json['meetingPlaceApproxLatitude'] as num?)?.toDouble(),
+    meetingPlaceApproxLongitude:
+        (json['meetingPlaceApproxLongitude'] as num?)?.toDouble(),
     availableSeats: json['availableSeats'] as int,
     rules: (json['rules'] as List<dynamic>).cast<String>(),
     shiftPattern: ShiftPattern.fromJson(
