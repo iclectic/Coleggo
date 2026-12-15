@@ -296,6 +296,7 @@
 | Auto worksite arrival from boarded signals | Done | `docs/pilot_auto_worksite_arrive_execution_report.md` |
 | Cost-share nudge after thanks | Done | `docs/pilot_thanks_cost_share_execution_report.md` |
 | Keyset journey history cursors | Done | `docs/pilot_history_cursor_execution_report.md` |
+| Journey history state filter | Done | `docs/pilot_history_state_filter_execution_report.md` |
 | Complete nudge from feedback state | Done | `docs/pilot_complete_nudge_execution_report.md` |
 | Prefer active next journey | Done | `docs/pilot_next_prefer_active_execution_report.md` |
 | Completed next-journey window | Done | `docs/pilot_complete_window_execution_report.md` |

@@ -442,13 +442,20 @@ class MockJourneyRepository implements JourneyRepository {
     int limit = 10,
     int offset = 0,
     String? cursor,
+    String state = 'all',
   }) async {
+    final normalisedState = state.trim().toLowerCase();
     final all = MockData.journeys()
-        .where(
-          (journey) =>
-              journey.status == JourneyStatus.completed ||
-              journey.status == JourneyStatus.archived,
-        )
+        .where((journey) {
+          if (normalisedState == 'completed') {
+            return journey.status == JourneyStatus.completed;
+          }
+          if (normalisedState == 'archived') {
+            return journey.status == JourneyStatus.archived;
+          }
+          return journey.status == JourneyStatus.completed ||
+              journey.status == JourneyStatus.archived;
+        })
         .map(
           (journey) => RecentJourneySummary(
             id: journey.id,
@@ -483,6 +490,9 @@ class MockJourneyRepository implements JourneyRepository {
             ? offset + limit
             : null,
         nextCursor: hasMore && journeys.isNotEmpty ? journeys.last.id : null,
+        state: normalisedState == 'completed' || normalisedState == 'archived'
+            ? normalisedState
+            : 'all',
       ),
     );
   }

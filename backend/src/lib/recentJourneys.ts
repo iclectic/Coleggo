@@ -40,6 +40,26 @@ export function normalizeRecentJourneyCursor(
   return trimmed.length > 0 ? trimmed : null;
 }
 
+export type RecentJourneyStateFilter = 'all' | 'completed' | 'archived';
+
+/** Restrict history to completed, archived, or both (default). */
+export function normalizeRecentJourneyStateFilter(
+  raw?: string | null,
+): RecentJourneyStateFilter {
+  if (typeof raw !== 'string') return 'all';
+  const trimmed = raw.trim().toLowerCase();
+  if (trimmed === 'completed' || trimmed === 'archived') return trimmed;
+  return 'all';
+}
+
+export function recentJourneyStatesForFilter(
+  filter: RecentJourneyStateFilter,
+): JourneyState[] {
+  if (filter === 'completed') return [JourneyState.completed];
+  if (filter === 'archived') return [JourneyState.archived];
+  return [JourneyState.completed, JourneyState.archived];
+}
+
 export function nextRecentJourneyCursor<T extends { id: string }>(
   items: T[],
   hasMore: boolean,

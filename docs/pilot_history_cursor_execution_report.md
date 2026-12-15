@@ -17,7 +17,7 @@ Page completed and archived Circle journey history with stable keyset cursors so
 
 ## Deferred
 
-Circle or state filters on the history list.
+State filters on the history list. **Done** in item 362 (`docs/pilot_history_state_filter_execution_report.md`). Circle filters remain deferred.
 
 ## Proof
 

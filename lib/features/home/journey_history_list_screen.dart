@@ -7,6 +7,8 @@ import '../../core/constants/app_constants.dart';
 import '../../data/models/recent_journey.dart';
 import '../state/providers.dart';
 
+enum _HistoryStateFilter { all, completed, archived }
+
 class JourneyHistoryListScreen extends ConsumerStatefulWidget {
   const JourneyHistoryListScreen({super.key});
 
@@ -24,6 +26,13 @@ class _JourneyHistoryListScreenState
   int? _nextOffset;
   String? _nextCursor;
   String? _error;
+  _HistoryStateFilter _stateFilter = _HistoryStateFilter.all;
+
+  String get _stateQuery => switch (_stateFilter) {
+        _HistoryStateFilter.completed => 'completed',
+        _HistoryStateFilter.archived => 'archived',
+        _HistoryStateFilter.all => 'all',
+      };
 
   @override
   void initState() {
@@ -46,6 +55,7 @@ class _JourneyHistoryListScreenState
           limit: 10,
           offset: reset ? 0 : (_nextOffset ?? _journeys.length),
           cursor: reset ? null : _nextCursor,
+          state: _stateQuery,
         );
     if (!mounted) return;
     setState(() {
@@ -67,6 +77,14 @@ class _JourneyHistoryListScreenState
       _loading = false;
       _loadingMore = false;
     });
+  }
+
+  void _onStateFilterChanged(Set<_HistoryStateFilter> next) {
+    if (next.isEmpty) return;
+    final selected = next.first;
+    if (selected == _stateFilter) return;
+    setState(() => _stateFilter = selected);
+    _load(reset: true);
   }
 
   @override
@@ -97,11 +115,34 @@ class _JourneyHistoryListScreenState
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 12),
+                    SegmentedButton<_HistoryStateFilter>(
+                      segments: const [
+                        ButtonSegment(
+                          value: _HistoryStateFilter.all,
+                          label: Text('All'),
+                        ),
+                        ButtonSegment(
+                          value: _HistoryStateFilter.completed,
+                          label: Text('Completed'),
+                        ),
+                        ButtonSegment(
+                          value: _HistoryStateFilter.archived,
+                          label: Text('Archived'),
+                        ),
+                      ],
+                      selected: {_stateFilter},
+                      onSelectionChanged: _onStateFilterChanged,
+                    ),
+                    const SizedBox(height: 12),
                     if (_error != null)
                       Text(_error!, style: Theme.of(context).textTheme.bodyMedium)
                     else if (_journeys.isEmpty)
                       Text(
-                        'No completed journeys yet.',
+                        _stateFilter == _HistoryStateFilter.archived
+                            ? 'No archived journeys yet.'
+                            : _stateFilter == _HistoryStateFilter.completed
+                                ? 'No completed journeys yet.'
+                                : 'No completed journeys yet.',
                         style: Theme.of(context).textTheme.bodyMedium,
                       )
                     else ...[

@@ -3,8 +3,10 @@ import {
   normalizeRecentJourneyCursor,
   normalizeRecentJourneyLimit,
   normalizeRecentJourneyOffset,
+  normalizeRecentJourneyStateFilter,
   nextRecentJourneyCursor,
   pickRecentMemberJourneys,
+  recentJourneyStatesForFilter,
   toRecentJourneySummary,
   trimRecentJourneyOverfetch,
 } from './recentJourneys';
@@ -21,6 +23,23 @@ describe('recentJourneys', () => {
     expect(normalizeRecentJourneyCursor(undefined)).toBeNull();
     expect(normalizeRecentJourneyCursor('  ')).toBeNull();
     expect(normalizeRecentJourneyCursor(' journey-abc ')).toBe('journey-abc');
+  });
+
+  it('normalises completed and archived history state filters', () => {
+    expect(normalizeRecentJourneyStateFilter(undefined)).toBe('all');
+    expect(normalizeRecentJourneyStateFilter('Completed')).toBe('completed');
+    expect(normalizeRecentJourneyStateFilter('archived')).toBe('archived');
+    expect(normalizeRecentJourneyStateFilter('unknown')).toBe('all');
+    expect(recentJourneyStatesForFilter('all')).toEqual([
+      JourneyState.completed,
+      JourneyState.archived,
+    ]);
+    expect(recentJourneyStatesForFilter('completed')).toEqual([
+      JourneyState.completed,
+    ]);
+    expect(recentJourneyStatesForFilter('archived')).toEqual([
+      JourneyState.archived,
+    ]);
   });
 
   it('returns the next keyset cursor from the last page item', () => {

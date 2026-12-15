@@ -229,6 +229,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot auto worksite arrive | Auto-mark driver arrival when all boarded colleagues arrive | `docs/pilot_auto_worksite_arrive_execution_report.md` |
 | Pilot thanks cost-share nudge | Soft Circle cost-share reminder after passenger thanks | `docs/pilot_thanks_cost_share_execution_report.md` |
 | Pilot journey history cursor | Keyset cursor paging for journey history Load more | `docs/pilot_history_cursor_execution_report.md` |
+| Pilot journey history state filter | Filter history by completed or archived | `docs/pilot_history_state_filter_execution_report.md` |
 | Pilot clear delay | Drivers can clear a running-late estimate on the trip card | `docs/pilot_clear_delay_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |

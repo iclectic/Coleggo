@@ -51,12 +51,14 @@ class BackendJourneyRepository implements JourneyRepository {
     int limit = 10,
     int offset = 0,
     String? cursor,
+    String state = 'all',
   }) async {
     try {
       final response = await _client.get<Map<String, dynamic>>(
         '/journeys/recent',
         queryParameters: {
           'limit': limit,
+          'state': state,
           if (cursor != null && cursor.trim().isNotEmpty)
             'cursor': cursor.trim()
           else
