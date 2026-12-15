@@ -338,6 +338,10 @@ export type JourneyTripCard = {
   suggestRefreshStaleSignal: boolean;
   /** Prompt copy when suggestRefreshStaleSignal is true. */
   suggestRefreshStaleSignalLabel: string | null;
+  /** True when the viewer can reconfirm a stale passenger readiness mark. */
+  suggestRefreshStaleReadiness: boolean;
+  /** Prompt copy when suggestRefreshStaleReadiness is true. */
+  suggestRefreshStaleReadinessLabel: string | null;
   progressSteps: TripProgressStep[];
   departureWindow: string;
   departureWindowStartMinutes: number | null;
@@ -1928,6 +1932,37 @@ export function buildJourneyTripCard(input: {
   const suggestRefreshStaleSignalLabel = suggestRefreshStaleSignal
     ? 'This progress mark may be out of date. Confirm it is still accurate, or clear it if not.'
     : null;
+  const canClearBoardedForRefresh =
+    Boolean(input.canClearBoarded) && Boolean(input.boardedByMe) && !arrivedWorksite;
+  const canClearSpottedForRefresh =
+    Boolean(input.canClearSpottedVehicle)
+    && Boolean(input.spottedVehicleByMe)
+    && !arrivedWorksite;
+  const canClearWaitingForRefresh =
+    Boolean(input.canClearWaitingAtPickup)
+    && Boolean(input.waitingAtPickupByMe)
+    && !input.boardedByMe
+    && !arrivedWorksite;
+  const canClearWalkingForRefresh =
+    Boolean(input.canClearWalkingToPickup)
+    && Boolean(input.walkingToPickupByMe)
+    && !input.waitingAtPickupByMe
+    && !input.boardedByMe
+    && !arrivedWorksite;
+  const suggestRefreshStaleReadiness = journeyCompleted
+    ? false
+    : input.boardedByMe
+      ? boardedMayBeStale && canClearBoardedForRefresh
+      : input.spottedVehicleByMe
+        ? spottedVehicleMayBeStale && canClearSpottedForRefresh
+        : input.waitingAtPickupByMe
+          ? waitingAtPickupMayBeStale && canClearWaitingForRefresh
+          : input.walkingToPickupByMe
+            ? walkingToPickupMayBeStale && canClearWalkingForRefresh
+            : false;
+  const suggestRefreshStaleReadinessLabel = suggestRefreshStaleReadiness
+    ? 'This pickup readiness mark may be out of date. Confirm it is still accurate, or clear it if not.'
+    : null;
   const progressLabelWithAge = progressAgePure
     ? `${progress.progressLabel} · ${progressAgePure}`
     : progress.progressLabel;
@@ -2365,6 +2400,8 @@ export function buildJourneyTripCard(input: {
     progressStaleHint,
     suggestRefreshStaleSignal,
     suggestRefreshStaleSignalLabel,
+    suggestRefreshStaleReadiness,
+    suggestRefreshStaleReadinessLabel,
     progressSteps: progress.progressSteps,
     departureWindow: input.departureWindow,
     departureWindowStartMinutes: window?.start ?? null,

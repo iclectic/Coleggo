@@ -2273,6 +2273,130 @@ router.post('/:id/refresh-progress-signal', requireAuth, withIdempotency, async 
 });
 
 /**
+ * One-tap reconfirm of the viewer's active passenger readiness mark.
+ * Re-stamps walking / waiting / spotted / boarded without inventing live GPS.
+ */
+router.post('/:id/refresh-readiness-signal', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`refresh-readiness:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many readiness refreshes. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'refresh-readiness' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_WALKING_PICKUP_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (
+    journey.state !== JourneyState.scheduled
+    && journey.state !== JourneyState.awaitingConfirmation
+    && journey.state !== JourneyState.confirmed
+  ) {
+    res.status(409).json({
+      error: `Cannot refresh readiness while the journey is ${journey.state}.`,
+    });
+    return;
+  }
+  if (journey.driverArrivedAtWorksiteAt || journey.driverMarkedCompleteAt) {
+    res.status(409).json({
+      error: 'Cannot refresh readiness after arrival at worksite or completion.',
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  if (!membership || membership.paused) {
+    res.status(403).json({
+      error: 'Only an active Circle member can refresh their readiness mark.',
+    });
+    return;
+  }
+  const existing = await prisma.attendance.findUnique({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+  });
+  if (!existing) {
+    res.status(409).json({
+      error: 'No active readiness mark is available to refresh.',
+    });
+    return;
+  }
+  const refreshedAt = new Date();
+  let signalKey: string | null = null;
+  let data: Record<string, Date> | null = null;
+  if (existing.boardedAt) {
+    signalKey = 'boardedAt';
+    data = { boardedAt: refreshedAt };
+  } else if (existing.spottedVehicleAt) {
+    signalKey = 'spottedVehicleAt';
+    data = { spottedVehicleAt: refreshedAt };
+  } else if (existing.waitingAtPickupAt) {
+    signalKey = 'waitingAtPickupAt';
+    data = { waitingAtPickupAt: refreshedAt };
+  } else if (existing.walkingToPickupAt) {
+    signalKey = 'walkingToPickupAt';
+    data = { walkingToPickupAt: refreshedAt };
+  } else {
+    res.status(409).json({
+      error: 'No active readiness mark is available to refresh.',
+    });
+    return;
+  }
+  const attendance = await prisma.attendance.update({
+    where: { id: existing.id },
+    data: data!,
+  });
+  await recordEvent({
+    type: 'journey_readiness_signal_refreshed',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      attendanceId: attendance.id,
+      signalKey,
+      refreshedAt: refreshedAt.toISOString(),
+    },
+  });
+  res.json({
+    refreshed: true,
+    signalKey,
+    refreshedAt: refreshedAt.toISOString(),
+    walkingToPickupAt: attendance.walkingToPickupAt,
+    waitingAtPickupAt: attendance.waitingAtPickupAt,
+    spottedVehicleAt: attendance.spottedVehicleAt,
+    boardedAt: attendance.boardedAt,
+  });
+});
+
+/**
  * Manual driver signal: running late by a preset number of minutes.
  * Not live traffic ETA; colleagues still see Circle timetable times on the trip card.
  */

@@ -17,7 +17,7 @@ Let a viewer confirm the current progress mark is still accurate by refreshing i
 
 ## Deferred
 
-Refresh for passenger readiness marks that are not the primary progress phase (walking / waiting / spotted / boarded).
+Refresh for passenger readiness marks that are not the primary progress phase (walking / waiting / spotted / boarded). **Done** in item 326 (`docs/pilot_readiness_reconfirm_execution_report.md`).
 
 ## Proof
 
