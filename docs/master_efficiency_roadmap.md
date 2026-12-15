@@ -426,6 +426,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 185. Public workplace catalogue shared per-IP rate limit. **Done** (`docs/pilot_workplaces_public_limit_execution_report.md`).
 186. Auth provider status shared per-IP rate limit. **Done** (`docs/pilot_auth_status_limit_execution_report.md`).
 187. Shared Retry-After helper for all in-process HTTP 429 responses. **Done** (`docs/pilot_rate_limit_retry_after_execution_report.md`).
+188. Flutter client surfaces Retry-After wait guidance on HTTP 429. **Done** (`docs/pilot_client_retry_after_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
