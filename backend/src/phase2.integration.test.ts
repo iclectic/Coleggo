@@ -241,6 +241,20 @@ describe('Phase 2 workplace operating system', () => {
     expect(days.status).toBe(200);
     expect(days.body.circle.days).toEqual([1, 2, 4]);
 
+    resetRateLimits();
+    for (let i = 0; i < 20; i += 1) {
+      const ok = await request(app)
+        .patch(`/circles/${circleId}`)
+        .set('Authorization', `Bearer ${organiserToken}`)
+        .send({ days: [1, 2, 4] });
+      expect(ok.status).toBe(200);
+    }
+    const settingsLimited = await request(app)
+      .patch(`/circles/${circleId}`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .send({ days: [1, 2, 4] });
+    expect(settingsLimited.status).toBe(429);
+
     const settingsNotes = await request(app)
       .get('/notifications')
       .set('Authorization', `Bearer ${passengerToken}`);

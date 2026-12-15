@@ -279,6 +279,15 @@ router.post('/:id/resume', requireAuth, withIdempotency, async (req: AuthRequest
 router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const id = paramId(req, 'id');
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const settingsRate = checkRateLimit(
+    `circle-settings:${req.userId ?? 'unknown'}`,
+    20,
+    60_000,
+  );
+  if (!settingsRate.allowed) {
+    res.status(429).json({ error: 'Too many circle settings updates. Try again shortly.' });
+    return;
+  }
   const schema = z.object({
     seats: z.number().int().min(1).max(8).optional(),
     days: z.array(z.number().int().min(1).max(7)).min(1).max(7).optional(),
