@@ -252,6 +252,10 @@ abstract interface class JourneyRepository {
     required String journeyId,
     String? idempotencyKey,
   });
+  Future<RepositoryResult<void>> markDriverLookingAtPickup({
+    required String journeyId,
+    String? idempotencyKey,
+  });
   Future<RepositoryResult<void>> markJourneyUnderway({
     required String journeyId,
     String? idempotencyKey,

@@ -118,6 +118,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     description: 'Driver arrived-at-pickup signals',
   },
   {
+    keyPrefix: 'looking-pickup:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Driver looking-for-passenger-at-pickup signals',
+  },
+  {
     keyPrefix: 'journey-underway:',
     limit: 20,
     windowMs: 60_000,

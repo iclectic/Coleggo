@@ -516,6 +516,18 @@ class _NextJourneyCard extends ConsumerWidget {
                   : 'Commute to ${journey!.tripCard!.worksiteName} is underway',
               style: Theme.of(context).textTheme.titleSmall,
             ),
+          ] else if (journey?.tripCard?.driverLookingAtPickup == true) ...[
+            const SizedBox(height: 8),
+            Text(
+              journey!.tripCard!.driverFirstName == null
+                  ? 'Driver is looking for you at the agreed pickup'
+                  : '${journey!.tripCard!.driverFirstName} is looking for you at the agreed pickup',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            Text(
+              'Manual signal, not live GPS',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           ] else if (journey?.tripCard?.driverArrivedAtPickup == true) ...[
             const SizedBox(height: 8),
             Text(
@@ -655,6 +667,15 @@ class _NextJourneyCard extends ConsumerWidget {
                   .read(appControllerProvider.notifier)
                   .markDriverArrivedAtPickup(journey!.id),
               child: const Text('Mark arrived at pickup'),
+            ),
+          ],
+          if (journey?.tripCard?.canMarkDriverLooking == true) ...[
+            const SizedBox(height: 8),
+            FilledButton(
+              onPressed: () => ref
+                  .read(appControllerProvider.notifier)
+                  .markDriverLookingAtPickup(journey!.id),
+              child: const Text('Looking for passenger'),
             ),
           ],
           if (journey?.tripCard?.canMarkJourneyUnderway == true) ...[
