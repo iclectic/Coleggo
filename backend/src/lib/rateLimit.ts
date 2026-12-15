@@ -130,6 +130,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     description: 'Refresh stale trip progress marks',
   },
   {
+    keyPrefix: 'refresh-readiness:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Refresh stale passenger readiness marks',
+  },
+  {
     keyPrefix: 'driver-arrived:',
     limit: 20,
     windowMs: 60_000,

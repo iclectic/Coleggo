@@ -2401,6 +2401,26 @@ class AppController extends Notifier<AppState> {
     }
   }
 
+  Future<void> refreshReadinessSignal(String journeyId) async {
+    final journeyRepo = ref.read(journeyRepositoryProvider);
+    final result = await journeyRepo.refreshReadinessSignal(
+      journeyId: journeyId,
+      idempotencyKey:
+          'refresh-readiness-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'Could not confirm this readiness mark.',
+      );
+      return;
+    }
+    final journeys = await journeyRepo.getJourneys();
+    if (!journeys.hasError && journeys.value != null) {
+      await _setAndPersist(state.copyWith(journeys: journeys.value!));
+    }
+  }
+
   Future<void> markDriverEnRoute(String journeyId) async {
     final journeyRepo = ref.read(journeyRepositoryProvider);
     final result = await journeyRepo.markDriverEnRoute(
@@ -2581,6 +2601,8 @@ class AppController extends Notifier<AppState> {
           progressStaleHint: card.progressStaleHint,
           suggestRefreshStaleSignal: card.suggestRefreshStaleSignal,
           suggestRefreshStaleSignalLabel: card.suggestRefreshStaleSignalLabel,
+          suggestRefreshStaleReadiness: card.suggestRefreshStaleReadiness,
+          suggestRefreshStaleReadinessLabel: card.suggestRefreshStaleReadinessLabel,
           progressSteps: card.progressSteps,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
@@ -2686,6 +2708,8 @@ class AppController extends Notifier<AppState> {
           progressStaleHint: card.progressStaleHint,
           suggestRefreshStaleSignal: card.suggestRefreshStaleSignal,
           suggestRefreshStaleSignalLabel: card.suggestRefreshStaleSignalLabel,
+          suggestRefreshStaleReadiness: card.suggestRefreshStaleReadiness,
+          suggestRefreshStaleReadinessLabel: card.suggestRefreshStaleReadinessLabel,
           progressSteps: card.progressSteps,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
@@ -2789,6 +2813,8 @@ class AppController extends Notifier<AppState> {
           progressStaleHint: card.progressStaleHint,
           suggestRefreshStaleSignal: card.suggestRefreshStaleSignal,
           suggestRefreshStaleSignalLabel: card.suggestRefreshStaleSignalLabel,
+          suggestRefreshStaleReadiness: card.suggestRefreshStaleReadiness,
+          suggestRefreshStaleReadinessLabel: card.suggestRefreshStaleReadinessLabel,
           progressSteps: card.progressSteps,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
@@ -2892,6 +2918,8 @@ class AppController extends Notifier<AppState> {
           progressStaleHint: card.progressStaleHint,
           suggestRefreshStaleSignal: card.suggestRefreshStaleSignal,
           suggestRefreshStaleSignalLabel: card.suggestRefreshStaleSignalLabel,
+          suggestRefreshStaleReadiness: card.suggestRefreshStaleReadiness,
+          suggestRefreshStaleReadinessLabel: card.suggestRefreshStaleReadinessLabel,
           progressSteps: card.progressSteps,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
@@ -3009,6 +3037,8 @@ class AppController extends Notifier<AppState> {
           progressStaleHint: card.progressStaleHint,
           suggestRefreshStaleSignal: card.suggestRefreshStaleSignal,
           suggestRefreshStaleSignalLabel: card.suggestRefreshStaleSignalLabel,
+          suggestRefreshStaleReadiness: card.suggestRefreshStaleReadiness,
+          suggestRefreshStaleReadinessLabel: card.suggestRefreshStaleReadinessLabel,
           progressSteps: card.progressSteps,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
@@ -3121,6 +3151,8 @@ class AppController extends Notifier<AppState> {
           progressStaleHint: card.progressStaleHint,
           suggestRefreshStaleSignal: card.suggestRefreshStaleSignal,
           suggestRefreshStaleSignalLabel: card.suggestRefreshStaleSignalLabel,
+          suggestRefreshStaleReadiness: card.suggestRefreshStaleReadiness,
+          suggestRefreshStaleReadinessLabel: card.suggestRefreshStaleReadinessLabel,
           progressSteps: card.progressSteps,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
@@ -3380,6 +3412,8 @@ class AppController extends Notifier<AppState> {
           progressStaleHint: card.progressStaleHint,
           suggestRefreshStaleSignal: card.suggestRefreshStaleSignal,
           suggestRefreshStaleSignalLabel: card.suggestRefreshStaleSignalLabel,
+          suggestRefreshStaleReadiness: card.suggestRefreshStaleReadiness,
+          suggestRefreshStaleReadinessLabel: card.suggestRefreshStaleReadinessLabel,
           progressSteps: card.progressSteps,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
@@ -3500,6 +3534,8 @@ class AppController extends Notifier<AppState> {
           progressStaleHint: card.progressStaleHint,
           suggestRefreshStaleSignal: card.suggestRefreshStaleSignal,
           suggestRefreshStaleSignalLabel: card.suggestRefreshStaleSignalLabel,
+          suggestRefreshStaleReadiness: card.suggestRefreshStaleReadiness,
+          suggestRefreshStaleReadinessLabel: card.suggestRefreshStaleReadinessLabel,
           progressSteps: card.progressSteps,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
@@ -3626,6 +3662,8 @@ class AppController extends Notifier<AppState> {
           progressStaleHint: card.progressStaleHint,
           suggestRefreshStaleSignal: card.suggestRefreshStaleSignal,
           suggestRefreshStaleSignalLabel: card.suggestRefreshStaleSignalLabel,
+          suggestRefreshStaleReadiness: card.suggestRefreshStaleReadiness,
+          suggestRefreshStaleReadinessLabel: card.suggestRefreshStaleReadinessLabel,
           progressSteps: card.progressSteps,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
@@ -3831,6 +3869,8 @@ class AppController extends Notifier<AppState> {
           progressStaleHint: card.progressStaleHint,
           suggestRefreshStaleSignal: card.suggestRefreshStaleSignal,
           suggestRefreshStaleSignalLabel: card.suggestRefreshStaleSignalLabel,
+          suggestRefreshStaleReadiness: card.suggestRefreshStaleReadiness,
+          suggestRefreshStaleReadinessLabel: card.suggestRefreshStaleReadinessLabel,
           progressSteps: card.progressSteps,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
@@ -4054,6 +4094,8 @@ class AppController extends Notifier<AppState> {
           progressStaleHint: card.progressStaleHint,
           suggestRefreshStaleSignal: card.suggestRefreshStaleSignal,
           suggestRefreshStaleSignalLabel: card.suggestRefreshStaleSignalLabel,
+          suggestRefreshStaleReadiness: card.suggestRefreshStaleReadiness,
+          suggestRefreshStaleReadinessLabel: card.suggestRefreshStaleReadinessLabel,
           progressSteps: card.progressSteps,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,

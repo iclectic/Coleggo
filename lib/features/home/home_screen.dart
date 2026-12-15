@@ -697,6 +697,24 @@ class _NextJourneyCard extends ConsumerWidget {
                 child: const Text('Clear boarded'),
               ),
             ],
+            if ((journey!.tripCard!.suggestRefreshStaleReadinessLabel ?? '')
+                .trim()
+                .isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                journey!.tripCard!.suggestRefreshStaleReadinessLabel!,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              if (journey!.tripCard!.suggestRefreshStaleReadiness) ...[
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: () => ref
+                      .read(appControllerProvider.notifier)
+                      .refreshReadinessSignal(journey!.id),
+                  child: const Text('Confirm readiness still accurate'),
+                ),
+              ],
+            ],
             if (journey!.tripCard!.canMarkPassengerArrivedAtWorksite) ...[
               const SizedBox(height: 8),
               OutlinedButton(
