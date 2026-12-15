@@ -636,6 +636,68 @@ describe('Phase 1 production seam', () => {
     expect(joinFresh.status).toBe(201);
     const freshRequestId = joinFresh.body.request.id;
 
+    const passengerUser = await prisma.user.findFirst({
+      where: { email: 'passenger@greencorridor.example' },
+      include: { profile: true },
+    });
+    expect(passengerUser?.profile).toBeTruthy();
+    await prisma.profile.update({
+      where: { id: passengerUser!.profile!.id },
+      data: { workplaceVerified: false, verifiedAt: null },
+    });
+    const blockedJoinee = await request(app)
+      .post(`/circles/${circleId}/accept`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'accept-unverified-joinee')
+      .send({ requestId: freshRequestId });
+    expect(blockedJoinee.status).toBe(403);
+    expect(blockedJoinee.body.error).toMatch(/renew workplace verification before joining/i);
+
+    const passengerReverifyStart = await request(app)
+      .post('/auth/verify-workplace/start')
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .send({ email: 'passenger@greencorridor.example' });
+    expect(passengerReverifyStart.status).toBe(200);
+    const passengerReverify = await request(app)
+      .post('/auth/verify-workplace')
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .send({
+        email: 'passenger@greencorridor.example',
+        code: passengerReverifyStart.body.mockCode,
+      });
+    expect(passengerReverify.status).toBe(200);
+
+    const organiserUser = await prisma.user.findFirst({
+      where: { email: 'organiser@greencorridor.example' },
+      include: { profile: true },
+    });
+    expect(organiserUser?.profile).toBeTruthy();
+    await prisma.profile.update({
+      where: { id: organiserUser!.profile!.id },
+      data: { workplaceVerified: false, verifiedAt: null },
+    });
+    const blockedOrganiser = await request(app)
+      .post(`/circles/${circleId}/accept`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'accept-unverified-organiser')
+      .send({ requestId: freshRequestId });
+    expect(blockedOrganiser.status).toBe(403);
+    expect(blockedOrganiser.body.error).toMatch(/Verify your workplace email before accepting/i);
+
+    const organiserReverifyStart = await request(app)
+      .post('/auth/verify-workplace/start')
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .send({ email: 'organiser@greencorridor.example' });
+    expect(organiserReverifyStart.status).toBe(200);
+    const organiserReverify = await request(app)
+      .post('/auth/verify-workplace')
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .send({
+        email: 'organiser@greencorridor.example',
+        code: organiserReverifyStart.body.mockCode,
+      });
+    expect(organiserReverify.status).toBe(200);
+
     const accept = await request(app)
       .post(`/circles/${circleId}/accept`)
       .set('Authorization', `Bearer ${organiserToken}`)

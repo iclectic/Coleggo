@@ -92,3 +92,11 @@ export const WORKPLACE_VERIFICATION_REQUIRED_FOR_INVITE_MESSAGE =
 /** Messaging trust: current workplace verification is required before Circle messages. */
 export const WORKPLACE_VERIFICATION_REQUIRED_FOR_MESSAGE_MESSAGE =
   'Verify your workplace email before messaging colleagues.';
+
+/** Accept trust: organisers must be verified before admitting colleagues. */
+export const WORKPLACE_VERIFICATION_REQUIRED_FOR_ACCEPT_MESSAGE =
+  'Verify your workplace email before accepting Circle join requests.';
+
+/** Accept trust: joiners must still be verified when an organiser accepts. */
+export const WORKPLACE_VERIFICATION_REQUIRED_FOR_JOINEE_MESSAGE =
+  'This colleague must renew workplace verification before joining.';
