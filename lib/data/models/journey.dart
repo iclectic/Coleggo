@@ -445,6 +445,8 @@ class JourneyTripCard {
     this.canClearJourneyComplete = false,
     this.suggestMarkJourneyComplete = false,
     this.suggestMarkJourneyCompleteLabel,
+    this.suggestCopyTripSummary = false,
+    this.suggestCopyTripSummaryLabel,
     this.driverDelayedAt,
     this.driverDelayMinutes,
     this.driverDelayed = false,
@@ -588,6 +590,8 @@ class JourneyTripCard {
   final bool canClearJourneyComplete;
   final bool suggestMarkJourneyComplete;
   final String? suggestMarkJourneyCompleteLabel;
+  final bool suggestCopyTripSummary;
+  final String? suggestCopyTripSummaryLabel;
   final DateTime? driverDelayedAt;
   final int? driverDelayMinutes;
   final bool driverDelayed;
@@ -799,6 +803,9 @@ class JourneyTripCard {
             json['suggestMarkJourneyComplete'] == true,
         suggestMarkJourneyCompleteLabel:
             json['suggestMarkJourneyCompleteLabel'] as String?,
+        suggestCopyTripSummary: json['suggestCopyTripSummary'] == true,
+        suggestCopyTripSummaryLabel:
+            json['suggestCopyTripSummaryLabel'] as String?,
         driverDelayedAt: json['driverDelayedAt'] == null
             ? null
             : DateTime.tryParse(json['driverDelayedAt'] as String),

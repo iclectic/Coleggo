@@ -681,6 +681,9 @@ describe('buildJourneyTripCard', () => {
     expect(card.canClearJourneyComplete).toBe(true);
     expect(card.canClearArrivedAtWorksite).toBe(false);
     expect(card.canLeaveFeedback).toBe(false);
+    expect(card.suggestCopyTripSummary).toBe(true);
+    expect(card.suggestCopyTripSummaryLabel).toMatch(/copy this completed trip summary/i);
+    expect(card.summaryCopy).toMatch(/Status: Commute marked complete/);
     expect(card.timingNote).toMatch(/marked complete/i);
   });
 
