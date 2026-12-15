@@ -144,6 +144,10 @@ export type JourneyTripCard = {
   canClearJourneyUnderway: boolean;
   canMarkArrivedAtWorksite: boolean;
   canClearArrivedAtWorksite: boolean;
+  /** True when the driver should confirm arrival after all boarded colleagues marked worksite arrival. */
+  suggestMarkArrivedAtWorksite: boolean;
+  /** Prompt copy when suggestMarkArrivedAtWorksite is true. */
+  suggestMarkArrivedAtWorksiteLabel: string | null;
   driverDelayedAt: string | null;
   driverDelayMinutes: number | null;
   driverDelayed: boolean;
@@ -1136,6 +1140,13 @@ export function buildJourneyTripCard(input: {
   const allBoardedArrivedAtWorksiteLabel = allBoardedArrivedAtWorksite
     ? 'All boarded colleagues have marked arrival at worksite'
     : null;
+  const canMarkArrivedAtWorksite =
+    Boolean(input.canMarkArrivedAtWorksite) && !arrivedWorksite;
+  const suggestMarkArrivedAtWorksite =
+    allBoardedArrivedAtWorksite && canMarkArrivedAtWorksite;
+  const suggestMarkArrivedAtWorksiteLabel = suggestMarkArrivedAtWorksite
+    ? 'Colleagues have marked arrival. Confirm arrived at worksite when ready.'
+    : null;
   const passengersAtWorksite =
     passengerArrivedCount > 0 && !arrivedWorksite;
   const underway = Boolean(underwayAt) && !arrivedWorksite && !passengersAtWorksite;
@@ -1497,10 +1508,11 @@ export function buildJourneyTripCard(input: {
       Boolean(input.canMarkJourneyUnderway) && !underwayAt && !arrivedWorksiteAt,
     canClearJourneyUnderway:
       Boolean(input.canClearJourneyUnderway) && Boolean(underwayAt) && !arrivedWorksiteAt,
-    canMarkArrivedAtWorksite:
-      Boolean(input.canMarkArrivedAtWorksite) && !arrivedWorksiteAt,
+    canMarkArrivedAtWorksite,
     canClearArrivedAtWorksite:
       Boolean(input.canClearArrivedAtWorksite) && Boolean(arrivedWorksiteAt),
+    suggestMarkArrivedAtWorksite,
+    suggestMarkArrivedAtWorksiteLabel,
     driverDelayedAt: delayedAt,
     driverDelayMinutes: driverDelayed ? delayMinutes : null,
     driverDelayed,

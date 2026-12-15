@@ -279,6 +279,7 @@
 | Worksite-leg running-late estimate | Done | `docs/pilot_worksite_delay_execution_report.md` |
 | Seat fill includes still travelling | Done | `docs/pilot_seat_travelling_execution_report.md` |
 | All boarded colleagues at worksite | Done | `docs/pilot_all_worksite_execution_report.md` |
+| Suggest driver confirm worksite arrival | Done | `docs/pilot_suggest_arrived_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

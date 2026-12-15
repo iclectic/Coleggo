@@ -420,6 +420,8 @@ class JourneyTripCard {
     this.canClearJourneyUnderway = false,
     this.canMarkArrivedAtWorksite = false,
     this.canClearArrivedAtWorksite = false,
+    this.suggestMarkArrivedAtWorksite = false,
+    this.suggestMarkArrivedAtWorksiteLabel,
     this.driverDelayedAt,
     this.driverDelayMinutes,
     this.driverDelayed = false,
@@ -551,6 +553,8 @@ class JourneyTripCard {
   final bool canClearJourneyUnderway;
   final bool canMarkArrivedAtWorksite;
   final bool canClearArrivedAtWorksite;
+  final bool suggestMarkArrivedAtWorksite;
+  final String? suggestMarkArrivedAtWorksiteLabel;
   final DateTime? driverDelayedAt;
   final int? driverDelayMinutes;
   final bool driverDelayed;
@@ -745,6 +749,10 @@ class JourneyTripCard {
         canClearJourneyUnderway: json['canClearJourneyUnderway'] == true,
         canMarkArrivedAtWorksite: json['canMarkArrivedAtWorksite'] == true,
         canClearArrivedAtWorksite: json['canClearArrivedAtWorksite'] == true,
+        suggestMarkArrivedAtWorksite:
+            json['suggestMarkArrivedAtWorksite'] == true,
+        suggestMarkArrivedAtWorksiteLabel:
+            json['suggestMarkArrivedAtWorksiteLabel'] as String?,
         driverDelayedAt: json['driverDelayedAt'] == null
             ? null
             : DateTime.tryParse(json['driverDelayedAt'] as String),

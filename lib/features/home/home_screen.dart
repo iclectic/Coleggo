@@ -964,12 +964,30 @@ class _NextJourneyCard extends ConsumerWidget {
             ),
           ],
           if (journey?.tripCard?.canMarkArrivedAtWorksite == true) ...[
+            if ((journey!.tripCard!.suggestMarkArrivedAtWorksiteLabel ?? '')
+                    .trim()
+                    .isNotEmpty ||
+                journey!.tripCard!.suggestMarkArrivedAtWorksite) ...[
+              const SizedBox(height: 8),
+              Text(
+                (journey!.tripCard!.suggestMarkArrivedAtWorksiteLabel ?? '')
+                        .trim()
+                        .isNotEmpty
+                    ? journey!.tripCard!.suggestMarkArrivedAtWorksiteLabel!
+                    : 'Colleagues have marked arrival. Confirm arrived at worksite when ready.',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
             const SizedBox(height: 8),
             FilledButton(
               onPressed: () => ref
                   .read(appControllerProvider.notifier)
                   .markArrivedAtWorksite(journey!.id),
-              child: const Text('Mark arrived at worksite'),
+              child: Text(
+                journey!.tripCard!.suggestMarkArrivedAtWorksite
+                    ? 'Confirm arrived at worksite'
+                    : 'Mark arrived at worksite',
+              ),
             ),
           ],
           if (journey?.tripCard?.canClearArrivedAtWorksite == true) ...[

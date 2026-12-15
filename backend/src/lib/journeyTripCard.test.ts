@@ -505,10 +505,15 @@ describe('buildJourneyTripCard', () => {
       boardedCount: 2,
       passengerArrivedAtWorksiteCount: 2,
       travellingToWorksiteCount: 0,
+      canMarkArrivedAtWorksite: true,
     });
     expect(card.allBoardedArrivedAtWorksite).toBe(true);
     expect(card.allBoardedArrivedAtWorksiteLabel).toBe(
       'All boarded colleagues have marked arrival at worksite',
+    );
+    expect(card.suggestMarkArrivedAtWorksite).toBe(true);
+    expect(card.suggestMarkArrivedAtWorksiteLabel).toMatch(
+      /confirm arrived at worksite/i,
     );
     expect(card.timingNote).toMatch(
       /all boarded colleagues have marked arrival at worksite/i,
