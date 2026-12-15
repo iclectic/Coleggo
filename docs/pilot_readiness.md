@@ -223,6 +223,7 @@
 | Driver heading-to-pickup signal | Done | `docs/pilot_driver_enroute_execution_report.md` |
 | Driver arrived-at-pickup signal | Done | `docs/pilot_driver_arrived_execution_report.md` |
 | Open pickup in external Maps | Done | `docs/pilot_pickup_maps_link_execution_report.md` |
+| Journey underway to worksite | Done | `docs/pilot_journey_underway_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

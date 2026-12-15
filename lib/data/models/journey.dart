@@ -92,10 +92,13 @@ class JourneyTripCard {
     this.meetingPointAcknowledgedByMe = false,
     this.driverDepartedForPickupAt,
     this.driverArrivedAtPickupAt,
+    this.driverUnderwayToWorksiteAt,
     this.driverEnRouteToPickup = false,
     this.driverArrivedAtPickup = false,
+    this.driverUnderwayToWorksite = false,
     this.canMarkDriverEnRoute = false,
     this.canMarkDriverArrived = false,
+    this.canMarkJourneyUnderway = false,
     this.departureWindow,
     this.vehicleSummary,
     this.driverFirstName,
@@ -112,10 +115,13 @@ class JourneyTripCard {
   final bool meetingPointAcknowledgedByMe;
   final DateTime? driverDepartedForPickupAt;
   final DateTime? driverArrivedAtPickupAt;
+  final DateTime? driverUnderwayToWorksiteAt;
   final bool driverEnRouteToPickup;
   final bool driverArrivedAtPickup;
+  final bool driverUnderwayToWorksite;
   final bool canMarkDriverEnRoute;
   final bool canMarkDriverArrived;
+  final bool canMarkJourneyUnderway;
   final String? departureWindow;
   final String? vehicleSummary;
   final String? driverFirstName;
@@ -145,10 +151,15 @@ class JourneyTripCard {
         driverArrivedAtPickupAt: json['driverArrivedAtPickupAt'] == null
             ? null
             : DateTime.tryParse(json['driverArrivedAtPickupAt'] as String),
+        driverUnderwayToWorksiteAt: json['driverUnderwayToWorksiteAt'] == null
+            ? null
+            : DateTime.tryParse(json['driverUnderwayToWorksiteAt'] as String),
         driverEnRouteToPickup: json['driverEnRouteToPickup'] == true,
         driverArrivedAtPickup: json['driverArrivedAtPickup'] == true,
+        driverUnderwayToWorksite: json['driverUnderwayToWorksite'] == true,
         canMarkDriverEnRoute: json['canMarkDriverEnRoute'] == true,
         canMarkDriverArrived: json['canMarkDriverArrived'] == true,
+        canMarkJourneyUnderway: json['canMarkJourneyUnderway'] == true,
         departureWindow: json['departureWindow'] as String?,
         vehicleSummary: json['vehicleSummary'] as String?,
         driverFirstName: json['driverFirstName'] as String?,

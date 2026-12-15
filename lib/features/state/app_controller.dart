@@ -1947,10 +1947,13 @@ class AppController extends Notifier<AppState> {
           meetingPointAcknowledgedByMe: card.meetingPointAcknowledgedByMe,
           driverDepartedForPickupAt: DateTime.now(),
           driverArrivedAtPickupAt: card.driverArrivedAtPickupAt,
+          driverUnderwayToWorksiteAt: card.driverUnderwayToWorksiteAt,
           driverEnRouteToPickup: true,
           driverArrivedAtPickup: false,
+          driverUnderwayToWorksite: false,
           canMarkDriverEnRoute: false,
           canMarkDriverArrived: true,
+          canMarkJourneyUnderway: true,
           departureWindow: card.departureWindow,
           vehicleSummary: card.vehicleSummary,
           driverFirstName: card.driverFirstName,
@@ -1998,10 +2001,13 @@ class AppController extends Notifier<AppState> {
           meetingPointAcknowledgedByMe: card.meetingPointAcknowledgedByMe,
           driverDepartedForPickupAt: card.driverDepartedForPickupAt ?? now,
           driverArrivedAtPickupAt: now,
+          driverUnderwayToWorksiteAt: card.driverUnderwayToWorksiteAt,
           driverEnRouteToPickup: false,
           driverArrivedAtPickup: true,
+          driverUnderwayToWorksite: false,
           canMarkDriverEnRoute: false,
           canMarkDriverArrived: false,
+          canMarkJourneyUnderway: true,
           departureWindow: card.departureWindow,
           vehicleSummary: card.vehicleSummary,
           driverFirstName: card.driverFirstName,
@@ -2009,6 +2015,60 @@ class AppController extends Notifier<AppState> {
           workplaceName: card.workplaceName,
           timingNote:
               'Driver has marked arrival at the agreed pickup. Worksite arrival is still the Circle plan, not live traffic ETA.',
+        ),
+      );
+    }).toList();
+    await _setAndPersist(state.copyWith(journeys: optimistic));
+  }
+
+  Future<void> markJourneyUnderway(String journeyId) async {
+    final journeyRepo = ref.read(journeyRepositoryProvider);
+    final result = await journeyRepo.markJourneyUnderway(
+      journeyId: journeyId,
+      idempotencyKey:
+          'journey-underway-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'Could not mark commute underway.',
+      );
+      return;
+    }
+    final journeys = await journeyRepo.getJourneys();
+    if (!journeys.hasError && journeys.value != null) {
+      await _setAndPersist(state.copyWith(journeys: journeys.value!));
+      return;
+    }
+    final now = DateTime.now();
+    final optimistic = state.journeys.map((journey) {
+      if (journey.id != journeyId) return journey;
+      final card = journey.tripCard;
+      if (card == null) return journey;
+      return journey.copyWith(
+        tripCard: JourneyTripCard(
+          meetingPointLabel: card.meetingPointLabel,
+          meetingPlaceId: card.meetingPlaceId,
+          meetingPlaceApproxLatitude: card.meetingPlaceApproxLatitude,
+          meetingPlaceApproxLongitude: card.meetingPlaceApproxLongitude,
+          meetingPointAcknowledgedCount: card.meetingPointAcknowledgedCount,
+          meetingPointAcknowledgedByMe: card.meetingPointAcknowledgedByMe,
+          driverDepartedForPickupAt: card.driverDepartedForPickupAt ?? now,
+          driverArrivedAtPickupAt: card.driverArrivedAtPickupAt ?? now,
+          driverUnderwayToWorksiteAt: now,
+          driverEnRouteToPickup: false,
+          driverArrivedAtPickup: false,
+          driverUnderwayToWorksite: true,
+          canMarkDriverEnRoute: false,
+          canMarkDriverArrived: false,
+          canMarkJourneyUnderway: false,
+          departureWindow: card.departureWindow,
+          vehicleSummary: card.vehicleSummary,
+          driverFirstName: card.driverFirstName,
+          worksiteName: card.worksiteName,
+          workplaceName: card.workplaceName,
+          timingNote:
+              'Commute to worksite is underway. Planned worksite arrival is still the Circle timetable, not live traffic ETA.',
         ),
       );
     }).toList();

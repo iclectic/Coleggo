@@ -21,6 +21,7 @@ import {
   WORKPLACE_VERIFICATION_REQUIRED_FOR_ENROUTE_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_JOURNEY_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_PICKUP_MESSAGE,
+  WORKPLACE_VERIFICATION_REQUIRED_FOR_UNDERWAY_MESSAGE,
   isVerificationCurrent,
 } from '../lib/workplaceAccess';
 import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
@@ -534,6 +535,142 @@ router.post('/:id/arrive-at-pickup', requireAuth, withIdempotency, async (req: A
   });
 });
 
+/**
+ * Manual driver signal: shared commute underway toward worksite after pickup.
+ * Backfills pickup arrival/en-route timestamps if earlier steps were skipped.
+ */
+router.post('/:id/underway-to-worksite', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`journey-underway:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many underway-to-worksite signals. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'journey-underway' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_UNDERWAY_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+          worksite: true,
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (!journey.circle.meetingPointLabel) {
+    res.status(409).json({
+      error: 'Set an agreed pickup point before marking the commute underway.',
+    });
+    return;
+  }
+  if (
+    journey.state !== JourneyState.scheduled
+    && journey.state !== JourneyState.awaitingConfirmation
+    && journey.state !== JourneyState.confirmed
+  ) {
+    res.status(409).json({
+      error: `Cannot mark underway while the journey is ${journey.state}.`,
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  const leadMembership = journey.circle.memberships.find(
+    (member) =>
+      member.role === MembershipRole.organiser || member.role === MembershipRole.driver,
+  );
+  const assignedDriverId = journey.driverId ?? leadMembership?.profileId ?? null;
+  const canSignal =
+    Boolean(membership)
+    && !membership?.paused
+    && (
+      assignedDriverId === profile.id
+      || membership?.role === MembershipRole.organiser
+      || membership?.role === MembershipRole.driver
+      || membership?.role === MembershipRole.backupDriver
+    );
+  if (!canSignal) {
+    res.status(403).json({
+      error: 'Only the journey driver or Circle organiser can mark the commute underway.',
+    });
+    return;
+  }
+  if (journey.driverUnderwayToWorksiteAt) {
+    res.json({
+      underway: true,
+      alreadyMarked: true,
+      driverUnderwayToWorksiteAt: journey.driverUnderwayToWorksiteAt,
+      meetingPointLabel: journey.circle.meetingPointLabel,
+      worksiteName: journey.circle.worksite.name,
+    });
+    return;
+  }
+  const underwayAt = new Date();
+  const updated = await prisma.journeyOccurrence.update({
+    where: { id },
+    data: {
+      driverUnderwayToWorksiteAt: underwayAt,
+      driverArrivedAtPickupAt: journey.driverArrivedAtPickupAt ?? underwayAt,
+      driverDepartedForPickupAt: journey.driverDepartedForPickupAt ?? underwayAt,
+      driverId: journey.driverId ?? profile.id,
+    },
+  });
+  await recordEvent({
+    type: 'journey_underway_to_worksite',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      meetingPointLabel: journey.circle.meetingPointLabel,
+      worksiteName: journey.circle.worksite.name,
+      driverProfileId: profile.id,
+      driverUnderwayToWorksiteAt: underwayAt.toISOString(),
+    },
+  });
+  for (const member of journey.circle.memberships) {
+    if (member.profileId === profile.id || member.paused) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: NotificationType.system,
+      title: 'Commute underway',
+      body: `${profile.firstName} has left ${journey.circle.meetingPointLabel} for ${journey.circle.worksite.name}. Planned arrival is still the Circle timetable, not live traffic ETA.`,
+      priority: NotificationPriority.actionRequired,
+    });
+  }
+  res.json({
+    underway: true,
+    alreadyMarked: false,
+    driverUnderwayToWorksiteAt: updated.driverUnderwayToWorksiteAt,
+    driverArrivedAtPickupAt: updated.driverArrivedAtPickupAt,
+    driverDepartedForPickupAt: updated.driverDepartedForPickupAt,
+    meetingPointLabel: journey.circle.meetingPointLabel,
+    worksiteName: journey.circle.worksite.name,
+  });
+});
+
 router.post('/:id/cancel', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`journey-cancel:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
@@ -764,9 +901,14 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
   const canMarkDriverEnRoute =
     isDriverActor
     && !journey.driverDepartedForPickupAt
-    && !journey.driverArrivedAtPickupAt;
+    && !journey.driverArrivedAtPickupAt
+    && !journey.driverUnderwayToWorksiteAt;
   const canMarkDriverArrived =
-    isDriverActor && !journey.driverArrivedAtPickupAt;
+    isDriverActor
+    && !journey.driverArrivedAtPickupAt
+    && !journey.driverUnderwayToWorksiteAt;
+  const canMarkJourneyUnderway =
+    isDriverActor && !journey.driverUnderwayToWorksiteAt;
   const tripCard = buildJourneyTripCard({
     departureWindow: journey.circle.departureWindow,
     meetingPointLabel: journey.circle.meetingPointLabel,
@@ -782,8 +924,10 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     meetingPointAcknowledgedByMe: Boolean(myAck?.meetingPointAcknowledgedAt),
     driverDepartedForPickupAt: journey.driverDepartedForPickupAt ?? null,
     driverArrivedAtPickupAt: journey.driverArrivedAtPickupAt ?? null,
+    driverUnderwayToWorksiteAt: journey.driverUnderwayToWorksiteAt ?? null,
     canMarkDriverEnRoute,
     canMarkDriverArrived,
+    canMarkJourneyUnderway,
   });
   return {
     id: journey.id,
