@@ -471,6 +471,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 228. Bind curated meeting-place id and approx public coords to Circle and trip card. **Done** (`docs/pilot_meeting_place_bind_execution_report.md`).
 229. Driver heading-to-pickup signal on journey trip card (manual, not live GPS). **Done** (`docs/pilot_driver_enroute_execution_report.md`).
 230. Driver arrived-at-pickup signal on journey trip card (manual, not live GPS). **Done** (`docs/pilot_driver_arrived_execution_report.md`).
+231. Open agreed public pickup in external Maps from trip card and Circle details. **Done** (`docs/pilot_pickup_maps_link_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
