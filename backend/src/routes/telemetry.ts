@@ -22,7 +22,12 @@ const eventSchema = z.object({
 router.post('/events', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`telemetry:${req.userId}`, 30, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many telemetry events. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many telemetry events. Try again shortly.',
+      { actorUserId: req.userId, keyPrefix: 'telemetry' },
+    );
     return;
   }
 
