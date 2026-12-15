@@ -54,6 +54,24 @@ class BackendJourneyRepository implements JourneyRepository {
   }
 
   @override
+  Future<RepositoryResult<JourneyOccurrence>> getJourneyById(
+    String journeyId,
+  ) async {
+    try {
+      final response = await _client.get<Map<String, dynamic>>(
+        '/journeys/$journeyId',
+      );
+      final journey = response.data?['journey'] as Map<String, dynamic>?;
+      if (journey == null) {
+        return const RepositoryResult.failure('Journey not found');
+      }
+      return RepositoryResult.data(_mapJourney(journey));
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  @override
   Future<RepositoryResult<void>> confirmAttendance({
     required String journeyId,
     required JourneyAttendanceStatus status,

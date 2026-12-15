@@ -204,6 +204,8 @@ class HomeScreen extends ConsumerWidget {
                             recent.meetingPointLabel!.trim(),
                         ].join(' · '),
                       ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => context.push('/journeys/${recent.id}'),
                     ),
                   ),
               ],

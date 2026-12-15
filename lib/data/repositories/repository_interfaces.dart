@@ -197,6 +197,7 @@ abstract interface class JourneyRepository {
   Future<RepositoryResult<List<RecentJourneySummary>>> getRecentJourneys({
     int limit = 10,
   });
+  Future<RepositoryResult<JourneyOccurrence>> getJourneyById(String journeyId);
   Future<RepositoryResult<void>> confirmAttendance({
     required String journeyId,
     required JourneyAttendanceStatus status,
