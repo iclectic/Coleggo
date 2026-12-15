@@ -2566,6 +2566,127 @@ router.post('/:id/arrive-at-pickup', requireAuth, withIdempotency, async (req: A
 });
 
 /**
+ * Clear a previous arrived-at-pickup signal before looking, last call or departure.
+ * Manual only; not live GPS.
+ */
+router.post('/:id/clear-arrive-at-pickup', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`driver-arrived:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many arrived-at-pickup signals. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'driver-arrived' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_ARRIVED_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (
+    journey.driverLookingAtPickupAt
+    || journey.driverLastCallAt
+    || journey.driverUnderwayToWorksiteAt
+    || journey.driverArrivedAtWorksiteAt
+  ) {
+    res.status(409).json({
+      error: 'Cannot clear arrived at pickup after a later trip stage has been marked.',
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  const leadMembership = journey.circle.memberships.find(
+    (member) =>
+      member.role === MembershipRole.organiser || member.role === MembershipRole.driver,
+  );
+  const assignedDriverId = journey.driverId ?? leadMembership?.profileId ?? null;
+  const canSignal =
+    Boolean(membership)
+    && !membership?.paused
+    && (
+      assignedDriverId === profile.id
+      || membership?.role === MembershipRole.organiser
+      || membership?.role === MembershipRole.driver
+      || membership?.role === MembershipRole.backupDriver
+    );
+  if (!canSignal) {
+    res.status(403).json({
+      error: 'Only the journey driver or Circle organiser can clear arrival at pickup.',
+    });
+    return;
+  }
+  if (!journey.driverArrivedAtPickupAt) {
+    res.json({
+      arrived: false,
+      alreadyCleared: true,
+      driverArrivedAtPickupAt: null,
+      meetingPointLabel: journey.circle.meetingPointLabel,
+    });
+    return;
+  }
+  const updated = await prisma.journeyOccurrence.update({
+    where: { id },
+    data: {
+      driverArrivedAtPickupAt: null,
+    },
+  });
+  await recordEvent({
+    type: 'journey_driver_arrived_pickup_cleared',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      meetingPointLabel: journey.circle.meetingPointLabel,
+      driverProfileId: profile.id,
+      previousDriverArrivedAtPickupAt: journey.driverArrivedAtPickupAt.toISOString(),
+    },
+  });
+  for (const member of journey.circle.memberships) {
+    if (member.profileId === profile.id || member.paused) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: NotificationType.system,
+      title: 'Arrived at pickup cleared',
+      body: `${profile.firstName} cleared the arrived-at-pickup signal. Planned Circle times still apply; this is not live GPS.`,
+      priority: NotificationPriority.normal,
+    });
+  }
+  res.json({
+    arrived: false,
+    alreadyCleared: false,
+    driverArrivedAtPickupAt: updated.driverArrivedAtPickupAt,
+    meetingPointLabel: journey.circle.meetingPointLabel,
+  });
+});
+
+/**
  * Manual driver signal: looking for a passenger at the agreed public pickup.
  * Backfills arrival/en-route timestamps if earlier steps were skipped. Not live GPS.
  */
@@ -3861,6 +3982,13 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     && !journey.driverArrivedAtPickupAt
     && !journey.driverUnderwayToWorksiteAt
     && !journey.driverArrivedAtWorksiteAt;
+  const canClearDriverArrived =
+    isDriverActor
+    && Boolean(journey.driverArrivedAtPickupAt)
+    && !journey.driverLookingAtPickupAt
+    && !journey.driverLastCallAt
+    && !journey.driverUnderwayToWorksiteAt
+    && !journey.driverArrivedAtWorksiteAt;
   const canMarkDriverLooking =
     isDriverActor
     && !journey.driverLookingAtPickupAt
@@ -4074,6 +4202,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     canMarkDriverEnRoute,
     canClearDriverEnRoute,
     canMarkDriverArrived,
+    canClearDriverArrived,
     canMarkDriverLooking,
     canClearDriverLooking,
     canMarkDriverLastCall,

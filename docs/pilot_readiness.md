@@ -263,6 +263,7 @@
 | Clear waiting at pickup | Done | `docs/pilot_clear_waiting_execution_report.md` |
 | Clear boarded | Done | `docs/pilot_clear_boarded_execution_report.md` |
 | Clear heading to pickup | Done | `docs/pilot_clear_enroute_execution_report.md` |
+| Clear arrived at pickup | Done | `docs/pilot_clear_arrived_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
