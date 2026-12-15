@@ -175,6 +175,10 @@ export type JourneyTripCard = {
   spottedVehicleAgeLabel: string | null;
   /** Relative age for the viewer's boarded signal. */
   boardedAgeLabel: string | null;
+  /** Relative age for the viewer's arrived-at-worksite signal. */
+  passengerArrivedAtWorksiteAgeLabel: string | null;
+  /** Relative age for the viewer's late-to-pickup estimate. */
+  passengerDelayedAgeLabel: string | null;
   /** Relative age for commute underway, for example "about 5 minutes ago". */
   driverUnderwayAgeLabel: string | null;
   /** Relative age for worksite arrival, for example "about 5 minutes ago". */
@@ -1258,6 +1262,7 @@ export function buildJourneyTripCard(input: {
   }>;
   passengerArrivedAtWorksiteCount?: number;
   passengerArrivedAtWorksiteByMe?: boolean;
+  passengerArrivedAtWorksiteAt?: Date | string | null;
   canMarkPassengerArrivedAtWorksite?: boolean;
   canClearPassengerArrivedAtWorksite?: boolean;
   passengerArrivedAtWorksiteMembers?: Array<{
@@ -1321,6 +1326,7 @@ export function buildJourneyTripCard(input: {
   canClearDriverDelayed?: boolean;
   passengerDelayedCount?: number;
   passengerDelayedByMe?: boolean;
+  passengerDelayedAt?: Date | string | null;
   passengerDelayMinutes?: number | null;
   passengerDelayedMembers?: Array<{
     profileId: string;
@@ -1683,6 +1689,12 @@ export function buildJourneyTripCard(input: {
   const boardedAgeLabel = input.boardedByMe
     ? composeSignalAgeLabel(input.boardedAt, signalNow)
     : null;
+  const passengerArrivedAtWorksiteAgeLabel = input.passengerArrivedAtWorksiteByMe
+    ? composeSignalAgeLabel(input.passengerArrivedAtWorksiteAt, signalNow)
+    : null;
+  const passengerDelayedAgeLabel = passengerDelayedByMe
+    ? composeSignalAgeLabel(input.passengerDelayedAt, signalNow)
+    : null;
   const driverUnderwayAgeLabel = underway
     ? composeSignalAgeLabel(input.driverUnderwayToWorksiteAt, signalNow)
     : null;
@@ -1703,13 +1715,15 @@ export function buildJourneyTripCard(input: {
     ? journeyCompletedAgeLabel
     : arrivedWorksite
       ? driverArrivedAtWorksiteAgeLabel
-      : underway
-        ? driverUnderwayAgeLabel
-        : arrived
-          ? (pickupMicroAgeLabel ?? driverArrivedAtPickupAgeLabel)
-          : enRoute
-            ? driverEnRouteAgeLabel
-            : null;
+      : passengersAtWorksite
+        ? passengerArrivedAtWorksiteAgeLabel
+        : underway
+          ? driverUnderwayAgeLabel
+          : arrived
+            ? (pickupMicroAgeLabel ?? driverArrivedAtPickupAgeLabel)
+            : enRoute
+              ? driverEnRouteAgeLabel
+              : null;
   const progressLabelWithAge = progressAgeLabel
     ? `${progress.progressLabel} · ${progressAgeLabel}`
     : progress.progressLabel;
@@ -2004,6 +2018,8 @@ export function buildJourneyTripCard(input: {
     waitingAtPickupAgeLabel,
     spottedVehicleAgeLabel,
     boardedAgeLabel,
+    passengerArrivedAtWorksiteAgeLabel,
+    passengerDelayedAgeLabel,
     driverUnderwayAgeLabel,
     driverArrivedAtWorksiteAgeLabel,
     journeyCompletedAgeLabel,

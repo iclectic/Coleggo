@@ -5821,6 +5821,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     walkingToPickupMembers,
     passengerDelayedCount,
     passengerDelayedByMe: Boolean(myAck?.passengerDelayedAt),
+    passengerDelayedAt: myAck?.passengerDelayedAt ?? null,
     passengerDelayMinutes: myAck?.passengerDelayMinutes ?? null,
     passengerDelayedMembers: passengerDelayedAttendances.map(
       (a: {
@@ -5859,6 +5860,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     boardedMembers,
     passengerArrivedAtWorksiteCount,
     passengerArrivedAtWorksiteByMe: Boolean(myAck?.passengerArrivedAtWorksiteAt),
+    passengerArrivedAtWorksiteAt: myAck?.passengerArrivedAtWorksiteAt ?? null,
     canMarkPassengerArrivedAtWorksite,
     canClearPassengerArrivedAtWorksite,
     passengerArrivedAtWorksiteMembers,

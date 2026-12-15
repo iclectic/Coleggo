@@ -510,13 +510,24 @@ class _NextJourneyCard extends ConsumerWidget {
                     .isNotEmpty ||
                 journey!.tripCard!.passengerArrivedAtWorksiteCount > 0)
               Text(
-                (journey!.tripCard!.passengerArrivedAtWorksiteLabel ?? '')
-                        .trim()
-                        .isNotEmpty
-                    ? journey!.tripCard!.passengerArrivedAtWorksiteLabel!
-                    : (journey!.tripCard!.passengerArrivedAtWorksiteByMe
-                        ? 'You have arrived at worksite · ${journey!.tripCard!.passengerArrivedAtWorksiteCount} member(s) arrived'
-                        : '${journey!.tripCard!.passengerArrivedAtWorksiteCount} member(s) arrived at worksite'),
+                () {
+                  final base =
+                      (journey!.tripCard!.passengerArrivedAtWorksiteLabel ?? '')
+                              .trim()
+                              .isNotEmpty
+                          ? journey!.tripCard!.passengerArrivedAtWorksiteLabel!
+                          : (journey!.tripCard!.passengerArrivedAtWorksiteByMe
+                              ? 'You have arrived at worksite · ${journey!.tripCard!.passengerArrivedAtWorksiteCount} member(s) arrived'
+                              : '${journey!.tripCard!.passengerArrivedAtWorksiteCount} member(s) arrived at worksite');
+                  if (!journey!.tripCard!.passengerArrivedAtWorksiteByMe) {
+                    return base;
+                  }
+                  final age =
+                      (journey!.tripCard!.passengerArrivedAtWorksiteAgeLabel ??
+                              '')
+                          .trim();
+                  return age.isEmpty ? base : '$base · $age';
+                }(),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             if ((journey!.tripCard!.allBoardedArrivedAtWorksiteLabel ?? '')
@@ -813,7 +824,13 @@ class _NextJourneyCard extends ConsumerWidget {
           if (journey?.tripCard?.passengerDelaySummaryLabel != null) ...[
             const SizedBox(height: 8),
             Text(
-              journey!.tripCard!.passengerDelaySummaryLabel!,
+              () {
+                final base = journey!.tripCard!.passengerDelaySummaryLabel!;
+                if (!journey!.tripCard!.passengerDelayedByMe) return base;
+                final age =
+                    (journey!.tripCard!.passengerDelayedAgeLabel ?? '').trim();
+                return age.isEmpty ? base : '$base · $age';
+              }(),
               style: Theme.of(context).textTheme.titleSmall,
             ),
             Text(
