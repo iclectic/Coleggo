@@ -530,6 +530,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 287. All boarded colleagues at worksite banner on the trip card. **Done** (`docs/pilot_all_worksite_execution_report.md`).
 288. Suggest driver confirm arrived at worksite when all boarded colleagues have marked arrival. **Done** (`docs/pilot_suggest_arrived_execution_report.md`).
 289. Notify driver when all boarded colleagues have marked worksite arrival. **Done** (`docs/pilot_all_worksite_notify_execution_report.md`).
+290. Suggest leave commute feedback after worksite arrival. **Done** (`docs/pilot_feedback_nudge_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

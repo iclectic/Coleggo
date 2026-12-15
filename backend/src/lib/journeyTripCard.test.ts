@@ -571,6 +571,45 @@ describe('buildJourneyTripCard', () => {
     );
   });
 
+  it('suggests leave feedback after worksite arrival when peers remain', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
+      canLeaveFeedback: true,
+      feedbackTargets: [
+        { profileId: 'p1', firstName: 'Alex', alreadySubmitted: false },
+        { profileId: 'p2', firstName: 'Jordan', alreadySubmitted: true },
+      ],
+    });
+    expect(card.canLeaveFeedback).toBe(true);
+    expect(card.suggestLeaveFeedback).toBe(true);
+    expect(card.suggestLeaveFeedbackLabel).toMatch(/commute feedback/i);
+    expect(card.timingNote).toMatch(/share brief commute feedback/i);
+    expect(card.summaryCopy).toMatch(
+      /Feedback: Share brief commute feedback for colleagues when ready/,
+    );
+  });
+
+  it('does not suggest leave feedback when every peer already has feedback', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
+      canLeaveFeedback: true,
+      feedbackTargets: [
+        { profileId: 'p1', firstName: 'Alex', alreadySubmitted: true },
+      ],
+    });
+    expect(card.canLeaveFeedback).toBe(false);
+    expect(card.suggestLeaveFeedback).toBe(false);
+    expect(card.suggestLeaveFeedbackLabel).toBeNull();
+  });
+
   it('allows clear passenger arrived-at-worksite when already marked', () => {
     const card = buildJourneyTripCard({
       departureWindow: '07:10-07:25',

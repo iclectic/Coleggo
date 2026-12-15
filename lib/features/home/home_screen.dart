@@ -1004,6 +1004,18 @@ class _NextJourneyCard extends ConsumerWidget {
                   journey!.tripCard!.feedbackTargets
                       .any((target) => target.alreadySubmitted))) ...[
             const SizedBox(height: 12),
+            if ((journey!.tripCard!.suggestLeaveFeedbackLabel ?? '')
+                    .trim()
+                    .isNotEmpty ||
+                journey!.tripCard!.suggestLeaveFeedback)
+              Text(
+                (journey!.tripCard!.suggestLeaveFeedbackLabel ?? '')
+                        .trim()
+                        .isNotEmpty
+                    ? journey!.tripCard!.suggestLeaveFeedbackLabel!
+                    : 'Share brief commute feedback for colleagues when ready.',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             _CommuteFeedbackPanel(
               journeyId: journey!.id,
               targets: journey!.tripCard!.feedbackTargets,

@@ -4268,7 +4268,7 @@ router.post('/:id/arrive-at-worksite', requireAuth, withIdempotency, async (req:
       userId: member.profile.userId,
       type: NotificationType.system,
       title: 'Arrived at worksite',
-      body: `${profile.firstName} has marked arrival at ${journey.circle.worksite.name}. This is a manual signal, not live GPS confirmation.`,
+      body: `${profile.firstName} has marked arrival at ${journey.circle.worksite.name}. Share brief commute feedback when ready. This is a manual signal, not live GPS confirmation.`,
       priority: NotificationPriority.actionRequired,
     });
   }
