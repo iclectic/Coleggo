@@ -733,7 +733,12 @@ router.post('/oauth/:provider/callback', async (req, res) => {
 router.post('/oauth/:provider/link', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`social-link:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many social link attempts. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many social link attempts. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'social-link' },
+    );
     return;
   }
   const provider = String(req.params.provider ?? '');
@@ -896,7 +901,12 @@ router.get('/oauth/identities', requireAuth, async (req: AuthRequest, res) => {
 router.post('/set-password', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`set-password:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many password updates. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many password updates. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'set-password' },
+    );
     return;
   }
   const schema = z.object({
@@ -966,7 +976,12 @@ router.post('/set-password', requireAuth, async (req: AuthRequest, res) => {
 router.delete('/oauth/:provider/link', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`social-unlink:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many social unlink attempts. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many social unlink attempts. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'social-unlink' },
+    );
     return;
   }
   const provider = String(req.params.provider ?? '');
@@ -1261,7 +1276,12 @@ router.post('/logout', async (req, res) => {
 router.post('/logout-all', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`logout-all:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many sign-out-everywhere attempts. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many sign-out-everywhere attempts. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'logout-all' },
+    );
     return;
   }
   if (!req.userId) {
@@ -1309,7 +1329,12 @@ router.get('/me', requireAuth, async (req: AuthRequest, res) => {
 router.post('/verify-workplace', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`verify-workplace:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many workplace verification attempts. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many workplace verification attempts. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'verify-workplace' },
+    );
     return;
   }
   const schema = z.object({ email: z.string().email() });
@@ -1402,7 +1427,12 @@ router.get('/preferences', requireAuth, async (req: AuthRequest, res) => {
 router.patch('/preferences', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`preferences:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many preference updates. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many preference updates. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'preferences' },
+    );
     return;
   }
   const schema = z.object({
@@ -1497,7 +1527,12 @@ router.get('/privacy-status', requireAuth, async (req: AuthRequest, res) => {
 router.get('/export', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`account-export:${req.userId ?? 'unknown'}`, 5, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many account exports. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many account exports. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'account-export' },
+    );
     return;
   }
   const user = await prisma.user.findUnique({
@@ -1577,7 +1612,12 @@ router.get('/export', requireAuth, async (req: AuthRequest, res) => {
 router.delete('/account', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`account-delete:${req.userId ?? 'unknown'}`, 5, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many account deletion attempts. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many account deletion attempts. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'account-delete' },
+    );
     return;
   }
   const user = await prisma.user.findUnique({
@@ -1637,7 +1677,12 @@ router.delete('/account', requireAuth, async (req: AuthRequest, res) => {
 router.post('/migrate', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`migrate:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many migration attempts. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many migration attempts. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'migrate' },
+    );
     return;
   }
   const parsed = migrateSchema.safeParse(req.body);

@@ -442,6 +442,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 201. Notification mark-read and legal hold change rate-limit exceeded domain audits. **Done** (`docs/pilot_notif_hold_rate_audit_execution_report.md`).
 202. Push device registration and test push rate-limit exceeded domain audits. **Done** (`docs/pilot_push_rate_audit_execution_report.md`).
 203. Invitation rotate, manual job and telemetry event rate-limit exceeded domain audits. **Done** (`docs/pilot_ops_write_rate_audit_execution_report.md`).
+204. Authenticated auth write rate-limit exceeded domain audits. **Done** (`docs/pilot_auth_write_rate_audit_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
