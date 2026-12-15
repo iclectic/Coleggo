@@ -820,7 +820,12 @@ router.post('/:id/pause-participation', requireAuth, withIdempotency, async (req
 router.post('/:id/leave', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`circle-leave:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many circle leave attempts. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many circle leave attempts. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'circle-leave' },
+    );
     return;
   }
   const id = paramId(req, 'id');
@@ -977,7 +982,12 @@ router.post('/:id/join', requireAuth, withIdempotency, async (req: AuthRequest, 
 router.post('/:id/accept', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`circle-accept:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many circle accept attempts. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many circle accept attempts. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'circle-accept' },
+    );
     return;
   }
   const id = paramId(req, 'id');
@@ -1063,7 +1073,12 @@ router.post('/:id/accept', requireAuth, withIdempotency, async (req: AuthRequest
 router.post('/:id/decline', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`circle-decline:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many circle decline attempts. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many circle decline attempts. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'circle-decline' },
+    );
     return;
   }
   const id = paramId(req, 'id');
