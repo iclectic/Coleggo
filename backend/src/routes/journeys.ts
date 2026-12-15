@@ -856,6 +856,123 @@ router.post('/:id/driver-delayed', requireAuth, withIdempotency, async (req: Aut
 });
 
 /**
+ * Clear a manual running-late estimate once the driver is back on the Circle plan.
+ */
+router.post('/:id/clear-driver-delay', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`driver-delayed:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many running-late signals. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'driver-delayed' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_DELAYED_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (journey.driverArrivedAtWorksiteAt) {
+    res.status(409).json({
+      error: 'Cannot clear a running-late estimate after arrival at worksite.',
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  const leadMembership = journey.circle.memberships.find(
+    (member) =>
+      member.role === MembershipRole.organiser || member.role === MembershipRole.driver,
+  );
+  const assignedDriverId = journey.driverId ?? leadMembership?.profileId ?? null;
+  const canSignal =
+    Boolean(membership)
+    && !membership?.paused
+    && (
+      assignedDriverId === profile.id
+      || membership?.role === MembershipRole.organiser
+      || membership?.role === MembershipRole.driver
+      || membership?.role === MembershipRole.backupDriver
+    );
+  if (!canSignal) {
+    res.status(403).json({
+      error: 'Only the journey driver or Circle organiser can clear a running-late estimate.',
+    });
+    return;
+  }
+  if (!journey.driverDelayedAt && journey.driverDelayMinutes == null) {
+    res.json({
+      delayed: false,
+      alreadyCleared: true,
+      driverDelayedAt: null,
+      driverDelayMinutes: null,
+      driverDelayLabel: null,
+    });
+    return;
+  }
+  const updated = await prisma.journeyOccurrence.update({
+    where: { id },
+    data: {
+      driverDelayedAt: null,
+      driverDelayMinutes: null,
+    },
+  });
+  await recordEvent({
+    type: 'journey_driver_delay_cleared',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      driverProfileId: profile.id,
+      previousDelayMinutes: journey.driverDelayMinutes,
+    },
+  });
+  for (const member of journey.circle.memberships) {
+    if (member.profileId === profile.id || member.paused) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: NotificationType.system,
+      title: 'Driver delay cleared',
+      body: `${profile.firstName} cleared the running-late estimate. Planned Circle times still apply; this is not live traffic ETA.`,
+      priority: NotificationPriority.normal,
+    });
+  }
+  res.json({
+    delayed: false,
+    alreadyCleared: false,
+    driverDelayedAt: updated.driverDelayedAt,
+    driverDelayMinutes: updated.driverDelayMinutes,
+    driverDelayLabel: null,
+  });
+});
+
+/**
  * Manual driver signal: arrived at the agreed public pickup.
  * If heading-to-pickup was skipped, it is set at the same time.
  */
@@ -1661,6 +1778,10 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     isDriverActor && !journey.driverArrivedAtWorksiteAt;
   const canMarkDriverDelayed =
     isDriverActor && !journey.driverArrivedAtWorksiteAt;
+  const canClearDriverDelayed =
+    isDriverActor
+    && !journey.driverArrivedAtWorksiteAt
+    && Boolean(journey.driverDelayedAt || journey.driverDelayMinutes != null);
   const canMarkWaitingAtPickup =
     Boolean(myMembership)
     && !myMembership?.paused
@@ -1731,6 +1852,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     canMarkJourneyUnderway,
     canMarkArrivedAtWorksite,
     canMarkDriverDelayed,
+    canClearDriverDelayed,
     feedbackTargets,
     canLeaveFeedback,
     feedbackTagOptions: listCommuteFeedbackTagOptions(),

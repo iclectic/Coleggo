@@ -561,6 +561,15 @@ class _NextJourneyCard extends ConsumerWidget {
               ],
             ),
           ],
+          if (journey?.tripCard?.canClearDriverDelayed == true) ...[
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => ref
+                  .read(appControllerProvider.notifier)
+                  .clearDriverDelayed(journey!.id),
+              child: const Text('Clear running-late estimate'),
+            ),
+          ],
           if (journey?.tripCard?.canMarkDriverArrived == true) ...[
             const SizedBox(height: 8),
             FilledButton(

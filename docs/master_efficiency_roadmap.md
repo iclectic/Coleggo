@@ -489,6 +489,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 246. Post-trip peer commute feedback for drivers and passengers (behavioural tags, not star ratings). **Done** (`docs/pilot_commute_feedback_execution_report.md`).
 247. Trip card seat fill from Circle capacity, confirmations and boarding. **Done** (`docs/pilot_seat_fill_execution_report.md`).
 248. Copyable plain-text trip summary from the next-journey card. **Done** (`docs/pilot_trip_summary_copy_execution_report.md`).
+249. Clear driver running-late estimate on the trip card. **Done** (`docs/pilot_clear_delay_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
