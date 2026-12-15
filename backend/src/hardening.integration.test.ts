@@ -1018,5 +1018,55 @@ describe('Pilot hardening steps', () => {
         return payload?.keyPrefix === 'migrate';
       }),
     ).toBe(true);
+    resetRateLimits();
+
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const response = await request(app)
+        .post('/auth/login')
+        .send({});
+      expect([400, 429]).toContain(response.status);
+    }
+    const loginLimited = await request(app)
+      .post('/auth/login')
+      .send({});
+    expect(loginLimited.status).toBe(429);
+    expect(loginLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'login';
+      }),
+    ).toBe(true);
+    resetRateLimits();
+
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const response = await request(app)
+        .post('/auth/register-account')
+        .send({});
+      expect([400, 429]).toContain(response.status);
+    }
+    const registerAccountLimited = await request(app)
+      .post('/auth/register-account')
+      .send({});
+    expect(registerAccountLimited.status).toBe(429);
+    expect(registerAccountLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'register-account';
+      }),
+    ).toBe(true);
   });
 });
