@@ -779,5 +779,59 @@ describe('Pilot hardening steps', () => {
         return payload?.keyPrefix === 'legal-hold';
       }),
     ).toBe(true);
+    resetRateLimits();
+
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const response = await request(app)
+        .post('/push/devices')
+        .set('Authorization', `Bearer ${token}`)
+        .send({});
+      expect([400, 429]).toContain(response.status);
+    }
+    const pushDeviceLimited = await request(app)
+      .post('/push/devices')
+      .set('Authorization', `Bearer ${token}`)
+      .send({});
+    expect(pushDeviceLimited.status).toBe(429);
+    expect(pushDeviceLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'push-device';
+      }),
+    ).toBe(true);
+    resetRateLimits();
+
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const response = await request(app)
+        .post('/push/test')
+        .set('Authorization', `Bearer ${token}`)
+        .send({ title: 'x', body: 'x' });
+      expect([400, 429]).toContain(response.status);
+    }
+    const pushTestLimited = await request(app)
+      .post('/push/test')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ title: 'x', body: 'x' });
+    expect(pushTestLimited.status).toBe(429);
+    expect(pushTestLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'push-test';
+      }),
+    ).toBe(true);
   });
 });
