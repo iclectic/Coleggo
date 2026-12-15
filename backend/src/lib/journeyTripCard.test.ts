@@ -57,6 +57,22 @@ describe('composeSignalAgeLabel', () => {
       'about 1 hour ago',
     );
   });
+
+  it('honours a shorter phase-specific stale threshold', () => {
+    const now = new Date('2026-12-15T08:20:00.000Z');
+    expect(
+      composeSignalAgeLabel('2026-12-15T08:12:00.000Z', now, {
+        warnIfStale: true,
+        staleAfterMinutes: 10,
+      }),
+    ).toBe('about 8 minutes ago');
+    expect(
+      composeSignalAgeLabel('2026-12-15T08:10:00.000Z', now, {
+        warnIfStale: true,
+        staleAfterMinutes: 10,
+      }),
+    ).toBe('about 10 minutes ago · may be out of date');
+  });
 });
 
 describe('composeThanksPendingLabel', () => {
@@ -1376,6 +1392,37 @@ describe('buildJourneyTripCard', () => {
     );
     expect(card.progressLabel).toMatch(
       /heading to pickup · about 25 minutes ago · may be out of date/i,
+    );
+  });
+
+  it('uses a shorter stale threshold for looking micro-signals', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverArrivedAtPickupAt: '2026-12-15T07:00:00.000Z',
+      driverLookingAtPickupAt: '2026-12-15T07:00:00.000Z',
+      now: '2026-12-15T07:12:00.000Z',
+    });
+    expect(card.driverLookingAgeLabel).toBe(
+      'about 12 minutes ago · may be out of date',
+    );
+    expect(card.driverArrivedAtPickupAgeLabel).toBe('about 12 minutes ago');
+  });
+
+  it('uses a readiness stale threshold for waiting-at-pickup', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      waitingAtPickupByMe: true,
+      waitingAtPickupAt: '2026-12-15T07:00:00.000Z',
+      now: '2026-12-15T07:16:00.000Z',
+    });
+    expect(card.waitingAtPickupAgeLabel).toBe(
+      'about 16 minutes ago · may be out of date',
     );
   });
 

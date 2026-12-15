@@ -689,6 +689,10 @@ export function composeFeedbackPendingLabel(input: {
 
 /** Soft threshold before a manual trip signal is treated as possibly out of date. */
 export const SIGNAL_STALE_AFTER_MINUTES = 20;
+/** Shorter soft threshold for looking / last-call / ready-to-board micro-signals. */
+export const SIGNAL_STALE_MICRO_MINUTES = 10;
+/** Soft threshold for walking / waiting / spotted passenger readiness. */
+export const SIGNAL_STALE_READINESS_MINUTES = 15;
 
 export type ComposeSignalAgeOptions = {
   /** When true, ages at or past the soft threshold append a stale warning. */
@@ -1703,6 +1707,14 @@ export function buildJourneyTripCard(input: {
       ? new Date(input.now)
       : input.now;
   const activeAgeOptions: ComposeSignalAgeOptions = { warnIfStale: true };
+  const microAgeOptions: ComposeSignalAgeOptions = {
+    warnIfStale: true,
+    staleAfterMinutes: SIGNAL_STALE_MICRO_MINUTES,
+  };
+  const readinessAgeOptions: ComposeSignalAgeOptions = {
+    warnIfStale: true,
+    staleAfterMinutes: SIGNAL_STALE_READINESS_MINUTES,
+  };
   const driverEnRouteAgeLabel = enRoute
     ? composeSignalAgeLabel(input.driverDepartedForPickupAt, signalNow, activeAgeOptions)
     : null;
@@ -1710,22 +1722,22 @@ export function buildJourneyTripCard(input: {
     ? composeSignalAgeLabel(input.driverArrivedAtPickupAt, signalNow, activeAgeOptions)
     : null;
   const driverLookingAgeLabel = looking
-    ? composeSignalAgeLabel(input.driverLookingAtPickupAt, signalNow, activeAgeOptions)
+    ? composeSignalAgeLabel(input.driverLookingAtPickupAt, signalNow, microAgeOptions)
     : null;
   const driverLastCallAgeLabel = lastCall
-    ? composeSignalAgeLabel(input.driverLastCallAt, signalNow, activeAgeOptions)
+    ? composeSignalAgeLabel(input.driverLastCallAt, signalNow, microAgeOptions)
     : null;
   const driverReadyToBoardAgeLabel = readyToBoard
-    ? composeSignalAgeLabel(input.driverReadyToBoardAt, signalNow, activeAgeOptions)
+    ? composeSignalAgeLabel(input.driverReadyToBoardAt, signalNow, microAgeOptions)
     : null;
   const walkingToPickupAgeLabel = input.walkingToPickupByMe
-    ? composeSignalAgeLabel(input.walkingToPickupAt, signalNow, activeAgeOptions)
+    ? composeSignalAgeLabel(input.walkingToPickupAt, signalNow, readinessAgeOptions)
     : null;
   const waitingAtPickupAgeLabel = input.waitingAtPickupByMe
-    ? composeSignalAgeLabel(input.waitingAtPickupAt, signalNow, activeAgeOptions)
+    ? composeSignalAgeLabel(input.waitingAtPickupAt, signalNow, readinessAgeOptions)
     : null;
   const spottedVehicleAgeLabel = input.spottedVehicleByMe
-    ? composeSignalAgeLabel(input.spottedVehicleAt, signalNow, activeAgeOptions)
+    ? composeSignalAgeLabel(input.spottedVehicleAt, signalNow, readinessAgeOptions)
     : null;
   const boardedAgeLabel = input.boardedByMe
     ? composeSignalAgeLabel(input.boardedAt, signalNow, activeAgeOptions)

@@ -558,6 +558,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 315. Relative age on commute feedback submission. **Done** (`docs/pilot_feedback_age_execution_report.md`).
 316. Relative ages on per-colleague feedback targets. **Done** (`docs/pilot_feedback_target_age_execution_report.md`).
 317. Soft stale warning when active manual trip ages exceed a threshold. **Done** (`docs/pilot_stale_signal_execution_report.md`).
+318. Phase-tuned soft stale thresholds for micro and readiness signals. **Done** (`docs/pilot_stale_phases_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
