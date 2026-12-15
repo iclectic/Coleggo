@@ -284,6 +284,7 @@
 | Suggest leave commute feedback | Done | `docs/pilot_feedback_nudge_execution_report.md` |
 | Mark commute complete | Done | `docs/pilot_journey_complete_execution_report.md` |
 | Pending feedback roster | Done | `docs/pilot_feedback_roster_execution_report.md` |
+| Clear commute complete | Done | `docs/pilot_clear_complete_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

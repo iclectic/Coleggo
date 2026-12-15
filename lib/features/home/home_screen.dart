@@ -1029,6 +1029,15 @@ class _NextJourneyCard extends ConsumerWidget {
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
+          if (journey?.tripCard?.canClearJourneyComplete == true) ...[
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => ref
+                  .read(appControllerProvider.notifier)
+                  .clearJourneyComplete(journey!.id),
+              child: const Text('Clear commute complete'),
+            ),
+          ],
           if (journey?.tripCard != null &&
               (journey!.tripCard!.canLeaveFeedback ||
                   journey!.tripCard!.feedbackTargets

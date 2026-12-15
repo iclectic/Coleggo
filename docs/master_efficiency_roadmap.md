@@ -533,6 +533,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 290. Suggest leave commute feedback after worksite arrival. **Done** (`docs/pilot_feedback_nudge_execution_report.md`).
 291. Mark commute complete after worksite arrival. **Done** (`docs/pilot_journey_complete_execution_report.md`).
 292. Named pending-feedback roster on the trip card. **Done** (`docs/pilot_feedback_roster_execution_report.md`).
+293. Clear commute-complete mark and reopen today's journey. **Done** (`docs/pilot_clear_complete_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

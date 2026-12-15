@@ -666,6 +666,7 @@ describe('buildJourneyTripCard', () => {
       driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
       journeyCompleted: true,
       canMarkJourneyComplete: true,
+      canClearJourneyComplete: true,
       canClearArrivedAtWorksite: true,
       canLeaveFeedback: true,
       feedbackTargets: [
@@ -677,6 +678,7 @@ describe('buildJourneyTripCard', () => {
     expect(card.progressLabel).toBe('Commute complete');
     expect(card.canMarkJourneyComplete).toBe(false);
     expect(card.suggestMarkJourneyComplete).toBe(false);
+    expect(card.canClearJourneyComplete).toBe(true);
     expect(card.canClearArrivedAtWorksite).toBe(false);
     expect(card.canLeaveFeedback).toBe(false);
     expect(card.timingNote).toMatch(/marked complete/i);
