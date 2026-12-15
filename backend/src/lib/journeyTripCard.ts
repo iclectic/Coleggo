@@ -167,6 +167,14 @@ export type JourneyTripCard = {
   driverLastCallAgeLabel: string | null;
   /** Relative age for ready-for-boarding, for example "about 5 minutes ago". */
   driverReadyToBoardAgeLabel: string | null;
+  /** Relative age for the viewer's on-the-way-to-pickup signal. */
+  walkingToPickupAgeLabel: string | null;
+  /** Relative age for the viewer's waiting-at-pickup signal. */
+  waitingAtPickupAgeLabel: string | null;
+  /** Relative age for the viewer's can-see-the-vehicle signal. */
+  spottedVehicleAgeLabel: string | null;
+  /** Relative age for the viewer's boarded signal. */
+  boardedAgeLabel: string | null;
   /** Relative age for commute underway, for example "about 5 minutes ago". */
   driverUnderwayAgeLabel: string | null;
   /** Relative age for worksite arrival, for example "about 5 minutes ago". */
@@ -1214,6 +1222,7 @@ export function buildJourneyTripCard(input: {
   }>;
   waitingAtPickupCount?: number;
   waitingAtPickupByMe?: boolean;
+  waitingAtPickupAt?: Date | string | null;
   canMarkWaitingAtPickup?: boolean;
   canClearWaitingAtPickup?: boolean;
   waitingAtPickupMembers?: Array<{
@@ -1222,6 +1231,7 @@ export function buildJourneyTripCard(input: {
   }>;
   spottedVehicleCount?: number;
   spottedVehicleByMe?: boolean;
+  spottedVehicleAt?: Date | string | null;
   canMarkSpottedVehicle?: boolean;
   canClearSpottedVehicle?: boolean;
   spottedVehicleMembers?: Array<{
@@ -1230,6 +1240,7 @@ export function buildJourneyTripCard(input: {
   }>;
   walkingToPickupCount?: number;
   walkingToPickupByMe?: boolean;
+  walkingToPickupAt?: Date | string | null;
   canMarkWalkingToPickup?: boolean;
   canClearWalkingToPickup?: boolean;
   walkingToPickupMembers?: Array<{
@@ -1238,6 +1249,7 @@ export function buildJourneyTripCard(input: {
   }>;
   boardedCount?: number;
   boardedByMe?: boolean;
+  boardedAt?: Date | string | null;
   canMarkBoarded?: boolean;
   canClearBoarded?: boolean;
   boardedMembers?: Array<{
@@ -1659,6 +1671,18 @@ export function buildJourneyTripCard(input: {
   const driverReadyToBoardAgeLabel = readyToBoard
     ? composeSignalAgeLabel(input.driverReadyToBoardAt, signalNow)
     : null;
+  const walkingToPickupAgeLabel = input.walkingToPickupByMe
+    ? composeSignalAgeLabel(input.walkingToPickupAt, signalNow)
+    : null;
+  const waitingAtPickupAgeLabel = input.waitingAtPickupByMe
+    ? composeSignalAgeLabel(input.waitingAtPickupAt, signalNow)
+    : null;
+  const spottedVehicleAgeLabel = input.spottedVehicleByMe
+    ? composeSignalAgeLabel(input.spottedVehicleAt, signalNow)
+    : null;
+  const boardedAgeLabel = input.boardedByMe
+    ? composeSignalAgeLabel(input.boardedAt, signalNow)
+    : null;
   const driverUnderwayAgeLabel = underway
     ? composeSignalAgeLabel(input.driverUnderwayToWorksiteAt, signalNow)
     : null;
@@ -1976,6 +2000,10 @@ export function buildJourneyTripCard(input: {
     driverLookingAgeLabel,
     driverLastCallAgeLabel,
     driverReadyToBoardAgeLabel,
+    walkingToPickupAgeLabel,
+    waitingAtPickupAgeLabel,
+    spottedVehicleAgeLabel,
+    boardedAgeLabel,
     driverUnderwayAgeLabel,
     driverArrivedAtWorksiteAgeLabel,
     journeyCompletedAgeLabel,

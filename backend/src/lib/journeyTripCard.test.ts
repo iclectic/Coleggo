@@ -1142,17 +1142,20 @@ describe('buildJourneyTripCard', () => {
       workplaceName: 'Green Corridor',
       spottedVehicleCount: 2,
       spottedVehicleByMe: true,
+      spottedVehicleAt: '2026-12-15T07:11:00.000Z',
       canMarkSpottedVehicle: true,
       canClearSpottedVehicle: true,
       spottedVehicleMembers: [
         { profileId: 'p1', firstName: 'Alex' },
         { profileId: 'p2', firstName: 'Jordan' },
       ],
+      now: '2026-12-15T07:14:00.000Z',
     });
     expect(card.spottedVehicleCount).toBe(2);
     expect(card.spottedVehicleByMe).toBe(true);
     expect(card.canMarkSpottedVehicle).toBe(false);
     expect(card.canClearSpottedVehicle).toBe(true);
+    expect(card.spottedVehicleAgeLabel).toBe('about 3 minutes ago');
     expect(card.spottedVehicleLabel).toBe('Alex and Jordan can see the vehicle');
     expect(card.summaryCopy).toMatch(/Spotted vehicle: Alex and Jordan can see the vehicle/);
   });
@@ -1165,19 +1168,24 @@ describe('buildJourneyTripCard', () => {
       workplaceName: 'Green Corridor',
       waitingAtPickupCount: 2,
       waitingAtPickupByMe: true,
+      waitingAtPickupAt: '2026-12-15T07:08:00.000Z',
       canMarkWaitingAtPickup: true,
       canClearWaitingAtPickup: true,
       boardedCount: 1,
       boardedByMe: true,
+      boardedAt: '2026-12-15T07:12:00.000Z',
       canMarkBoarded: true,
+      now: '2026-12-15T07:15:00.000Z',
     });
     expect(card.waitingAtPickupCount).toBe(2);
     expect(card.waitingAtPickupByMe).toBe(true);
+    expect(card.waitingAtPickupAgeLabel).toBe('about 7 minutes ago');
     expect(card.canMarkWaitingAtPickup).toBe(false);
     expect(card.canClearWaitingAtPickup).toBe(false);
     expect(card.canMarkWalkingToPickup).toBe(false);
     expect(card.boardedCount).toBe(1);
     expect(card.boardedByMe).toBe(true);
+    expect(card.boardedAgeLabel).toBe('about 3 minutes ago');
     expect(card.canMarkBoarded).toBe(false);
     expect(card.canClearBoarded).toBe(false);
     expect(card.progressPhase).toBe('passengers_boarded');
@@ -1217,11 +1225,14 @@ describe('buildJourneyTripCard', () => {
       workplaceName: 'Green Corridor',
       walkingToPickupCount: 2,
       walkingToPickupByMe: true,
+      walkingToPickupAt: '2026-12-15T07:05:00.000Z',
       canMarkWalkingToPickup: true,
       canClearWalkingToPickup: true,
+      now: '2026-12-15T07:10:00.000Z',
     });
     expect(card.walkingToPickupCount).toBe(2);
     expect(card.walkingToPickupByMe).toBe(true);
+    expect(card.walkingToPickupAgeLabel).toBe('about 5 minutes ago');
     expect(card.canMarkWalkingToPickup).toBe(false);
     expect(card.canClearWalkingToPickup).toBe(true);
   });
