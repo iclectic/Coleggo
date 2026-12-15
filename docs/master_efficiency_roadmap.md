@@ -565,6 +565,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 322. Separate stale notes on passenger readiness roster rows. **Done** (`docs/pilot_readiness_stale_ui_execution_report.md`).
 323. Separate stale notes on passenger worksite and delay rows. **Done** (`docs/pilot_passenger_stale_ui_execution_report.md`).
 324. Suggest clearing a stale progress mark when the viewer can undo it. **Done** (`docs/pilot_stale_refresh_nudge_execution_report.md`).
+325. One-tap reconfirm that refreshes a stale progress mark. **Done** (`docs/pilot_stale_reconfirm_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

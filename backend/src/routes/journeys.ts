@@ -2063,6 +2063,216 @@ router.post('/:id/clear-depart-for-pickup', requireAuth, withIdempotency, async 
 });
 
 /**
+ * One-tap reconfirm: refresh the current progress mark timestamp without clearing it.
+ * Manual only; not live GPS.
+ */
+router.post('/:id/refresh-progress-signal', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`refresh-progress:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many progress refreshes. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'refresh-progress' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_ENROUTE_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+      attendances: true,
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (
+    journey.state !== JourneyState.scheduled
+    && journey.state !== JourneyState.awaitingConfirmation
+    && journey.state !== JourneyState.confirmed
+  ) {
+    res.status(409).json({
+      error: `Cannot refresh progress while the journey is ${journey.state}.`,
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  const leadMembership = journey.circle.memberships.find(
+    (member) =>
+      member.role === MembershipRole.organiser || member.role === MembershipRole.driver,
+  );
+  const assignedDriverId = journey.driverId ?? leadMembership?.profileId ?? null;
+  const canDriverSignal =
+    Boolean(membership)
+    && !membership?.paused
+    && (
+      assignedDriverId === profile.id
+      || membership?.role === MembershipRole.organiser
+      || membership?.role === MembershipRole.driver
+      || membership?.role === MembershipRole.backupDriver
+    );
+  const refreshedAt = new Date();
+  let signalKey: string | null = null;
+  let data: Record<string, Date> | null = null;
+
+  if (journey.driverMarkedCompleteAt) {
+    res.status(409).json({
+      error: 'Completed journeys do not refresh a progress mark this way.',
+    });
+    return;
+  }
+  if (journey.driverArrivedAtWorksiteAt) {
+    if (!canDriverSignal) {
+      res.status(403).json({
+        error: 'Only the journey driver or Circle organiser can refresh this progress mark.',
+      });
+      return;
+    }
+    signalKey = 'driverArrivedAtWorksiteAt';
+    data = { driverArrivedAtWorksiteAt: refreshedAt };
+  } else if (journey.driverUnderwayToWorksiteAt) {
+    if (!canDriverSignal) {
+      res.status(403).json({
+        error: 'Only the journey driver or Circle organiser can refresh this progress mark.',
+      });
+      return;
+    }
+    signalKey = 'driverUnderwayToWorksiteAt';
+    data = { driverUnderwayToWorksiteAt: refreshedAt };
+  } else if (journey.driverLastCallAt) {
+    if (!canDriverSignal) {
+      res.status(403).json({
+        error: 'Only the journey driver or Circle organiser can refresh this progress mark.',
+      });
+      return;
+    }
+    signalKey = 'driverLastCallAt';
+    data = { driverLastCallAt: refreshedAt };
+  } else if (journey.driverLookingAtPickupAt) {
+    if (!canDriverSignal) {
+      res.status(403).json({
+        error: 'Only the journey driver or Circle organiser can refresh this progress mark.',
+      });
+      return;
+    }
+    signalKey = 'driverLookingAtPickupAt';
+    data = { driverLookingAtPickupAt: refreshedAt };
+  } else if (journey.driverReadyToBoardAt) {
+    if (!canDriverSignal) {
+      res.status(403).json({
+        error: 'Only the journey driver or Circle organiser can refresh this progress mark.',
+      });
+      return;
+    }
+    signalKey = 'driverReadyToBoardAt';
+    data = { driverReadyToBoardAt: refreshedAt };
+  } else if (journey.driverArrivedAtPickupAt) {
+    if (!canDriverSignal) {
+      res.status(403).json({
+        error: 'Only the journey driver or Circle organiser can refresh this progress mark.',
+      });
+      return;
+    }
+    signalKey = 'driverArrivedAtPickupAt';
+    data = { driverArrivedAtPickupAt: refreshedAt };
+  } else if (journey.driverDepartedForPickupAt) {
+    if (!canDriverSignal) {
+      res.status(403).json({
+        error: 'Only the journey driver or Circle organiser can refresh this progress mark.',
+      });
+      return;
+    }
+    signalKey = 'driverDepartedForPickupAt';
+    data = { driverDepartedForPickupAt: refreshedAt };
+  } else {
+    const ownAttendance = journey.attendances.find(
+      (row) => row.profileId === profile.id && row.passengerArrivedAtWorksiteAt,
+    );
+    if (ownAttendance?.passengerArrivedAtWorksiteAt) {
+      if (!membership || membership.paused) {
+        res.status(403).json({
+          error: 'Only an active Circle member can refresh their worksite arrival mark.',
+        });
+        return;
+      }
+      await prisma.attendance.update({
+        where: { id: ownAttendance.id },
+        data: { passengerArrivedAtWorksiteAt: refreshedAt },
+      });
+      await recordEvent({
+        type: 'journey_progress_signal_refreshed',
+        actorUserId: req.userId,
+        subjectType: 'journey',
+        subjectId: id,
+        payload: {
+          signalKey: 'passengerArrivedAtWorksiteAt',
+          refreshedAt: refreshedAt.toISOString(),
+        },
+      });
+      res.json({
+        refreshed: true,
+        signalKey: 'passengerArrivedAtWorksiteAt',
+        refreshedAt: refreshedAt.toISOString(),
+      });
+      return;
+    }
+    res.status(409).json({
+      error: 'No active progress mark is available to refresh.',
+    });
+    return;
+  }
+
+  const updated = await prisma.journeyOccurrence.update({
+    where: { id },
+    data: data!,
+  });
+  await recordEvent({
+    type: 'journey_progress_signal_refreshed',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      signalKey,
+      refreshedAt: refreshedAt.toISOString(),
+    },
+  });
+  res.json({
+    refreshed: true,
+    signalKey,
+    refreshedAt: refreshedAt.toISOString(),
+    driverDepartedForPickupAt: updated.driverDepartedForPickupAt,
+    driverArrivedAtPickupAt: updated.driverArrivedAtPickupAt,
+    driverLookingAtPickupAt: updated.driverLookingAtPickupAt,
+    driverLastCallAt: updated.driverLastCallAt,
+    driverReadyToBoardAt: updated.driverReadyToBoardAt,
+    driverUnderwayToWorksiteAt: updated.driverUnderwayToWorksiteAt,
+    driverArrivedAtWorksiteAt: updated.driverArrivedAtWorksiteAt,
+  });
+});
+
+/**
  * Manual driver signal: running late by a preset number of minutes.
  * Not live traffic ETA; colleagues still see Circle timetable times on the trip card.
  */
