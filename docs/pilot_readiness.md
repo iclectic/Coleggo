@@ -201,6 +201,7 @@
 | Rate-limit audit coverage guard | Done | `docs/pilot_rate_audit_guard_execution_report.md` |
 | IP rate-limit policy catalogue | Done | `docs/pilot_ip_rate_policies_execution_report.md` |
 | IP rate-limit snapshot | Done | `docs/pilot_ip_rate_snapshot_execution_report.md` |
+| Rate-limits facilitator demo | Done | `docs/pilot_rate_limits_demo_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
@@ -228,6 +229,7 @@ bash backend/scripts/demo_pilot_validation_pack.sh
 bash backend/scripts/demo_pilot_organiser_ops.sh
 bash backend/scripts/demo_pilot_overnight.sh
 bash backend/scripts/demo_pilot_social_oauth.sh
+bash backend/scripts/demo_pilot_rate_limits.sh
 ```
 
 In the Flutter backend build (Settings):
