@@ -1889,7 +1889,7 @@ class AppController extends Notifier<AppState> {
   }
 
   Future<void> acknowledgeMeetingPoint(String journeyId) async {
-    final journeyRepo = _ref.read(journeyRepositoryProvider);
+    final journeyRepo = ref.read(journeyRepositoryProvider);
     final result = await journeyRepo.acknowledgeMeetingPoint(
       journeyId: journeyId,
       idempotencyKey: 'pickup-ack-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
