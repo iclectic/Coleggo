@@ -195,6 +195,21 @@ describe('Pilot connectivity (SSO, push, journey notify)', () => {
     expect(organiser.status).toBe(201);
     organiserToken = organiser.body.accessToken;
 
+    const organiserStart = await request(app)
+      .post('/auth/verify-workplace/start')
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .send({ email: 'ops@auditworks.example' });
+    expect(organiserStart.status).toBe(200);
+    const organiserVerified = await request(app)
+      .post('/auth/verify-workplace')
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .send({
+        email: 'ops@auditworks.example',
+        code: organiserStart.body.mockCode,
+      });
+    expect(organiserVerified.status).toBe(200);
+    expect(organiserVerified.body.verified).toBe(true);
+
     const passenger = await request(app).post('/auth/register').send({
       email: 'pat@auditworks.example',
       password: 'Password123!',

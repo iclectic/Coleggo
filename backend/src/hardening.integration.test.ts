@@ -69,6 +69,21 @@ describe('Pilot hardening steps', () => {
     token = register.body.accessToken;
     userId = register.body.user.id;
 
+    const startVerify = await request(app)
+      .post('/auth/verify-workplace/start')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ email: 'ops@hardening.example' });
+    expect(startVerify.status).toBe(200);
+    const verified = await request(app)
+      .post('/auth/verify-workplace')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        email: 'ops@hardening.example',
+        code: startVerify.body.mockCode,
+      });
+    expect(verified.status).toBe(200);
+    expect(verified.body.verified).toBe(true);
+
     await request(app)
       .post('/auth/migrate')
       .set('Authorization', `Bearer ${token}`)
