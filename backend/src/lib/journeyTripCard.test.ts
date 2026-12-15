@@ -1,6 +1,7 @@
 import {
   areAllBoardedArrivedAtWorksite,
   areAllEligiblePassengersThanked,
+  areAllTravellingPassengersBoarded,
   buildJourneyTripCard,
   composeDriverDelayLabel,
   composePassengerDelayLabel,
@@ -195,6 +196,73 @@ describe('areAllBoardedArrivedAtWorksite', () => {
           status: 'notTravelling',
         },
       ]),
+    ).toBe(true);
+  });
+});
+
+describe('areAllTravellingPassengersBoarded', () => {
+  it('is false with no travelling passengers', () => {
+    expect(
+      areAllTravellingPassengersBoarded({
+        driverProfileId: 'driver-1',
+        attendances: [],
+      }),
+    ).toBe(false);
+    expect(
+      areAllTravellingPassengersBoarded({
+        driverProfileId: 'driver-1',
+        attendances: [
+          { profileId: 'driver-1', status: 'travelling', boardedAt: null },
+        ],
+      }),
+    ).toBe(false);
+  });
+
+  it('is true only when every travelling passenger has boarded', () => {
+    expect(
+      areAllTravellingPassengersBoarded({
+        driverProfileId: 'driver-1',
+        attendances: [
+          {
+            profileId: 'p1',
+            status: 'travelling',
+            boardedAt: '2026-12-15T07:20:00.000Z',
+          },
+          { profileId: 'p2', status: 'travelling', boardedAt: null },
+          {
+            profileId: 'driver-1',
+            status: 'travelling',
+            boardedAt: null,
+          },
+        ],
+      }),
+    ).toBe(false);
+    expect(
+      areAllTravellingPassengersBoarded({
+        driverProfileId: 'driver-1',
+        attendances: [
+          {
+            profileId: 'p1',
+            status: 'travelling',
+            boardedAt: '2026-12-15T07:20:00.000Z',
+          },
+          {
+            profileId: 'p2',
+            status: 'travelling',
+            boardedAt: '2026-12-15T07:21:00.000Z',
+          },
+          {
+            profileId: 'skip-1',
+            status: 'notTravelling',
+            boardedAt: null,
+          },
+          {
+            profileId: 'driver-1',
+            status: 'travelling',
+            boardedAt: null,
+          },
+        ],
+      }),
     ).toBe(true);
   });
 });
@@ -734,6 +802,51 @@ describe('buildJourneyTripCard', () => {
     expect(card.summaryCopy).toMatch(
       /Worksite check: All boarded colleagues have marked arrival at worksite/,
     );
+  });
+
+  it('suggests mark underway when all travelling passengers have boarded', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      boardedCount: 2,
+      allTravellingBoarded: true,
+      canMarkJourneyUnderway: true,
+    });
+    expect(card.allTravellingBoarded).toBe(true);
+    expect(card.allTravellingBoardedLabel).toBe(
+      'All travelling colleagues have boarded',
+    );
+    expect(card.suggestMarkJourneyUnderway).toBe(true);
+    expect(card.suggestMarkJourneyUnderwayLabel).toMatch(
+      /mark commute underway/i,
+    );
+    expect(card.timingNote).toMatch(
+      /all travelling colleagues have boarded/i,
+    );
+    expect(card.summaryCopy).toMatch(
+      /Boarded check: All travelling colleagues have boarded/,
+    );
+    expect(card.summaryCopy).toMatch(
+      /Underway: All travelling colleagues have boarded/,
+    );
+  });
+
+  it('does not suggest underway after the driver has already marked it', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      boardedCount: 2,
+      allTravellingBoarded: true,
+      canMarkJourneyUnderway: true,
+      driverUnderwayToWorksiteAt: '2026-12-15T07:30:00.000Z',
+    });
+    expect(card.allTravellingBoarded).toBe(false);
+    expect(card.suggestMarkJourneyUnderway).toBe(false);
+    expect(card.canMarkJourneyUnderway).toBe(false);
   });
 
   it('suggests leave feedback after worksite arrival when peers remain', () => {

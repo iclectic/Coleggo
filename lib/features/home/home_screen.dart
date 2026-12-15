@@ -637,6 +637,18 @@ class _NextJourneyCard extends ConsumerWidget {
                 'This manual signal may be out of date',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
+            if ((journey!.tripCard!.allTravellingBoardedLabel ?? '')
+                    .trim()
+                    .isNotEmpty ||
+                journey!.tripCard!.allTravellingBoarded)
+              Text(
+                (journey!.tripCard!.allTravellingBoardedLabel ?? '')
+                        .trim()
+                        .isNotEmpty
+                    ? journey!.tripCard!.allTravellingBoardedLabel!
+                    : 'All travelling colleagues have boarded',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             if ((journey!.tripCard!.passengerArrivedAtWorksiteLabel ?? '')
                     .trim()
                     .isNotEmpty ||
@@ -1392,12 +1404,30 @@ class _NextJourneyCard extends ConsumerWidget {
             ),
           ],
           if (journey?.tripCard?.canMarkJourneyUnderway == true) ...[
+            if ((journey!.tripCard!.suggestMarkJourneyUnderwayLabel ?? '')
+                    .trim()
+                    .isNotEmpty ||
+                journey!.tripCard!.suggestMarkJourneyUnderway) ...[
+              const SizedBox(height: 8),
+              Text(
+                (journey!.tripCard!.suggestMarkJourneyUnderwayLabel ?? '')
+                        .trim()
+                        .isNotEmpty
+                    ? journey!.tripCard!.suggestMarkJourneyUnderwayLabel!
+                    : 'All travelling colleagues have boarded. Mark commute underway when ready.',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
             const SizedBox(height: 8),
             FilledButton(
               onPressed: () => ref
                   .read(appControllerProvider.notifier)
                   .markJourneyUnderway(journey!.id),
-              child: const Text('Mark commute underway'),
+              child: Text(
+                journey!.tripCard!.suggestMarkJourneyUnderway
+                    ? 'Confirm commute underway'
+                    : 'Mark commute underway',
+              ),
             ),
           ],
           if (journey?.tripCard?.canClearJourneyUnderway == true) ...[

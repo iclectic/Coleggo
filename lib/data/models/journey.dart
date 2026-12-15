@@ -497,6 +497,10 @@ class JourneyTripCard {
     this.canClearDriverReadyToBoard = false,
     this.canMarkJourneyUnderway = false,
     this.canClearJourneyUnderway = false,
+    this.allTravellingBoarded = false,
+    this.allTravellingBoardedLabel,
+    this.suggestMarkJourneyUnderway = false,
+    this.suggestMarkJourneyUnderwayLabel,
     this.canMarkArrivedAtWorksite = false,
     this.canClearArrivedAtWorksite = false,
     this.suggestMarkArrivedAtWorksite = false,
@@ -729,6 +733,10 @@ class JourneyTripCard {
   final bool canClearDriverReadyToBoard;
   final bool canMarkJourneyUnderway;
   final bool canClearJourneyUnderway;
+  final bool allTravellingBoarded;
+  final String? allTravellingBoardedLabel;
+  final bool suggestMarkJourneyUnderway;
+  final String? suggestMarkJourneyUnderwayLabel;
   final bool canMarkArrivedAtWorksite;
   final bool canClearArrivedAtWorksite;
   final bool suggestMarkArrivedAtWorksite;
@@ -1024,6 +1032,11 @@ class JourneyTripCard {
         canClearDriverLastCall: json['canClearDriverLastCall'] == true,
         canMarkJourneyUnderway: json['canMarkJourneyUnderway'] == true,
         canClearJourneyUnderway: json['canClearJourneyUnderway'] == true,
+        allTravellingBoarded: json['allTravellingBoarded'] == true,
+        allTravellingBoardedLabel: json['allTravellingBoardedLabel'] as String?,
+        suggestMarkJourneyUnderway: json['suggestMarkJourneyUnderway'] == true,
+        suggestMarkJourneyUnderwayLabel:
+            json['suggestMarkJourneyUnderwayLabel'] as String?,
         canMarkArrivedAtWorksite: json['canMarkArrivedAtWorksite'] == true,
         canClearArrivedAtWorksite: json['canClearArrivedAtWorksite'] == true,
         suggestMarkArrivedAtWorksite:
