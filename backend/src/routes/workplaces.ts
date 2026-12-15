@@ -17,7 +17,15 @@ import { requireAuth, type AuthRequest } from '../middleware/auth';
 const router = Router();
 
 /** Public pilot home-area catalog (broad labels only; no exact addresses). */
-router.get('/areas', async (_req, res) => {
+router.get('/areas', async (req, res) => {
+  const rate = checkRateLimit(`workplaces-public:${req.ip ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many workplace catalogue reads. Try again shortly.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   res.json({
     note:
       'Approximate home areas and corridors for commuting matches. Exact home addresses are not collected here.',
@@ -54,7 +62,15 @@ router.get('/me/areas', requireAuth, async (req: AuthRequest, res) => {
   });
 });
 
-router.get('/', async (_req, res) => {
+router.get('/', async (req, res) => {
+  const rate = checkRateLimit(`workplaces-public:${req.ip ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many workplace catalogue reads. Try again shortly.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const workplaces = await prisma.workplace.findMany({
     include: { worksites: true },
     orderBy: { name: 'asc' },
