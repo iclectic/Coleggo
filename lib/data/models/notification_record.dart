@@ -6,6 +6,7 @@ enum CommuteNotificationType {
   message,
   system,
   confirmationReminder,
+  thanksReminder,
 }
 
 enum CommuteNotificationPriority { normal, actionRequired, urgent }

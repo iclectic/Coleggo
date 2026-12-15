@@ -109,6 +109,7 @@ extension on CommuteNotificationType {
     CommuteNotificationType.message => Icons.lock_outline_rounded,
     CommuteNotificationType.system => Icons.info_outline_rounded,
     CommuteNotificationType.confirmationReminder => Icons.alarm_outlined,
+    CommuteNotificationType.thanksReminder => Icons.favorite_outline_rounded,
   };
 }
 

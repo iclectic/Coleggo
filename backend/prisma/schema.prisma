@@ -122,6 +122,7 @@ enum NotificationType {
   message
   system
   confirmationReminder
+  thanksReminder
 }
 
 enum NotificationPriority {
@@ -242,6 +243,7 @@ enum DomainEventType {
   journey_commute_feedback_cleared
   journey_commute_feedback_expired
   journey_passenger_thanked_expired
+  journey_thanks_reminder_sent
   moderation_reported
   moderation_reviewed
   moderation_escalated
@@ -563,6 +565,8 @@ model JourneyOccurrence {
   driverArrivedAtWorksiteAt DateTime?
   /// When the driver marked this commute complete (manual, not live GPS).
   driverMarkedCompleteAt DateTime?
+  /// When pending thank-you reminders were sent after complete (manual courtesy, not live GPS).
+  thanksReminderSentAt DateTime?
   /// When the driver last marked a running-late estimate (manual minutes, not live traffic ETA).
   driverDelayedAt DateTime?
   /// Driver-declared delay in whole minutes (preset values only).

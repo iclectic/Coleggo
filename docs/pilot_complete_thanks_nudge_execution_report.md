@@ -16,7 +16,7 @@ When the driver marks the commute complete, keep the courtesy thank-you prompt v
 
 ## Deferred
 
-Automatic thank-you reminders on a timer after complete.
+Automatic thank-you reminders on a timer after complete. **Done** in item 347 (`docs/pilot_thanks_remind_execution_report.md`).
 
 ## Proof
 
