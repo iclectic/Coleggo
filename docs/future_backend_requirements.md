@@ -126,6 +126,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Circle create via migrate requires current workplace verification
 - Workplace invitation view/rotate requires current workplace verification
 - Circle messaging requires current workplace verification
+- Circle accept requires current verification for organiser and joinee
 
 ## Remaining (deferred)
 

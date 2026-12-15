@@ -27,7 +27,9 @@ import {
 import { requestExpiresAt } from '../lib/requestExpiry';
 import { assertRequestTransition } from '../lib/requestStates';
 import {
+  WORKPLACE_VERIFICATION_REQUIRED_FOR_ACCEPT_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_JOIN_MESSAGE,
+  WORKPLACE_VERIFICATION_REQUIRED_FOR_JOINEE_MESSAGE,
   isVerificationCurrent,
 } from '../lib/workplaceAccess';
 import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
@@ -1076,10 +1078,21 @@ router.post('/:id/accept', requireAuth, withIdempotency, async (req: AuthRequest
     res.status(404).json({ error: 'Circle not found' });
     return;
   }
-  const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_ACCEPT_MESSAGE });
+    return;
+  }
   const isOrganiser = circle.memberships.some(
     (m) =>
-      m.profileId === profile?.id
+      m.profileId === profile.id
       && (m.role === MembershipRole.organiser || m.role === MembershipRole.driver),
   );
   if (!isOrganiser && circle.memberships.length > 0) {
@@ -1088,6 +1101,11 @@ router.post('/:id/accept', requireAuth, withIdempotency, async (req: AuthRequest
   }
   const existingRequest = await prisma.commuteRequest.findUnique({
     where: { id: parsed.data.requestId },
+    include: {
+      requester: {
+        include: { profile: { include: { worksite: { include: { workplace: true } } } } },
+      },
+    },
   });
   if (!existingRequest || existingRequest.circleId !== circle.id) {
     res.status(404).json({ error: 'Request not found' });
@@ -1097,6 +1115,14 @@ router.post('/:id/accept', requireAuth, withIdempotency, async (req: AuthRequest
     res.status(409).json({
       error: `Cannot accept a request that is ${existingRequest.status}.`,
     });
+    return;
+  }
+  const requesterProfile = existingRequest.requester.profile;
+  if (
+    !requesterProfile
+    || !isVerificationCurrent(requesterProfile, requesterProfile.worksite.workplace)
+  ) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_JOINEE_MESSAGE });
     return;
   }
   assertRequestTransition(existingRequest.status, RequestStatus.accepted);
