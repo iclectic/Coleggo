@@ -332,6 +332,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Legal hold list reads',
   },
+  {
+    keyPrefix: 'push-read:',
+    limit: 60,
+    windowMs: 60_000,
+    description: 'Push provider, device and delivery reads',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{
