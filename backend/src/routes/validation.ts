@@ -34,7 +34,15 @@ function taskOutcomeCount(taskOutcomes: unknown): number {
   return Object.keys(taskOutcomes as Record<string, unknown>).length;
 }
 
-router.get('/checklist', requireAuth, async (_req: AuthRequest, res) => {
+router.get('/checklist', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`validation-read:${req.userId ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many validation pack reads. Try again shortly.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   res.json({
     source: 'docs/prototype_validation_plan.md',
     tasks: [
@@ -167,7 +175,15 @@ router.patch('/sessions/:id', requireAuth, async (req: AuthRequest, res) => {
   res.json({ session });
 });
 
-router.get('/sessions', requireAuth, async (_req: AuthRequest, res) => {
+router.get('/sessions', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`validation-read:${req.userId ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many validation pack reads. Try again shortly.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const sessions = await prisma.validationSession.findMany({
     orderBy: { createdAt: 'desc' },
     take: 100,
@@ -175,7 +191,15 @@ router.get('/sessions', requireAuth, async (_req: AuthRequest, res) => {
   res.json({ sessions });
 });
 
-router.get('/summary', requireAuth, async (_req: AuthRequest, res) => {
+router.get('/summary', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`validation-read:${req.userId ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many validation pack reads. Try again shortly.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const sessions = await prisma.validationSession.findMany({
     orderBy: { createdAt: 'desc' },
     take: 200,

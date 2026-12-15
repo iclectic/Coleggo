@@ -173,6 +173,7 @@
 | Push status read rate limit | Done | `docs/pilot_push_read_limit_execution_report.md` |
 | Account session read rate limit | Done | `docs/pilot_auth_read_limit_execution_report.md` |
 | Telemetry diagnostics read rate limit | Done | `docs/pilot_telemetry_read_limit_execution_report.md` |
+| Validation pack read rate limit | Done | `docs/pilot_validation_read_limit_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

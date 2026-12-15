@@ -350,6 +350,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Telemetry event, trace and attestation reads',
   },
+  {
+    keyPrefix: 'validation-read:',
+    limit: 60,
+    windowMs: 60_000,
+    description: 'Validation pack checklist, session and summary reads',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{
