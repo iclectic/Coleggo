@@ -162,6 +162,10 @@ export type JourneyTripCard = {
   suggestMarkJourneyComplete: boolean;
   /** Prompt copy when suggestMarkJourneyComplete is true. */
   suggestMarkJourneyCompleteLabel: string | null;
+  /** True when the completed commute should highlight the copyable trip summary. */
+  suggestCopyTripSummary: boolean;
+  /** Prompt copy when suggestCopyTripSummary is true. */
+  suggestCopyTripSummaryLabel: string | null;
   driverDelayedAt: string | null;
   driverDelayMinutes: number | null;
   driverDelayed: boolean;
@@ -765,10 +769,14 @@ export function composeTripSummaryCopy(input: {
   suggestLeaveFeedbackLabel?: string | null;
   suggestMarkJourneyCompleteLabel?: string | null;
   feedbackPendingLabel?: string | null;
+  journeyCompleted?: boolean;
   walkingToPickupLabel?: string | null;
 }): string {
   const lines = [
     'Coleggo journey summary',
+    input.journeyCompleted
+      ? 'Status: Commute marked complete'
+      : null,
     input.workplaceName?.trim() ? `Workplace: ${input.workplaceName.trim()}` : null,
     input.worksiteName?.trim() ? `Worksite: ${input.worksiteName.trim()}` : null,
     input.meetingPointLabel?.trim()
@@ -1251,6 +1259,10 @@ export function buildJourneyTripCard(input: {
   const suggestMarkJourneyCompleteLabel = suggestMarkJourneyComplete
     ? 'Mark this commute complete when ready.'
     : null;
+  const suggestCopyTripSummary = journeyCompleted;
+  const suggestCopyTripSummaryLabel = suggestCopyTripSummary
+    ? 'Copy this completed trip summary to share the Circle plan outside the app.'
+    : null;
   const feedbackPendingMembers = (input.feedbackTargets ?? [])
     .filter((target) => !target.alreadySubmitted)
     .map((target) => ({
@@ -1656,6 +1668,8 @@ export function buildJourneyTripCard(input: {
     canClearJourneyComplete,
     suggestMarkJourneyComplete,
     suggestMarkJourneyCompleteLabel,
+    suggestCopyTripSummary,
+    suggestCopyTripSummaryLabel,
     driverDelayedAt: delayedAt,
     driverDelayMinutes: driverDelayed ? delayMinutes : null,
     driverDelayed,
@@ -1823,6 +1837,7 @@ export function buildJourneyTripCard(input: {
       feedbackPendingLabel,
       suggestLeaveFeedbackLabel,
       suggestMarkJourneyCompleteLabel,
+      journeyCompleted,
       walkingToPickupLabel: composeWalkingToPickupLabel({
         members: input.walkingToPickupMembers,
         walkingToPickupCount: input.walkingToPickupCount,

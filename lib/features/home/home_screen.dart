@@ -1028,6 +1028,20 @@ class _NextJourneyCard extends ConsumerWidget {
               'This commute is marked complete.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
+            if ((journey!.tripCard!.suggestCopyTripSummaryLabel ?? '')
+                    .trim()
+                    .isNotEmpty ||
+                journey!.tripCard!.suggestCopyTripSummary) ...[
+              const SizedBox(height: 4),
+              Text(
+                (journey!.tripCard!.suggestCopyTripSummaryLabel ?? '')
+                        .trim()
+                        .isNotEmpty
+                    ? journey!.tripCard!.suggestCopyTripSummaryLabel!
+                    : 'Copy this completed trip summary to share the Circle plan outside the app.',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
           ],
           if (journey?.tripCard?.canClearJourneyComplete == true) ...[
             const SizedBox(height: 8),
@@ -1139,14 +1153,20 @@ class _NextJourneyCard extends ConsumerWidget {
                 );
                 if (!context.mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
+                  SnackBar(
                     content: Text(
-                      'Trip summary copied. Times remain the Circle plan, not live traffic ETA.',
+                      journey!.tripCard!.suggestCopyTripSummary
+                          ? 'Completed trip summary copied. Times remain the Circle plan, not live traffic ETA.'
+                          : 'Trip summary copied. Times remain the Circle plan, not live traffic ETA.',
                     ),
                   ),
                 );
               },
-              child: const Text('Copy trip summary'),
+              child: Text(
+                journey!.tripCard!.suggestCopyTripSummary
+                    ? 'Copy completed trip summary'
+                    : 'Copy trip summary',
+              ),
             ),
           ],
         ],
