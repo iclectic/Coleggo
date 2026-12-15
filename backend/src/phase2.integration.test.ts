@@ -138,6 +138,9 @@ describe('Phase 2 workplace operating system', () => {
       .send({ invitationCode: 'MISSING-CODE' });
     expect(limited.status).toBe(429);
     expect(limited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(limited.headers['retry-after']).toBe(
+      String(limited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const areas = await request(app).get('/workplaces/areas');
@@ -221,6 +224,10 @@ describe('Phase 2 workplace operating system', () => {
       .get('/circles')
       .set('Authorization', `Bearer ${organiserToken}`);
     expect(circlesReadLimited.status).toBe(429);
+    expect(circlesReadLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(circlesReadLimited.headers['retry-after']).toBe(
+      String(circlesReadLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const join = await request(app)
@@ -300,6 +307,10 @@ describe('Phase 2 workplace operating system', () => {
       .set('Authorization', `Bearer ${organiserToken}`)
       .send({ days: [1, 2, 4] });
     expect(settingsLimited.status).toBe(429);
+    expect(settingsLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(settingsLimited.headers['retry-after']).toBe(
+      String(settingsLimited.body.retryAfterSeconds),
+    );
 
     const settingsNotes = await request(app)
       .get('/notifications')
@@ -351,6 +362,10 @@ describe('Phase 2 workplace operating system', () => {
       .set('Idempotency-Key', 'backup-driver-limit-blocked')
       .send({ profileId: passengerProfileId });
     expect(backupLimited.status).toBe(429);
+    expect(backupLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(backupLimited.headers['retry-after']).toBe(
+      String(backupLimited.body.retryAfterSeconds),
+    );
 
     resetRateLimits();
     for (let i = 0; i < 20; i += 1) {
@@ -367,6 +382,10 @@ describe('Phase 2 workplace operating system', () => {
       .set('Idempotency-Key', 'pause-participation-limit-blocked')
       .send({});
     expect(pauseParticipationLimited.status).toBe(429);
+    expect(pauseParticipationLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(pauseParticipationLimited.headers['retry-after']).toBe(
+      String(pauseParticipationLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const soleLeadLeave = await request(app)
@@ -390,6 +409,9 @@ describe('Phase 2 workplace operating system', () => {
       .set('Idempotency-Key', 'leave-probe-overflow');
     expect(leaveLimited.status).toBe(429);
     expect(leaveLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(leaveLimited.headers['retry-after']).toBe(
+      String(leaveLimited.body.retryAfterSeconds),
+    );
     const leaveLimitEvents = await prisma.domainEvent.findMany({
       where: { type: 'rate_limit_exceeded' },
       orderBy: { createdAt: 'desc' },
@@ -417,6 +439,10 @@ describe('Phase 2 workplace operating system', () => {
       .set('Idempotency-Key', 'accept-rate-probe-overflow')
       .send({ requestId: 'missing-request' });
     expect(acceptLimited.status).toBe(429);
+    expect(acceptLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(acceptLimited.headers['retry-after']).toBe(
+      String(acceptLimited.body.retryAfterSeconds),
+    );
     for (let attempt = 0; attempt < 20; attempt += 1) {
       const declineProbe = await request(app)
         .post(`/circles/${circleId}/decline`)
@@ -431,6 +457,10 @@ describe('Phase 2 workplace operating system', () => {
       .set('Idempotency-Key', 'decline-rate-probe-overflow')
       .send({ requestId: 'missing-request' });
     expect(declineLimited.status).toBe(429);
+    expect(declineLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(declineLimited.headers['retry-after']).toBe(
+      String(declineLimited.body.retryAfterSeconds),
+    );
     const membershipLimitEvents = await prisma.domainEvent.findMany({
       where: { type: 'rate_limit_exceeded' },
       orderBy: { createdAt: 'desc' },
@@ -488,6 +518,9 @@ describe('Phase 2 workplace operating system', () => {
       .set('Idempotency-Key', 'pause-probe-overflow');
     expect(pauseLimited.status).toBe(429);
     expect(pauseLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(pauseLimited.headers['retry-after']).toBe(
+      String(pauseLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const pauseAudit = await request(app)
@@ -529,6 +562,10 @@ describe('Phase 2 workplace operating system', () => {
       .get('/notifications')
       .set('Authorization', `Bearer ${passengerToken}`);
     expect(notifListLimited.status).toBe(429);
+    expect(notifListLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(notifListLimited.headers['retry-after']).toBe(
+      String(notifListLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     for (let i = 0; i < 30; i += 1) {
@@ -541,6 +578,10 @@ describe('Phase 2 workplace operating system', () => {
       .post('/notifications/read-all')
       .set('Authorization', `Bearer ${passengerToken}`);
     expect(notifReadLimited.status).toBe(429);
+    expect(notifReadLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(notifReadLimited.headers['retry-after']).toBe(
+      String(notifReadLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const summary = await request(app)
@@ -595,6 +636,9 @@ describe('Phase 2 workplace operating system', () => {
       .set('Authorization', `Bearer ${organiserToken}`);
     expect(messagesReadLimited.status).toBe(429);
     expect(messagesReadLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(messagesReadLimited.headers['retry-after']).toBe(
+      String(messagesReadLimited.body.retryAfterSeconds),
+    );
 
     resetRateLimits();
     for (let i = 0; i < 20; i += 1) {
@@ -612,6 +656,9 @@ describe('Phase 2 workplace operating system', () => {
       .send({ body: 'Rate probe limited' });
     expect(messageSendLimited.status).toBe(429);
     expect(messageSendLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(messageSendLimited.headers['retry-after']).toBe(
+      String(messageSendLimited.body.retryAfterSeconds),
+    );
     const messageLimitEvents = await prisma.domainEvent.findMany({
       where: { type: 'rate_limit_exceeded' },
       orderBy: { createdAt: 'desc' },
@@ -676,6 +723,9 @@ describe('Phase 2 workplace operating system', () => {
       .set('Authorization', `Bearer ${organiserToken}`);
     expect(moderationReadLimited.status).toBe(429);
     expect(moderationReadLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(moderationReadLimited.headers['retry-after']).toBe(
+      String(moderationReadLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     for (let attempt = 0; attempt < 20; attempt += 1) {
@@ -692,6 +742,10 @@ describe('Phase 2 workplace operating system', () => {
       .set('Idempotency-Key', 'message-report-rate-probe-overflow')
       .send({ reason: 'Rate probe report' });
     expect(messageReportLimited.status).toBe(429);
+    expect(messageReportLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(messageReportLimited.headers['retry-after']).toBe(
+      String(messageReportLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -745,6 +799,10 @@ describe('Phase 2 workplace operating system', () => {
       .set('Idempotency-Key', 'moderation-review-rate-probe-overflow')
       .send({ status: 'escalated' });
     expect(moderationReviewLimited.status).toBe(429);
+    expect(moderationReviewLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(moderationReviewLimited.headers['retry-after']).toBe(
+      String(moderationReviewLimited.body.retryAfterSeconds),
+    );
     expect(
       (
         await prisma.domainEvent.findMany({
@@ -827,6 +885,9 @@ describe('Phase 2 workplace operating system', () => {
       .set('Authorization', `Bearer ${organiserToken}`);
     expect(workplacesReadLimited.status).toBe(429);
     expect(workplacesReadLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(workplacesReadLimited.headers['retry-after']).toBe(
+      String(workplacesReadLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const rotated = await request(app)
@@ -859,6 +920,9 @@ describe('Phase 2 workplace operating system', () => {
       .set('Authorization', `Bearer ${organiserToken}`);
     expect(rotateLimited.status).toBe(429);
     expect(rotateLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(rotateLimited.headers['retry-after']).toBe(
+      String(rotateLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
   });
 
@@ -878,6 +942,10 @@ describe('Phase 2 workplace operating system', () => {
       .set('Idempotency-Key', 'transfer-organiser-limit-blocked')
       .send({});
     expect(transferLimited.status).toBe(429);
+    expect(transferLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(transferLimited.headers['retry-after']).toBe(
+      String(transferLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const transfer = await request(app)

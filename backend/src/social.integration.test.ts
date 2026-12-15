@@ -167,6 +167,9 @@ describe('Pilot social OAuth', () => {
       .send({ code: 'probe-code', worksiteId });
     expect(limited.status).toBe(429);
     expect(limited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(limited.headers['retry-after']).toBe(
+      String(limited.body.retryAfterSeconds),
+    );
     resetRateLimits();
   });
 
@@ -455,6 +458,9 @@ describe('Pilot social OAuth', () => {
     });
     expect(limited.status).toBe(429);
     expect(limited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(limited.headers['retry-after']).toBe(
+      String(limited.body.retryAfterSeconds),
+    );
     resetRateLimits();
   });
 });

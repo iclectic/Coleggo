@@ -87,6 +87,9 @@ describe('Pilot connectivity (SSO, push, journey notify)', () => {
     const startLimited = await request(app).get('/auth/oidc/start');
     expect(startLimited.status).toBe(429);
     expect(startLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(startLimited.headers['retry-after']).toBe(
+      String(startLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const callback = await request(app)
@@ -157,6 +160,9 @@ describe('Pilot connectivity (SSO, push, journey notify)', () => {
       .send({ code: 'probe-code', worksiteId });
     expect(limited.status).toBe(429);
     expect(limited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(limited.headers['retry-after']).toBe(
+      String(limited.body.retryAfterSeconds),
+    );
     resetRateLimits();
   });
 

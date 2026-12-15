@@ -98,6 +98,9 @@ describe('Pilot push client APIs', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(pushReadLimited.status).toBe(429);
     expect(pushReadLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(pushReadLimited.headers['retry-after']).toBe(
+      String(pushReadLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const audit = await request(app)
@@ -159,6 +162,9 @@ describe('Pilot push client APIs', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(authReadLimited.status).toBe(429);
     expect(authReadLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(authReadLimited.headers['retry-after']).toBe(
+      String(authReadLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const testPush = await request(app)
@@ -194,6 +200,9 @@ describe('Pilot push client APIs', () => {
       .send({ token: 'mock-rate-token-overflow-abcdef', platform: 'mock' });
     expect(deviceLimited.status).toBe(429);
     expect(deviceLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(deviceLimited.headers['retry-after']).toBe(
+      String(deviceLimited.body.retryAfterSeconds),
+    );
 
     resetRateLimits();
     for (let attempt = 0; attempt < 10; attempt += 1) {
@@ -209,6 +218,9 @@ describe('Pilot push client APIs', () => {
       .send({ title: 'Rate probe', body: 'Probe body text' });
     expect(testLimited.status).toBe(429);
     expect(testLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(testLimited.headers['retry-after']).toBe(
+      String(testLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const mine = await request(app)

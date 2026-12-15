@@ -450,6 +450,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 209. Facilitator IP rate-limit snapshot on metrics and Flutter reliability screen. **Done** (`docs/pilot_ip_rate_snapshot_execution_report.md`).
 210. Facilitator demo script for Retry-After and rate-limit snapshots. **Done** (`docs/pilot_rate_limits_demo_execution_report.md`).
 211. Hardening probes assert Retry-After headers on every HTTP 429. **Done** (`docs/pilot_hardening_retry_after_execution_report.md`).
+212. Phase and feature integration suites assert Retry-After headers on HTTP 429. **Done** (`docs/pilot_integration_retry_after_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

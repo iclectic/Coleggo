@@ -145,6 +145,10 @@ describe('Worksite profile directory', () => {
       .get('/profiles')
       .set('Authorization', `Bearer ${token}`);
     expect(profilesLimited.status).toBe(429);
+    expect(profilesLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(profilesLimited.headers['retry-after']).toBe(
+      String(profilesLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
   });
 

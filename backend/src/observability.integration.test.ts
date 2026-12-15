@@ -122,6 +122,9 @@ describe('Pilot observability', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(telemetryReadLimited.status).toBe(429);
     expect(telemetryReadLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(telemetryReadLimited.headers['retry-after']).toBe(
+      String(telemetryReadLimited.body.retryAfterSeconds),
+    );
     resetRateLimits();
 
     const traces = await request(app)
