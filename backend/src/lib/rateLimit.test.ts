@@ -49,6 +49,7 @@ describe('rateLimit diagnostics', () => {
     checkRateLimit('notif-read:user-1', 30, 60_000);
     checkRateLimit('match:user-1', 30, 60_000);
     checkRateLimit('profiles:user-1', 30, 60_000);
+    checkRateLimit('reliability:user-1', 30, 60_000);
 
     const snapshot = snapshotUserRateLimits('user-1', 'profile-1');
     const join = snapshot.find((item) => item.key === 'join');
@@ -90,6 +91,7 @@ describe('rateLimit diagnostics', () => {
     const notifRead = snapshot.find((item) => item.key === 'notif-read');
     const match = snapshot.find((item) => item.key === 'match');
     const profiles = snapshot.find((item) => item.key === 'profiles');
+    const reliability = snapshot.find((item) => item.key === 'reliability');
 
     expect(join?.used).toBe(2);
     expect(join?.remaining).toBe(8);
@@ -168,6 +170,8 @@ describe('rateLimit diagnostics', () => {
     expect(match?.remaining).toBe(29);
     expect(profiles?.used).toBe(1);
     expect(profiles?.remaining).toBe(29);
-    expect(snapshot).toHaveLength(40);
+    expect(reliability?.used).toBe(1);
+    expect(reliability?.remaining).toBe(29);
+    expect(snapshot).toHaveLength(41);
   });
 });

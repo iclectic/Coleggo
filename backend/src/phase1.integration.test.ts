@@ -714,6 +714,19 @@ describe('Phase 1 production seam', () => {
     expect(Array.isArray(reliability.body.reliability.signals)).toBe(true);
     expect(reliability.body.note).toMatch(/Behavioural journey signals/i);
 
+    resetRateLimits();
+    for (let i = 0; i < 30; i += 1) {
+      const ok = await request(app)
+        .get('/reliability/me')
+        .set('Authorization', `Bearer ${passengerToken}`);
+      expect(ok.status).toBe(200);
+    }
+    const reliabilityLimited = await request(app)
+      .get('/reliability/me')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(reliabilityLimited.status).toBe(429);
+    resetRateLimits();
+
     const metrics = await request(app)
       .get('/metrics/efficiency')
       .set('Authorization', `Bearer ${organiserToken}`);
