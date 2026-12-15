@@ -626,7 +626,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 383. Fit camera to the newly bound meeting pin after pulse completes. **Done** (`docs/pilot_map_pulse_settle_execution_report.md`).
 384. Detect preferred city from the city map screen. **Done** (`docs/pilot_map_detect_city_execution_report.md`).
 385. Prompt when device location is far from the preferred city. **Done** (`docs/pilot_city_mismatch_prompt_execution_report.md`).
-386. Persist city-mismatch dismiss across app restarts.
+386. Persist city-mismatch dismiss across app restarts. **Done** (`docs/pilot_city_mismatch_dismiss_execution_report.md`).
+387. Show peer pin freshness age on the city map chips.
 
 ## Critique of earlier plans (keep / change / drop)
 

@@ -41,7 +41,6 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
   bool _pulseHighlightedPin = false;
   Timer? _pulseTimer;
   WorldCity? _suggestedCity;
-  String? _dismissedMismatchCityId;
   bool _loading = true;
 
   @override
@@ -158,7 +157,10 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
           nearestCityId: nearest.id,
           distanceFromPreferredKm: distanceKm,
         );
-        if (shouldPrompt && nearest.id != _dismissedMismatchCityId) {
+        final dismissedNearer = ref
+            .read(cityMismatchDismissPrefsProvider)
+            .loadDismissedNearerId(city.id);
+        if (shouldPrompt && nearest.id != dismissedNearer) {
           suggestedCity = nearest;
         }
       }
@@ -188,12 +190,10 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
   }
 
   Future<void> _acceptSuggestedCity(WorldCity city) async {
+    await ref.read(cityMismatchDismissPrefsProvider).clear();
     await ref.read(appControllerProvider.notifier).savePreferredCity(city);
     if (!mounted) return;
-    setState(() {
-      _suggestedCity = null;
-      _dismissedMismatchCityId = null;
-    });
+    setState(() => _suggestedCity = null);
     final messenger = ScaffoldMessenger.of(context);
     messenger.showSnackBar(
       SnackBar(content: Text(cityDetectedSnackMessage(city.name))),
@@ -201,12 +201,16 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
     await _load();
   }
 
-  void _dismissSuggestedCity() {
+  Future<void> _dismissSuggestedCity() async {
     final suggested = _suggestedCity;
-    setState(() {
-      _dismissedMismatchCityId = suggested?.id;
-      _suggestedCity = null;
-    });
+    if (suggested != null) {
+      await ref.read(cityMismatchDismissPrefsProvider).dismiss(
+            preferredCityId: _city.id,
+            nearerCityId: suggested.id,
+          );
+    }
+    if (!mounted) return;
+    setState(() => _suggestedCity = null);
   }
 
   ({String? placeId, String? circleName}) _resolveCircleHighlight({
