@@ -474,9 +474,22 @@ describe('buildJourneyTripCard', () => {
     expect(card.boardedCount).toBe(1);
     expect(card.boardedByMe).toBe(true);
     expect(card.canMarkBoarded).toBe(false);
+    expect(card.canClearBoarded).toBe(false);
     expect(card.progressPhase).toBe('passengers_boarded');
     expect(card.progressLabel).toBe('Colleagues boarded');
     expect(card.timingNote).toMatch(/have boarded/i);
+  });
+
+  it('allows clear boarded before worksite arrival', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      boardedByMe: true,
+      canClearBoarded: true,
+    });
+    expect(card.canClearBoarded).toBe(true);
   });
 
   it('allows clear waiting-at-pickup before boarding', () => {

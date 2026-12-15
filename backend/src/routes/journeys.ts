@@ -1266,6 +1266,120 @@ router.post('/:id/boarded', requireAuth, withIdempotency, async (req: AuthReques
 });
 
 /**
+ * Clear a previous boarded signal before worksite arrival.
+ * Manual only; not live GPS.
+ */
+router.post('/:id/clear-boarded', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`passenger-boarded:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many boarded signals. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'passenger-boarded' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_BOARDED_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (journey.driverArrivedAtWorksiteAt) {
+    res.status(409).json({
+      error: 'Cannot clear boarded after arrival at worksite.',
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  if (!membership || membership.paused) {
+    res.status(403).json({ error: 'Only active Circle members can clear boarded.' });
+    return;
+  }
+  const existing = await prisma.attendance.findUnique({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+  });
+  if (!existing?.boardedAt) {
+    res.json({
+      boarded: false,
+      alreadyCleared: true,
+      boardedAt: null,
+      meetingPointLabel: journey.circle.meetingPointLabel,
+    });
+    return;
+  }
+  const attendance = await prisma.attendance.update({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+    data: {
+      boardedAt: null,
+    },
+  });
+  await recordEvent({
+    type: 'journey_passenger_boarded_cleared',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      attendanceId: attendance.id,
+      meetingPointLabel: journey.circle.meetingPointLabel,
+      previousBoardedAt: existing.boardedAt.toISOString(),
+    },
+  });
+  const leadMembership = journey.circle.memberships.find(
+    (member) =>
+      member.role === MembershipRole.organiser || member.role === MembershipRole.driver,
+  );
+  const driverProfileId = journey.driverId ?? leadMembership?.profileId ?? null;
+  for (const member of journey.circle.memberships) {
+    if (member.profileId === profile.id || member.paused) continue;
+    const isDriverRecipient =
+      member.profileId === driverProfileId
+      || member.role === MembershipRole.organiser
+      || member.role === MembershipRole.driver
+      || member.role === MembershipRole.backupDriver;
+    if (!isDriverRecipient) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: NotificationType.system,
+      title: 'Boarded signal cleared',
+      body: `${profile.firstName} cleared the boarded signal. This is a manual signal, not live GPS.`,
+      priority: NotificationPriority.normal,
+    });
+  }
+  res.json({
+    boarded: false,
+    alreadyCleared: false,
+    boardedAt: attendance.boardedAt,
+    meetingPointLabel: journey.circle.meetingPointLabel,
+  });
+});
+
+/**
  * Manual driver signal: heading to the agreed public pickup.
  * Not live GPS; colleagues see plan times plus this status on the trip card.
  */
@@ -3723,6 +3837,11 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     && myAck?.status !== AttendanceStatus.notTravelling
     && !myAck?.boardedAt
     && !journey.driverArrivedAtWorksiteAt;
+  const canClearBoarded =
+    Boolean(myMembership)
+    && !myMembership?.paused
+    && Boolean(myAck?.boardedAt)
+    && !journey.driverArrivedAtWorksiteAt;
   const feedbackRows = journey.feedback
     ?? await prisma.journeyFeedback.findMany({
       where: { journeyId: journey.id },
@@ -3810,6 +3929,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     boardedCount,
     boardedByMe: Boolean(myAck?.boardedAt),
     canMarkBoarded,
+    canClearBoarded,
     boardedMembers,
     seatCapacity: journey.circle.seats ?? null,
     confirmedCount: confirmed,

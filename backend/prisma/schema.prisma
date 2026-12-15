@@ -202,6 +202,7 @@ enum DomainEventType {
   journey_passenger_spotted_vehicle
   journey_passenger_spotted_vehicle_cleared
   journey_passenger_boarded
+  journey_passenger_boarded_cleared
   journey_driver_delayed
   journey_driver_delay_cleared
   journey_passenger_delayed

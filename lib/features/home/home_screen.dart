@@ -560,6 +560,15 @@ class _NextJourneyCard extends ConsumerWidget {
                 child: const Text('I have boarded'),
               ),
             ],
+            if (journey!.tripCard!.canClearBoarded) ...[
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => ref
+                    .read(appControllerProvider.notifier)
+                    .clearBoarded(journey!.id),
+                child: const Text('Clear boarded'),
+              ),
+            ],
           ],
           if (journey?.tripCard?.progressLabel != null) ...[
             const SizedBox(height: 8),

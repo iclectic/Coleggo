@@ -67,6 +67,7 @@ export type JourneyTripCard = {
   boardedCount: number;
   boardedByMe: boolean;
   canMarkBoarded: boolean;
+  canClearBoarded: boolean;
   /** First names of colleagues who have boarded for this pickup. */
   boardedMembers: Array<{
     profileId: string;
@@ -719,6 +720,7 @@ export function buildJourneyTripCard(input: {
   boardedCount?: number;
   boardedByMe?: boolean;
   canMarkBoarded?: boolean;
+  canClearBoarded?: boolean;
   boardedMembers?: Array<{
     profileId: string;
     firstName: string;
@@ -1011,6 +1013,8 @@ export function buildJourneyTripCard(input: {
     boardedByMe: input.boardedByMe ?? false,
     canMarkBoarded:
       Boolean(input.canMarkBoarded) && !input.boardedByMe && !arrivedWorksite,
+    canClearBoarded:
+      Boolean(input.canClearBoarded) && Boolean(input.boardedByMe) && !arrivedWorksite,
     boardedMembers: (input.boardedMembers ?? [])
       .map((member) => ({
         profileId: member.profileId,
