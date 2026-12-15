@@ -102,7 +102,7 @@ const refreshFeedbackBodySchema = z.object({
 });
 
 const clearFeedbackBodySchema = z.object({
-  aboutProfileId: z.string().min(1, 'Choose which colleague feedback to clear.'),
+  aboutProfileId: z.string().min(1).optional(),
 });
 
 /**
@@ -6021,7 +6021,8 @@ router.post('/:id/feedback', requireAuth, withIdempotency, async (req: AuthReque
 });
 
 /**
- * Clear mistaken peer commute feedback for one colleague.
+ * Clear mistaken peer commute feedback.
+ * Optional aboutProfileId clears one colleague; otherwise clears all of the viewer's rows.
  * Manual only; not live GPS and not a star rating.
  */
 router.post('/:id/clear-feedback', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
@@ -6085,44 +6086,45 @@ router.post('/:id/clear-feedback', requireAuth, withIdempotency, async (req: Aut
     });
     return;
   }
-  const aboutProfileId = parsed.data.aboutProfileId;
+  const aboutProfileId = parsed.data.aboutProfileId ?? null;
   if (aboutProfileId === profile.id) {
     res.status(400).json({ error: 'You cannot clear commute feedback about yourself.' });
     return;
   }
-  const aboutMembership = journey.circle.memberships.find(
-    (member) => member.profileId === aboutProfileId,
-  );
-  if (!aboutMembership) {
-    res.status(404).json({ error: 'Colleague not found on this journey Circle.' });
-    return;
+  if (aboutProfileId) {
+    const aboutMembership = journey.circle.memberships.find(
+      (member) => member.profileId === aboutProfileId,
+    );
+    if (!aboutMembership) {
+      res.status(404).json({ error: 'Colleague not found on this journey Circle.' });
+      return;
+    }
   }
-  const existing = await prisma.journeyFeedback.findUnique({
+  const existing = await prisma.journeyFeedback.findMany({
     where: {
-      journeyId_fromProfileId_aboutProfileId: {
-        journeyId: id,
-        fromProfileId: profile.id,
-        aboutProfileId,
-      },
+      journeyId: id,
+      fromProfileId: profile.id,
+      ...(aboutProfileId ? { aboutProfileId } : {}),
     },
   });
-  if (!existing) {
+  if (existing.length === 0) {
     res.json({
       cleared: false,
       alreadyCleared: true,
       aboutProfileId,
+      aboutProfileIds: [],
+      count: 0,
     });
     return;
   }
-  await prisma.journeyFeedback.delete({
+  await prisma.journeyFeedback.deleteMany({
     where: {
-      journeyId_fromProfileId_aboutProfileId: {
-        journeyId: id,
-        fromProfileId: profile.id,
-        aboutProfileId,
-      },
+      journeyId: id,
+      fromProfileId: profile.id,
+      ...(aboutProfileId ? { aboutProfileId } : {}),
     },
   });
+  const aboutProfileIds = existing.map((row) => row.aboutProfileId);
   await recordEvent({
     type: 'journey_commute_feedback_cleared',
     actorUserId: req.userId,
@@ -6130,21 +6132,35 @@ router.post('/:id/clear-feedback', requireAuth, withIdempotency, async (req: Aut
     subjectId: id,
     payload: {
       aboutProfileId,
-      previousTags: existing.tags,
-      previousUpdatedAt: existing.updatedAt.toISOString(),
+      aboutProfileIds,
+      count: existing.length,
+      bulk: !aboutProfileId,
+      rows: existing.map((row) => ({
+        aboutProfileId: row.aboutProfileId,
+        previousTags: row.tags,
+        previousUpdatedAt: row.updatedAt.toISOString(),
+      })),
     },
   });
-  await notifyUser({
-    userId: aboutMembership.profile.userId,
-    type: NotificationType.system,
-    title: 'Commute feedback cleared',
-    body: `${profile.firstName} cleared their behavioural commute feedback for this journey. This is not a star rating.`,
-    priority: NotificationPriority.normal,
-  });
+  for (const row of existing) {
+    const aboutMembership = journey.circle.memberships.find(
+      (member) => member.profileId === row.aboutProfileId,
+    );
+    if (!aboutMembership) continue;
+    await notifyUser({
+      userId: aboutMembership.profile.userId,
+      type: NotificationType.system,
+      title: 'Commute feedback cleared',
+      body: `${profile.firstName} cleared their behavioural commute feedback for this journey. This is not a star rating.`,
+      priority: NotificationPriority.normal,
+    });
+  }
   res.json({
     cleared: true,
     alreadyCleared: false,
     aboutProfileId,
+    aboutProfileIds,
+    count: existing.length,
   });
 });
 

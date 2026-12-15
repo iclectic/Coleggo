@@ -18,7 +18,7 @@ Let a passenger clear mistaken peer commute feedback for one colleague after wor
 
 ## Deferred
 
-Bulk clear-all feedback in one tap; timed auto-expiry after the working day.
+Bulk clear-all feedback in one tap. **Done** in item 335 (`docs/pilot_clear_all_feedback_execution_report.md`). Timed auto-expiry after the working day remains open.
 
 ## Proof
 

@@ -387,7 +387,7 @@ abstract interface class JourneyRepository {
   });
   Future<RepositoryResult<void>> clearFeedback({
     required String journeyId,
-    required String aboutProfileId,
+    String? aboutProfileId,
     String? idempotencyKey,
   });
   Future<RepositoryResult<void>> submitCommuteFeedback({

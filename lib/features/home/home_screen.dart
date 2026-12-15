@@ -1539,6 +1539,15 @@ class _NextJourneyCard extends ConsumerWidget {
                 child: const Text('Confirm all feedback still accurate'),
               ),
             ],
+            if (journey!.tripCard!.canClearFeedback) ...[
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => ref
+                    .read(appControllerProvider.notifier)
+                    .clearFeedback(journeyId: journey!.id),
+                child: const Text('Clear all feedback'),
+              ),
+            ],
             _CommuteFeedbackPanel(
               journeyId: journey!.id,
               targets: journey!.tripCard!.feedbackTargets,
