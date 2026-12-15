@@ -1102,11 +1102,13 @@ describe('buildJourneyTripCard', () => {
       driverDelayMinutes: 10,
       canMarkDriverDelayed: true,
       driverDepartedForPickupAt: '2026-12-15T07:00:00.000Z',
+      now: '2026-12-15T07:12:00.000Z',
     });
     expect(card.driverDelayed).toBe(true);
     expect(card.driverDelayMinutes).toBe(10);
     expect(card.driverDelayLeg).toBe('pickup');
     expect(card.driverDelayLabel).toBe('Running about 10 minutes late');
+    expect(card.driverDelayedAgeLabel).toBe('about 7 minutes ago');
     expect(card.canMarkDriverDelayed).toBe(true);
     expect(card.canClearDriverDelayed).toBe(false);
     expect(card.driverEnRouteToPickup).toBe(true);
@@ -1135,9 +1137,11 @@ describe('buildJourneyTripCard', () => {
       driverDelayedAt: '2026-12-15T07:20:00.000Z',
       driverDelayMinutes: 15,
       canMarkDriverDelayed: true,
+      now: '2026-12-15T07:24:00.000Z',
     });
     expect(card.driverDelayLeg).toBe('worksite');
     expect(card.driverDelayLabel).toBe('About 15 minutes late to worksite');
+    expect(card.driverDelayedAgeLabel).toBe('about 4 minutes ago');
     expect(card.timingNote).toMatch(/about 15 minutes late to worksite/i);
     expect(card.timingNote).toMatch(/not live traffic ETA/i);
   });

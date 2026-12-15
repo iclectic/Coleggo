@@ -551,6 +551,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 308. Relative ages on looking, last-call and ready-to-board pickup micro-signals. **Done** (`docs/pilot_micro_signal_age_execution_report.md`).
 309. Relative ages on passenger walking, waiting, spotted and boarded signals. **Done** (`docs/pilot_passenger_signal_age_execution_report.md`).
 310. Relative ages on passenger worksite-arrival and late-to-pickup signals. **Done** (`docs/pilot_worksite_passenger_age_execution_report.md`).
+311. Relative age on driver running-late estimate. **Done** (`docs/pilot_driver_delay_age_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
