@@ -122,8 +122,9 @@ bool shouldRunPeerPinRefreshTimer({
   required bool hasJourney,
   required Iterable<LocationSharePin> pins,
   bool appInForeground = true,
+  bool mapRouteCovered = false,
 }) {
-  if (!appInForeground) return false;
+  if (!appInForeground || mapRouteCovered) return false;
   if (shouldPollJourneyLocationShares(
     backendEnabled: backendEnabled,
     hasJourney: hasJourney,

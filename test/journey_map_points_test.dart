@@ -290,5 +290,14 @@ void main() {
       ),
       isFalse,
     );
+    expect(
+      shouldRunPeerPinRefreshTimer(
+        backendEnabled: true,
+        hasJourney: true,
+        pins: const [],
+        mapRouteCovered: true,
+      ),
+      isFalse,
+    );
   });
 }

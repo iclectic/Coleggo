@@ -43,6 +43,7 @@ import '../features/workplace/telemetry_diagnostics_screen.dart';
 import '../features/workplace/verification_renewal_screen.dart';
 import '../features/workplace/verification_screen.dart';
 import '../features/workplace/workplace_search_screen.dart';
+import 'route_observer.dart';
 
 GoRouter createRouter(AppState state) {
   String setupLocation() => !state.onboardingComplete
@@ -68,6 +69,7 @@ GoRouter createRouter(AppState state) {
   final initialLocation = setupLocation();
   return GoRouter(
     initialLocation: initialLocation,
+    observers: [coleggoRouteObserver],
     redirect: (context, routerState) {
       final location = routerState.matchedLocation;
       final setupRoute = setupLocation();
