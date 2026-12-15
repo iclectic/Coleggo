@@ -454,6 +454,24 @@ describe('Phase 1 production seam', () => {
     expect(declined.status).toBe(200);
     expect(declined.body.request.status).toBe('declined');
 
+    resetRateLimits();
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const response = await request(app)
+        .post(`/circles/${circleId}/decline`)
+        .set('Authorization', `Bearer ${organiserToken}`)
+        .set('Idempotency-Key', `decline-probe-${attempt}`)
+        .send({ requestId: declineRequestId });
+      expect([409, 429]).toContain(response.status);
+    }
+    const declineLimited = await request(app)
+      .post(`/circles/${circleId}/decline`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'decline-probe-overflow')
+      .send({ requestId: declineRequestId });
+    expect(declineLimited.status).toBe(429);
+    expect(declineLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
+
     const declineAudit = await request(app)
       .get('/metrics/audit-events')
       .set('Authorization', `Bearer ${organiserToken}`);

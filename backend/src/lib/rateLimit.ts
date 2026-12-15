@@ -206,6 +206,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Circle join request accepts',
   },
+  {
+    keyPrefix: 'circle-decline:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Circle join request declines',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{
