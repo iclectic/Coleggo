@@ -16,7 +16,7 @@ Keep individual signal age labels as pure relative ages, and surface soft stale 
 
 ## Deferred
 
-Passenger readiness roster rows (walking / waiting / spotted / boarded) still need the same separate stale note treatment when the viewer’s own mark is stale.
+None for this slice.
 
 ## Proof
 
