@@ -13,6 +13,7 @@ import '../../data/models/commute_circle.dart';
 import '../../data/models/commute_request.dart';
 import '../../data/models/commuter_profile.dart';
 import '../../data/models/journey.dart';
+import '../../data/models/meeting_place.dart';
 import '../../data/models/notification_record.dart';
 import '../../data/models/ride_request.dart';
 import '../../data/repositories/backend_domain_repositories.dart';
@@ -1898,6 +1899,51 @@ class AppController extends Notifier<AppState> {
     final journeys = await journeyRepo.getJourneys();
     if (journeys.hasError || journeys.value == null) return;
     await _setAndPersist(state.copyWith(journeys: journeys.value!));
+  }
+
+  /// Curated UK public pickup landmarks. Live Google/Mapbox search stays deferred.
+  Future<List<MeetingPlaceSuggestion>> searchMeetingPlaces({
+    String query = '',
+    String region = 'GB',
+  }) async {
+    List<MeetingPlaceSuggestion> filterLocal() {
+      final needle = query.trim().toLowerCase();
+      final catalog = localUkMeetingPlaces
+          .where((place) => place.region == region)
+          .toList();
+      if (needle.isEmpty) return catalog;
+      return catalog
+          .where(
+            (place) =>
+                place.label.toLowerCase().contains(needle) ||
+                place.locality.toLowerCase().contains(needle),
+          )
+          .toList();
+    }
+
+    if (!ref.read(backendModeEnabledProvider)) {
+      return filterLocal();
+    }
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>(
+            '/places/meeting',
+            queryParameters: {
+              if (query.trim().isNotEmpty) 'q': query.trim(),
+              'region': region,
+            },
+          );
+      final places = (response.data?['places'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(MeetingPlaceSuggestion.fromJson)
+          .where((place) => place.label.isNotEmpty)
+          .toList();
+      if (places.isNotEmpty) return places;
+    } on DioException {
+      // Fall through to the local catalogue when the seam is unavailable.
+    }
+    return filterLocal();
   }
 
   Future<void> cancelJourney(String journeyId, {String? reason}) async {

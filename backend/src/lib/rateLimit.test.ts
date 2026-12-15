@@ -127,6 +127,7 @@ describe('rateLimit diagnostics', () => {
     checkRateLimit('validation-read:user-1', 60, 60_000);
     checkRateLimit('workplaces-read:user-1', 60, 60_000);
     checkRateLimit('jobs-catalog:user-1', 60, 60_000);
+    checkRateLimit('meeting-places:user-1', 60, 60_000);
 
     const snapshot = snapshotUserRateLimits('user-1', 'profile-1');
     const join = snapshot.find((item) => item.key === 'join');
@@ -187,6 +188,7 @@ describe('rateLimit diagnostics', () => {
     const validationRead = snapshot.find((item) => item.key === 'validation-read');
     const workplacesRead = snapshot.find((item) => item.key === 'workplaces-read');
     const jobsCatalog = snapshot.find((item) => item.key === 'jobs-catalog');
+    const meetingPlaces = snapshot.find((item) => item.key === 'meeting-places');
 
     expect(join?.used).toBe(2);
     expect(join?.remaining).toBe(8);
@@ -299,7 +301,9 @@ describe('rateLimit diagnostics', () => {
     expect(workplacesRead?.remaining).toBe(59);
     expect(jobsCatalog?.used).toBe(1);
     expect(jobsCatalog?.remaining).toBe(59);
-    expect(snapshot).toHaveLength(58);
+    expect(meetingPlaces?.used).toBe(1);
+    expect(meetingPlaces?.remaining).toBe(59);
+    expect(snapshot).toHaveLength(59);
   });
 
   it('snapshots remaining capacity for known IP policies', () => {

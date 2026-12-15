@@ -18,6 +18,7 @@ import validationRoutes from './routes/validation';
 import requestRoutes from './routes/requests';
 import telemetryRoutes from './routes/telemetry';
 import legalHoldRoutes from './routes/legalHolds';
+import placeRoutes from './routes/places';
 import { prisma } from './lib/prisma';
 import { getRuntimeConfig } from './lib/runtimeConfig';
 import { requestLogging } from './middleware/requestLogging';
@@ -59,6 +60,7 @@ export function createApp() {
   app.use('/requests', requestRoutes);
   app.use('/telemetry', telemetryRoutes);
   app.use('/legal-holds', legalHoldRoutes);
+  app.use('/places', placeRoutes);
   app.use(messageRoutes);
 
   return app;
