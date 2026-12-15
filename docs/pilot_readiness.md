@@ -266,6 +266,7 @@
 | Clear arrived at pickup | Done | `docs/pilot_clear_arrived_execution_report.md` |
 | Clear commute underway | Done | `docs/pilot_clear_underway_execution_report.md` |
 | Clear arrived at worksite | Done | `docs/pilot_clear_worksite_execution_report.md` |
+| Clear pickup acknowledgement | Done | `docs/pilot_clear_ack_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

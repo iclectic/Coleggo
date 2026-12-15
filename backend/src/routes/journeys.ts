@@ -324,6 +324,112 @@ router.post('/:id/acknowledge-meeting-point', requireAuth, withIdempotency, asyn
 });
 
 /**
+ * Clear a previous pickup acknowledgement before later passenger signals.
+ * Manual only; not live GPS.
+ */
+router.post('/:id/clear-acknowledge-meeting-point', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`pickup-ack:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many pickup acknowledgements. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'pickup-ack' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_PICKUP_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (journey.driverArrivedAtWorksiteAt) {
+    res.status(409).json({
+      error: 'Cannot clear pickup acknowledgement after arrival at worksite.',
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  if (!membership || membership.paused) {
+    res.status(403).json({ error: 'Only active Circle members can clear pickup acknowledgement.' });
+    return;
+  }
+  const existing = await prisma.attendance.findUnique({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+  });
+  if (
+    existing?.walkingToPickupAt
+    || existing?.waitingAtPickupAt
+    || existing?.boardedAt
+    || existing?.spottedVehicleAt
+    || existing?.passengerDelayedAt
+    || existing?.passengerDelayMinutes != null
+  ) {
+    res.status(409).json({
+      error: 'Cannot clear pickup acknowledgement after a later passenger signal.',
+    });
+    return;
+  }
+  if (!existing?.meetingPointAcknowledgedAt) {
+    res.json({
+      acknowledged: false,
+      alreadyCleared: true,
+      acknowledgedAt: null,
+      meetingPointLabel: journey.circle.meetingPointLabel,
+    });
+    return;
+  }
+  const attendance = await prisma.attendance.update({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+    data: {
+      meetingPointAcknowledgedAt: null,
+    },
+  });
+  await recordEvent({
+    type: 'journey_meeting_point_ack_cleared',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      attendanceId: attendance.id,
+      meetingPointLabel: journey.circle.meetingPointLabel,
+      previousMeetingPointAcknowledgedAt: existing.meetingPointAcknowledgedAt.toISOString(),
+    },
+  });
+  res.json({
+    acknowledged: false,
+    alreadyCleared: false,
+    acknowledgedAt: attendance.meetingPointAcknowledgedAt,
+    meetingPointLabel: journey.circle.meetingPointLabel,
+  });
+});
+
+/**
  * Manual passenger/member signal: waiting at the agreed public pickup.
  * Not live GPS; driver sees readiness without continuous location sharing.
  */
@@ -4275,6 +4381,17 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     && Boolean(myAck?.waitingAtPickupAt)
     && !myAck?.boardedAt
     && !journey.driverArrivedAtWorksiteAt;
+  const canClearMeetingPointAcknowledged =
+    Boolean(myMembership)
+    && !myMembership?.paused
+    && Boolean(myAck?.meetingPointAcknowledgedAt)
+    && !myAck?.walkingToPickupAt
+    && !myAck?.waitingAtPickupAt
+    && !myAck?.boardedAt
+    && !myAck?.spottedVehicleAt
+    && !myAck?.passengerDelayedAt
+    && myAck?.passengerDelayMinutes == null
+    && !journey.driverArrivedAtWorksiteAt;
   const canMarkSpottedVehicle =
     Boolean(myMembership)
     && !myMembership?.paused
@@ -4380,6 +4497,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     plannedWorksiteArrivalMinutes: driverProfile?.arrivalMinutes ?? null,
     meetingPointAcknowledgedCount,
     meetingPointAcknowledgedByMe: Boolean(myAck?.meetingPointAcknowledgedAt),
+    canClearMeetingPointAcknowledged,
     meetingPointAcknowledgedMembers,
     waitingAtPickupCount,
     waitingAtPickupByMe: Boolean(myAck?.waitingAtPickupAt),

@@ -282,6 +282,7 @@ class JourneyTripCard {
     this.meetingPlaceApproxLongitude,
     this.meetingPointAcknowledgedCount = 0,
     this.meetingPointAcknowledgedByMe = false,
+    this.canClearMeetingPointAcknowledged = false,
     this.meetingPointAcknowledgedMembers = const [],
     this.meetingPointAcknowledgedLabel,
     this.waitingAtPickupCount = 0,
@@ -388,6 +389,7 @@ class JourneyTripCard {
   final double? meetingPlaceApproxLongitude;
   final int meetingPointAcknowledgedCount;
   final bool meetingPointAcknowledgedByMe;
+  final bool canClearMeetingPointAcknowledged;
   final List<MeetingPointAcknowledgedMember> meetingPointAcknowledgedMembers;
   final String? meetingPointAcknowledgedLabel;
   final int waitingAtPickupCount;
@@ -506,6 +508,8 @@ class JourneyTripCard {
             json['meetingPointAcknowledgedCount'] as int? ?? 0,
         meetingPointAcknowledgedByMe:
             json['meetingPointAcknowledgedByMe'] == true,
+        canClearMeetingPointAcknowledged:
+            json['canClearMeetingPointAcknowledged'] == true,
         meetingPointAcknowledgedMembers:
             (json['meetingPointAcknowledgedMembers'] as List<dynamic>? ??
                     const [])

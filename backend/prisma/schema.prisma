@@ -191,6 +191,7 @@ enum DomainEventType {
   journey_missed
   journeys_generated
   journey_meeting_point_acknowledged
+  journey_meeting_point_ack_cleared
   journey_driver_enroute
   journey_driver_enroute_cleared
   journey_driver_arrived_pickup

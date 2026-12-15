@@ -1924,6 +1924,26 @@ class AppController extends Notifier<AppState> {
     await _setAndPersist(state.copyWith(journeys: journeys.value!));
   }
 
+  Future<void> clearAcknowledgeMeetingPoint(String journeyId) async {
+    final journeyRepo = ref.read(journeyRepositoryProvider);
+    final result = await journeyRepo.clearAcknowledgeMeetingPoint(
+      journeyId: journeyId,
+      idempotencyKey:
+          'clear-pickup-ack-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'Could not clear pickup acknowledgement.',
+      );
+      return;
+    }
+    final journeys = await journeyRepo.getJourneys();
+    if (!journeys.hasError && journeys.value != null) {
+      await _setAndPersist(state.copyWith(journeys: journeys.value!));
+    }
+  }
+
   Future<void> markWalkingToPickup(String journeyId) async {
     final journeyRepo = ref.read(journeyRepositoryProvider);
     final result = await journeyRepo.markWalkingToPickup(

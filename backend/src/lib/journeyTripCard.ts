@@ -24,6 +24,7 @@ export type JourneyTripCard = {
   meetingPlaceApproxLongitude: number | null;
   meetingPointAcknowledgedCount: number;
   meetingPointAcknowledgedByMe: boolean;
+  canClearMeetingPointAcknowledged: boolean;
   /** First names of colleagues who acknowledged the agreed public pickup. */
   meetingPointAcknowledgedMembers: Array<{
     profileId: string;
@@ -693,6 +694,7 @@ export function buildJourneyTripCard(input: {
   plannedWorksiteArrivalMinutes?: number | null;
   meetingPointAcknowledgedCount?: number;
   meetingPointAcknowledgedByMe?: boolean;
+  canClearMeetingPointAcknowledged?: boolean;
   meetingPointAcknowledgedMembers?: Array<{
     profileId: string;
     firstName: string;
@@ -941,6 +943,15 @@ export function buildJourneyTripCard(input: {
       Math.round(input.meetingPointAcknowledgedCount ?? 0),
     ),
     meetingPointAcknowledgedByMe: input.meetingPointAcknowledgedByMe ?? false,
+    canClearMeetingPointAcknowledged:
+      Boolean(input.canClearMeetingPointAcknowledged)
+      && Boolean(input.meetingPointAcknowledgedByMe)
+      && !input.walkingToPickupByMe
+      && !input.waitingAtPickupByMe
+      && !input.boardedByMe
+      && !input.spottedVehicleByMe
+      && !input.passengerDelayedByMe
+      && !arrivedWorksite,
     meetingPointAcknowledgedMembers: (input.meetingPointAcknowledgedMembers ?? [])
       .map((member) => ({
         profileId: member.profileId,

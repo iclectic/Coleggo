@@ -459,6 +459,13 @@ class MockJourneyRepository implements JourneyRepository {
       const RepositoryResult.data(null);
 
   @override
+  Future<RepositoryResult<void>> clearAcknowledgeMeetingPoint({
+    required String journeyId,
+    String? idempotencyKey,
+  }) async =>
+      const RepositoryResult.data(null);
+
+  @override
   Future<RepositoryResult<void>> markWaitingAtPickup({
     required String journeyId,
     String? idempotencyKey,
