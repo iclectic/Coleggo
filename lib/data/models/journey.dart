@@ -292,6 +292,7 @@ class JourneyTripCard {
     this.spottedVehicleCount = 0,
     this.spottedVehicleByMe = false,
     this.canMarkSpottedVehicle = false,
+    this.canClearSpottedVehicle = false,
     this.spottedVehicleMembers = const [],
     this.spottedVehicleLabel,
     this.walkingToPickupCount = 0,
@@ -390,6 +391,7 @@ class JourneyTripCard {
   final int spottedVehicleCount;
   final bool spottedVehicleByMe;
   final bool canMarkSpottedVehicle;
+  final bool canClearSpottedVehicle;
   final List<SpottedVehicleMember> spottedVehicleMembers;
   final String? spottedVehicleLabel;
   final int walkingToPickupCount;
@@ -508,6 +510,7 @@ class JourneyTripCard {
         spottedVehicleCount: json['spottedVehicleCount'] as int? ?? 0,
         spottedVehicleByMe: json['spottedVehicleByMe'] == true,
         canMarkSpottedVehicle: json['canMarkSpottedVehicle'] == true,
+        canClearSpottedVehicle: json['canClearSpottedVehicle'] == true,
         spottedVehicleMembers:
             (json['spottedVehicleMembers'] as List<dynamic>? ?? const [])
                 .map((item) =>

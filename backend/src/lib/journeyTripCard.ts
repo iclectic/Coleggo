@@ -44,6 +44,7 @@ export type JourneyTripCard = {
   spottedVehicleCount: number;
   spottedVehicleByMe: boolean;
   canMarkSpottedVehicle: boolean;
+  canClearSpottedVehicle: boolean;
   /** First names of colleagues who can see the vehicle at pickup. */
   spottedVehicleMembers: Array<{
     profileId: string;
@@ -699,6 +700,7 @@ export function buildJourneyTripCard(input: {
   spottedVehicleCount?: number;
   spottedVehicleByMe?: boolean;
   canMarkSpottedVehicle?: boolean;
+  canClearSpottedVehicle?: boolean;
   spottedVehicleMembers?: Array<{
     profileId: string;
     firstName: string;
@@ -956,6 +958,10 @@ export function buildJourneyTripCard(input: {
     canMarkSpottedVehicle:
       Boolean(input.canMarkSpottedVehicle)
       && !input.spottedVehicleByMe
+      && !arrivedWorksite,
+    canClearSpottedVehicle:
+      Boolean(input.canClearSpottedVehicle)
+      && Boolean(input.spottedVehicleByMe)
       && !arrivedWorksite,
     spottedVehicleMembers: (input.spottedVehicleMembers ?? [])
       .map((member) => ({
