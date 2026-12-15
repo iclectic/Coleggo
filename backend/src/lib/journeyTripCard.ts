@@ -180,6 +180,10 @@ export type JourneyTripCard = {
   }>;
   /** Human-readable thanks roster, for example "Alex and Jordan thanked the driver". */
   thanksLabel: string | null;
+  /** True when the viewer can still thank the driver after worksite arrival. */
+  suggestThankDriver: boolean;
+  /** Prompt copy when suggestThankDriver is true. */
+  suggestThankDriverLabel: string | null;
   driverDelayedAt: string | null;
   driverDelayMinutes: number | null;
   driverDelayed: boolean;
@@ -811,6 +815,7 @@ export function composeTripSummaryCopy(input: {
   allBoardedArrivedAtWorksiteLabel?: string | null;
   suggestLeaveFeedbackLabel?: string | null;
   suggestMarkJourneyCompleteLabel?: string | null;
+  suggestThankDriverLabel?: string | null;
   feedbackPendingLabel?: string | null;
   journeyCompleted?: boolean;
   thanksLabel?: string | null;
@@ -883,6 +888,9 @@ export function composeTripSummaryCopy(input: {
       : null,
     input.suggestLeaveFeedbackLabel?.trim()
       ? `Feedback: ${input.suggestLeaveFeedbackLabel.trim()}`
+      : null,
+    input.suggestThankDriverLabel?.trim()
+      ? `Thank-you: ${input.suggestThankDriverLabel.trim()}`
       : null,
     input.suggestMarkJourneyCompleteLabel?.trim()
       ? `Complete: ${input.suggestMarkJourneyCompleteLabel.trim()}`
@@ -1350,6 +1358,10 @@ export function buildJourneyTripCard(input: {
     thanksCount,
     thankedByMe,
   });
+  const suggestThankDriver = canThankDriver;
+  const suggestThankDriverLabel = suggestThankDriver
+    ? 'Thank the driver for this commute when ready. This is a courtesy signal, not a tip or payment.'
+    : null;
   const canLeaveFeedback =
     Boolean(input.canLeaveFeedback)
     && arrivedWorksite
@@ -1395,6 +1407,9 @@ export function buildJourneyTripCard(input: {
   } else if (arrivedWorksite && suggestLeaveFeedback) {
     timingNote =
       'Driver has marked arrival at worksite. Share brief commute feedback when ready. This is a manual signal, not live GPS confirmation.';
+  } else if (arrivedWorksite && suggestThankDriver) {
+    timingNote =
+      'Driver has marked arrival at worksite. Thank the driver when ready. This is a courtesy signal, not a tip or live GPS confirmation.';
   } else if (arrivedWorksite) {
     timingNote =
       'Driver has marked arrival at worksite. This is a manual signal, not live GPS confirmation.';
@@ -1756,6 +1771,8 @@ export function buildJourneyTripCard(input: {
     canClearThanks,
     thanksMembers,
     thanksLabel,
+    suggestThankDriver,
+    suggestThankDriverLabel,
     driverDelayedAt: delayedAt,
     driverDelayMinutes: driverDelayed ? delayMinutes : null,
     driverDelayed,
@@ -1922,6 +1939,7 @@ export function buildJourneyTripCard(input: {
       allBoardedArrivedAtWorksiteLabel,
       feedbackPendingLabel,
       suggestLeaveFeedbackLabel,
+      suggestThankDriverLabel,
       suggestMarkJourneyCompleteLabel,
       journeyCompleted,
       thanksLabel,

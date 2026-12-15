@@ -469,6 +469,8 @@ class JourneyTripCard {
     this.canClearThanks = false,
     this.thanksMembers = const [],
     this.thanksLabel,
+    this.suggestThankDriver = false,
+    this.suggestThankDriverLabel,
     this.driverDelayedAt,
     this.driverDelayMinutes,
     this.driverDelayed = false,
@@ -621,6 +623,8 @@ class JourneyTripCard {
   final bool canClearThanks;
   final List<ThanksMember> thanksMembers;
   final String? thanksLabel;
+  final bool suggestThankDriver;
+  final String? suggestThankDriverLabel;
   final DateTime? driverDelayedAt;
   final int? driverDelayMinutes;
   final bool driverDelayed;
@@ -846,6 +850,8 @@ class JourneyTripCard {
             .map((item) => ThanksMember.fromJson(item as Map<String, dynamic>))
             .toList(),
         thanksLabel: json['thanksLabel'] as String?,
+        suggestThankDriver: json['suggestThankDriver'] == true,
+        suggestThankDriverLabel: json['suggestThankDriverLabel'] as String?,
         driverDelayedAt: json['driverDelayedAt'] == null
             ? null
             : DateTime.tryParse(json['driverDelayedAt'] as String),
