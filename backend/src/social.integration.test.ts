@@ -79,6 +79,16 @@ describe('Pilot social OAuth', () => {
       true,
     );
 
+    resetRateLimits();
+    for (let i = 0; i < 60; i += 1) {
+      const ok = await request(app).get('/auth/oauth/status');
+      expect(ok.status).toBe(200);
+    }
+    const authStatusLimited = await request(app).get('/auth/oauth/status');
+    expect(authStatusLimited.status).toBe(429);
+    expect(authStatusLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
+
     const start = await request(app).get('/auth/oauth/google/start');
     expect(start.status).toBe(200);
     expect(start.body.authorizeUrl).toContain('mock-authorize');
