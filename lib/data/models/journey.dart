@@ -552,6 +552,8 @@ class JourneyTripCard {
     this.thankedByMe = false,
     this.canThankDriver = false,
     this.canClearThanks = false,
+    this.thanksExpiresAt,
+    this.thanksWorkingDayNote,
     this.thanksMembers = const [],
     this.thanksLabel,
     this.allEligibleThanked = false,
@@ -773,6 +775,8 @@ class JourneyTripCard {
   final bool thankedByMe;
   final bool canThankDriver;
   final bool canClearThanks;
+  final DateTime? thanksExpiresAt;
+  final String? thanksWorkingDayNote;
   final List<ThanksMember> thanksMembers;
   final String? thanksLabel;
   final bool allEligibleThanked;
@@ -1073,6 +1077,10 @@ class JourneyTripCard {
         thankedByMe: json['thankedByMe'] == true,
         canThankDriver: json['canThankDriver'] == true,
         canClearThanks: json['canClearThanks'] == true,
+        thanksExpiresAt: json['thanksExpiresAt'] == null
+            ? null
+            : DateTime.tryParse(json['thanksExpiresAt'] as String),
+        thanksWorkingDayNote: json['thanksWorkingDayNote'] as String?,
         thanksMembers: (json['thanksMembers'] as List<dynamic>? ?? const [])
             .map((item) => ThanksMember.fromJson(item as Map<String, dynamic>))
             .toList(),

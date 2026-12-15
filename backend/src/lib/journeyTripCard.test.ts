@@ -766,6 +766,22 @@ describe('buildJourneyTripCard', () => {
     );
   });
 
+  it('surfaces working-day expiry note for thank-you marks', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
+      thankedByMe: true,
+      thankedDriverAt: '2026-12-15T08:05:00.000Z',
+      canClearThanks: true,
+      thanksCount: 1,
+    });
+    expect(card.thanksExpiresAt).toBe('2026-12-16T00:00:00.000Z');
+    expect(card.thanksWorkingDayNote).toMatch(/working day/i);
+  });
+
   it('surfaces working-day expiry note for submitted peer feedback', () => {
     const card = buildJourneyTripCard({
       departureWindow: '07:10-07:25',

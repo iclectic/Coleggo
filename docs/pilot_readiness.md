@@ -291,6 +291,7 @@
 | Completed next-journey window | Done | `docs/pilot_complete_window_execution_report.md` |
 | Configurable completed window hours | Done | `docs/pilot_complete_window_hours_execution_report.md` |
 | Commute feedback working-day expiry | Done | `docs/pilot_feedback_expiry_execution_report.md` |
+| Thank-you working-day expiry | Done | `docs/pilot_thanks_expiry_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

@@ -1,4 +1,5 @@
 import { parseDepartureWindow } from './jobs/generateJourneys';
+import { isPastWorkingDay, workingDayExpiresAt } from './workingDayExpiry';
 
 export type TripProgressPhase =
   | 'planned'
@@ -230,6 +231,10 @@ export type JourneyTripCard = {
   canThankDriver: boolean;
   /** Own undo for a mistaken thank-you. */
   canClearThanks: boolean;
+  /** When the viewer's thank-you expires (start of next UTC day). */
+  thanksExpiresAt: string | null;
+  /** Short note that thank-you marks clear after the working day. */
+  thanksWorkingDayNote: string | null;
   thanksMembers: Array<{
     profileId: string;
     firstName: string;
@@ -680,8 +685,15 @@ export function areAllEligiblePassengersThanked(input: {
     thankedDriverAt?: Date | string | null;
   }> | null;
   driverArrivedAtWorksiteAt?: Date | string | null;
+  /** When set, thank-you marks past the UTC working day do not count. */
+  now?: Date | string | null;
 }): boolean {
   if (!input.driverArrivedAtWorksiteAt) return false;
+  const now = input.now == null
+    ? new Date()
+    : input.now instanceof Date
+      ? input.now
+      : new Date(input.now);
   const driverId = input.driverProfileId ?? null;
   const statusByProfileId = new Map(
     (input.attendances ?? []).map((row) => [row.profileId, row.status ?? null]),
@@ -689,7 +701,7 @@ export function areAllEligiblePassengersThanked(input: {
   const thankedByProfileId = new Map(
     (input.attendances ?? []).map((row) => [
       row.profileId,
-      Boolean(row.thankedDriverAt),
+      Boolean(row.thankedDriverAt) && !isPastWorkingDay(row.thankedDriverAt, now),
     ]),
   );
   const eligible = (input.memberships ?? []).filter((member) => {
@@ -1454,6 +1466,8 @@ export function buildJourneyTripCard(input: {
   thankedDriverAt?: Date | string | null;
   canThankDriver?: boolean;
   canClearThanks?: boolean;
+  thanksExpiresAt?: Date | string | null;
+  thanksWorkingDayNote?: string | null;
   allEligibleThanked?: boolean;
   thanksMembers?: Array<{
     profileId: string;
@@ -2487,6 +2501,17 @@ export function buildJourneyTripCard(input: {
     thankedByMe,
     canThankDriver,
     canClearThanks,
+    thanksExpiresAt: input.thanksExpiresAt
+      ? (input.thanksExpiresAt instanceof Date
+        ? input.thanksExpiresAt.toISOString()
+        : String(input.thanksExpiresAt))
+      : (thankedByMe && input.thankedDriverAt
+        ? workingDayExpiresAt(input.thankedDriverAt).toISOString()
+        : null),
+    thanksWorkingDayNote: input.thanksWorkingDayNote?.trim()
+      || (thankedByMe
+        ? 'Thank-you marks clear after the working day (UTC).'
+        : null),
     thanksMembers,
     thanksLabel,
     allEligibleThanked,

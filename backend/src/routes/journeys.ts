@@ -16,6 +16,7 @@ import {
   isCommuteFeedbackExpired,
   listCommuteFeedbackTagOptions,
 } from '../lib/commuteFeedback';
+import { isPastWorkingDay, workingDayExpiresAt } from '../lib/workingDayExpiry';
 import { withIdempotency } from '../lib/idempotency';
 import {
   DRIVER_DELAY_MINUTE_PRESETS,
@@ -5778,6 +5779,12 @@ router.post('/:id/refresh-thanks-signal', requireAuth, withIdempotency, async (r
     return;
   }
   const refreshedAt = new Date();
+  if (isPastWorkingDay(existing.thankedDriverAt, refreshedAt)) {
+    res.status(409).json({
+      error: 'No thank-you mark is available to refresh.',
+    });
+    return;
+  }
   const attendance = await prisma.attendance.update({
     where: { id: existing.id },
     data: { thankedDriverAt: refreshedAt },
@@ -6981,8 +6988,12 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
   const feedbackWorkingDayNote = feedbackSubmittedAt
     ? 'Peer feedback tags clear after the working day (UTC).'
     : null;
+  const thanksNow = feedbackNow;
   const thanksAttendances = journey.attendances.filter(
-    (a: { thankedDriverAt: Date | null }) => Boolean(a.thankedDriverAt),
+    (a: { thankedDriverAt: Date | null }) => (
+      Boolean(a.thankedDriverAt)
+      && !isPastWorkingDay(a.thankedDriverAt, thanksNow)
+    ),
   );
   const thanksCount = thanksAttendances.length;
   const thanksMembers = thanksAttendances.map(
@@ -6994,7 +7005,8 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
         || 'Colleague',
     }),
   );
-  const thankedByMe = Boolean(myAck?.thankedDriverAt);
+  const myThanksAt = myAck?.thankedDriverAt ?? null;
+  const thankedByMe = Boolean(myThanksAt) && !isPastWorkingDay(myThanksAt, thanksNow);
   const canThankDriver =
     Boolean(myMembership)
     && !myMembership?.paused
@@ -7011,7 +7023,14 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     memberships: journey.circle.memberships ?? [],
     attendances: journey.attendances ?? [],
     driverArrivedAtWorksiteAt: journey.driverArrivedAtWorksiteAt,
+    now: thanksNow,
   });
+  const thanksExpiresAt = thankedByMe && myThanksAt
+    ? workingDayExpiresAt(myThanksAt)
+    : null;
+  const thanksWorkingDayNote = thankedByMe
+    ? 'Thank-you marks clear after the working day (UTC).'
+    : null;
   const thankedProfileIds = new Set(
     thanksAttendances.map((a: { profileId: string }) => a.profileId),
   );
@@ -7157,9 +7176,11 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     canClearJourneyComplete,
     thanksCount,
     thankedByMe,
-    thankedDriverAt: myAck?.thankedDriverAt ?? null,
+    thankedDriverAt: thankedByMe ? myThanksAt : null,
     canThankDriver,
     canClearThanks,
+    thanksExpiresAt,
+    thanksWorkingDayNote,
     allEligibleThanked,
     thanksMembers,
     thanksPendingMembers,

@@ -3,18 +3,11 @@ import {
   DomainEventType,
   type PrismaClient,
 } from '@prisma/client';
+import { workingDayExpiryCutoff } from '../workingDayExpiry';
 
 /** Start of the current UTC day; feedback updated before this is past its working day. */
 export function commuteFeedbackExpiryCutoff(now: Date = new Date()): Date {
-  return new Date(Date.UTC(
-    now.getUTCFullYear(),
-    now.getUTCMonth(),
-    now.getUTCDate(),
-    0,
-    0,
-    0,
-    0,
-  ));
+  return workingDayExpiryCutoff(now);
 }
 
 /**
@@ -27,7 +20,7 @@ export async function expireCommuteFeedback(
 ) {
   const now = options?.now ?? new Date();
   const actorUserId = options?.actorUserId ?? null;
-  const cutoff = commuteFeedbackExpiryCutoff(now);
+  const cutoff = workingDayExpiryCutoff(now);
 
   const stale = await prisma.journeyFeedback.findMany({
     where: { updatedAt: { lt: cutoff } },

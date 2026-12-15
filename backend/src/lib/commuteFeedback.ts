@@ -1,4 +1,5 @@
 import { CommuteFeedbackTag } from '@prisma/client';
+import { isPastWorkingDay, workingDayExpiresAt } from './workingDayExpiry';
 
 export const COMMUTE_FEEDBACK_TAGS = Object.values(CommuteFeedbackTag);
 
@@ -70,16 +71,7 @@ export function isPositiveCommuteFeedbackTag(tag: CommuteFeedbackTag): boolean {
  * submission (end of that working day).
  */
 export function commuteFeedbackExpiresAt(updatedAt: Date | string): Date {
-  const at = updatedAt instanceof Date ? updatedAt : new Date(updatedAt);
-  return new Date(Date.UTC(
-    at.getUTCFullYear(),
-    at.getUTCMonth(),
-    at.getUTCDate() + 1,
-    0,
-    0,
-    0,
-    0,
-  ));
+  return workingDayExpiresAt(updatedAt);
 }
 
 /** True when peer feedback is past the end of its UTC working day. */
@@ -87,10 +79,7 @@ export function isCommuteFeedbackExpired(
   updatedAt: Date | string | null | undefined,
   now: Date = new Date(),
 ): boolean {
-  if (updatedAt == null) return false;
-  const at = updatedAt instanceof Date ? updatedAt : new Date(updatedAt);
-  if (Number.isNaN(at.getTime())) return false;
-  return now.getTime() >= commuteFeedbackExpiresAt(at).getTime();
+  return isPastWorkingDay(updatedAt, now);
 }
 
 export function buildCommuteFeedbackTargets(input: {

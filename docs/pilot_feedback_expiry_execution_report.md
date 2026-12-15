@@ -18,7 +18,7 @@ Clear peer commute feedback tags after the UTC working day so behavioural marks 
 
 ## Deferred
 
-Timed auto-expiry of thank-you signals after the working day.
+Timed auto-expiry of thank-you signals after the working day. **Done** in item 341 (`docs/pilot_thanks_expiry_execution_report.md`).
 
 ## Proof
 
