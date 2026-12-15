@@ -82,7 +82,10 @@ abstract interface class AuthRepository {
     String? invitationCode,
   });
   Future<RepositoryResult<AuthUser>> currentUser();
-  Future<RepositoryResult<bool>> verifyWorkplaceEmail(String email);
+  Future<RepositoryResult<bool>> verifyWorkplaceEmail(
+    String email,
+    String code,
+  );
   Future<RepositoryResult<AuthUser>> migrateLocalState(AppState localState);
   Future<RepositoryResult<Map<String, dynamic>>> exportAccountData();
   Future<RepositoryResult<void>> deleteAccount();

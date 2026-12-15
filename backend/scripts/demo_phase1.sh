@@ -62,10 +62,15 @@ OUT="${1:-/tmp/coleggo_phase1_demo.txt}"
   echo
 
   ORG_EMAIL="demo.driver+$SUFFIX@northstar.example"
-  echo "== verify workplace =="
+  echo "== verify workplace (mailbox proof) =="
+  START=$(curl -sS -X POST "$BASE_URL/auth/verify-workplace/start" \
+    -H "Authorization: Bearer $ORG_TOKEN" -H 'Content-Type: application/json' \
+    -d "{\"email\":\"$ORG_EMAIL\"}")
+  echo "$START" | python3 -m json.tool
+  CODE=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["mockCode"])' <<<"$START")
   curl -sS -X POST "$BASE_URL/auth/verify-workplace" \
     -H "Authorization: Bearer $ORG_TOKEN" -H 'Content-Type: application/json' \
-    -d "{\"email\":\"$ORG_EMAIL\"}" | python3 -m json.tool
+    -d "{\"email\":\"$ORG_EMAIL\",\"code\":\"$CODE\"}" | python3 -m json.tool
   echo
 
   echo "== matches =="

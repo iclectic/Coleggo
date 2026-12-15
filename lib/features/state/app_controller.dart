@@ -600,10 +600,11 @@ class AppController extends Notifier<AppState> {
     }
   }
 
-  Future<bool> startWorkEmailVerification(String email) async {
+  /// Starts work-email mailbox proof. Returns mock code when the API is in mock mode.
+  Future<String?> startWorkEmailVerification(String email) async {
     final workplaceId = state.selectedWorkplaceId;
     final worksiteId = state.selectedWorksiteId;
-    if (workplaceId == null || worksiteId == null) return false;
+    if (workplaceId == null || worksiteId == null) return null;
     final result = await ref
         .read(workplaceVerificationRepositoryProvider)
         .start(workplaceId: workplaceId, worksiteId: worksiteId, email: email);
@@ -612,9 +613,10 @@ class AppController extends Notifier<AppState> {
         errorMessage:
             result.errorMessage ?? 'Your verification code was not sent.',
       );
-      return false;
+      return null;
     }
-    return true;
+    state = state.copyWith(errorMessage: null);
+    return result.value!.mockCode;
   }
 
   Future<bool> verifyWorkEmail(String email, String code) async {
@@ -679,15 +681,36 @@ class AppController extends Notifier<AppState> {
     }
   }
 
-  /// Renews domain verification via `/auth/verify-workplace`.
-  Future<Map<String, dynamic>?> renewWorkplaceVerification(String email) async {
+  /// Starts renewal mailbox proof via `/auth/verify-workplace/start`.
+  Future<Map<String, dynamic>?> startWorkplaceVerificationRenewal(
+    String email,
+  ) async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .post<Map<String, dynamic>>(
+            '/auth/verify-workplace/start',
+            data: {'email': email},
+          );
+      return response.data;
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Confirms renewal mailbox proof via `/auth/verify-workplace`.
+  Future<Map<String, dynamic>?> renewWorkplaceVerification(
+    String email,
+    String code,
+  ) async {
     if (!ref.read(backendModeEnabledProvider)) return null;
     try {
       final response = await ref
           .read(backendApiClientProvider)
           .post<Map<String, dynamic>>(
             '/auth/verify-workplace',
-            data: {'email': email},
+            data: {'email': email, 'code': code},
           );
       final body = response.data;
       if (body?['verified'] == true) {

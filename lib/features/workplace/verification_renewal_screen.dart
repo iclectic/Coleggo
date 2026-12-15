@@ -15,8 +15,11 @@ class VerificationRenewalScreen extends ConsumerStatefulWidget {
 class _VerificationRenewalScreenState
     extends ConsumerState<VerificationRenewalScreen> {
   final _email = TextEditingController();
+  final _code = TextEditingController();
   bool _loading = true;
   bool _busy = false;
+  bool _sent = false;
+  String? _mockCode;
   Map<String, dynamic>? _status;
 
   @override
@@ -28,6 +31,7 @@ class _VerificationRenewalScreenState
   @override
   void dispose() {
     _email.dispose();
+    _code.dispose();
     super.dispose();
   }
 
@@ -55,9 +59,41 @@ class _VerificationRenewalScreenState
       return;
     }
     setState(() => _busy = true);
+    if (!_sent) {
+      final started = await ref
+          .read(appControllerProvider.notifier)
+          .startWorkplaceVerificationRenewal(email);
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _sent = started?['sent'] == true;
+        _mockCode = started?['mockCode'] as String?;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            started?['message'] as String? ??
+                (started?['sent'] == true
+                    ? 'Verification code sent.'
+                    : started?['error'] as String? ??
+                        'Verification code could not be sent.'),
+          ),
+        ),
+      );
+      return;
+    }
+
+    final code = _code.text.trim();
+    if (code.length != 6) {
+      setState(() => _busy = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Enter the six-digit verification code.')),
+      );
+      return;
+    }
     final result = await ref
         .read(appControllerProvider.notifier)
-        .renewWorkplaceVerification(email);
+        .renewWorkplaceVerification(email, code);
     if (!mounted) return;
     setState(() => _busy = false);
     if (result == null) {
@@ -73,10 +109,17 @@ class _VerificationRenewalScreenState
           result['message'] as String? ??
               (verified
                   ? 'Workplace verification renewed.'
-                  : 'Email domain does not match the workplace allowlist.'),
+                  : 'That verification code does not match.'),
         ),
       ),
     );
+    if (verified) {
+      setState(() {
+        _sent = false;
+        _mockCode = null;
+        _code.clear();
+      });
+    }
     await _refresh();
   }
 
@@ -108,7 +151,7 @@ class _VerificationRenewalScreenState
                   padding: const EdgeInsets.all(24),
                   children: [
                     Text(
-                      'Workplace verification confirms access to a ${_status?['workplaceName'] ?? 'workplace'} email domain. It does not confirm driving ability, insurance or personal character.',
+                      'Renew by proving mailbox access for a ${_status?['workplaceName'] ?? 'workplace'} email domain. This does not confirm driving ability, insurance or personal character.',
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                     const SizedBox(height: 20),
@@ -137,18 +180,40 @@ class _VerificationRenewalScreenState
                     const SizedBox(height: 12),
                     TextField(
                       controller: _email,
+                      enabled: !_sent,
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
                         labelText: 'Work email (@$domain)',
                         prefixIcon: const Icon(Icons.alternate_email_rounded),
                       ),
                     ),
+                    if (_sent) ...[
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _code,
+                        keyboardType: TextInputType.number,
+                        maxLength: 6,
+                        decoration: InputDecoration(
+                          labelText: 'Six-digit code',
+                          prefixIcon: const Icon(Icons.pin_outlined),
+                          helperText: _mockCode == null
+                              ? 'Enter the code from your work inbox'
+                              : 'Mock delivery code: $_mockCode',
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 20),
                     FilledButton.icon(
                       onPressed: _busy ? null : _renew,
-                      icon: const Icon(Icons.refresh_rounded),
+                      icon: Icon(
+                        _sent ? Icons.verified_rounded : Icons.refresh_rounded,
+                      ),
                       label: Text(
-                        current ? 'Renew verification' : 'Restore verification',
+                        _sent
+                            ? 'Confirm verification code'
+                            : current
+                                ? 'Send renewal code'
+                                : 'Send restore code',
                       ),
                     ),
                   ],

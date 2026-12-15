@@ -1,12 +1,19 @@
 import { Router } from 'express';
 import bcrypt from 'bcrypt';
 import { z } from 'zod';
-import { recordEvent } from '../lib/audit';
+import { DomainEventSubjectType, DomainEventType, recordEvent } from '../lib/audit';
 import { hasActiveLegalHold } from '../lib/legalHold';
 import { exchangeOidcCode, oidcAuthorizeUrl, oidcExchangeReady } from '../lib/oidc';
 import { prisma } from '../lib/prisma';
 import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import { getRuntimeConfig } from '../lib/runtimeConfig';
+import {
+  deliverWorkEmailVerificationCode,
+  generateWorkEmailCode,
+  hashWorkEmail,
+  hashWorkEmailCode,
+  workEmailVerifyMode,
+} from '../lib/workEmailVerify';
 import {
   exchangeSocialCode,
   isSocialProvider,
@@ -1401,14 +1408,18 @@ router.get('/me', requireAuth, async (req: AuthRequest, res) => {
   res.json({ user: toUserDto(user) });
 });
 
-router.post('/verify-workplace', requireAuth, async (req: AuthRequest, res) => {
-  const rate = checkRateLimit(`verify-workplace:${req.userId ?? 'unknown'}`, 10, 60_000);
+router.post('/verify-workplace/start', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(
+    `verify-workplace-start:${req.userId ?? 'unknown'}`,
+    5,
+    60_000,
+  );
   if (!rate.allowed) {
     await respondRateLimited(
       res,
       rate,
-      'Too many workplace verification attempts. Please wait a minute.',
-      { actorUserId: req.userId, keyPrefix: 'verify-workplace' },
+      'Too many verification code requests. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'verify-workplace-start' },
     );
     return;
   }
@@ -1416,9 +1427,9 @@ router.post('/verify-workplace', requireAuth, async (req: AuthRequest, res) => {
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
     await recordEvent({
-      type: 'workplace_verify_failed',
+      type: DomainEventType.workplace_verify_failed,
       actorUserId: req.userId!,
-      subjectType: 'user',
+      subjectType: DomainEventSubjectType.user,
       subjectId: req.userId!,
       payload: {
         reason: 'invalid_format',
@@ -1437,48 +1448,246 @@ router.post('/verify-workplace', requireAuth, async (req: AuthRequest, res) => {
     return;
   }
   const workplace = user.profile.worksite.workplace;
-  const emailDomain = parsed.data.email.split('@')[1] ?? null;
-  const matches = emailMatchesWorkplace(parsed.data.email, workplace);
-  let expiresAt: Date | null = null;
-  if (matches) {
-    const verifiedAt = new Date();
-    await prisma.profile.update({
-      where: { id: user.profile.id },
-      data: { workplaceVerified: true, verifiedAt },
-    });
-    expiresAt = verificationExpiresAt(verifiedAt, workplace.verificationValidDays);
+  const email = parsed.data.email.trim().toLowerCase();
+  const emailDomain = email.split('@')[1] ?? null;
+  if (!emailMatchesWorkplace(email, workplace)) {
     await recordEvent({
-      type: 'workplace_verified',
+      type: DomainEventType.workplace_verify_failed,
       actorUserId: req.userId,
-      subjectType: 'user',
-      subjectId: user.id,
-      payload: {
-        workplaceId: workplace.id,
-        worksiteId: user.profile.worksiteId,
-        expiresAt: expiresAt?.toISOString() ?? null,
-      },
-    });
-  } else {
-    await recordEvent({
-      type: 'workplace_verify_failed',
-      actorUserId: req.userId,
-      subjectType: 'user',
+      subjectType: DomainEventSubjectType.user,
       subjectId: user.id,
       payload: {
         reason: 'domain_mismatch',
         workplaceId: workplace.id,
         worksiteId: user.profile.worksiteId,
-        // Domain only — never store the full email.
         emailDomain,
       },
     });
+    res.status(400).json({
+      error: 'Email domain does not match the selected workplace allowlist.',
+      sent: false,
+    });
+    return;
   }
+
+  const code = generateWorkEmailCode();
+  const expiresAt = new Date(Date.now() + 15 * 60_000);
+  await prisma.workplaceEmailChallenge.updateMany({
+    where: { userId: user.id, consumedAt: null },
+    data: { consumedAt: new Date() },
+  });
+  await prisma.workplaceEmailChallenge.create({
+    data: {
+      userId: user.id,
+      emailHash: hashWorkEmail(email),
+      emailDomain: emailDomain ?? '',
+      codeHash: hashWorkEmailCode(code, user.id),
+      expiresAt,
+    },
+  });
+
+  let delivery: { delivered: boolean; mockCode?: string };
+  try {
+    delivery = await deliverWorkEmailVerificationCode({
+      to: email,
+      code,
+      workplaceName: workplace.name,
+    });
+  } catch {
+    res.status(503).json({
+      error:
+        'Work-email delivery is unavailable. Keep the pilot on mock verification mode.',
+      sent: false,
+    });
+    return;
+  }
+
+  await recordEvent({
+    type: DomainEventType.workplace_verify_code_sent,
+    actorUserId: req.userId,
+    subjectType: DomainEventSubjectType.user,
+    subjectId: user.id,
+    payload: {
+      workplaceId: workplace.id,
+      worksiteId: user.profile.worksiteId,
+      emailDomain,
+      mode: workEmailVerifyMode(),
+      expiresAt: expiresAt.toISOString(),
+    },
+  });
+
   res.json({
-    verified: matches,
+    sent: true,
     expiresAt,
-    message: matches
-      ? 'Workplace domain matched. This confirms access to a workplace email, not driving ability, insurance, criminal history or personal character. Verification renews periodically.'
-      : 'Email domain does not match the selected workplace allowlist.',
+    mode: workEmailVerifyMode(),
+    ...(delivery.mockCode ? { mockCode: delivery.mockCode } : {}),
+    message:
+      'A six-digit code was issued for mailbox proof. This confirms access to a workplace email domain, not driving ability, insurance, criminal history or personal character.',
+  });
+});
+
+router.post('/verify-workplace', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`verify-workplace:${req.userId ?? 'unknown'}`, 10, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many workplace verification attempts. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'verify-workplace' },
+    );
+    return;
+  }
+  const schema = z.object({
+    email: z.string().email(),
+    code: z.string().regex(/^\d{6}$/),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    await recordEvent({
+      type: DomainEventType.workplace_verify_failed,
+      actorUserId: req.userId!,
+      subjectType: DomainEventSubjectType.user,
+      subjectId: req.userId!,
+      payload: {
+        reason: 'invalid_format',
+        emailDomain: emailDomainFromBody(req.body),
+      },
+    });
+    res.status(400).json({ error: 'Invalid email or verification code' });
+    return;
+  }
+  const user = await prisma.user.findUnique({
+    where: { id: req.userId },
+    include: { profile: { include: { worksite: { include: { workplace: true } } } } },
+  });
+  if (!user?.profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  const workplace = user.profile.worksite.workplace;
+  const email = parsed.data.email.trim().toLowerCase();
+  const emailDomain = email.split('@')[1] ?? null;
+  if (!emailMatchesWorkplace(email, workplace)) {
+    await recordEvent({
+      type: DomainEventType.workplace_verify_failed,
+      actorUserId: req.userId,
+      subjectType: DomainEventSubjectType.user,
+      subjectId: user.id,
+      payload: {
+        reason: 'domain_mismatch',
+        workplaceId: workplace.id,
+        worksiteId: user.profile.worksiteId,
+        emailDomain,
+      },
+    });
+    res.json({
+      verified: false,
+      expiresAt: null,
+      message: 'Email domain does not match the selected workplace allowlist.',
+    });
+    return;
+  }
+
+  const challenge = await prisma.workplaceEmailChallenge.findFirst({
+    where: {
+      userId: user.id,
+      emailHash: hashWorkEmail(email),
+      consumedAt: null,
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+  if (!challenge) {
+    await recordEvent({
+      type: DomainEventType.workplace_verify_failed,
+      actorUserId: req.userId,
+      subjectType: DomainEventSubjectType.user,
+      subjectId: user.id,
+      payload: {
+        reason: 'no_challenge',
+        workplaceId: workplace.id,
+        worksiteId: user.profile.worksiteId,
+        emailDomain,
+      },
+    });
+    res.status(400).json({
+      verified: false,
+      error: 'Request a verification code before confirming.',
+    });
+    return;
+  }
+  if (challenge.expiresAt.getTime() <= Date.now()) {
+    await prisma.workplaceEmailChallenge.update({
+      where: { id: challenge.id },
+      data: { consumedAt: new Date() },
+    });
+    await recordEvent({
+      type: DomainEventType.workplace_verify_failed,
+      actorUserId: req.userId,
+      subjectType: DomainEventSubjectType.user,
+      subjectId: user.id,
+      payload: {
+        reason: 'expired_code',
+        workplaceId: workplace.id,
+        worksiteId: user.profile.worksiteId,
+        emailDomain,
+      },
+    });
+    res.status(400).json({
+      verified: false,
+      error: 'That verification code has expired. Request a new one.',
+    });
+    return;
+  }
+  if (challenge.codeHash !== hashWorkEmailCode(parsed.data.code, user.id)) {
+    await recordEvent({
+      type: DomainEventType.workplace_verify_failed,
+      actorUserId: req.userId,
+      subjectType: DomainEventSubjectType.user,
+      subjectId: user.id,
+      payload: {
+        reason: 'invalid_code',
+        workplaceId: workplace.id,
+        worksiteId: user.profile.worksiteId,
+        emailDomain,
+      },
+    });
+    res.json({
+      verified: false,
+      expiresAt: null,
+      message: 'That verification code does not match.',
+    });
+    return;
+  }
+
+  const verifiedAt = new Date();
+  await prisma.$transaction([
+    prisma.workplaceEmailChallenge.update({
+      where: { id: challenge.id },
+      data: { consumedAt: verifiedAt },
+    }),
+    prisma.profile.update({
+      where: { id: user.profile.id },
+      data: { workplaceVerified: true, verifiedAt },
+    }),
+  ]);
+  const expiresAt = verificationExpiresAt(verifiedAt, workplace.verificationValidDays);
+  await recordEvent({
+    type: DomainEventType.workplace_verified,
+    actorUserId: req.userId,
+    subjectType: DomainEventSubjectType.user,
+    subjectId: user.id,
+    payload: {
+      workplaceId: workplace.id,
+      worksiteId: user.profile.worksiteId,
+      expiresAt: expiresAt.toISOString(),
+      method: 'work_email_otp',
+    },
+  });
+  res.json({
+    verified: true,
+    expiresAt,
+    message:
+      'Workplace mailbox verified. This confirms access to a workplace email, not driving ability, insurance, criminal history or personal character. Verification renews periodically.',
   });
 });
 

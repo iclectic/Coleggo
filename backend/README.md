@@ -100,7 +100,8 @@ See `.env.example` for required values.
 | `POST /auth/logout` | Revoke a refresh token and end the server session |
 | `POST /auth/logout-all` | Revoke every active refresh token for the signed-in user |
 | `GET /auth/me` | Fetch the authenticated user and profile |
-| `POST /auth/verify-workplace` | Verify workplace email domain (not driving fitness) |
+| `POST /auth/verify-workplace/start` | Issue work-email mailbox proof code (mock delivery by default) |
+| `POST /auth/verify-workplace` | Confirm work-email code and mark workplace verified (not driving fitness) |
 | `POST /auth/redeem-invite` | Resolve an employer invitation code |
 | `PATCH /auth/preferences` | Quiet hours preferences |
 | `GET /auth/privacy-status` | Legal hold flag and retention window summary |

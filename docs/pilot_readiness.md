@@ -205,6 +205,7 @@
 | Hardening Retry-After headers | Done | `docs/pilot_hardening_retry_after_execution_report.md` |
 | Integration Retry-After headers | Done | `docs/pilot_integration_retry_after_execution_report.md` |
 | Roadmap critical-gaps truth-up | Done | `docs/pilot_roadmap_truth_execution_report.md` |
+| Work-email mailbox proof OTP | Done | `docs/pilot_work_email_otp_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

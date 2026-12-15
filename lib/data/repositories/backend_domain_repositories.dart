@@ -345,18 +345,32 @@ class BackendWorkplaceVerificationRepository
     required String worksiteId,
     required String email,
   }) async {
-    final now = DateTime.now();
-    return RepositoryResult.data(
-      WorkplaceVerificationSession(
-        id: 'backend-session',
-        workplaceId: workplaceId,
-        worksiteId: worksiteId,
-        email: email,
-        status: WorkplaceVerificationStatus.codeSent,
-        createdAt: now,
-        expiresAt: now.add(const Duration(minutes: 15)),
-      ),
-    );
+    try {
+      final response = await _client.post<Map<String, dynamic>>(
+        '/auth/verify-workplace/start',
+        data: {'email': email},
+      );
+      final body = response.data ?? const <String, dynamic>{};
+      final expiresRaw = body['expiresAt'];
+      final expiresAt = expiresRaw is String
+          ? DateTime.tryParse(expiresRaw)
+          : null;
+      final now = DateTime.now();
+      return RepositoryResult.data(
+        WorkplaceVerificationSession(
+          id: 'backend-session',
+          workplaceId: workplaceId,
+          worksiteId: worksiteId,
+          email: email,
+          status: WorkplaceVerificationStatus.codeSent,
+          createdAt: now,
+          expiresAt: expiresAt ?? now.add(const Duration(minutes: 15)),
+          mockCode: body['mockCode'] as String?,
+        ),
+      );
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
   }
 
   @override
@@ -369,7 +383,7 @@ class BackendWorkplaceVerificationRepository
     try {
       final response = await _client.post<Map<String, dynamic>>(
         '/auth/verify-workplace',
-        data: {'email': email},
+        data: {'email': email, 'code': code},
       );
       return RepositoryResult.data(response.data!['verified'] as bool);
     } on DioException catch (e) {

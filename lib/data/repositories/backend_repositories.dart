@@ -304,11 +304,14 @@ class BackendAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<RepositoryResult<bool>> verifyWorkplaceEmail(String email) async {
+  Future<RepositoryResult<bool>> verifyWorkplaceEmail(
+    String email,
+    String code,
+  ) async {
     try {
       final response = await _client.post<Map<String, dynamic>>(
         '/auth/verify-workplace',
-        data: {'email': email},
+        data: {'email': email, 'code': code},
       );
       return RepositoryResult.data(response.data!['verified'] as bool);
     } on DioException catch (e) {

@@ -454,6 +454,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 211. Hardening probes assert Retry-After headers on every HTTP 429. **Done** (`docs/pilot_hardening_retry_after_execution_report.md`).
 212. Phase and feature integration suites assert Retry-After headers on HTTP 429. **Done** (`docs/pilot_integration_retry_after_execution_report.md`).
 213. Roadmap critical-gaps truth-up for closed pilot seams vs deferred live credentials. **Done** (`docs/pilot_roadmap_truth_execution_report.md`).
+214. Work-email mailbox proof OTP for staff-led workplace trust. **Done** (`docs/pilot_work_email_otp_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

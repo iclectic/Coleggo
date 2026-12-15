@@ -119,10 +119,12 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Hardening probes assert Retry-After headers on every HTTP 429
 - Phase and feature integration suites assert Retry-After headers on HTTP 429
 - Master roadmap critical-gaps truth-up for closed pilot seams vs deferred live credentials
+- Work-email mailbox proof OTP (mock delivery seam; live mailer deferred)
 
 ## Remaining (deferred)
 
 - Real company IdP SSO (OIDC/SAML against Entra/Okta/Auth0; mock client path shipped)
+- Live work-email delivery (SES/Resend); mock mailbox proof shipped
 - Real FCM / APNs push delivery (mock provider + Flutter inspection shipped)
 - Real OpenTelemetry collectors and vendor crash reporting (Sentry/Crashlytics)
 - Drift/SQLite local database beyond SharedPreferences outbox (outbox remains SharedPreferences)

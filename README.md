@@ -158,6 +158,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot hardening Retry-After | Hardening probes assert Retry-After matches body on every 429 | `docs/pilot_hardening_retry_after_execution_report.md` |
 | Pilot integration Retry-After | Phase and feature integration suites assert Retry-After on 429 | `docs/pilot_integration_retry_after_execution_report.md` |
 | Pilot roadmap truth | Critical gaps mark closed pilot seams vs deferred live credentials | `docs/pilot_roadmap_truth_execution_report.md` |
+| Pilot work-email OTP | Mailbox proof for staff-led workplace trust without employer SSO | `docs/pilot_work_email_otp_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |

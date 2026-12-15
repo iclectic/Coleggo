@@ -166,10 +166,21 @@ describe('Phase 1 production seam', () => {
     expect(passenger.status).toBe(201);
     passengerToken = passenger.body.accessToken;
 
+    const startVerify = await request(app)
+      .post('/auth/verify-workplace/start')
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .send({ email: 'organiser@greencorridor.example' });
+    expect(startVerify.status).toBe(200);
+    expect(startVerify.body.sent).toBe(true);
+    expect(startVerify.body.mockCode).toMatch(/^\d{6}$/);
+
     const verified = await request(app)
       .post('/auth/verify-workplace')
       .set('Authorization', `Bearer ${organiserToken}`)
-      .send({ email: 'organiser@greencorridor.example' });
+      .send({
+        email: 'organiser@greencorridor.example',
+        code: startVerify.body.mockCode,
+      });
     expect(verified.status).toBe(200);
     expect(verified.body.verified).toBe(true);
 
@@ -179,15 +190,27 @@ describe('Phase 1 production seam', () => {
     expect(verifyAudit.status).toBe(200);
     expect(
       (verifyAudit.body.events as Array<{ type: string }>).some(
+        (event) => event.type === 'workplace_verify_code_sent',
+      ),
+    ).toBe(true);
+    expect(
+      (verifyAudit.body.events as Array<{ type: string }>).some(
         (event) => event.type === 'workplace_verified',
       ),
     ).toBe(true);
 
     resetRateLimits();
+    const mismatchStart = await request(app)
+      .post('/auth/verify-workplace/start')
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .send({ email: 'outsider@example.com' });
+    expect(mismatchStart.status).toBe(400);
+    expect(mismatchStart.body.sent).toBe(false);
+
     const mismatch = await request(app)
       .post('/auth/verify-workplace')
       .set('Authorization', `Bearer ${organiserToken}`)
-      .send({ email: 'outsider@example.com' });
+      .send({ email: 'outsider@example.com', code: '123456' });
     expect(mismatch.status).toBe(200);
     expect(mismatch.body.verified).toBe(false);
     const verifyFailEvents = await prisma.domainEvent.findMany({
