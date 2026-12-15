@@ -109,6 +109,126 @@ export const UK_MEETING_PLACE_CATALOG: MeetingPlaceSuggestion[] = [
     approxLongitude: -3.1899,
     region: 'GB',
   },
+  {
+    id: 'gb-glw-central',
+    label: 'Glasgow Central station Gordon Street entrance',
+    locality: 'Glasgow',
+    approxLatitude: 55.859,
+    approxLongitude: -4.258,
+    region: 'GB',
+  },
+  {
+    id: 'gb-lpl-lime-st',
+    label: 'Liverpool Lime Street station forecourt',
+    locality: 'Liverpool',
+    approxLatitude: 53.4075,
+    approxLongitude: -2.9778,
+    region: 'GB',
+  },
+  {
+    id: 'gb-lds-station',
+    label: 'Leeds station New Station Street entrance',
+    locality: 'Leeds',
+    approxLatitude: 53.7955,
+    approxLongitude: -1.5491,
+    region: 'GB',
+  },
+  {
+    id: 'gb-brs-temple-meads',
+    label: 'Bristol Temple Meads station approach',
+    locality: 'Bristol',
+    approxLatitude: 51.4491,
+    approxLongitude: -2.5803,
+    region: 'GB',
+  },
+  {
+    id: 'gb-cfd-central',
+    label: 'Cardiff Central station forecourt',
+    locality: 'Cardiff',
+    approxLatitude: 51.4757,
+    approxLongitude: -3.1786,
+    region: 'GB',
+  },
+  {
+    id: 'gb-ncl-central',
+    label: 'Newcastle Central station portico',
+    locality: 'Newcastle',
+    approxLatitude: 54.9684,
+    approxLongitude: -1.6174,
+    region: 'GB',
+  },
+  {
+    id: 'gb-she-station',
+    label: 'Sheffield station Sheaf Square entrance',
+    locality: 'Sheffield',
+    approxLatitude: 53.3781,
+    approxLongitude: -1.4621,
+    region: 'GB',
+  },
+  {
+    id: 'gb-not-station',
+    label: 'Nottingham station Carrington Street entrance',
+    locality: 'Nottingham',
+    approxLatitude: 52.947,
+    approxLongitude: -1.1467,
+    region: 'GB',
+  },
+  {
+    id: 'gb-oxf-station',
+    label: 'Oxford station forecourt',
+    locality: 'Oxford',
+    approxLatitude: 51.7535,
+    approxLongitude: -1.2701,
+    region: 'GB',
+  },
+  {
+    id: 'gb-cam-station',
+    label: 'Cambridge station forecourt',
+    locality: 'Cambridge',
+    approxLatitude: 52.1942,
+    approxLongitude: 0.1375,
+    region: 'GB',
+  },
+  {
+    id: 'gb-rdg-station',
+    label: 'Reading station north entrance',
+    locality: 'Reading',
+    approxLatitude: 51.4587,
+    approxLongitude: -0.9711,
+    region: 'GB',
+  },
+  {
+    id: 'gb-btn-station',
+    label: 'Brighton station Queens Road entrance',
+    locality: 'Brighton',
+    approxLatitude: 50.829,
+    approxLongitude: -0.1412,
+    region: 'GB',
+  },
+  {
+    id: 'gb-bfs-laganbank',
+    label: 'Belfast Lanyon Place station entrance',
+    locality: 'Belfast',
+    approxLatitude: 54.5953,
+    approxLongitude: -5.917,
+    region: 'GB',
+  },
+  {
+    id: 'gb-cov-station',
+    label: 'Coventry station Warwick Road entrance',
+    locality: 'Coventry',
+    approxLatitude: 52.4008,
+    approxLongitude: -1.5135,
+    region: 'GB',
+  },
+  {
+    id: 'gb-lcy-canary',
+    label: 'Canary Wharf Crossrail Place public plaza',
+    locality: 'London',
+    approxLatitude: 51.5054,
+    approxLongitude: -0.0215,
+    region: 'GB',
+  },
 ];
 
 export function searchMeetingPlaces(options: {
@@ -118,7 +238,7 @@ export function searchMeetingPlaces(options: {
 }): MeetingPlaceSuggestion[] {
   const region = (options.region ?? 'GB').toUpperCase();
   const query = (options.query ?? '').trim().toLowerCase();
-  const limit = Math.min(Math.max(options.limit ?? 8, 1), 20);
+  const limit = Math.min(Math.max(options.limit ?? 8, 1), 30);
   const catalog = UK_MEETING_PLACE_CATALOG.filter((place) => place.region === region);
   if (!query) {
     return catalog.slice(0, limit);
