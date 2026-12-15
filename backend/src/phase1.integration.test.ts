@@ -350,6 +350,27 @@ describe('Phase 1 production seam', () => {
   });
 
   it('returns server-side explainable matches', async () => {
+    const blocked = await request(app)
+      .get('/matches')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(blocked.status).toBe(403);
+    expect(blocked.body.error).toMatch(/Verify your workplace email/i);
+
+    const startPassenger = await request(app)
+      .post('/auth/verify-workplace/start')
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .send({ email: 'passenger@greencorridor.example' });
+    expect(startPassenger.status).toBe(200);
+    const verifyPassenger = await request(app)
+      .post('/auth/verify-workplace')
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .send({
+        email: 'passenger@greencorridor.example',
+        code: startPassenger.body.mockCode,
+      });
+    expect(verifyPassenger.status).toBe(200);
+    expect(verifyPassenger.body.verified).toBe(true);
+
     const response = await request(app)
       .get('/matches')
       .set('Authorization', `Bearer ${passengerToken}`);
