@@ -531,6 +531,18 @@ class _NextJourneyCard extends ConsumerWidget {
                   : 'Commute to ${journey!.tripCard!.worksiteName} is underway',
               style: Theme.of(context).textTheme.titleSmall,
             ),
+          ] else if (journey?.tripCard?.driverLastCall == true) ...[
+            const SizedBox(height: 8),
+            Text(
+              journey!.tripCard!.driverFirstName == null
+                  ? 'Last call at the agreed pickup: board now if you are travelling'
+                  : '${journey!.tripCard!.driverFirstName} has given last call at pickup: board now if you are travelling',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            Text(
+              'Manual signal, not live GPS',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           ] else if (journey?.tripCard?.driverLookingAtPickup == true) ...[
             const SizedBox(height: 8),
             Text(
@@ -706,6 +718,15 @@ class _NextJourneyCard extends ConsumerWidget {
                   .read(appControllerProvider.notifier)
                   .markDriverLookingAtPickup(journey!.id),
               child: const Text('Looking for passenger'),
+            ),
+          ],
+          if (journey?.tripCard?.canMarkDriverLastCall == true) ...[
+            const SizedBox(height: 8),
+            FilledButton(
+              onPressed: () => ref
+                  .read(appControllerProvider.notifier)
+                  .markDriverLastCall(journey!.id),
+              child: const Text('Last call at pickup'),
             ),
           ],
           if (journey?.tripCard?.canMarkJourneyUnderway == true) ...[

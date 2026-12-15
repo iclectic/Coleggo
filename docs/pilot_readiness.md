@@ -251,6 +251,7 @@
 | Waiting-at-pickup roster | Done | `docs/pilot_waiting_roster_execution_report.md` |
 | Boarded roster | Done | `docs/pilot_boarded_roster_execution_report.md` |
 | Walking-to-pickup roster | Done | `docs/pilot_walking_roster_execution_report.md` |
+| Driver last call at pickup | Done | `docs/pilot_last_call_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
