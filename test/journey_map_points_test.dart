@@ -325,5 +325,23 @@ void main() {
       mapSharePollBackoffDuration(null),
       const Duration(seconds: 60),
     );
+    expect(
+      mapSharePollBackoffChipLabel(
+        now: now,
+        backoffUntil: now.add(const Duration(seconds: 12)),
+      ),
+      'Colleague pins paused · 12 s',
+    );
+    expect(
+      mapSharePollBackoffChipLabel(
+        now: now,
+        backoffUntil: now.add(const Duration(seconds: 90)),
+      ),
+      'Colleague pins paused · about 2 min',
+    );
+    expect(
+      mapSharePollBackoffChipLabel(now: now, backoffUntil: now),
+      isNull,
+    );
   });
 }
