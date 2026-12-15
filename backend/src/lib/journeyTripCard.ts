@@ -157,6 +157,12 @@ export type JourneyTripCard = {
   journeyCompleted: boolean;
   /** When the driver marked this commute complete, if known. */
   journeyCompletedAt: string | null;
+  /** Relative age for heading to pickup, for example "about 5 minutes ago". */
+  driverEnRouteAgeLabel: string | null;
+  /** Relative age for arrived at pickup, for example "about 5 minutes ago". */
+  driverArrivedAtPickupAgeLabel: string | null;
+  /** Relative age for commute underway, for example "about 5 minutes ago". */
+  driverUnderwayAgeLabel: string | null;
   /** Relative age for worksite arrival, for example "about 5 minutes ago". */
   driverArrivedAtWorksiteAgeLabel: string | null;
   /** Relative age for commute complete, for example "about 5 minutes ago". */
@@ -1632,6 +1638,15 @@ export function buildJourneyTripCard(input: {
     : typeof input.now === 'string'
       ? new Date(input.now)
       : input.now;
+  const driverEnRouteAgeLabel = enRoute
+    ? composeSignalAgeLabel(input.driverDepartedForPickupAt, signalNow)
+    : null;
+  const driverArrivedAtPickupAgeLabel = arrived
+    ? composeSignalAgeLabel(input.driverArrivedAtPickupAt, signalNow)
+    : null;
+  const driverUnderwayAgeLabel = underway
+    ? composeSignalAgeLabel(input.driverUnderwayToWorksiteAt, signalNow)
+    : null;
   const driverArrivedAtWorksiteAgeLabel = arrivedWorksite
     ? composeSignalAgeLabel(input.driverArrivedAtWorksiteAt, signalNow)
     : null;
@@ -1640,7 +1655,15 @@ export function buildJourneyTripCard(input: {
     : null;
   const progressAgeLabel = journeyCompleted
     ? journeyCompletedAgeLabel
-    : (arrivedWorksite ? driverArrivedAtWorksiteAgeLabel : null);
+    : arrivedWorksite
+      ? driverArrivedAtWorksiteAgeLabel
+      : underway
+        ? driverUnderwayAgeLabel
+        : arrived
+          ? driverArrivedAtPickupAgeLabel
+          : enRoute
+            ? driverEnRouteAgeLabel
+            : null;
   const progressLabelWithAge = progressAgeLabel
     ? `${progress.progressLabel} · ${progressAgeLabel}`
     : progress.progressLabel;
@@ -1926,6 +1949,9 @@ export function buildJourneyTripCard(input: {
     suggestLeaveFeedbackLabel,
     journeyCompleted,
     journeyCompletedAt,
+    driverEnRouteAgeLabel,
+    driverArrivedAtPickupAgeLabel,
+    driverUnderwayAgeLabel,
     driverArrivedAtWorksiteAgeLabel,
     journeyCompletedAgeLabel,
     canMarkJourneyComplete,

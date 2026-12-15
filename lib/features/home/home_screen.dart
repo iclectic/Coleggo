@@ -676,9 +676,14 @@ class _NextJourneyCard extends ConsumerWidget {
           ] else if (journey?.tripCard?.driverUnderwayToWorksite == true) ...[
             const SizedBox(height: 8),
             Text(
-              journey!.tripCard!.worksiteName == null
-                  ? 'Commute to worksite is underway'
-                  : 'Commute to ${journey!.tripCard!.worksiteName} is underway',
+              () {
+                final base = journey!.tripCard!.worksiteName == null
+                    ? 'Commute to worksite is underway'
+                    : 'Commute to ${journey!.tripCard!.worksiteName} is underway';
+                final age =
+                    (journey!.tripCard!.driverUnderwayAgeLabel ?? '').trim();
+                return age.isEmpty ? base : '$base · $age';
+              }(),
               style: Theme.of(context).textTheme.titleSmall,
             ),
           ] else if (journey?.tripCard?.driverLastCall == true) ...[
@@ -720,17 +725,28 @@ class _NextJourneyCard extends ConsumerWidget {
           ] else if (journey?.tripCard?.driverArrivedAtPickup == true) ...[
             const SizedBox(height: 8),
             Text(
-              journey!.tripCard!.driverFirstName == null
-                  ? 'Driver is at the agreed pickup'
-                  : '${journey!.tripCard!.driverFirstName} is at the agreed pickup',
+              () {
+                final base = journey!.tripCard!.driverFirstName == null
+                    ? 'Driver is at the agreed pickup'
+                    : '${journey!.tripCard!.driverFirstName} is at the agreed pickup';
+                final age =
+                    (journey!.tripCard!.driverArrivedAtPickupAgeLabel ?? '')
+                        .trim();
+                return age.isEmpty ? base : '$base · $age';
+              }(),
               style: Theme.of(context).textTheme.titleSmall,
             ),
           ] else if (journey?.tripCard?.driverEnRouteToPickup == true) ...[
             const SizedBox(height: 8),
             Text(
-              journey!.tripCard!.driverFirstName == null
-                  ? 'Driver is heading to the agreed pickup'
-                  : '${journey!.tripCard!.driverFirstName} is heading to the agreed pickup',
+              () {
+                final base = journey!.tripCard!.driverFirstName == null
+                    ? 'Driver is heading to the agreed pickup'
+                    : '${journey!.tripCard!.driverFirstName} is heading to the agreed pickup';
+                final age =
+                    (journey!.tripCard!.driverEnRouteAgeLabel ?? '').trim();
+                return age.isEmpty ? base : '$base · $age';
+              }(),
               style: Theme.of(context).textTheme.titleSmall,
             ),
           ],

@@ -1281,11 +1281,14 @@ describe('buildJourneyTripCard', () => {
       canMarkDriverEnRoute: true,
       canClearDriverEnRoute: true,
       canMarkDriverArrived: true,
+      now: '2026-12-15T07:12:00.000Z',
     });
     expect(card.driverEnRouteToPickup).toBe(true);
     expect(card.canMarkDriverEnRoute).toBe(false);
     expect(card.canClearDriverEnRoute).toBe(true);
     expect(card.canMarkDriverArrived).toBe(true);
+    expect(card.driverEnRouteAgeLabel).toBe('about 7 minutes ago');
+    expect(card.progressLabel).toMatch(/heading to pickup · about 7 minutes ago/i);
     expect(card.timingNote).toMatch(/heading to the agreed pickup/i);
   });
 
@@ -1313,12 +1316,15 @@ describe('buildJourneyTripCard', () => {
       canMarkDriverArrived: true,
       canClearDriverArrived: true,
       canMarkJourneyUnderway: true,
+      now: '2026-12-15T07:15:00.000Z',
     });
     expect(card.driverArrivedAtPickup).toBe(true);
     expect(card.driverEnRouteToPickup).toBe(false);
     expect(card.canMarkDriverArrived).toBe(false);
     expect(card.canClearDriverArrived).toBe(true);
     expect(card.canMarkJourneyUnderway).toBe(true);
+    expect(card.driverArrivedAtPickupAgeLabel).toBe('about 3 minutes ago');
+    expect(card.progressLabel).toMatch(/driver at pickup · about 3 minutes ago/i);
     expect(card.timingNote).toMatch(/arrival at the agreed pickup/i);
   });
 
@@ -1347,12 +1353,15 @@ describe('buildJourneyTripCard', () => {
       canMarkJourneyUnderway: true,
       canClearJourneyUnderway: true,
       canMarkArrivedAtWorksite: true,
+      now: '2026-12-15T07:28:00.000Z',
     });
     expect(card.driverUnderwayToWorksite).toBe(true);
     expect(card.driverArrivedAtPickup).toBe(false);
     expect(card.canMarkJourneyUnderway).toBe(false);
     expect(card.canClearJourneyUnderway).toBe(true);
     expect(card.canMarkArrivedAtWorksite).toBe(true);
+    expect(card.driverUnderwayAgeLabel).toBe('about 10 minutes ago');
+    expect(card.progressLabel).toMatch(/commute underway to worksite · about 10 minutes ago/i);
     expect(card.timingNote).toMatch(/underway/i);
   });
 
