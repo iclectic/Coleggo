@@ -47,6 +47,7 @@ import {
   WORKPLACE_VERIFICATION_REQUIRED_FOR_BOARDED_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_PASSENGER_WORKSITE_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_WORKSITE_ARRIVED_MESSAGE,
+  WORKPLACE_VERIFICATION_REQUIRED_FOR_JOURNEY_COMPLETE_MESSAGE,
   isVerificationCurrent,
 } from '../lib/workplaceAccess';
 import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
@@ -4285,6 +4286,144 @@ router.post('/:id/arrive-at-worksite', requireAuth, withIdempotency, async (req:
 });
 
 /**
+ * Mark the commute complete after worksite arrival.
+ * Manual only; not live GPS. Moves the journey to completed so it leaves the next-journey board.
+ */
+router.post('/:id/complete', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`journey-complete:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many journey-complete signals. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'journey-complete' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_JOURNEY_COMPLETE_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+          worksite: true,
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (journey.state === JourneyState.completed) {
+    res.json({
+      completed: true,
+      alreadyMarked: true,
+      state: journey.state,
+      driverArrivedAtWorksiteAt: journey.driverArrivedAtWorksiteAt,
+    });
+    return;
+  }
+  if (
+    journey.state !== JourneyState.scheduled
+    && journey.state !== JourneyState.awaitingConfirmation
+    && journey.state !== JourneyState.confirmed
+  ) {
+    res.status(409).json({
+      error: `Cannot mark this commute complete while the journey is ${journey.state}.`,
+    });
+    return;
+  }
+  if (!journey.driverArrivedAtWorksiteAt) {
+    res.status(409).json({
+      error: 'Mark arrived at worksite before marking this commute complete.',
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  const leadMembership = journey.circle.memberships.find(
+    (member) =>
+      member.role === MembershipRole.organiser || member.role === MembershipRole.driver,
+  );
+  const assignedDriverId = journey.driverId ?? leadMembership?.profileId ?? null;
+  const canSignal =
+    Boolean(membership)
+    && !membership?.paused
+    && (
+      assignedDriverId === profile.id
+      || membership?.role === MembershipRole.organiser
+      || membership?.role === MembershipRole.driver
+      || membership?.role === MembershipRole.backupDriver
+    );
+  if (!canSignal) {
+    res.status(403).json({
+      error: 'Only the journey driver or Circle organiser can mark this commute complete.',
+    });
+    return;
+  }
+  let fromState = journey.state;
+  if (
+    fromState === JourneyState.scheduled
+    || fromState === JourneyState.awaitingConfirmation
+  ) {
+    assertTransition(fromState, JourneyState.confirmed);
+    fromState = JourneyState.confirmed;
+  }
+  assertTransition(fromState, JourneyState.completed);
+  const updated = await prisma.journeyOccurrence.update({
+    where: { id },
+    data: {
+      state: JourneyState.completed,
+      driverId: journey.driverId ?? profile.id,
+    },
+  });
+  await recordEvent({
+    type: 'journey_completed',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      worksiteName: journey.circle.worksite.name,
+      driverProfileId: profile.id,
+      completedAt: new Date().toISOString(),
+      previousState: journey.state,
+    },
+  });
+  for (const member of journey.circle.memberships) {
+    if (member.profileId === profile.id || member.paused) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: NotificationType.system,
+      title: 'Commute marked complete',
+      body: `${profile.firstName} has marked this commute complete. This is a manual signal, not live GPS confirmation.`,
+      priority: NotificationPriority.normal,
+    });
+  }
+  res.json({
+    completed: true,
+    alreadyMarked: false,
+    state: updated.state,
+    driverArrivedAtWorksiteAt: updated.driverArrivedAtWorksiteAt,
+  });
+});
+
+/**
  * Clear a previous arrived-at-worksite signal.
  * Manual only; not live GPS. Does not delete any commute feedback already left.
  */
@@ -4348,6 +4487,12 @@ router.post('/:id/clear-arrive-at-worksite', requireAuth, withIdempotency, async
   if (!canSignal) {
     res.status(403).json({
       error: 'Only the journey driver or Circle organiser can clear arrival at worksite.',
+    });
+    return;
+  }
+  if (journey.state === JourneyState.completed) {
+    res.status(409).json({
+      error: 'Cannot clear arrived at worksite after this commute is marked complete.',
     });
     return;
   }
@@ -5007,10 +5152,17 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     isDriverActor
     && Boolean(journey.driverUnderwayToWorksiteAt)
     && !journey.driverArrivedAtWorksiteAt;
+  const journeyCompleted = journey.state === JourneyState.completed;
   const canMarkArrivedAtWorksite =
-    isDriverActor && !journey.driverArrivedAtWorksiteAt;
+    isDriverActor && !journey.driverArrivedAtWorksiteAt && !journeyCompleted;
   const canClearArrivedAtWorksite =
-    isDriverActor && Boolean(journey.driverArrivedAtWorksiteAt);
+    isDriverActor
+    && Boolean(journey.driverArrivedAtWorksiteAt)
+    && !journeyCompleted;
+  const canMarkJourneyComplete =
+    isDriverActor
+    && Boolean(journey.driverArrivedAtWorksiteAt)
+    && !journeyCompleted;
   const canMarkDriverDelayed =
     isDriverActor && !journey.driverArrivedAtWorksiteAt;
   const canClearDriverDelayed =
@@ -5141,6 +5293,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     Boolean(myMembership)
     && !myMembership?.paused
     && Boolean(journey.driverArrivedAtWorksiteAt)
+    && !journeyCompleted
     && feedbackTargets.some((target) => !target.alreadySubmitted);
   const tripCard = buildJourneyTripCard({
     departureWindow: journey.circle.departureWindow,
@@ -5252,6 +5405,8 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     canClearJourneyUnderway,
     canMarkArrivedAtWorksite,
     canClearArrivedAtWorksite,
+    journeyCompleted,
+    canMarkJourneyComplete,
     canMarkDriverDelayed,
     canClearDriverDelayed,
     feedbackTargets,

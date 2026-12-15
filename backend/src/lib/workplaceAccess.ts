@@ -141,6 +141,10 @@ export const WORKPLACE_VERIFICATION_REQUIRED_FOR_UNDERWAY_MESSAGE =
 export const WORKPLACE_VERIFICATION_REQUIRED_FOR_WORKSITE_ARRIVED_MESSAGE =
   'Verify your workplace email before marking that you have arrived at worksite.';
 
+/** Journey complete trust: current workplace verification is required before marking a commute complete. */
+export const WORKPLACE_VERIFICATION_REQUIRED_FOR_JOURNEY_COMPLETE_MESSAGE =
+  'Verify your workplace email before marking this commute complete.';
+
 /** Passenger worksite arrival trust: current workplace verification is required before signalling passenger arrival. */
 export const WORKPLACE_VERIFICATION_REQUIRED_FOR_PASSENGER_WORKSITE_MESSAGE =
   'Verify your workplace email before marking that you have arrived at worksite.';
