@@ -497,6 +497,24 @@ describe('Phase 1 production seam', () => {
       .send({ requestId: freshRequestId });
     expect(acceptAgain.status).toBe(409);
 
+    resetRateLimits();
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const response = await request(app)
+        .post(`/circles/${circleId}/accept`)
+        .set('Authorization', `Bearer ${organiserToken}`)
+        .set('Idempotency-Key', `accept-probe-${attempt}`)
+        .send({ requestId: freshRequestId });
+      expect([409, 429]).toContain(response.status);
+    }
+    const acceptLimited = await request(app)
+      .post(`/circles/${circleId}/accept`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'accept-probe-overflow')
+      .send({ requestId: freshRequestId });
+    expect(acceptLimited.status).toBe(429);
+    expect(acceptLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
+
     const catalog = await request(app)
       .get('/jobs/catalog')
       .set('Authorization', `Bearer ${organiserToken}`);
