@@ -314,11 +314,30 @@ class _NextJourneyCard extends ConsumerWidget {
           Text(
             journey == null
                 ? worksiteName
-                : journey!.departureWindowStartMinutes == 0 &&
-                        journey!.departureWindowEndMinutes == 0
-                    ? (journey!.tripCard?.departureWindow ?? worksiteName)
-                    : '${formatMinutes(journey!.departureWindowStartMinutes)} to ${formatMinutes(journey!.departureWindowEndMinutes)} · ${journey!.tripCard?.worksiteName ?? worksiteName}',
+                : () {
+                    final pickup = journey!.tripCard?.plannedPickupLabel ??
+                        (journey!.departureWindowStartMinutes == 0 &&
+                                journey!.departureWindowEndMinutes == 0
+                            ? journey!.tripCard?.departureWindow
+                            : '${formatMinutes(journey!.departureWindowStartMinutes)} to ${formatMinutes(journey!.departureWindowEndMinutes)}');
+                    final site =
+                        journey!.tripCard?.worksiteName ?? worksiteName;
+                    if (pickup == null || pickup.isEmpty) return site;
+                    return '$pickup · $site';
+                  }(),
           ),
+          if (journey?.tripCard?.plannedPickupLabel != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Planned pickup window: ${journey!.tripCard!.plannedPickupLabel}',
+            ),
+          ],
+          if (journey?.tripCard?.plannedDestinationLabel != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Planned destination arrival: ${journey!.tripCard!.plannedDestinationLabel}',
+            ),
+          ],
           if ((journey?.tripCard?.worksiteName ?? worksiteName)
               .trim()
               .isNotEmpty) ...[
@@ -533,7 +552,9 @@ class _NextJourneyCard extends ConsumerWidget {
                   : 'Vehicle: ${journey!.tripCard!.vehicleDisplay ?? journey!.tripCard!.vehicleSummary} (${journey!.tripCard!.driverFirstName})',
             ),
           ],
-          if (journey != null && journey!.arrivalTargetMinutes > 0) ...[
+          if (journey != null &&
+              journey!.arrivalTargetMinutes > 0 &&
+              journey!.tripCard?.plannedDestinationLabel == null) ...[
             const SizedBox(height: 4),
             Text(
               'Planned worksite arrival: ${formatMinutes(journey!.arrivalTargetMinutes)}',

@@ -186,6 +186,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot vehicle details | Trip card shows colour, type and optional registration | `docs/pilot_vehicle_details_execution_report.md` |
 | Pilot passenger boarded | Members can mark boarded at pickup without live GPS | `docs/pilot_passenger_boarded_execution_report.md` |
 | Pilot worksite coords | Shared worksites expose public campus pins for Maps | `docs/pilot_worksite_coords_execution_report.md` |
+| Pilot planned ETA labels | Trip card shows planned pickup window and destination arrival | `docs/pilot_planned_eta_labels_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |

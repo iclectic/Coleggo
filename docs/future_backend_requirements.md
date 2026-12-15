@@ -147,6 +147,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Structured vehicle colour and registration on the trip card for pickup recognition
 - Passenger boarded signal on journey trip card (manual, not live GPS)
 - Worksite public approximate coordinates for destination map pins
+- Planned pickup and destination ETA labels on the trip card
 
 ## Remaining (deferred)
 

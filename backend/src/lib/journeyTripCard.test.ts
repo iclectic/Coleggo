@@ -22,6 +22,8 @@ describe('buildJourneyTripCard', () => {
     expect(card.departureWindowStartMinutes).toBe(430);
     expect(card.departureWindowEndMinutes).toBe(445);
     expect(card.plannedWorksiteArrivalMinutes).toBe(510);
+    expect(card.plannedPickupLabel).toBe('07:10 to 07:25');
+    expect(card.plannedDestinationLabel).toBe('08:30');
     expect(card.worksiteApproxLatitude).toBeNull();
     expect(card.worksiteApproxLongitude).toBeNull();
     expect(card.meetingPointAcknowledgedCount).toBe(0);

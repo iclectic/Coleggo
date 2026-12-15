@@ -482,6 +482,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 239. Structured vehicle colour and registration on the trip card for pickup recognition. **Done** (`docs/pilot_vehicle_details_execution_report.md`).
 240. Passenger boarded signal on journey trip card (manual, not live GPS). **Done** (`docs/pilot_passenger_boarded_execution_report.md`).
 241. Worksite public approximate coordinates for destination map pins. **Done** (`docs/pilot_worksite_coords_execution_report.md`).
+242. Planned pickup and destination ETA labels on the trip card. **Done** (`docs/pilot_planned_eta_labels_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

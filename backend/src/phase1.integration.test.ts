@@ -873,6 +873,8 @@ describe('Phase 1 production seam', () => {
     expect(next.body.journey.tripCard.worksiteApproxLongitude).toBe(-1.8904);
     expect(next.body.journey.tripCard.departureWindowStartMinutes).toBe(430);
     expect(next.body.journey.tripCard.plannedWorksiteArrivalMinutes).toBe(510);
+    expect(next.body.journey.tripCard.plannedPickupLabel).toBeTruthy();
+    expect(next.body.journey.tripCard.plannedDestinationLabel).toBe('08:30');
     expect(next.body.journey.tripCard.timingNote).toMatch(/not live traffic ETA/i);
     expect(next.body.journey.tripCard.meetingPointAcknowledgedByMe).toBe(false);
     journeyId = next.body.journey.id;
