@@ -1011,6 +1011,20 @@ class _NextJourneyCard extends ConsumerWidget {
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
+          if ((journey?.tripCard?.allEligibleThankedLabel ?? '')
+                  .trim()
+                  .isNotEmpty ||
+              journey?.tripCard?.allEligibleThanked == true) ...[
+            const SizedBox(height: 8),
+            Text(
+              (journey!.tripCard!.allEligibleThankedLabel ?? '')
+                      .trim()
+                      .isNotEmpty
+                  ? journey!.tripCard!.allEligibleThankedLabel!
+                  : 'Every eligible colleague has thanked the driver',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
           if (journey?.tripCard?.canThankDriver == true) ...[
             if ((journey!.tripCard!.suggestThankDriverLabel ?? '')
                     .trim()

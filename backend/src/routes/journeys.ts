@@ -19,6 +19,7 @@ import {
   DRIVER_DELAY_MINUTE_PRESETS,
   PASSENGER_DELAY_MINUTE_PRESETS,
   areAllBoardedArrivedAtWorksite,
+  areAllEligiblePassengersThanked,
   buildJourneyTripCard,
   composeDriverDelayLabel,
   composePassengerDelayLabel,
@@ -5705,6 +5706,12 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     Boolean(myMembership)
     && !myMembership?.paused
     && thankedByMe;
+  const allEligibleThanked = areAllEligiblePassengersThanked({
+    driverProfileId,
+    memberships: journey.circle.memberships ?? [],
+    attendances: journey.attendances ?? [],
+    driverArrivedAtWorksiteAt: journey.driverArrivedAtWorksiteAt,
+  });
   const tripCard = buildJourneyTripCard({
     departureWindow: journey.circle.departureWindow,
     meetingPointLabel: journey.circle.meetingPointLabel,
@@ -5823,6 +5830,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     thankedByMe,
     canThankDriver,
     canClearThanks,
+    allEligibleThanked,
     thanksMembers,
     canMarkDriverDelayed,
     canClearDriverDelayed,
