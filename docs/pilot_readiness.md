@@ -271,6 +271,7 @@
 | Ready for boarding | Done | `docs/pilot_ready_board_execution_report.md` |
 | Clear ready for boarding | Done | `docs/pilot_clear_ready_board_execution_report.md` |
 | Awaiting-confirmation roster | Done | `docs/pilot_unconfirmed_roster_execution_report.md` |
+| Passenger arrived at worksite | Done | `docs/pilot_passenger_worksite_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

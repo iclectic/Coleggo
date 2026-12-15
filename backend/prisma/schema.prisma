@@ -220,6 +220,7 @@ enum DomainEventType {
   journey_driver_last_call_cleared
   journey_driver_ready_to_board
   journey_driver_ready_to_board_cleared
+  journey_passenger_arrived_worksite
   journey_commute_feedback
   moderation_reported
   moderation_reviewed
@@ -581,6 +582,8 @@ model Attendance {
   spottedVehicleAt           DateTime?
   /// When this member marked that they have boarded the shared commute (manual, not live GPS).
   boardedAt                  DateTime?
+  /// When this member marked arrival at worksite (manual, not live GPS).
+  passengerArrivedAtWorksiteAt DateTime?
   /// Manual running-late estimate toward pickup (whole minutes; not live GPS or traffic ETA).
   passengerDelayedAt         DateTime?
   passengerDelayMinutes      Int?

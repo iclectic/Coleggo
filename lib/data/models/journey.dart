@@ -136,6 +136,23 @@ class BoardedMember {
       );
 }
 
+class PassengerArrivedAtWorksiteMember {
+  const PassengerArrivedAtWorksiteMember({
+    required this.profileId,
+    required this.firstName,
+  });
+
+  final String profileId;
+  final String firstName;
+
+  factory PassengerArrivedAtWorksiteMember.fromJson(
+          Map<String, dynamic> json) =>
+      PassengerArrivedAtWorksiteMember(
+        profileId: json['profileId'] as String? ?? '',
+        firstName: json['firstName'] as String? ?? 'Colleague',
+      );
+}
+
 class WaitingAtPickupMember {
   const WaitingAtPickupMember({
     required this.profileId,
@@ -341,6 +358,11 @@ class JourneyTripCard {
     this.canClearBoarded = false,
     this.boardedMembers = const [],
     this.boardedLabel,
+    this.passengerArrivedAtWorksiteCount = 0,
+    this.passengerArrivedAtWorksiteByMe = false,
+    this.canMarkPassengerArrivedAtWorksite = false,
+    this.passengerArrivedAtWorksiteMembers = const [],
+    this.passengerArrivedAtWorksiteLabel,
     this.seatCapacity,
     this.confirmedCount = 0,
     this.confirmedByMe = false,
@@ -459,6 +481,11 @@ class JourneyTripCard {
   final bool canClearBoarded;
   final List<BoardedMember> boardedMembers;
   final String? boardedLabel;
+  final int passengerArrivedAtWorksiteCount;
+  final bool passengerArrivedAtWorksiteByMe;
+  final bool canMarkPassengerArrivedAtWorksite;
+  final List<PassengerArrivedAtWorksiteMember> passengerArrivedAtWorksiteMembers;
+  final String? passengerArrivedAtWorksiteLabel;
   final int? seatCapacity;
   final int confirmedCount;
   final bool confirmedByMe;
@@ -606,6 +633,20 @@ class JourneyTripCard {
             .map((item) => BoardedMember.fromJson(item as Map<String, dynamic>))
             .toList(),
         boardedLabel: json['boardedLabel'] as String?,
+        passengerArrivedAtWorksiteCount:
+            json['passengerArrivedAtWorksiteCount'] as int? ?? 0,
+        passengerArrivedAtWorksiteByMe:
+            json['passengerArrivedAtWorksiteByMe'] == true,
+        canMarkPassengerArrivedAtWorksite:
+            json['canMarkPassengerArrivedAtWorksite'] == true,
+        passengerArrivedAtWorksiteMembers:
+            (json['passengerArrivedAtWorksiteMembers'] as List<dynamic>? ??
+                    const [])
+                .map((item) => PassengerArrivedAtWorksiteMember.fromJson(
+                    item as Map<String, dynamic>))
+                .toList(),
+        passengerArrivedAtWorksiteLabel:
+            json['passengerArrivedAtWorksiteLabel'] as String?,
         seatCapacity: json['seatCapacity'] as int?,
         confirmedCount: json['confirmedCount'] as int? ?? 0,
         confirmedByMe: json['confirmedByMe'] == true,

@@ -372,6 +372,31 @@ describe('buildJourneyTripCard', () => {
     );
   });
 
+  it('names colleagues who arrived at worksite on the trip card', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      passengerArrivedAtWorksiteCount: 2,
+      passengerArrivedAtWorksiteByMe: true,
+      canMarkPassengerArrivedAtWorksite: true,
+      passengerArrivedAtWorksiteMembers: [
+        { profileId: 'p1', firstName: 'Alex' },
+        { profileId: 'p2', firstName: 'Jordan' },
+      ],
+    });
+    expect(card.passengerArrivedAtWorksiteCount).toBe(2);
+    expect(card.passengerArrivedAtWorksiteByMe).toBe(true);
+    expect(card.canMarkPassengerArrivedAtWorksite).toBe(false);
+    expect(card.passengerArrivedAtWorksiteLabel).toBe(
+      'Alex and Jordan have arrived at worksite',
+    );
+    expect(card.summaryCopy).toMatch(
+      /At worksite: Alex and Jordan have arrived at worksite/,
+    );
+  });
+
   it('names colleagues who have boarded on the trip card', () => {
     const card = buildJourneyTripCard({
       departureWindow: '07:10-07:25',
