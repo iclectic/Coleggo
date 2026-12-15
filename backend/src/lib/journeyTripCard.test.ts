@@ -685,10 +685,12 @@ describe('buildJourneyTripCard', () => {
       driverUnderwayToWorksiteAt: '2026-12-15T07:18:00.000Z',
       driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
       canMarkArrivedAtWorksite: true,
+      canClearArrivedAtWorksite: true,
     });
     expect(card.driverArrivedAtWorksite).toBe(true);
     expect(card.driverUnderwayToWorksite).toBe(false);
     expect(card.canMarkArrivedAtWorksite).toBe(false);
+    expect(card.canClearArrivedAtWorksite).toBe(true);
     expect(card.progressPhase).toBe('arrived_at_worksite');
     expect(card.progressLabel).toMatch(/arrived at worksite/i);
     expect(card.progressSteps.every((step) => step.done)).toBe(true);

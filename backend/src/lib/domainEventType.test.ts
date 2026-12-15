@@ -57,6 +57,7 @@ describe('domain event types', () => {
     expect(Object.values(DomainEventType)).toContain('journey_underway_to_worksite');
     expect(Object.values(DomainEventType)).toContain('journey_underway_to_worksite_cleared');
     expect(Object.values(DomainEventType)).toContain('journey_arrived_at_worksite');
+    expect(Object.values(DomainEventType)).toContain('journey_arrived_at_worksite_cleared');
     expect(Object.values(DomainEventType)).toContain('journey_waiting_at_pickup');
     expect(Object.values(DomainEventType)).toContain('journey_waiting_at_pickup_cleared');
     expect(Object.values(DomainEventType)).toContain('journey_passenger_spotted_vehicle');
@@ -77,6 +78,6 @@ describe('domain event types', () => {
     expect(Object.values(DomainEventType)).toContain('journey_commute_feedback');
     expect(Object.values(DomainEventType)).toContain('journey_walking_to_pickup');
     expect(Object.values(DomainEventType)).toContain('journey_walking_to_pickup_cleared');
-    expect(Object.values(DomainEventType)).toHaveLength(104);
+    expect(Object.values(DomainEventType)).toHaveLength(105);
   });
 });

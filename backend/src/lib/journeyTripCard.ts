@@ -104,6 +104,7 @@ export type JourneyTripCard = {
   canMarkJourneyUnderway: boolean;
   canClearJourneyUnderway: boolean;
   canMarkArrivedAtWorksite: boolean;
+  canClearArrivedAtWorksite: boolean;
   driverDelayedAt: string | null;
   driverDelayMinutes: number | null;
   driverDelayed: boolean;
@@ -749,6 +750,7 @@ export function buildJourneyTripCard(input: {
   canMarkJourneyUnderway?: boolean;
   canClearJourneyUnderway?: boolean;
   canMarkArrivedAtWorksite?: boolean;
+  canClearArrivedAtWorksite?: boolean;
   canMarkDriverDelayed?: boolean;
   canClearDriverDelayed?: boolean;
   passengerDelayedCount?: number;
@@ -1106,6 +1108,8 @@ export function buildJourneyTripCard(input: {
       Boolean(input.canClearJourneyUnderway) && Boolean(underwayAt) && !arrivedWorksiteAt,
     canMarkArrivedAtWorksite:
       Boolean(input.canMarkArrivedAtWorksite) && !arrivedWorksiteAt,
+    canClearArrivedAtWorksite:
+      Boolean(input.canClearArrivedAtWorksite) && Boolean(arrivedWorksiteAt),
     driverDelayedAt: delayedAt,
     driverDelayMinutes: driverDelayed ? delayMinutes : null,
     driverDelayed,

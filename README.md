@@ -211,6 +211,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot clear enroute | Drivers can clear the heading-to-pickup signal | `docs/pilot_clear_enroute_execution_report.md` |
 | Pilot clear arrived | Drivers can clear the arrived-at-pickup signal | `docs/pilot_clear_arrived_execution_report.md` |
 | Pilot clear underway | Drivers can clear the commute-underway signal | `docs/pilot_clear_underway_execution_report.md` |
+| Pilot clear worksite | Drivers can clear the arrived-at-worksite signal | `docs/pilot_clear_worksite_execution_report.md` |
 | Pilot seat fill | Trip card shows confirmed and boarded seats against Circle capacity | `docs/pilot_seat_fill_execution_report.md` |
 | Pilot trip summary copy | Copy plain-text trip summary from the next-journey card | `docs/pilot_trip_summary_copy_execution_report.md` |
 | Pilot clear delay | Drivers can clear a running-late estimate on the trip card | `docs/pilot_clear_delay_execution_report.md` |
