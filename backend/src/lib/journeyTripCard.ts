@@ -477,6 +477,23 @@ export function composeBoardedLabel(input: {
   return `${head} and ${tail} have boarded`;
 }
 
+/** True when at least one boarded traveller exists and every boarded traveller has marked worksite arrival. */
+export function areAllBoardedArrivedAtWorksite(
+  attendances: Array<{
+    boardedAt?: Date | string | null;
+    passengerArrivedAtWorksiteAt?: Date | string | null;
+    status?: string | null;
+  }>,
+): boolean {
+  const boarded = attendances.filter(
+    (row) => Boolean(row.boardedAt) && row.status !== 'notTravelling',
+  );
+  return (
+    boarded.length > 0
+    && boarded.every((row) => Boolean(row.passengerArrivedAtWorksiteAt))
+  );
+}
+
 export function composePassengerArrivedAtWorksiteLabel(input: {
   members?: Array<{ firstName?: string | null }> | null;
   passengerArrivedAtWorksiteCount?: number | null;

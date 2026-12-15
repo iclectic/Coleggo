@@ -222,6 +222,7 @@ enum DomainEventType {
   journey_driver_ready_to_board_cleared
   journey_passenger_arrived_worksite
   journey_passenger_arrived_worksite_cleared
+  journey_all_boarded_arrived_worksite
   journey_commute_feedback
   moderation_reported
   moderation_reviewed
