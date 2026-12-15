@@ -332,6 +332,20 @@ describe('Phase 3 hard reliability', () => {
       (listed.body.holds as Array<{ id: string }>).some((hold) => hold.id === holdId),
     ).toBe(true);
 
+    resetRateLimits();
+    for (let i = 0; i < 60; i += 1) {
+      const ok = await request(app)
+        .get('/legal-holds')
+        .set('Authorization', `Bearer ${organiserToken}`);
+      expect(ok.status).toBe(200);
+    }
+    const legalHoldsReadLimited = await request(app)
+      .get('/legal-holds')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(legalHoldsReadLimited.status).toBe(429);
+    expect(legalHoldsReadLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
+
     const passengerDenied = await request(app)
       .get('/legal-holds')
       .set('Authorization', `Bearer ${passengerToken}`);
