@@ -82,6 +82,17 @@ const commuteFeedbackBodySchema = z.object({
     .max(3, 'Choose at most three feedback tags.'),
 });
 
+const refreshReadinessBodySchema = z.object({
+  signalKey: z
+    .enum([
+      'walkingToPickupAt',
+      'waitingAtPickupAt',
+      'spottedVehicleAt',
+      'boardedAt',
+    ])
+    .optional(),
+});
+
 /**
  * Conflict rule for attendance: server upsert wins. Clients may queue offline
  * confirmations and replay with Idempotency-Key; the latest accepted server
@@ -2273,12 +2284,20 @@ router.post('/:id/refresh-progress-signal', requireAuth, withIdempotency, async 
 });
 
 /**
- * One-tap reconfirm of the viewer's active passenger readiness mark.
+ * One-tap reconfirm of a passenger readiness mark.
+ * Optional signalKey targets a specific row; otherwise refreshes the most advanced mark.
  * Re-stamps walking / waiting / spotted / boarded without inventing live GPS.
  */
 router.post('/:id/refresh-readiness-signal', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const id = paramId(req, 'id');
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const parsed = refreshReadinessBodySchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({
+      error: parsed.error.issues[0]?.message ?? 'Invalid readiness refresh request.',
+    });
+    return;
+  }
   const rate = checkRateLimit(`refresh-readiness:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
     await respondRateLimited(
@@ -2352,7 +2371,48 @@ router.post('/:id/refresh-readiness-signal', requireAuth, withIdempotency, async
   const refreshedAt = new Date();
   let signalKey: string | null = null;
   let data: Record<string, Date> | null = null;
-  if (existing.boardedAt) {
+  const requestedKey = parsed.data.signalKey ?? null;
+  if (requestedKey === 'boardedAt') {
+    if (!existing.boardedAt) {
+      res.status(409).json({ error: 'No boarded mark is available to refresh.' });
+      return;
+    }
+    signalKey = 'boardedAt';
+    data = { boardedAt: refreshedAt };
+  } else if (requestedKey === 'spottedVehicleAt') {
+    if (!existing.spottedVehicleAt) {
+      res.status(409).json({ error: 'No spotted-vehicle mark is available to refresh.' });
+      return;
+    }
+    signalKey = 'spottedVehicleAt';
+    data = { spottedVehicleAt: refreshedAt };
+  } else if (requestedKey === 'waitingAtPickupAt') {
+    if (!existing.waitingAtPickupAt) {
+      res.status(409).json({ error: 'No waiting-at-pickup mark is available to refresh.' });
+      return;
+    }
+    if (existing.boardedAt) {
+      res.status(409).json({
+        error: 'Cannot refresh waiting-at-pickup after boarding.',
+      });
+      return;
+    }
+    signalKey = 'waitingAtPickupAt';
+    data = { waitingAtPickupAt: refreshedAt };
+  } else if (requestedKey === 'walkingToPickupAt') {
+    if (!existing.walkingToPickupAt) {
+      res.status(409).json({ error: 'No on-the-way-to-pickup mark is available to refresh.' });
+      return;
+    }
+    if (existing.waitingAtPickupAt || existing.boardedAt) {
+      res.status(409).json({
+        error: 'Cannot refresh on-the-way-to-pickup after waiting or boarding.',
+      });
+      return;
+    }
+    signalKey = 'walkingToPickupAt';
+    data = { walkingToPickupAt: refreshedAt };
+  } else if (existing.boardedAt) {
     signalKey = 'boardedAt';
     data = { boardedAt: refreshedAt };
   } else if (existing.spottedVehicleAt) {

@@ -643,6 +643,18 @@ class _NextJourneyCard extends ConsumerWidget {
                 child: const Text('Clear on the way to pickup'),
               ),
             ],
+            if (journey!.tripCard!.suggestRefreshStaleWalkingToPickup) ...[
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => ref
+                    .read(appControllerProvider.notifier)
+                    .refreshReadinessSignal(
+                      journey!.id,
+                      signalKey: 'walkingToPickupAt',
+                    ),
+                child: const Text('Confirm on the way still accurate'),
+              ),
+            ],
             if (journey!.tripCard!.canMarkWaitingAtPickup) ...[
               const SizedBox(height: 8),
               OutlinedButton(
@@ -659,6 +671,18 @@ class _NextJourneyCard extends ConsumerWidget {
                     .read(appControllerProvider.notifier)
                     .clearWaitingAtPickup(journey!.id),
                 child: const Text('Clear waiting at pickup'),
+              ),
+            ],
+            if (journey!.tripCard!.suggestRefreshStaleWaitingAtPickup) ...[
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => ref
+                    .read(appControllerProvider.notifier)
+                    .refreshReadinessSignal(
+                      journey!.id,
+                      signalKey: 'waitingAtPickupAt',
+                    ),
+                child: const Text('Confirm waiting still accurate'),
               ),
             ],
             if (journey!.tripCard!.canMarkSpottedVehicle) ...[
@@ -679,6 +703,18 @@ class _NextJourneyCard extends ConsumerWidget {
                 child: const Text('Clear can see the vehicle'),
               ),
             ],
+            if (journey!.tripCard!.suggestRefreshStaleSpottedVehicle) ...[
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => ref
+                    .read(appControllerProvider.notifier)
+                    .refreshReadinessSignal(
+                      journey!.id,
+                      signalKey: 'spottedVehicleAt',
+                    ),
+                child: const Text('Confirm can see vehicle still accurate'),
+              ),
+            ],
             if (journey!.tripCard!.canMarkBoarded) ...[
               const SizedBox(height: 8),
               OutlinedButton(
@@ -697,6 +733,18 @@ class _NextJourneyCard extends ConsumerWidget {
                 child: const Text('Clear boarded'),
               ),
             ],
+            if (journey!.tripCard!.suggestRefreshStaleBoarded) ...[
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => ref
+                    .read(appControllerProvider.notifier)
+                    .refreshReadinessSignal(
+                      journey!.id,
+                      signalKey: 'boardedAt',
+                    ),
+                child: const Text('Confirm boarded still accurate'),
+              ),
+            ],
             if ((journey!.tripCard!.suggestRefreshStaleReadinessLabel ?? '')
                 .trim()
                 .isNotEmpty) ...[
@@ -705,15 +753,6 @@ class _NextJourneyCard extends ConsumerWidget {
                 journey!.tripCard!.suggestRefreshStaleReadinessLabel!,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
-              if (journey!.tripCard!.suggestRefreshStaleReadiness) ...[
-                const SizedBox(height: 8),
-                OutlinedButton(
-                  onPressed: () => ref
-                      .read(appControllerProvider.notifier)
-                      .refreshReadinessSignal(journey!.id),
-                  child: const Text('Confirm readiness still accurate'),
-                ),
-              ],
             ],
             if (journey!.tripCard!.canMarkPassengerArrivedAtWorksite) ...[
               const SizedBox(height: 8),

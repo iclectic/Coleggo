@@ -18,7 +18,7 @@ Let a passenger confirm their active pickup readiness mark (walking, waiting, sp
 
 ## Deferred
 
-Separate per-row reconfirm when several readiness marks are set at once (currently refreshes the most advanced mark only).
+Separate per-row reconfirm when several readiness marks are set at once (currently refreshes the most advanced mark only). **Done** in item 327 (`docs/pilot_readiness_reconfirm_rows_execution_report.md`).
 
 ## Proof
 

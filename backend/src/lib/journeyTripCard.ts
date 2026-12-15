@@ -342,6 +342,14 @@ export type JourneyTripCard = {
   suggestRefreshStaleReadiness: boolean;
   /** Prompt copy when suggestRefreshStaleReadiness is true. */
   suggestRefreshStaleReadinessLabel: string | null;
+  /** Per-row reconfirm for a stale walking-to-pickup mark. */
+  suggestRefreshStaleWalkingToPickup: boolean;
+  /** Per-row reconfirm for a stale waiting-at-pickup mark. */
+  suggestRefreshStaleWaitingAtPickup: boolean;
+  /** Per-row reconfirm for a stale spotted-vehicle mark. */
+  suggestRefreshStaleSpottedVehicle: boolean;
+  /** Per-row reconfirm for a stale boarded mark. */
+  suggestRefreshStaleBoarded: boolean;
   progressSteps: TripProgressStep[];
   departureWindow: string;
   departureWindowStartMinutes: number | null;
@@ -1949,19 +1957,21 @@ export function buildJourneyTripCard(input: {
     && !input.waitingAtPickupByMe
     && !input.boardedByMe
     && !arrivedWorksite;
-  const suggestRefreshStaleReadiness = journeyCompleted
-    ? false
-    : input.boardedByMe
-      ? boardedMayBeStale && canClearBoardedForRefresh
-      : input.spottedVehicleByMe
-        ? spottedVehicleMayBeStale && canClearSpottedForRefresh
-        : input.waitingAtPickupByMe
-          ? waitingAtPickupMayBeStale && canClearWaitingForRefresh
-          : input.walkingToPickupByMe
-            ? walkingToPickupMayBeStale && canClearWalkingForRefresh
-            : false;
+  const suggestRefreshStaleWalkingToPickup =
+    !journeyCompleted && walkingToPickupMayBeStale && canClearWalkingForRefresh;
+  const suggestRefreshStaleWaitingAtPickup =
+    !journeyCompleted && waitingAtPickupMayBeStale && canClearWaitingForRefresh;
+  const suggestRefreshStaleSpottedVehicle =
+    !journeyCompleted && spottedVehicleMayBeStale && canClearSpottedForRefresh;
+  const suggestRefreshStaleBoarded =
+    !journeyCompleted && boardedMayBeStale && canClearBoardedForRefresh;
+  const suggestRefreshStaleReadiness =
+    suggestRefreshStaleWalkingToPickup
+    || suggestRefreshStaleWaitingAtPickup
+    || suggestRefreshStaleSpottedVehicle
+    || suggestRefreshStaleBoarded;
   const suggestRefreshStaleReadinessLabel = suggestRefreshStaleReadiness
-    ? 'This pickup readiness mark may be out of date. Confirm it is still accurate, or clear it if not.'
+    ? 'A pickup readiness mark may be out of date. Confirm each stale mark is still accurate, or clear it if not.'
     : null;
   const progressLabelWithAge = progressAgePure
     ? `${progress.progressLabel} · ${progressAgePure}`
@@ -2402,6 +2412,10 @@ export function buildJourneyTripCard(input: {
     suggestRefreshStaleSignalLabel,
     suggestRefreshStaleReadiness,
     suggestRefreshStaleReadinessLabel,
+    suggestRefreshStaleWalkingToPickup,
+    suggestRefreshStaleWaitingAtPickup,
+    suggestRefreshStaleSpottedVehicle,
+    suggestRefreshStaleBoarded,
     progressSteps: progress.progressSteps,
     departureWindow: input.departureWindow,
     departureWindowStartMinutes: window?.start ?? null,

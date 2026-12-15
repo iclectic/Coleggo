@@ -333,12 +333,15 @@ class BackendJourneyRepository implements JourneyRepository {
   @override
   Future<RepositoryResult<void>> refreshReadinessSignal({
     required String journeyId,
+    String? signalKey,
     String? idempotencyKey,
   }) async {
     try {
       await _client.post<Map<String, dynamic>>(
         '/journeys/$journeyId/refresh-readiness-signal',
-        data: const <String, dynamic>{},
+        data: <String, dynamic>{
+          if (signalKey != null && signalKey.isNotEmpty) 'signalKey': signalKey,
+        },
         idempotencyKey: idempotencyKey,
       );
       return const RepositoryResult.data(null);
