@@ -3552,6 +3552,26 @@ class AppController extends Notifier<AppState> {
     }
   }
 
+  Future<void> clearArrivedAtWorksite(String journeyId) async {
+    final journeyRepo = ref.read(journeyRepositoryProvider);
+    final result = await journeyRepo.clearArrivedAtWorksite(
+      journeyId: journeyId,
+      idempotencyKey:
+          'clear-worksite-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'Could not clear arrived at worksite.',
+      );
+      return;
+    }
+    final journeys = await journeyRepo.getJourneys();
+    if (!journeys.hasError && journeys.value != null) {
+      await _setAndPersist(state.copyWith(journeys: journeys.value!));
+    }
+  }
+
   Future<void> clearDriverLookingAtPickup(String journeyId) async {
     final journeyRepo = ref.read(journeyRepositoryProvider);
     final result = await journeyRepo.clearDriverLookingAtPickup(
