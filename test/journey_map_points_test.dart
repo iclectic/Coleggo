@@ -281,5 +281,14 @@ void main() {
       ),
       isFalse,
     );
+    expect(
+      shouldRunPeerPinRefreshTimer(
+        backendEnabled: true,
+        hasJourney: true,
+        pins: const [],
+        appInForeground: false,
+      ),
+      isFalse,
+    );
   });
 }

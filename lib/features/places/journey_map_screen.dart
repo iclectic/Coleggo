@@ -26,7 +26,8 @@ class JourneyMapScreen extends ConsumerStatefulWidget {
   ConsumerState<JourneyMapScreen> createState() => _JourneyMapScreenState();
 }
 
-class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
+class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
+    with WidgetsBindingObserver {
   final _mapController = MapController();
   WorldCity _city = localWorldCities.first;
   JourneyOccurrence? _journey;
@@ -43,20 +44,37 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
   Timer? _ageTimer;
   DateTime _ageNow = DateTime.now();
   WorldCity? _suggestedCity;
+  bool _appInForeground = true;
   bool _loading = true;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _load();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _pulseTimer?.cancel();
     _ageTimer?.cancel();
     _mapController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final foreground = state == AppLifecycleState.resumed;
+    if (foreground == _appInForeground) return;
+    _appInForeground = foreground;
+    if (foreground) {
+      _syncAgeRefreshTimer();
+      unawaited(_onPeerPinRefreshTick());
+    } else {
+      _ageTimer?.cancel();
+      _ageTimer = null;
+    }
   }
 
   void _syncAgeRefreshTimer() {
@@ -64,6 +82,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
       backendEnabled: ref.read(backendModeEnabledProvider),
       hasJourney: _journey != null,
       pins: _shares.pins,
+      appInForeground: _appInForeground,
     );
     if (!needsRefresh) {
       _ageTimer?.cancel();

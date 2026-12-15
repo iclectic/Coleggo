@@ -630,7 +630,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 387. Show peer pin freshness age on the city map chips. **Done** (`docs/pilot_map_peer_age_execution_report.md`).
 388. Auto-refresh peer pin age labels while the city map stays open. **Done** (`docs/pilot_map_peer_age_refresh_execution_report.md`).
 389. Reload journey location shares on the city map age-refresh tick. **Done** (`docs/pilot_map_share_poll_execution_report.md`).
-390. Pause city-map share polling while the app is backgrounded.
+390. Pause city-map share polling while the app is backgrounded. **Done** (`docs/pilot_map_poll_lifecycle_execution_report.md`).
+391. Pause city-map share polling when another route covers the map.
 
 ## Critique of earlier plans (keep / change / drop)
 
