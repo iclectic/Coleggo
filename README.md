@@ -126,6 +126,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot push read limit | Shared per-user rate limit for push provider, device and delivery reads | `docs/pilot_push_read_limit_execution_report.md` |
 | Pilot auth read limit | Shared per-user rate limit for account session and preference reads | `docs/pilot_auth_read_limit_execution_report.md` |
 | Pilot telemetry read limit | Shared per-user rate limit for telemetry event, trace and attestation reads | `docs/pilot_telemetry_read_limit_execution_report.md` |
+| Pilot validation read limit | Shared per-user rate limit for validation checklist, session and summary reads | `docs/pilot_validation_read_limit_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |

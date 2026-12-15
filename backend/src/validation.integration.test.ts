@@ -93,6 +93,20 @@ describe('Pilot validation pack', () => {
       expect.arrayContaining(['android', 'ios', 'web', 'mock', 'other']),
     );
 
+    resetRateLimits();
+    for (let i = 0; i < 60; i += 1) {
+      const ok = await request(app)
+        .get('/validation/checklist')
+        .set('Authorization', `Bearer ${token}`);
+      expect(ok.status).toBe(200);
+    }
+    const validationReadLimited = await request(app)
+      .get('/validation/checklist')
+      .set('Authorization', `Bearer ${token}`);
+    expect(validationReadLimited.status).toBe(429);
+    expect(validationReadLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
+
     const rejected = await request(app)
       .post('/validation/sessions')
       .set('Authorization', `Bearer ${token}`)
