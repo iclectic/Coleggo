@@ -94,34 +94,35 @@ class CircleDetailsScreen extends ConsumerWidget {
                     ? '$worksiteName · ${circle.meetingPointArea} (mapped public landmark)'
                     : '$worksiteName · ${circle.meetingPointArea}',
               ),
-              if (worksiteName.trim().isNotEmpty &&
-                  worksiteName != 'Worksite') ...[
+              if ((worksiteName.trim().isNotEmpty &&
+                      worksiteName != 'Worksite') ||
+                  circle.hasMappedPublicLandmark) ...[
                 const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: OutlinedButton(
-                    onPressed: () => openWorksiteInMaps(
-                      context,
-                      worksiteName: worksiteName,
-                      workplaceName: workplaceName,
-                    ),
-                    child: const Text('Open worksite in Maps'),
-                  ),
-                ),
-              ],
-              if (circle.hasMappedPublicLandmark) ...[
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: OutlinedButton(
-                    onPressed: () => openPickupInMaps(
-                      context,
-                      latitude: circle.meetingPlaceApproxLatitude!,
-                      longitude: circle.meetingPlaceApproxLongitude!,
-                      label: circle.meetingPointArea,
-                    ),
-                    child: const Text('Open pickup in Maps'),
-                  ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    if (worksiteName.trim().isNotEmpty &&
+                        worksiteName != 'Worksite')
+                      OutlinedButton(
+                        onPressed: () => openWorksiteInMaps(
+                          context,
+                          worksiteName: worksiteName,
+                          workplaceName: workplaceName,
+                        ),
+                        child: const Text('Open worksite in Maps'),
+                      ),
+                    if (circle.hasMappedPublicLandmark)
+                      OutlinedButton(
+                        onPressed: () => openPickupInMaps(
+                          context,
+                          latitude: circle.meetingPlaceApproxLatitude!,
+                          longitude: circle.meetingPlaceApproxLongitude!,
+                          label: circle.meetingPointArea,
+                        ),
+                        child: const Text('Open pickup in Maps'),
+                      ),
+                  ],
                 ),
               ],
               if (circle.costShareAgreement != null) ...[
