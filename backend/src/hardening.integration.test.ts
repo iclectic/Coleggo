@@ -413,6 +413,64 @@ describe('Pilot hardening steps', () => {
     ).toBe(true);
     resetRateLimits();
 
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const response = await request(app)
+        .post('/circles/probe-pause/pause')
+        .set('Authorization', `Bearer ${token}`)
+        .set('Idempotency-Key', `harden-circle-pause-probe-${attempt}`)
+        .send({});
+      expect([400, 403, 429]).toContain(response.status);
+    }
+    const pauseLimited = await request(app)
+      .post('/circles/probe-pause/pause')
+      .set('Authorization', `Bearer ${token}`)
+      .set('Idempotency-Key', 'harden-circle-pause-probe-overflow')
+      .send({});
+    expect(pauseLimited.status).toBe(429);
+    expect(pauseLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'circle-pause';
+      }),
+    ).toBe(true);
+    resetRateLimits();
+
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const response = await request(app)
+        .patch(`/circles/${circleId}`)
+        .set('Authorization', `Bearer ${token}`)
+        .set('Idempotency-Key', `harden-circle-settings-probe-${attempt}`)
+        .send({ seats: 0 });
+      expect([400, 429]).toContain(response.status);
+    }
+    const settingsLimited = await request(app)
+      .patch(`/circles/${circleId}`)
+      .set('Authorization', `Bearer ${token}`)
+      .set('Idempotency-Key', 'harden-circle-settings-probe-overflow')
+      .send({ seats: 0 });
+    expect(settingsLimited.status).toBe(429);
+    expect(settingsLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'circle-settings';
+      }),
+    ).toBe(true);
+    resetRateLimits();
+
     const listed = await request(app)
       .get('/validation/sessions')
       .set('Authorization', `Bearer ${token}`);

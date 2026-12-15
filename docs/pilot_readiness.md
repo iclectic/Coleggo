@@ -189,6 +189,7 @@
 | Moderation rate-limit audit | Done | `docs/pilot_moderation_rate_audit_execution_report.md` |
 | Validation rate-limit audit | Done | `docs/pilot_validation_rate_audit_execution_report.md` |
 | Journey rate-limit audit | Done | `docs/pilot_journey_rate_audit_execution_report.md` |
+| Circle ops rate-limit audit | Done | `docs/pilot_circle_ops_rate_audit_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

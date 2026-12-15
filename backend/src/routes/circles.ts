@@ -193,7 +193,12 @@ router.get('/:id', requireAuth, async (req: AuthRequest, res) => {
 router.post('/:id/pause', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`circle-pause:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many circle pause or resume attempts. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many circle pause or resume attempts. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'circle-pause' },
+    );
     return;
   }
   const id = paramId(req, 'id');
@@ -237,7 +242,12 @@ router.post('/:id/pause', requireAuth, withIdempotency, async (req: AuthRequest,
 router.post('/:id/resume', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`circle-pause:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many circle pause or resume attempts. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many circle pause or resume attempts. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'circle-pause' },
+    );
     return;
   }
   const id = paramId(req, 'id');
@@ -289,7 +299,12 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
     60_000,
   );
   if (!settingsRate.allowed) {
-    respondRateLimited(res, settingsRate, 'Too many circle settings updates. Try again shortly.');
+    await respondRateLimited(
+      res,
+      settingsRate,
+      'Too many circle settings updates. Try again shortly.',
+      { actorUserId: req.userId, keyPrefix: 'circle-settings' },
+    );
     return;
   }
   const schema = z.object({
