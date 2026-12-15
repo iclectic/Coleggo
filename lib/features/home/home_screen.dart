@@ -488,6 +488,20 @@ class _NextJourneyCard extends ConsumerWidget {
                         : '${journey!.tripCard!.passengerArrivedAtWorksiteCount} member(s) arrived at worksite'),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
+            if ((journey!.tripCard!.travellingToWorksiteLabel ?? '')
+                    .trim()
+                    .isNotEmpty ||
+                journey!.tripCard!.travellingToWorksiteCount > 0)
+              Text(
+                (journey!.tripCard!.travellingToWorksiteLabel ?? '')
+                        .trim()
+                        .isNotEmpty
+                    ? journey!.tripCard!.travellingToWorksiteLabel!
+                    : (journey!.tripCard!.travellingToWorksiteByMe
+                        ? 'You are still travelling to worksite · ${journey!.tripCard!.travellingToWorksiteCount} member(s) still travelling'
+                        : '${journey!.tripCard!.travellingToWorksiteCount} member(s) still travelling to worksite'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             if ((journey!.tripCard!.expectedAtPickupLabel ?? '')
                     .trim()
                     .isNotEmpty ||

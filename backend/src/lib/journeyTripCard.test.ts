@@ -294,6 +294,33 @@ describe('buildJourneyTripCard', () => {
     expect(card.summaryCopy).toMatch(/Still expected: Alex and Jordan are still expected/);
   });
 
+  it('names colleagues still travelling to worksite on the trip card', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      travellingToWorksiteCount: 2,
+      travellingToWorksiteByMe: true,
+      travellingToWorksiteMembers: [
+        { profileId: 'p1', firstName: 'Alex' },
+        { profileId: 'p2', firstName: 'Jordan' },
+      ],
+    });
+    expect(card.travellingToWorksiteCount).toBe(2);
+    expect(card.travellingToWorksiteByMe).toBe(true);
+    expect(card.travellingToWorksiteMembers.map((m) => m.firstName)).toEqual([
+      'Alex',
+      'Jordan',
+    ]);
+    expect(card.travellingToWorksiteLabel).toBe(
+      'Alex and Jordan are still travelling to worksite',
+    );
+    expect(card.summaryCopy).toMatch(
+      /Still travelling: Alex and Jordan are still travelling to worksite/,
+    );
+  });
+
   it('names colleagues confirmed travelling on the trip card', () => {
     const card = buildJourneyTripCard({
       departureWindow: '07:10-07:25',

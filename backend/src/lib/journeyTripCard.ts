@@ -185,6 +185,16 @@ export type JourneyTripCard = {
   }>;
   /** Human-readable still-expected roster, for example "Alex and Jordan are still expected". */
   expectedAtPickupLabel: string | null;
+  /** Members who boarded and have not yet marked arrival at worksite. */
+  travellingToWorksiteCount: number;
+  travellingToWorksiteByMe: boolean;
+  /** First names of colleagues still travelling to worksite (privacy-safe given names only). */
+  travellingToWorksiteMembers: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
+  /** Human-readable travelling roster, for example "Alex and Jordan are still travelling to worksite". */
+  travellingToWorksiteLabel: string | null;
   /** Peer commute feedback targets after arrival (behavioural tags, not stars). */
   feedbackTargets: Array<{
     profileId: string;
@@ -548,6 +558,38 @@ export function composeExpectedAtPickupLabel(input: {
   return `${head} and ${tail} are still expected`;
 }
 
+export function composeTravellingToWorksiteLabel(input: {
+  members?: Array<{ firstName?: string | null }> | null;
+  travellingToWorksiteCount?: number | null;
+  travellingToWorksiteByMe?: boolean;
+}): string | null {
+  const names = (input.members ?? [])
+    .map((member) => member.firstName?.trim())
+    .filter((name): name is string => Boolean(name));
+  const uniqueNames = [...new Set(names)];
+  const count = Math.max(
+    Math.round(input.travellingToWorksiteCount ?? 0),
+    uniqueNames.length,
+  );
+  if (count <= 0) return null;
+  if (uniqueNames.length === 0) {
+    return input.travellingToWorksiteByMe
+      ? (count === 1
+        ? 'You are still travelling to worksite'
+        : `You and ${count - 1} colleague(s) are still travelling to worksite`)
+      : `${count} member(s) still travelling to worksite`;
+  }
+  if (uniqueNames.length === 1) {
+    return `${uniqueNames[0]} is still travelling to worksite`;
+  }
+  if (uniqueNames.length === 2) {
+    return `${uniqueNames[0]} and ${uniqueNames[1]} are still travelling to worksite`;
+  }
+  const head = uniqueNames.slice(0, -1).join(', ');
+  const tail = uniqueNames[uniqueNames.length - 1];
+  return `${head} and ${tail} are still travelling to worksite`;
+}
+
 export function composeConfirmedTravellingLabel(input: {
   members?: Array<{ firstName?: string | null }> | null;
   confirmedCount?: number | null;
@@ -629,6 +671,7 @@ export function composeTripSummaryCopy(input: {
   awaitingConfirmationLabel?: string | null;
   skippedTodayLabel?: string | null;
   expectedAtPickupLabel?: string | null;
+  travellingToWorksiteLabel?: string | null;
   meetingPointAcknowledgedLabel?: string | null;
   waitingAtPickupLabel?: string | null;
   spottedVehicleLabel?: string | null;
@@ -673,6 +716,9 @@ export function composeTripSummaryCopy(input: {
       : null,
     input.expectedAtPickupLabel?.trim()
       ? `Still expected: ${input.expectedAtPickupLabel.trim()}`
+      : null,
+    input.travellingToWorksiteLabel?.trim()
+      ? `Still travelling: ${input.travellingToWorksiteLabel.trim()}`
       : null,
     input.waitingAtPickupLabel?.trim()
       ? `Waiting: ${input.waitingAtPickupLabel.trim()}`
@@ -944,6 +990,12 @@ export function buildJourneyTripCard(input: {
   expectedAtPickupCount?: number;
   expectedAtPickupByMe?: boolean;
   expectedAtPickupMembers?: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
+  travellingToWorksiteCount?: number;
+  travellingToWorksiteByMe?: boolean;
+  travellingToWorksiteMembers?: Array<{
     profileId: string;
     firstName: string;
   }>;
@@ -1437,6 +1489,22 @@ export function buildJourneyTripCard(input: {
       expectedAtPickupCount: input.expectedAtPickupCount,
       expectedAtPickupByMe: input.expectedAtPickupByMe,
     }),
+    travellingToWorksiteCount: Math.max(
+      0,
+      Math.round(input.travellingToWorksiteCount ?? 0),
+    ),
+    travellingToWorksiteByMe: Boolean(input.travellingToWorksiteByMe),
+    travellingToWorksiteMembers: (input.travellingToWorksiteMembers ?? [])
+      .map((member) => ({
+        profileId: member.profileId,
+        firstName: member.firstName?.trim() || 'Colleague',
+      }))
+      .filter((member) => Boolean(member.profileId)),
+    travellingToWorksiteLabel: composeTravellingToWorksiteLabel({
+      members: input.travellingToWorksiteMembers,
+      travellingToWorksiteCount: input.travellingToWorksiteCount,
+      travellingToWorksiteByMe: input.travellingToWorksiteByMe,
+    }),
     feedbackTargets: input.feedbackTargets ?? [],
     canLeaveFeedback:
       Boolean(input.canLeaveFeedback)
@@ -1499,6 +1567,11 @@ export function buildJourneyTripCard(input: {
         members: input.expectedAtPickupMembers,
         expectedAtPickupCount: input.expectedAtPickupCount,
         expectedAtPickupByMe: input.expectedAtPickupByMe,
+      }),
+      travellingToWorksiteLabel: composeTravellingToWorksiteLabel({
+        members: input.travellingToWorksiteMembers,
+        travellingToWorksiteCount: input.travellingToWorksiteCount,
+        travellingToWorksiteByMe: input.travellingToWorksiteByMe,
       }),
       waitingAtPickupLabel: composeWaitingAtPickupLabel({
         members: input.waitingAtPickupMembers,

@@ -233,6 +233,22 @@ class ExpectedAtPickupMember {
       );
 }
 
+class TravellingToWorksiteMember {
+  const TravellingToWorksiteMember({
+    required this.profileId,
+    required this.firstName,
+  });
+
+  final String profileId;
+  final String firstName;
+
+  factory TravellingToWorksiteMember.fromJson(Map<String, dynamic> json) =>
+      TravellingToWorksiteMember(
+        profileId: json['profileId'] as String? ?? '',
+        firstName: json['firstName'] as String? ?? 'Colleague',
+      );
+}
+
 class ConfirmedTravellingMember {
   const ConfirmedTravellingMember({
     required this.profileId,
@@ -426,6 +442,10 @@ class JourneyTripCard {
     this.expectedAtPickupByMe = false,
     this.expectedAtPickupMembers = const [],
     this.expectedAtPickupLabel,
+    this.travellingToWorksiteCount = 0,
+    this.travellingToWorksiteByMe = false,
+    this.travellingToWorksiteMembers = const [],
+    this.travellingToWorksiteLabel,
     this.feedbackTargets = const [],
     this.canLeaveFeedback = false,
     this.feedbackTagOptions = const [],
@@ -550,6 +570,10 @@ class JourneyTripCard {
   final bool expectedAtPickupByMe;
   final List<ExpectedAtPickupMember> expectedAtPickupMembers;
   final String? expectedAtPickupLabel;
+  final int travellingToWorksiteCount;
+  final bool travellingToWorksiteByMe;
+  final List<TravellingToWorksiteMember> travellingToWorksiteMembers;
+  final String? travellingToWorksiteLabel;
   final List<CommuteFeedbackTarget> feedbackTargets;
   final bool canLeaveFeedback;
   final List<CommuteFeedbackTagOption> feedbackTagOptions;
@@ -747,6 +771,16 @@ class JourneyTripCard {
                     ExpectedAtPickupMember.fromJson(item as Map<String, dynamic>))
                 .toList(),
         expectedAtPickupLabel: json['expectedAtPickupLabel'] as String?,
+        travellingToWorksiteCount:
+            json['travellingToWorksiteCount'] as int? ?? 0,
+        travellingToWorksiteByMe: json['travellingToWorksiteByMe'] == true,
+        travellingToWorksiteMembers:
+            (json['travellingToWorksiteMembers'] as List<dynamic>? ?? const [])
+                .map((item) => TravellingToWorksiteMember.fromJson(
+                    item as Map<String, dynamic>))
+                .toList(),
+        travellingToWorksiteLabel:
+            json['travellingToWorksiteLabel'] as String?,
         feedbackTargets: (json['feedbackTargets'] as List<dynamic>? ?? const [])
             .whereType<Map<String, dynamic>>()
             .map(CommuteFeedbackTarget.fromJson)
