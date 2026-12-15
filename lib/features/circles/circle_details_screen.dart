@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/open_pickup_maps.dart';
 import '../../core/widgets/profile_avatar.dart';
 import '../../data/models/commute_circle.dart';
 import '../../data/models/commute_request.dart';
@@ -85,6 +86,21 @@ class CircleDetailsScreen extends ConsumerWidget {
                     ? '$worksiteName · ${circle.meetingPointArea} (mapped public landmark)'
                     : '$worksiteName · ${circle.meetingPointArea}',
               ),
+              if (circle.hasMappedPublicLandmark) ...[
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton(
+                    onPressed: () => openPickupInMaps(
+                      context,
+                      latitude: circle.meetingPlaceApproxLatitude!,
+                      longitude: circle.meetingPlaceApproxLongitude!,
+                      label: circle.meetingPointArea,
+                    ),
+                    child: const Text('Open pickup in Maps'),
+                  ),
+                ),
+              ],
               if (circle.costShareAgreement != null) ...[
                 const SizedBox(height: 8),
                 Text(

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/open_pickup_maps.dart';
 import '../../core/widgets/compatibility_indicator.dart';
 import '../../core/widgets/profile_avatar.dart';
 import '../../data/models/commute_circle.dart';
@@ -319,11 +320,22 @@ class _NextJourneyCard extends ConsumerWidget {
           if (journey?.tripCard?.meetingPointLabel != null) ...[
             const SizedBox(height: 8),
             Text('Pickup: ${journey!.tripCard!.meetingPointLabel}'),
-            if (journey!.tripCard!.hasMappedPublicLandmark)
+            if (journey!.tripCard!.hasMappedPublicLandmark) ...[
               Text(
-                'Public landmark pin ready for a future map view',
+                'Public landmark linked for Maps (not live tracking)',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => openPickupInMaps(
+                  context,
+                  latitude: journey!.tripCard!.meetingPlaceApproxLatitude!,
+                  longitude: journey!.tripCard!.meetingPlaceApproxLongitude!,
+                  label: journey!.tripCard!.meetingPointLabel,
+                ),
+                child: const Text('Open pickup in Maps'),
+              ),
+            ],
             Text(
               journey!.tripCard!.meetingPointAcknowledgedByMe
                   ? 'You acknowledged this pickup · ${journey!.tripCard!.meetingPointAcknowledgedCount} member(s) agreed'
