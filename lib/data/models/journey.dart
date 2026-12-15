@@ -556,6 +556,8 @@ class JourneyTripCard {
     this.feedbackPendingLabel,
     this.progressPhase,
     this.progressLabel,
+    this.lastRefreshedLabel,
+    this.progressStaleHint,
     this.progressSteps = const [],
     this.departureWindow,
     this.plannedPickupLabel,
@@ -734,6 +736,8 @@ class JourneyTripCard {
   final String? feedbackPendingLabel;
   final String? progressPhase;
   final String? progressLabel;
+  final String? lastRefreshedLabel;
+  final String? progressStaleHint;
   final List<TripProgressStep> progressSteps;
   final String? departureWindow;
   final String? plannedPickupLabel;
@@ -1024,6 +1028,8 @@ class JourneyTripCard {
         feedbackPendingLabel: json['feedbackPendingLabel'] as String?,
         progressPhase: json['progressPhase'] as String?,
         progressLabel: json['progressLabel'] as String?,
+        lastRefreshedLabel: json['lastRefreshedLabel'] as String?,
+        progressStaleHint: json['progressStaleHint'] as String?,
         progressSteps: (json['progressSteps'] as List<dynamic>? ?? const [])
             .whereType<Map<String, dynamic>>()
             .map(TripProgressStep.fromJson)

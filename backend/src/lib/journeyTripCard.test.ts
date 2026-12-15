@@ -7,6 +7,8 @@ import {
   composePassengerDelaySummaryLabel,
   composeSeatFillLabel,
   composeSignalAgeLabel,
+  composeSignalLastRefreshedLabel,
+  composeSignalStaleHint,
   composeThanksLabel,
   composeThanksPendingLabel,
   composeTripSummaryCopy,
@@ -72,6 +74,21 @@ describe('composeSignalAgeLabel', () => {
         staleAfterMinutes: 10,
       }),
     ).toBe('about 10 minutes ago · may be out of date');
+  });
+});
+
+describe('composeSignalLastRefreshedLabel', () => {
+  it('prefixes a pure relative age', () => {
+    const now = new Date('2026-12-15T08:10:00.000Z');
+    expect(composeSignalLastRefreshedLabel('2026-12-15T08:05:00.000Z', now)).toBe(
+      'Last refreshed about 5 minutes ago',
+    );
+    expect(composeSignalStaleHint('2026-12-15T07:40:00.000Z', now, {
+      warnIfStale: true,
+    })).toBe('may be out of date');
+    expect(composeSignalStaleHint('2026-12-15T08:05:00.000Z', now, {
+      warnIfStale: true,
+    })).toBeNull();
   });
 });
 
@@ -1390,9 +1407,9 @@ describe('buildJourneyTripCard', () => {
     expect(card.driverEnRouteAgeLabel).toBe(
       'about 25 minutes ago · may be out of date',
     );
-    expect(card.progressLabel).toMatch(
-      /heading to pickup · about 25 minutes ago · may be out of date/i,
-    );
+    expect(card.progressLabel).toMatch(/heading to pickup · about 25 minutes ago$/i);
+    expect(card.lastRefreshedLabel).toBe('Last refreshed about 25 minutes ago');
+    expect(card.progressStaleHint).toBe('may be out of date');
   });
 
   it('uses a shorter stale threshold for looking micro-signals', () => {
