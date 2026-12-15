@@ -18,6 +18,14 @@ const router = Router();
 
 /** Pending join requests for circles the user organises, plus their own requests. */
 router.get('/mine', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`requests-mine:${req.userId ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many request inbox reads. Try again shortly.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
   if (!profile) {
     res.status(404).json({ error: 'Profile not found' });
