@@ -24,7 +24,10 @@ import {
   composePassengerDelayLabel,
 } from '../lib/journeyTripCard';
 import { assertTransition } from '../lib/journeyStates';
-import { preferActiveNextJourney } from '../lib/nextJourney';
+import {
+  completedNextJourneyWindowStart,
+  preferActiveNextJourney,
+} from '../lib/nextJourney';
 import { notifyUser } from '../lib/notifyUser';
 import { prisma } from '../lib/prisma';
 import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
@@ -109,6 +112,7 @@ router.get('/next', requireAuth, async (req: AuthRequest, res) => {
   }
   const startOfToday = new Date();
   startOfToday.setUTCHours(0, 0, 0, 0);
+  const completedWindowStart = completedNextJourneyWindowStart();
   const nextJourneyInclude = {
     circle: {
       include: {
@@ -143,6 +147,7 @@ router.get('/next', requireAuth, async (req: AuthRequest, res) => {
         circleId: membership.circleId,
         state: JourneyState.completed,
         scheduledFor: { gte: startOfToday },
+        driverMarkedCompleteAt: { gte: completedWindowStart },
       },
       orderBy: { scheduledFor: 'asc' },
       include: nextJourneyInclude,
@@ -4408,10 +4413,12 @@ router.post('/:id/complete', requireAuth, withIdempotency, async (req: AuthReque
     fromState = JourneyState.confirmed;
   }
   assertTransition(fromState, JourneyState.completed);
+  const completedAt = new Date();
   const updated = await prisma.journeyOccurrence.update({
     where: { id },
     data: {
       state: JourneyState.completed,
+      driverMarkedCompleteAt: completedAt,
       driverId: journey.driverId ?? profile.id,
     },
   });
@@ -4423,7 +4430,7 @@ router.post('/:id/complete', requireAuth, withIdempotency, async (req: AuthReque
     payload: {
       worksiteName: journey.circle.worksite.name,
       driverProfileId: profile.id,
-      completedAt: new Date().toISOString(),
+      completedAt: completedAt.toISOString(),
       previousState: journey.state,
     },
   });
@@ -4442,6 +4449,7 @@ router.post('/:id/complete', requireAuth, withIdempotency, async (req: AuthReque
     alreadyMarked: false,
     state: updated.state,
     driverArrivedAtWorksiteAt: updated.driverArrivedAtWorksiteAt,
+    driverMarkedCompleteAt: updated.driverMarkedCompleteAt,
   });
 });
 
@@ -4524,7 +4532,10 @@ router.post('/:id/clear-complete', requireAuth, withIdempotency, async (req: Aut
   assertTransition(JourneyState.completed, JourneyState.confirmed);
   const updated = await prisma.journeyOccurrence.update({
     where: { id },
-    data: { state: JourneyState.confirmed },
+    data: {
+      state: JourneyState.confirmed,
+      driverMarkedCompleteAt: null,
+    },
   });
   await recordEvent({
     type: 'journey_completed_cleared',
@@ -4552,6 +4563,7 @@ router.post('/:id/clear-complete', requireAuth, withIdempotency, async (req: Aut
     alreadyCleared: false,
     state: updated.state,
     driverArrivedAtWorksiteAt: updated.driverArrivedAtWorksiteAt,
+    driverMarkedCompleteAt: updated.driverMarkedCompleteAt,
   });
 });
 
@@ -5539,6 +5551,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     canMarkArrivedAtWorksite,
     canClearArrivedAtWorksite,
     journeyCompleted,
+    driverMarkedCompleteAt: journey.driverMarkedCompleteAt ?? null,
     canMarkJourneyComplete,
     canClearJourneyComplete,
     canMarkDriverDelayed,

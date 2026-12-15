@@ -537,6 +537,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 294. Suggest copy completed trip summary after commute complete. **Done** (`docs/pilot_complete_summary_execution_report.md`).
 295. Stronger commute-complete nudge from peer feedback state. **Done** (`docs/pilot_complete_nudge_execution_report.md`).
 296. Prefer active next journey over today's completed. **Done** (`docs/pilot_next_prefer_active_execution_report.md`).
+297. Limit completed next-journey board visibility to a short clear window. **Done** (`docs/pilot_complete_window_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

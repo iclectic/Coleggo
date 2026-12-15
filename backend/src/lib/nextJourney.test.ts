@@ -1,5 +1,10 @@
 import { JourneyState } from '@prisma/client';
-import { isActiveNextJourneyState, preferActiveNextJourney } from './nextJourney';
+import {
+  COMPLETED_NEXT_JOURNEY_WINDOW_MS,
+  completedNextJourneyWindowStart,
+  isActiveNextJourneyState,
+  preferActiveNextJourney,
+} from './nextJourney';
 
 describe('preferActiveNextJourney', () => {
   it('returns the active journey when both active and completed exist', () => {
@@ -39,5 +44,14 @@ describe('isActiveNextJourneyState', () => {
     expect(isActiveNextJourneyState(JourneyState.awaitingConfirmation)).toBe(true);
     expect(isActiveNextJourneyState(JourneyState.confirmed)).toBe(true);
     expect(isActiveNextJourneyState(JourneyState.completed)).toBe(false);
+  });
+});
+
+describe('completedNextJourneyWindowStart', () => {
+  it('is four hours before now', () => {
+    const now = new Date('2026-12-15T12:00:00.000Z');
+    expect(completedNextJourneyWindowStart(now).toISOString()).toBe(
+      new Date(now.getTime() - COMPLETED_NEXT_JOURNEY_WINDOW_MS).toISOString(),
+    );
   });
 });
