@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../data/models/journey.dart';
 import '../../data/models/location_share_pin.dart';
+import '../../data/models/meeting_place.dart';
 import '../../data/models/world_city.dart';
 import '../state/providers.dart';
 import 'journey_map_points.dart';
@@ -27,6 +28,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
     sharingByMe: false,
     pins: [],
   );
+  List<MeetingPlaceSuggestion> _curatedPlaces = const [];
   LatLng? _devicePoint;
   bool _loading = true;
 
@@ -68,6 +70,12 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
       shares = await notifier.loadJourneyLocationShares(journey.id);
     }
 
+    final places = await notifier.searchMeetingPlaces(
+      cityId: city.id,
+      region: city.countryCode,
+      limit: 40,
+    );
+
     final device = await notifier.readDeviceLocationFix();
     LatLng? devicePoint;
     if (device.isOk && device.fix != null) {
@@ -79,6 +87,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
       _city = city;
       _journey = journey;
       _shares = shares;
+      _curatedPlaces = places;
       _devicePoint = devicePoint;
       _loading = false;
     });
@@ -87,6 +96,16 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
       if (!mounted) return;
       _fitPins();
     });
+  }
+
+  List<MeetingPlaceSuggestion> get _mapPlaces {
+    final trip = _journey?.tripCard;
+    return filterCuratedPlacesForMap(
+      places: _curatedPlaces,
+      agreedLatitude: trip?.meetingPlaceApproxLatitude,
+      agreedLongitude: trip?.meetingPlaceApproxLongitude,
+      agreedPlaceId: trip?.meetingPlaceId,
+    );
   }
 
   void _fitPins() {
@@ -99,6 +118,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
       worksiteLatitude: trip?.worksiteApproxLatitude,
       worksiteLongitude: trip?.worksiteApproxLongitude,
       pins: _shares.pins,
+      curatedPlaces: _mapPlaces,
     );
     if (points.length == 1) {
       _mapController.move(points.first, 12);
@@ -123,6 +143,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
     required Color color,
     required IconData icon,
     required String label,
+    double size = 36,
   }) {
     return Marker(
       point: point,
@@ -131,7 +152,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
       alignment: Alignment.bottomCenter,
       child: Tooltip(
         message: label,
-        child: Icon(icon, color: color, size: 36),
+        child: Icon(icon, color: color, size: size),
       ),
     );
   }
@@ -139,6 +160,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
   @override
   Widget build(BuildContext context) {
     final trip = _journey?.tripCard;
+    final mapPlaces = _mapPlaces;
     final markers = <Marker>[
       _pinMarker(
         point: LatLng(_city.latitude, _city.longitude),
@@ -162,7 +184,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
           ),
           color: Colors.indigo,
           icon: Icons.hail,
-          label: trip.meetingPointLabel ?? 'Pickup',
+          label: trip.meetingPointLabel ?? 'Agreed pickup',
         ),
       if (trip?.worksiteApproxLatitude != null &&
           trip?.worksiteApproxLongitude != null)
@@ -175,6 +197,14 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
           icon: Icons.apartment,
           label: trip.worksiteName ?? 'Worksite',
         ),
+      for (final place in mapPlaces)
+        _pinMarker(
+          point: LatLng(place.approxLatitude, place.approxLongitude),
+          color: Colors.blueGrey,
+          icon: Icons.place_outlined,
+          label: place.label,
+          size: 28,
+        ),
       for (final pin in _shares.pins)
         _pinMarker(
           point: LatLng(pin.approxLatitude, pin.approxLongitude),
@@ -183,6 +213,38 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
           label: pin.isMe
               ? '${pin.firstName} (you, approximate)'
               : '${pin.firstName} (approximate)',
+        ),
+    ];
+
+    final chips = <Widget>[
+      for (final place in mapPlaces)
+        Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: ActionChip(
+            avatar: const Icon(Icons.place_outlined, color: Colors.blueGrey),
+            label: Text(place.label),
+            onPressed: () => _mapController.move(
+              LatLng(place.approxLatitude, place.approxLongitude),
+              14,
+            ),
+          ),
+        ),
+      for (final pin in _shares.pins)
+        Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: ActionChip(
+            avatar: Icon(
+              Icons.person_pin_circle,
+              color: pin.isMe ? Colors.teal : Colors.purple,
+            ),
+            label: Text(
+              pin.isMe ? '${pin.firstName} (you)' : pin.firstName,
+            ),
+            onPressed: () => _mapController.move(
+              LatLng(pin.approxLatitude, pin.approxLongitude),
+              14,
+            ),
+          ),
         ),
     ];
 
@@ -202,7 +264,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: Text(
-              'City map with public pickup, worksite and journey-only colleague pins. Exact home addresses are never shown.',
+              'City map with curated public pickups, worksite and journey-only colleague pins. Exact home addresses are never shown.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -234,31 +296,13 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
                     ],
                   ),
           ),
-          if (!_loading && _shares.pins.isNotEmpty)
+          if (!_loading && chips.isNotEmpty)
             SizedBox(
               height: 72,
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                children: [
-                  for (final pin in _shares.pins)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ActionChip(
-                        avatar: Icon(
-                          Icons.person_pin_circle,
-                          color: pin.isMe ? Colors.teal : Colors.purple,
-                        ),
-                        label: Text(
-                          pin.isMe ? '${pin.firstName} (you)' : pin.firstName,
-                        ),
-                        onPressed: () => _mapController.move(
-                          LatLng(pin.approxLatitude, pin.approxLongitude),
-                          14,
-                        ),
-                      ),
-                    ),
-                ],
+                children: chips,
               ),
             ),
         ],

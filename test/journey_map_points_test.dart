@@ -1,4 +1,5 @@
 import 'package:coleggo/data/models/location_share_pin.dart';
+import 'package:coleggo/data/models/meeting_place.dart';
 import 'package:coleggo/data/models/world_city.dart';
 import 'package:coleggo/features/places/journey_map_points.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +16,26 @@ void main() {
     timeZone: 'Europe/Berlin',
   );
 
+  const hbf = MeetingPlaceSuggestion(
+    id: 'de-ber-hbf',
+    label: 'Berlin Hauptbahnhof Europaplatz entrance',
+    locality: 'Berlin',
+    approxLatitude: 52.5251,
+    approxLongitude: 13.3694,
+    region: 'DE',
+    cityId: 'de-berlin',
+  );
+
+  const alexanderplatz = MeetingPlaceSuggestion(
+    id: 'de-ber-alexanderplatz',
+    label: 'Alexanderplatz public square edge',
+    locality: 'Berlin',
+    approxLatitude: 52.5219,
+    approxLongitude: 13.4132,
+    region: 'DE',
+    cityId: 'de-berlin',
+  );
+
   test('buildJourneyMapPoints always includes the preferred city centre', () {
     final points = buildJourneyMapPoints(city: berlin);
     expect(points, hasLength(1));
@@ -22,7 +43,7 @@ void main() {
     expect(points.first.longitude, 13.405);
   });
 
-  test('buildJourneyMapPoints includes pickup, worksite, device and peer pins',
+  test('buildJourneyMapPoints includes pickup, worksite, device, peers and curated places',
       () {
     final points = buildJourneyMapPoints(
       city: berlin,
@@ -42,14 +63,27 @@ void main() {
           isMe: false,
         ),
       ],
+      curatedPlaces: const [alexanderplatz],
     );
-    expect(points, hasLength(5));
+    expect(points, hasLength(6));
     expect(points.map((p) => p.latitude).toList(), containsAll([
       52.52,
       52.53,
       52.525,
       52.51,
       52.515,
+      52.5219,
     ]));
+  });
+
+  test('filterCuratedPlacesForMap drops the agreed journey pickup duplicate', () {
+    final filtered = filterCuratedPlacesForMap(
+      places: const [hbf, alexanderplatz],
+      agreedLatitude: hbf.approxLatitude,
+      agreedLongitude: hbf.approxLongitude,
+      agreedPlaceId: hbf.id,
+    );
+    expect(filtered, hasLength(1));
+    expect(filtered.single.id, alexanderplatz.id);
   });
 }
