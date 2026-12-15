@@ -678,6 +678,34 @@ describe('Phase 2 workplace operating system', () => {
     expect(moderationReadLimited.body.retryAfterSeconds).toBeGreaterThan(0);
     resetRateLimits();
 
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const probe = await request(app)
+        .post(`/messages/${messageId}/report`)
+        .set('Authorization', `Bearer ${organiserToken}`)
+        .set('Idempotency-Key', `message-report-rate-probe-${attempt}`)
+        .send({ reason: 'Rate probe report' });
+      expect([201, 409, 429]).toContain(probe.status);
+    }
+    const messageReportLimited = await request(app)
+      .post(`/messages/${messageId}/report`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'message-report-rate-probe-overflow')
+      .send({ reason: 'Rate probe report' });
+    expect(messageReportLimited.status).toBe(429);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'message-report';
+      }),
+    ).toBe(true);
+    resetRateLimits();
+
     const reviewed = await request(app)
       .patch(`/moderation/reports/${report.body.report.id}`)
       .set('Authorization', `Bearer ${organiserToken}`)
@@ -701,6 +729,35 @@ describe('Phase 2 workplace operating system', () => {
       .send({ status: 'escalated' });
     expect(illegal.status).toBe(409);
     expect(illegal.body.error).toMatch(/Cannot move moderation report/);
+
+    resetRateLimits();
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const probe = await request(app)
+        .patch(`/moderation/reports/${report.body.report.id}`)
+        .set('Authorization', `Bearer ${organiserToken}`)
+        .set('Idempotency-Key', `moderation-review-rate-probe-${attempt}`)
+        .send({ status: 'escalated' });
+      expect([409, 429]).toContain(probe.status);
+    }
+    const moderationReviewLimited = await request(app)
+      .patch(`/moderation/reports/${report.body.report.id}`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'moderation-review-rate-probe-overflow')
+      .send({ status: 'escalated' });
+    expect(moderationReviewLimited.status).toBe(429);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'moderation-review';
+      }),
+    ).toBe(true);
+    resetRateLimits();
 
     const prefsInvalid = await request(app)
       .patch('/auth/preferences')

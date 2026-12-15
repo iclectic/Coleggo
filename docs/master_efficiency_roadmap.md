@@ -433,6 +433,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 192. Circle message send rate-limit exceeded domain audits. **Done** (`docs/pilot_message_rate_audit_execution_report.md`).
 193. Circle leave, accept and decline rate-limit exceeded domain audits. **Done** (`docs/pilot_membership_rate_audit_execution_report.md`).
 194. Incident report and update rate-limit exceeded domain audits. **Done** (`docs/pilot_incident_rate_audit_execution_report.md`).
+195. Message report and moderation review rate-limit exceeded domain audits. **Done** (`docs/pilot_moderation_rate_audit_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

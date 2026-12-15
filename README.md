@@ -139,6 +139,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot message rate-limit audit | Domain audit when circle message send hits HTTP 429 | `docs/pilot_message_rate_audit_execution_report.md` |
 | Pilot membership rate-limit audit | Domain audit when leave, accept or decline hits HTTP 429 | `docs/pilot_membership_rate_audit_execution_report.md` |
 | Pilot incident rate-limit audit | Domain audit when incident report or update hits HTTP 429 | `docs/pilot_incident_rate_audit_execution_report.md` |
+| Pilot moderation rate-limit audit | Domain audit when message report or moderation review hits HTTP 429 | `docs/pilot_moderation_rate_audit_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |

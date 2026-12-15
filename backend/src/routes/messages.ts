@@ -181,7 +181,12 @@ router.post('/circles/:id/messages', requireAuth, withIdempotency, async (req: A
 router.post('/messages/:id/report', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`message-report:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many message reports. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many message reports. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'message-report' },
+    );
     return;
   }
   const messageId = paramId(req, 'id');
