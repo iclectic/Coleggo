@@ -4028,6 +4028,25 @@ class AppController extends Notifier<AppState> {
     }
   }
 
+  Future<void> clearThanks(String journeyId) async {
+    final journeyRepo = ref.read(journeyRepositoryProvider);
+    final result = await journeyRepo.clearThanks(
+      journeyId: journeyId,
+      idempotencyKey:
+          'clear-thanks-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage: result.errorMessage ?? 'Could not clear thank-you.',
+      );
+      return;
+    }
+    final journeys = await journeyRepo.getJourneys();
+    if (!journeys.hasError && journeys.value != null) {
+      await _setAndPersist(state.copyWith(journeys: journeys.value!));
+    }
+  }
+
   Future<void> markJourneyComplete(String journeyId) async {
     final journeyRepo = ref.read(journeyRepositoryProvider);
     final result = await journeyRepo.markJourneyComplete(

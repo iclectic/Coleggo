@@ -172,6 +172,8 @@ export type JourneyTripCard = {
   thanksCount: number;
   thankedByMe: boolean;
   canThankDriver: boolean;
+  /** Own undo for a mistaken thank-you. */
+  canClearThanks: boolean;
   thanksMembers: Array<{
     profileId: string;
     firstName: string;
@@ -1163,6 +1165,7 @@ export function buildJourneyTripCard(input: {
   thanksCount?: number;
   thankedByMe?: boolean;
   canThankDriver?: boolean;
+  canClearThanks?: boolean;
   thanksMembers?: Array<{
     profileId: string;
     firstName: string;
@@ -1335,6 +1338,7 @@ export function buildJourneyTripCard(input: {
     Boolean(input.canThankDriver)
     && arrivedWorksite
     && !thankedByMe;
+  const canClearThanks = Boolean(input.canClearThanks) && thankedByMe;
   const thanksMembers = (input.thanksMembers ?? [])
     .map((member) => ({
       profileId: member.profileId,
@@ -1749,6 +1753,7 @@ export function buildJourneyTripCard(input: {
     thanksCount,
     thankedByMe,
     canThankDriver,
+    canClearThanks,
     thanksMembers,
     thanksLabel,
     driverDelayedAt: delayedAt,
