@@ -236,6 +236,7 @@ enum DomainEventType {
   journey_thanks_signal_refreshed
   journey_feedback_signal_refreshed
   journey_commute_feedback
+  journey_commute_feedback_cleared
   moderation_reported
   moderation_reviewed
   moderation_escalated

@@ -101,6 +101,10 @@ const refreshFeedbackBodySchema = z.object({
   aboutProfileId: z.string().min(1).optional(),
 });
 
+const clearFeedbackBodySchema = z.object({
+  aboutProfileId: z.string().min(1, 'Choose which colleague feedback to clear.'),
+});
+
 /**
  * Conflict rule for attendance: server upsert wins. Clients may queue offline
  * confirmations and replay with Idempotency-Key; the latest accepted server
@@ -6017,6 +6021,134 @@ router.post('/:id/feedback', requireAuth, withIdempotency, async (req: AuthReque
 });
 
 /**
+ * Clear mistaken peer commute feedback for one colleague.
+ * Manual only; not live GPS and not a star rating.
+ */
+router.post('/:id/clear-feedback', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const parsed = clearFeedbackBodySchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({
+      error: parsed.error.issues[0]?.message ?? 'Invalid clear feedback request.',
+    });
+    return;
+  }
+  const rate = checkRateLimit(`commute-feedback:${req.userId ?? 'unknown'}`, 30, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many commute feedback submissions. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'commute-feedback' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_FEEDBACK_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (!journey.driverArrivedAtWorksiteAt) {
+    res.status(409).json({
+      error: 'Cannot clear commute feedback before arrival at worksite.',
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  if (!membership || membership.paused) {
+    res.status(403).json({
+      error: 'Only an active Circle member can clear their commute feedback.',
+    });
+    return;
+  }
+  const aboutProfileId = parsed.data.aboutProfileId;
+  if (aboutProfileId === profile.id) {
+    res.status(400).json({ error: 'You cannot clear commute feedback about yourself.' });
+    return;
+  }
+  const aboutMembership = journey.circle.memberships.find(
+    (member) => member.profileId === aboutProfileId,
+  );
+  if (!aboutMembership) {
+    res.status(404).json({ error: 'Colleague not found on this journey Circle.' });
+    return;
+  }
+  const existing = await prisma.journeyFeedback.findUnique({
+    where: {
+      journeyId_fromProfileId_aboutProfileId: {
+        journeyId: id,
+        fromProfileId: profile.id,
+        aboutProfileId,
+      },
+    },
+  });
+  if (!existing) {
+    res.json({
+      cleared: false,
+      alreadyCleared: true,
+      aboutProfileId,
+    });
+    return;
+  }
+  await prisma.journeyFeedback.delete({
+    where: {
+      journeyId_fromProfileId_aboutProfileId: {
+        journeyId: id,
+        fromProfileId: profile.id,
+        aboutProfileId,
+      },
+    },
+  });
+  await recordEvent({
+    type: 'journey_commute_feedback_cleared',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      aboutProfileId,
+      previousTags: existing.tags,
+      previousUpdatedAt: existing.updatedAt.toISOString(),
+    },
+  });
+  await notifyUser({
+    userId: aboutMembership.profile.userId,
+    type: NotificationType.system,
+    title: 'Commute feedback cleared',
+    body: `${profile.firstName} cleared their behavioural commute feedback for this journey. This is not a star rating.`,
+    priority: NotificationPriority.normal,
+  });
+  res.json({
+    cleared: true,
+    alreadyCleared: false,
+    aboutProfileId,
+  });
+});
+
+/**
  * One-tap reconfirm of commute feedback timestamps.
  * Optional aboutProfileId targets one colleague; otherwise refreshes all of the viewer's rows.
  * Re-stamps updatedAt without inventing live GPS.
@@ -6751,6 +6883,11 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     && Boolean(journey.driverArrivedAtWorksiteAt)
     && !journeyCompleted
     && feedbackTargets.some((target) => !target.alreadySubmitted);
+  const canClearFeedback =
+    Boolean(myMembership)
+    && !myMembership?.paused
+    && Boolean(journey.driverArrivedAtWorksiteAt)
+    && myFeedbackRows.length > 0;
   const thanksAttendances = journey.attendances.filter(
     (a: { thankedDriverAt: Date | null }) => Boolean(a.thankedDriverAt),
   );
@@ -6938,6 +7075,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     feedbackTargets,
     feedbackSubmittedAt,
     canLeaveFeedback,
+    canClearFeedback,
     feedbackTagOptions: listCommuteFeedbackTagOptions(),
   });
   return {

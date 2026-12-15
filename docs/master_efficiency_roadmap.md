@@ -574,6 +574,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 331. One-tap reconfirm that refreshes a stale thank-you mark. **Done** (`docs/pilot_thanks_reconfirm_execution_report.md`).
 332. One-tap reconfirm that refreshes stale commute feedback. **Done** (`docs/pilot_feedback_reconfirm_execution_report.md`).
 333. Per-target reconfirm when several commute feedback rows are stale. **Done** (`docs/pilot_feedback_target_reconfirm_execution_report.md`).
+334. Clear mistaken peer commute feedback for one colleague. **Done** (`docs/pilot_clear_feedback_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

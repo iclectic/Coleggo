@@ -235,7 +235,7 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     keyPrefix: 'commute-feedback:',
     limit: 30,
     windowMs: 60_000,
-    description: 'Post-trip peer commute feedback',
+    description: 'Post-trip peer commute feedback and clear-feedback',
   },
   {
     keyPrefix: 'message:',

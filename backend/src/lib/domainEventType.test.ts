@@ -94,8 +94,9 @@ describe('domain event types', () => {
     expect(Object.values(DomainEventType)).toContain('journey_all_eligible_thanked');
     expect(Object.values(DomainEventType)).toContain('circle_pickup_note_updated');
     expect(Object.values(DomainEventType)).toContain('journey_commute_feedback');
+    expect(Object.values(DomainEventType)).toContain('journey_commute_feedback_cleared');
     expect(Object.values(DomainEventType)).toContain('journey_walking_to_pickup');
     expect(Object.values(DomainEventType)).toContain('journey_walking_to_pickup_cleared');
-    expect(Object.values(DomainEventType)).toHaveLength(123);
+    expect(Object.values(DomainEventType)).toHaveLength(124);
   });
 });

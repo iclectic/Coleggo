@@ -2015,6 +2015,7 @@ class AppController extends Notifier<AppState> {
           driverDelayLabel: card.driverDelayLabel,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
+          canClearFeedback: card.canClearFeedback,
           feedbackTagOptions: card.feedbackTagOptions,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
@@ -2218,6 +2219,7 @@ class AppController extends Notifier<AppState> {
           canSkipToday: card.canSkipToday,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
+          canClearFeedback: card.canClearFeedback,
           feedbackTagOptions: card.feedbackTagOptions,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
@@ -2320,6 +2322,7 @@ class AppController extends Notifier<AppState> {
           canSkipToday: card.canSkipToday,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
+          canClearFeedback: card.canClearFeedback,
           feedbackTagOptions: card.feedbackTagOptions,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
@@ -2606,6 +2609,7 @@ class AppController extends Notifier<AppState> {
           canSkipToday: card.canSkipToday,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
+          canClearFeedback: card.canClearFeedback,
           feedbackTagOptions: card.feedbackTagOptions,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
@@ -2706,6 +2710,7 @@ class AppController extends Notifier<AppState> {
           canSkipToday: card.canSkipToday,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
+          canClearFeedback: card.canClearFeedback,
           feedbackTagOptions: card.feedbackTagOptions,
           progressPhase: card.progressPhase,
           progressLabel: card.progressLabel,
@@ -2828,6 +2833,7 @@ class AppController extends Notifier<AppState> {
           canSkipToday: card.canSkipToday,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
+          canClearFeedback: card.canClearFeedback,
           feedbackTagOptions: card.feedbackTagOptions,
           progressPhase: card.progressPhase,
           progressLabel: card.progressLabel,
@@ -2948,6 +2954,7 @@ class AppController extends Notifier<AppState> {
           canClearPassengerDelayed: true,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
+          canClearFeedback: card.canClearFeedback,
           feedbackTagOptions: card.feedbackTagOptions,
           progressPhase: card.progressPhase,
           progressLabel: card.progressLabel,
@@ -3068,6 +3075,7 @@ class AppController extends Notifier<AppState> {
           canClearPassengerDelayed: false,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
+          canClearFeedback: card.canClearFeedback,
           feedbackTagOptions: card.feedbackTagOptions,
           progressPhase: card.progressPhase,
           progressLabel: card.progressLabel,
@@ -3202,6 +3210,7 @@ class AppController extends Notifier<AppState> {
                   : '${card.skippedTodayLabel} · including you'),
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
+          canClearFeedback: card.canClearFeedback,
           feedbackTagOptions: card.feedbackTagOptions,
           progressPhase: card.progressPhase,
           progressLabel: card.progressLabel,
@@ -3331,6 +3340,7 @@ class AppController extends Notifier<AppState> {
           skippedTodayLabel: nextCount > 0 ? card.skippedTodayLabel : null,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
+          canClearFeedback: card.canClearFeedback,
           feedbackTagOptions: card.feedbackTagOptions,
           progressPhase: card.progressPhase,
           progressLabel: card.progressLabel,
@@ -3454,6 +3464,7 @@ class AppController extends Notifier<AppState> {
           canSkipToday: card.canSkipToday,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
+          canClearFeedback: card.canClearFeedback,
           feedbackTagOptions: card.feedbackTagOptions,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
@@ -3607,6 +3618,7 @@ class AppController extends Notifier<AppState> {
           skippedTodayLabel: card.skippedTodayLabel,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
+          canClearFeedback: card.canClearFeedback,
           feedbackTagOptions: card.feedbackTagOptions,
           progressPhase: card.progressPhase,
           progressLabel: card.progressLabel,
@@ -3744,6 +3756,7 @@ class AppController extends Notifier<AppState> {
           skippedTodayLabel: card.skippedTodayLabel,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
+          canClearFeedback: card.canClearFeedback,
           feedbackTagOptions: card.feedbackTagOptions,
           progressPhase: card.progressPhase,
           progressLabel: card.progressLabel,
@@ -3887,6 +3900,7 @@ class AppController extends Notifier<AppState> {
           driverLastCall: card.driverLastCall,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
+          canClearFeedback: card.canClearFeedback,
           feedbackTagOptions: card.feedbackTagOptions,
           progressPhase: card.progressPhase,
           progressLabel: card.progressLabel,
@@ -4109,6 +4123,7 @@ class AppController extends Notifier<AppState> {
           expectedAtPickupLabel: card.expectedAtPickupLabel,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
+          canClearFeedback: card.canClearFeedback,
           feedbackTagOptions: card.feedbackTagOptions,
           progressPhase: card.progressPhase,
           progressLabel: card.progressLabel,
@@ -4232,6 +4247,7 @@ class AppController extends Notifier<AppState> {
           canSkipToday: card.canSkipToday,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
+          canClearFeedback: card.canClearFeedback,
           feedbackTagOptions: card.feedbackTagOptions,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
@@ -4294,6 +4310,7 @@ class AppController extends Notifier<AppState> {
                     submittedAgeLabel: 'just now',
                     submittedMayBeStale: false,
                     suggestRefreshStale: false,
+                    canClear: true,
                   )
                 : target,
           )
@@ -4351,6 +4368,7 @@ class AppController extends Notifier<AppState> {
           canSkipToday: card.canSkipToday,
           feedbackTargets: targets,
           canLeaveFeedback: targets.any((target) => !target.alreadySubmitted),
+          canClearFeedback: targets.any((target) => target.alreadySubmitted),
           feedbackTagOptions: card.feedbackTagOptions,
           progressPhase: card.progressPhase,
           progressLabel: card.progressLabel,
@@ -4425,6 +4443,30 @@ class AppController extends Notifier<AppState> {
     if (result.hasError) {
       state = state.copyWith(
         errorMessage: result.errorMessage ?? 'Could not clear thank-you.',
+      );
+      return;
+    }
+    final journeys = await journeyRepo.getJourneys();
+    if (!journeys.hasError && journeys.value != null) {
+      await _setAndPersist(state.copyWith(journeys: journeys.value!));
+    }
+  }
+
+  Future<void> clearFeedback({
+    required String journeyId,
+    required String aboutProfileId,
+  }) async {
+    final journeyRepo = ref.read(journeyRepositoryProvider);
+    final result = await journeyRepo.clearFeedback(
+      journeyId: journeyId,
+      aboutProfileId: aboutProfileId,
+      idempotencyKey:
+          'clear-feedback-$journeyId-$aboutProfileId-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'Could not clear this commute feedback.',
       );
       return;
     }
@@ -4551,6 +4593,7 @@ class AppController extends Notifier<AppState> {
           canSkipToday: card.canSkipToday,
           feedbackTargets: card.feedbackTargets,
           canLeaveFeedback: card.canLeaveFeedback,
+          canClearFeedback: card.canClearFeedback,
           feedbackTagOptions: card.feedbackTagOptions,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
