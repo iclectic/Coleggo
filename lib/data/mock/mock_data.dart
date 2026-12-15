@@ -19,11 +19,15 @@ abstract final class MockData {
           id: 'central_exchange',
           name: 'Central Exchange',
           area: 'Birmingham Central',
+          approxLatitude: 52.4797,
+          approxLongitude: -1.9026,
         ),
         Worksite(
           id: 'northfield_house',
           name: 'Northfield House',
           area: 'Northfield',
+          approxLatitude: 52.4120,
+          approxLongitude: -1.9635,
         ),
       ],
     ),
@@ -36,8 +40,16 @@ abstract final class MockData {
           id: 'canal_quarter',
           name: 'Canal Quarter Campus',
           area: 'Canal Quarter',
+          approxLatitude: 52.4790,
+          approxLongitude: -1.9090,
         ),
-        Worksite(id: 'willow_court', name: 'Willow Court', area: 'Edgbaston'),
+        Worksite(
+          id: 'willow_court',
+          name: 'Willow Court',
+          area: 'Edgbaston',
+          approxLatitude: 52.4540,
+          approxLongitude: -1.9305,
+        ),
       ],
     ),
     Workplace(
@@ -45,11 +57,19 @@ abstract final class MockData {
       name: 'Alderline Systems',
       industry: 'Workplace technology',
       worksites: [
-        Worksite(id: 'foundry_park', name: 'Foundry Park', area: 'Aston'),
+        Worksite(
+          id: 'foundry_park',
+          name: 'Foundry Park',
+          area: 'Aston',
+          approxLatitude: 52.5035,
+          approxLongitude: -1.8830,
+        ),
         Worksite(
           id: 'station_yard',
           name: 'Station Yard',
           area: 'Birmingham Central',
+          approxLatitude: 52.4778,
+          approxLongitude: -1.8985,
         ),
       ],
     ),
@@ -58,7 +78,13 @@ abstract final class MockData {
       name: 'Kestrel Civic Labs',
       industry: 'Public innovation',
       worksites: [
-        Worksite(id: 'kingsmead', name: 'Kingsmead Centre', area: 'Selly Oak'),
+        Worksite(
+          id: 'kingsmead',
+          name: 'Kingsmead Centre',
+          area: 'Selly Oak',
+          approxLatitude: 52.4415,
+          approxLongitude: -1.9355,
+        ),
       ],
     ),
     Workplace(
@@ -66,7 +92,13 @@ abstract final class MockData {
       name: 'Harbourlight Studios',
       industry: 'Creative services',
       worksites: [
-        Worksite(id: 'harbour_point', name: 'Harbour Point', area: 'Digbeth'),
+        Worksite(
+          id: 'harbour_point',
+          name: 'Harbour Point',
+          area: 'Digbeth',
+          approxLatitude: 52.4755,
+          approxLongitude: -1.8845,
+        ),
       ],
     ),
   ];

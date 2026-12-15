@@ -287,7 +287,19 @@ class _NextJourneyCard extends ConsumerWidget {
   final String fallback;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Card(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final catalogueWorksite = circle == null || circle!.worksiteId.isEmpty
+        ? null
+        : ref
+            .watch(workplaceRepositoryProvider)
+            .findWorksite(circle!.worksiteId);
+    final worksiteLatitude = journey?.tripCard?.worksiteApproxLatitude ??
+        catalogueWorksite?.approxLatitude;
+    final worksiteLongitude = journey?.tripCard?.worksiteApproxLongitude ??
+        catalogueWorksite?.approxLongitude;
+    final hasWorksitePin = journey?.tripCard?.hasMappedWorksite == true ||
+        catalogueWorksite?.hasMappedPublicPin == true;
+    return Card(
     child: Padding(
       padding: const EdgeInsets.all(18),
       child: Column(
@@ -348,11 +360,11 @@ class _NextJourneyCard extends ConsumerWidget {
                 worksiteName:
                     journey?.tripCard?.worksiteName ?? worksiteName,
                 workplaceName: journey?.tripCard?.workplaceName,
-                latitude: journey?.tripCard?.worksiteApproxLatitude,
-                longitude: journey?.tripCard?.worksiteApproxLongitude,
+                latitude: worksiteLatitude,
+                longitude: worksiteLongitude,
               ),
               child: Text(
-                journey?.tripCard?.hasMappedWorksite == true
+                hasWorksitePin
                     ? 'Open worksite pin in Maps'
                     : 'Open worksite in Maps',
               ),
@@ -396,10 +408,8 @@ class _NextJourneyCard extends ConsumerWidget {
                         worksiteName:
                             journey!.tripCard!.worksiteName ?? worksiteName,
                         workplaceName: journey!.tripCard!.workplaceName,
-                        destinationLatitude:
-                            journey!.tripCard!.worksiteApproxLatitude,
-                        destinationLongitude:
-                            journey!.tripCard!.worksiteApproxLongitude,
+                        destinationLatitude: worksiteLatitude,
+                        destinationLongitude: worksiteLongitude,
                       ),
                       child: const Text('Directions to worksite'),
                     ),
@@ -577,6 +587,7 @@ class _NextJourneyCard extends ConsumerWidget {
       ),
     ),
   );
+  }
 }
 
 class _ActionCentre extends ConsumerWidget {

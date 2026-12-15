@@ -110,11 +110,15 @@ class CircleDetailsScreen extends ConsumerWidget {
                           context,
                           worksiteName: worksiteName,
                           workplaceName: workplaceName,
-                          latitude: journey?.tripCard?.worksiteApproxLatitude,
-                          longitude: journey?.tripCard?.worksiteApproxLongitude,
+                          latitude: journey?.tripCard?.worksiteApproxLatitude ??
+                              worksite?.approxLatitude,
+                          longitude:
+                              journey?.tripCard?.worksiteApproxLongitude ??
+                                  worksite?.approxLongitude,
                         ),
                         child: Text(
-                          journey?.tripCard?.hasMappedWorksite == true
+                          (journey?.tripCard?.hasMappedWorksite == true ||
+                                  worksite?.hasMappedPublicPin == true)
                               ? 'Open worksite pin in Maps'
                               : 'Open worksite in Maps',
                         ),
@@ -141,9 +145,11 @@ class CircleDetailsScreen extends ConsumerWidget {
                           worksiteName: worksiteName,
                           workplaceName: workplaceName,
                           destinationLatitude:
-                              journey?.tripCard?.worksiteApproxLatitude,
+                              journey?.tripCard?.worksiteApproxLatitude ??
+                                  worksite?.approxLatitude,
                           destinationLongitude:
-                              journey?.tripCard?.worksiteApproxLongitude,
+                              journey?.tripCard?.worksiteApproxLongitude ??
+                                  worksite?.approxLongitude,
                         ),
                         child: const Text('Directions to worksite'),
                       ),
