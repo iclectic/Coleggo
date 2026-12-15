@@ -14,7 +14,7 @@ describe('archiveCompletedJourneys', () => {
             driverMarkedCompleteAt: new Date('2026-12-15T08:00:00.000Z'),
             circle: {
               worksite: {
-                workplace: { completedNextJourneyWindowHours: 2 },
+                workplace: { completedJourneyArchiveWindowHours: 2 },
               },
             },
           },
@@ -24,7 +24,7 @@ describe('archiveCompletedJourneys', () => {
             driverMarkedCompleteAt: new Date('2026-12-15T08:00:00.000Z'),
             circle: {
               worksite: {
-                workplace: { completedNextJourneyWindowHours: 12 },
+                workplace: { completedJourneyArchiveWindowHours: 12 },
               },
             },
           },

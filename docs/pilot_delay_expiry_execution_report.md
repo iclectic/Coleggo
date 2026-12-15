@@ -18,7 +18,7 @@ Clear driver and passenger delay marks after the UTC working day so manual late 
 
 ## Deferred
 
-Separate organiser presets for archive versus next-board visibility.
+Separate organiser presets for archive versus next-board visibility. **Done** in item 346 (`docs/pilot_archive_presets_execution_report.md`).
 
 ## Proof
 

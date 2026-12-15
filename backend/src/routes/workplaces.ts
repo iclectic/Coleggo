@@ -8,7 +8,9 @@ import {
 import { prisma } from '../lib/prisma';
 import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import {
+  COMPLETED_JOURNEY_ARCHIVE_WINDOW_HOUR_PRESETS,
   COMPLETED_NEXT_JOURNEY_WINDOW_HOUR_PRESETS,
+  normalizeCompletedJourneyArchiveWindowHours,
   normalizeCompletedNextJourneyWindowHours,
 } from '../lib/nextJourney';
 import {
@@ -25,6 +27,13 @@ const completedWindowBodySchema = z.object({
   hours: z.number().int().refine(
     (value) => (COMPLETED_NEXT_JOURNEY_WINDOW_HOUR_PRESETS as readonly number[]).includes(value),
     { message: 'Completed window hours must be one of 2, 4, 6, 8 or 12.' },
+  ),
+});
+
+const archiveWindowBodySchema = z.object({
+  hours: z.number().int().refine(
+    (value) => (COMPLETED_JOURNEY_ARCHIVE_WINDOW_HOUR_PRESETS as readonly number[]).includes(value),
+    { message: 'Archive window hours must be one of 2, 4, 6, 8 or 12.' },
   ),
 });
 
@@ -103,6 +112,7 @@ router.get('/', async (req, res) => {
       hasInvitationCode: Boolean(workplace.invitationCode),
       verificationValidDays: workplace.verificationValidDays,
       completedNextJourneyWindowHours: workplace.completedNextJourneyWindowHours,
+      completedJourneyArchiveWindowHours: workplace.completedJourneyArchiveWindowHours,
       worksites: workplace.worksites.map((worksite) => ({
         id: worksite.id,
         name: worksite.name,
@@ -145,6 +155,10 @@ router.get('/me', requireAuth, async (req: AuthRequest, res) => {
       completedNextJourneyWindowHours: workplace.completedNextJourneyWindowHours,
       completedNextJourneyWindowHourPresets: [
         ...COMPLETED_NEXT_JOURNEY_WINDOW_HOUR_PRESETS,
+      ],
+      completedJourneyArchiveWindowHours: workplace.completedJourneyArchiveWindowHours,
+      completedJourneyArchiveWindowHourPresets: [
+        ...COMPLETED_JOURNEY_ARCHIVE_WINDOW_HOUR_PRESETS,
       ],
       worksites: workplace.worksites.map((worksite) => ({
         id: worksite.id,
@@ -279,7 +293,12 @@ router.get('/me/invitation', requireAuth, async (req: AuthRequest, res) => {
     completedNextJourneyWindowHourPresets: [
       ...COMPLETED_NEXT_JOURNEY_WINDOW_HOUR_PRESETS,
     ],
+    completedJourneyArchiveWindowHours: workplace.completedJourneyArchiveWindowHours,
+    completedJourneyArchiveWindowHourPresets: [
+      ...COMPLETED_JOURNEY_ARCHIVE_WINDOW_HOUR_PRESETS,
+    ],
     canUpdateCompletedWindow: canRotate,
+    canUpdateArchiveWindow: canRotate,
   });
 });
 
@@ -352,6 +371,78 @@ router.patch('/me/completed-window', requireAuth, async (req: AuthRequest, res) 
       ...COMPLETED_NEXT_JOURNEY_WINDOW_HOUR_PRESETS,
     ],
     canUpdateCompletedWindow: true,
+  });
+});
+
+/**
+ * Organiser update for how long after complete before archive eligibility.
+ */
+router.patch('/me/archive-window', requireAuth, async (req: AuthRequest, res) => {
+  const parsed = archiveWindowBodySchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({
+      error: parsed.error.issues[0]?.message ?? 'Invalid archive window hours.',
+    });
+    return;
+  }
+  const rate = checkRateLimit(
+    `workplace-archive-window:${req.userId ?? 'unknown'}`,
+    10,
+    60_000,
+  );
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many archive-window updates. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'workplace-archive-window' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile?.worksite?.workplace) {
+    res.status(404).json({ error: 'Workplace not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_INVITE_MESSAGE });
+    return;
+  }
+  const canUpdate = await canRotateWorkplaceInvitation(profile.id, profile.worksiteId);
+  if (!canUpdate) {
+    res.status(403).json({
+      error: 'Only Circle organisers can update the completed journey archive window.',
+    });
+    return;
+  }
+  const hours = normalizeCompletedJourneyArchiveWindowHours(parsed.data.hours);
+  const previousHours = profile.worksite.workplace.completedJourneyArchiveWindowHours;
+  const workplace = await prisma.workplace.update({
+    where: { id: profile.worksite.workplace.id },
+    data: { completedJourneyArchiveWindowHours: hours },
+  });
+  await recordEvent({
+    type: 'workplace_archive_window_updated',
+    actorUserId: req.userId,
+    subjectType: 'worksite',
+    subjectId: profile.worksiteId,
+    payload: {
+      workplaceId: workplace.id,
+      previousHours,
+      hours,
+    },
+  });
+  res.json({
+    workplaceId: workplace.id,
+    workplaceName: workplace.name,
+    completedJourneyArchiveWindowHours: workplace.completedJourneyArchiveWindowHours,
+    completedJourneyArchiveWindowHourPresets: [
+      ...COMPLETED_JOURNEY_ARCHIVE_WINDOW_HOUR_PRESETS,
+    ],
+    canUpdateArchiveWindow: true,
   });
 });
 
