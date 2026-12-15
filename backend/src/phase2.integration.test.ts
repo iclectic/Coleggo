@@ -390,6 +390,64 @@ describe('Phase 2 workplace operating system', () => {
       .set('Idempotency-Key', 'leave-probe-overflow');
     expect(leaveLimited.status).toBe(429);
     expect(leaveLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    const leaveLimitEvents = await prisma.domainEvent.findMany({
+      where: { type: 'rate_limit_exceeded' },
+      orderBy: { createdAt: 'desc' },
+      take: 10,
+    });
+    expect(
+      leaveLimitEvents.some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'circle-leave';
+      }),
+    ).toBe(true);
+    resetRateLimits();
+
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const acceptProbe = await request(app)
+        .post(`/circles/${circleId}/accept`)
+        .set('Authorization', `Bearer ${organiserToken}`)
+        .set('Idempotency-Key', `accept-rate-probe-${attempt}`)
+        .send({ requestId: 'missing-request' });
+      expect([400, 404, 409, 429]).toContain(acceptProbe.status);
+    }
+    const acceptLimited = await request(app)
+      .post(`/circles/${circleId}/accept`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'accept-rate-probe-overflow')
+      .send({ requestId: 'missing-request' });
+    expect(acceptLimited.status).toBe(429);
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const declineProbe = await request(app)
+        .post(`/circles/${circleId}/decline`)
+        .set('Authorization', `Bearer ${organiserToken}`)
+        .set('Idempotency-Key', `decline-rate-probe-${attempt}`)
+        .send({ requestId: 'missing-request' });
+      expect([400, 404, 409, 429]).toContain(declineProbe.status);
+    }
+    const declineLimited = await request(app)
+      .post(`/circles/${circleId}/decline`)
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .set('Idempotency-Key', 'decline-rate-probe-overflow')
+      .send({ requestId: 'missing-request' });
+    expect(declineLimited.status).toBe(429);
+    const membershipLimitEvents = await prisma.domainEvent.findMany({
+      where: { type: 'rate_limit_exceeded' },
+      orderBy: { createdAt: 'desc' },
+      take: 20,
+    });
+    expect(
+      membershipLimitEvents.some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'circle-accept';
+      }),
+    ).toBe(true);
+    expect(
+      membershipLimitEvents.some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'circle-decline';
+      }),
+    ).toBe(true);
     resetRateLimits();
 
     const audit = await request(app)
