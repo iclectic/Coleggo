@@ -234,6 +234,39 @@ describe('Phase 2 workplace operating system', () => {
       .set('Authorization', `Bearer ${organiserToken}`)
       .send({ requestId: join.body.request.id });
 
+    resetRateLimits();
+    for (let i = 0; i < 10; i += 1) {
+      const probe = await request(app)
+        .post(`/circles/${circleId}/join`)
+        .set('Authorization', `Bearer ${passengerToken}`)
+        .set('Idempotency-Key', `join-rate-probe-${i}`)
+        .send({ message: 'rate probe' });
+      expect([400, 409]).toContain(probe.status);
+    }
+    const joinLimited = await request(app)
+      .post(`/circles/${circleId}/join`)
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .set('Idempotency-Key', 'join-rate-probe-limited')
+      .send({ message: 'rate probe' });
+    expect(joinLimited.status).toBe(429);
+    expect(joinLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(joinLimited.headers['retry-after']).toBe(
+      String(joinLimited.body.retryAfterSeconds),
+    );
+    const joinLimitEvents = await prisma.domainEvent.findMany({
+      where: { type: 'rate_limit_exceeded' },
+      orderBy: { createdAt: 'desc' },
+      take: 10,
+    });
+    expect(joinLimitEvents.length).toBeGreaterThan(0);
+    expect(
+      joinLimitEvents.some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'join';
+      }),
+    ).toBe(true);
+    resetRateLimits();
+
     const seats = await request(app)
       .patch(`/circles/${circleId}`)
       .set('Authorization', `Bearer ${organiserToken}`)

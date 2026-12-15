@@ -47,6 +47,7 @@ describe('domain event types', () => {
     expect(Object.values(DomainEventType)).toContain('circle_paused');
     expect(Object.values(DomainEventType)).toContain('circle_resumed');
     expect(Object.values(DomainEventType)).toContain('circle_archived');
-    expect(Object.values(DomainEventType)).toHaveLength(74);
+    expect(Object.values(DomainEventType)).toContain('rate_limit_exceeded');
+    expect(Object.values(DomainEventType)).toHaveLength(75);
   });
 });

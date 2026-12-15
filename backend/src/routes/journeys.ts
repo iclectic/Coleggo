@@ -94,7 +94,10 @@ router.post('/:id/confirm', requireAuth, withIdempotency, async (req: AuthReques
 
   const rate = checkRateLimit(`confirm:${req.userId}`, 30, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many confirmation attempts. Please wait a minute.');
+    await respondRateLimited(res, rate, 'Too many confirmation attempts. Please wait a minute.', {
+      actorUserId: req.userId,
+      keyPrefix: 'confirm',
+    });
     return;
   }
 
