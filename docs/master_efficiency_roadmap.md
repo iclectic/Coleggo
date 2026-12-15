@@ -506,6 +506,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 263. Named late-to-pickup roster on the trip card. **Done** (`docs/pilot_delayed_roster_execution_report.md`).
 264. Clear driver looking-for-passenger on the trip card. **Done** (`docs/pilot_clear_looking_execution_report.md`).
 265. Named pickup-acknowledged roster on the trip card. **Done** (`docs/pilot_ack_roster_execution_report.md`).
+266. Passenger can-see-the-vehicle signal on trip card (manual, not live GPS). **Done** (`docs/pilot_spot_vehicle_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

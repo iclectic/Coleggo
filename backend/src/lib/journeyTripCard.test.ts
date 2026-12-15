@@ -429,6 +429,27 @@ describe('buildJourneyTripCard', () => {
     expect(clearable.canClearDriverDelayed).toBe(true);
   });
 
+  it('names colleagues who can see the vehicle on the trip card', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      spottedVehicleCount: 2,
+      spottedVehicleByMe: true,
+      canMarkSpottedVehicle: true,
+      spottedVehicleMembers: [
+        { profileId: 'p1', firstName: 'Alex' },
+        { profileId: 'p2', firstName: 'Jordan' },
+      ],
+    });
+    expect(card.spottedVehicleCount).toBe(2);
+    expect(card.spottedVehicleByMe).toBe(true);
+    expect(card.canMarkSpottedVehicle).toBe(false);
+    expect(card.spottedVehicleLabel).toBe('Alex and Jordan can see the vehicle');
+    expect(card.summaryCopy).toMatch(/Spotted vehicle: Alex and Jordan can see the vehicle/);
+  });
+
   it('exposes waiting-at-pickup readiness without claiming live GPS', () => {
     const card = buildJourneyTripCard({
       departureWindow: '07:10-07:25',

@@ -41,6 +41,16 @@ export type JourneyTripCard = {
   }>;
   /** Human-readable waiting roster, for example "Alex and Jordan are waiting at pickup". */
   waitingAtPickupLabel: string | null;
+  spottedVehicleCount: number;
+  spottedVehicleByMe: boolean;
+  canMarkSpottedVehicle: boolean;
+  /** First names of colleagues who can see the vehicle at pickup. */
+  spottedVehicleMembers: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
+  /** Human-readable spotted roster, for example "Alex and Jordan can see the vehicle". */
+  spottedVehicleLabel: string | null;
   walkingToPickupCount: number;
   walkingToPickupByMe: boolean;
   canMarkWalkingToPickup: boolean;
@@ -333,6 +343,38 @@ export function composeWaitingAtPickupLabel(input: {
   return `${head} and ${tail} are waiting at pickup`;
 }
 
+export function composeSpottedVehicleLabel(input: {
+  members?: Array<{ firstName?: string | null }> | null;
+  spottedVehicleCount?: number | null;
+  spottedVehicleByMe?: boolean;
+}): string | null {
+  const names = (input.members ?? [])
+    .map((member) => member.firstName?.trim())
+    .filter((name): name is string => Boolean(name));
+  const uniqueNames = [...new Set(names)];
+  const count = Math.max(
+    Math.round(input.spottedVehicleCount ?? 0),
+    uniqueNames.length,
+  );
+  if (count <= 0) return null;
+  if (uniqueNames.length === 0) {
+    return input.spottedVehicleByMe
+      ? (count === 1
+        ? 'You can see the vehicle'
+        : `You and ${count - 1} colleague(s) can see the vehicle`)
+      : `${count} member(s) can see the vehicle`;
+  }
+  if (uniqueNames.length === 1) {
+    return `${uniqueNames[0]} can see the vehicle`;
+  }
+  if (uniqueNames.length === 2) {
+    return `${uniqueNames[0]} and ${uniqueNames[1]} can see the vehicle`;
+  }
+  const head = uniqueNames.slice(0, -1).join(', ');
+  const tail = uniqueNames[uniqueNames.length - 1];
+  return `${head} and ${tail} can see the vehicle`;
+}
+
 
 export function composeBoardedLabel(input: {
   members?: Array<{ firstName?: string | null }> | null;
@@ -448,6 +490,7 @@ export function composeTripSummaryCopy(input: {
   expectedAtPickupLabel?: string | null;
   meetingPointAcknowledgedLabel?: string | null;
   waitingAtPickupLabel?: string | null;
+  spottedVehicleLabel?: string | null;
   boardedLabel?: string | null;
   walkingToPickupLabel?: string | null;
 }): string {
@@ -485,6 +528,9 @@ export function composeTripSummaryCopy(input: {
       : null,
     input.waitingAtPickupLabel?.trim()
       ? `Waiting: ${input.waitingAtPickupLabel.trim()}`
+      : null,
+    input.spottedVehicleLabel?.trim()
+      ? `Spotted vehicle: ${input.spottedVehicleLabel.trim()}`
       : null,
     input.boardedLabel?.trim()
       ? `Boarded: ${input.boardedLabel.trim()}`
@@ -647,6 +693,13 @@ export function buildJourneyTripCard(input: {
   waitingAtPickupByMe?: boolean;
   canMarkWaitingAtPickup?: boolean;
   waitingAtPickupMembers?: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
+  spottedVehicleCount?: number;
+  spottedVehicleByMe?: boolean;
+  canMarkSpottedVehicle?: boolean;
+  spottedVehicleMembers?: Array<{
     profileId: string;
     firstName: string;
   }>;
@@ -898,6 +951,23 @@ export function buildJourneyTripCard(input: {
       waitingAtPickupCount: input.waitingAtPickupCount,
       waitingAtPickupByMe: input.waitingAtPickupByMe,
     }),
+    spottedVehicleCount: Math.max(0, Math.round(input.spottedVehicleCount ?? 0)),
+    spottedVehicleByMe: Boolean(input.spottedVehicleByMe),
+    canMarkSpottedVehicle:
+      Boolean(input.canMarkSpottedVehicle)
+      && !input.spottedVehicleByMe
+      && !arrivedWorksite,
+    spottedVehicleMembers: (input.spottedVehicleMembers ?? [])
+      .map((member) => ({
+        profileId: member.profileId,
+        firstName: member.firstName?.trim() || 'Colleague',
+      }))
+      .filter((member) => Boolean(member.profileId)),
+    spottedVehicleLabel: composeSpottedVehicleLabel({
+      members: input.spottedVehicleMembers,
+      spottedVehicleCount: input.spottedVehicleCount,
+      spottedVehicleByMe: input.spottedVehicleByMe,
+    }),
     walkingToPickupCount: input.walkingToPickupCount ?? 0,
     walkingToPickupByMe: input.walkingToPickupByMe ?? false,
     canMarkWalkingToPickup:
@@ -1103,6 +1173,11 @@ export function buildJourneyTripCard(input: {
         members: input.waitingAtPickupMembers,
         waitingAtPickupCount: input.waitingAtPickupCount,
         waitingAtPickupByMe: input.waitingAtPickupByMe,
+      }),
+      spottedVehicleLabel: composeSpottedVehicleLabel({
+        members: input.spottedVehicleMembers,
+        spottedVehicleCount: input.spottedVehicleCount,
+        spottedVehicleByMe: input.spottedVehicleByMe,
       }),
       boardedLabel: composeBoardedLabel({
         members: input.boardedMembers,

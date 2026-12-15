@@ -129,6 +129,7 @@ describe('rateLimit diagnostics', () => {
     checkRateLimit('jobs-catalog:user-1', 60, 60_000);
     checkRateLimit('meeting-places:user-1', 60, 60_000);
     checkRateLimit('waiting-pickup:user-1', 20, 60_000);
+    checkRateLimit('spot-vehicle:user-1', 20, 60_000);
     checkRateLimit('walking-pickup:user-1', 20, 60_000);
     checkRateLimit('passenger-boarded:user-1', 20, 60_000);
     checkRateLimit('driver-enroute:user-1', 20, 60_000);
@@ -351,7 +352,7 @@ describe('rateLimit diagnostics', () => {
     expect(driverDelayed?.remaining).toBe(19);
     expect(commuteFeedback?.used).toBe(1);
     expect(commuteFeedback?.remaining).toBe(29);
-    expect(snapshot).toHaveLength(72);
+    expect(snapshot).toHaveLength(73);
   });
 
   it('snapshots remaining capacity for known IP policies', () => {

@@ -94,6 +94,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     description: 'Passenger waiting-at-pickup signals',
   },
   {
+    keyPrefix: 'spot-vehicle:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Passenger spotted-vehicle-at-pickup signals',
+  },
+  {
     keyPrefix: 'walking-pickup:',
     limit: 20,
     windowMs: 60_000,
