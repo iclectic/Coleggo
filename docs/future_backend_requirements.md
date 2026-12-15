@@ -152,6 +152,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Prompt when device location is far from the preferred city
 - Persist city-mismatch dismiss across app restarts
 - Show peer pin freshness age on city map chips
+- Auto-refresh peer pin age labels while the city map stays open
 - Driver journey-underway-to-worksite signal on trip card (manual, not live GPS)
 - Driver arrived-at-worksite signal on trip card (manual, not live GPS)
 - Open worksite destination in external Maps (Google Maps URL; no embedded SDK)
