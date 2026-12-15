@@ -421,6 +421,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 180. Account session and preference shared per-user rate limit. **Done** (`docs/pilot_auth_read_limit_execution_report.md`).
 181. Telemetry event, trace and attestation shared per-user rate limit. **Done** (`docs/pilot_telemetry_read_limit_execution_report.md`).
 182. Validation pack checklist, session and summary shared per-user rate limit. **Done** (`docs/pilot_validation_read_limit_execution_report.md`).
+183. Workplace membership and invitation shared per-user rate limit. **Done** (`docs/pilot_workplaces_read_limit_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

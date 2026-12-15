@@ -356,6 +356,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Validation pack checklist, session and summary reads',
   },
+  {
+    keyPrefix: 'workplaces-read:',
+    limit: 60,
+    windowMs: 60_000,
+    description: 'Workplace membership and invitation reads',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{
