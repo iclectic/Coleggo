@@ -129,6 +129,7 @@ describe('rateLimit diagnostics', () => {
     checkRateLimit('jobs-catalog:user-1', 60, 60_000);
     checkRateLimit('meeting-places:user-1', 60, 60_000);
     checkRateLimit('waiting-pickup:user-1', 20, 60_000);
+    checkRateLimit('passenger-boarded:user-1', 20, 60_000);
     checkRateLimit('driver-enroute:user-1', 20, 60_000);
     checkRateLimit('driver-arrived:user-1', 20, 60_000);
     checkRateLimit('journey-underway:user-1', 20, 60_000);
@@ -195,6 +196,7 @@ describe('rateLimit diagnostics', () => {
     const jobsCatalog = snapshot.find((item) => item.key === 'jobs-catalog');
     const meetingPlaces = snapshot.find((item) => item.key === 'meeting-places');
     const waitingPickup = snapshot.find((item) => item.key === 'waiting-pickup');
+    const passengerBoarded = snapshot.find((item) => item.key === 'passenger-boarded');
     const driverEnroute = snapshot.find((item) => item.key === 'driver-enroute');
     const driverArrived = snapshot.find((item) => item.key === 'driver-arrived');
     const journeyUnderway = snapshot.find((item) => item.key === 'journey-underway');
@@ -315,6 +317,8 @@ describe('rateLimit diagnostics', () => {
     expect(meetingPlaces?.remaining).toBe(59);
     expect(waitingPickup?.used).toBe(1);
     expect(waitingPickup?.remaining).toBe(19);
+    expect(passengerBoarded?.used).toBe(1);
+    expect(passengerBoarded?.remaining).toBe(19);
     expect(driverEnroute?.used).toBe(1);
     expect(driverEnroute?.remaining).toBe(19);
     expect(driverArrived?.used).toBe(1);
@@ -323,7 +327,7 @@ describe('rateLimit diagnostics', () => {
     expect(journeyUnderway?.remaining).toBe(19);
     expect(arrivedWorksite?.used).toBe(1);
     expect(arrivedWorksite?.remaining).toBe(19);
-    expect(snapshot).toHaveLength(64);
+    expect(snapshot).toHaveLength(65);
   });
 
   it('snapshots remaining capacity for known IP policies', () => {

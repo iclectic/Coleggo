@@ -231,6 +231,7 @@
 | Trip card progress phase | Done | `docs/pilot_trip_progress_execution_report.md` |
 | UK meeting-place expansion | Done | `docs/pilot_uk_places_expand_execution_report.md` |
 | Structured vehicle details | Done | `docs/pilot_vehicle_details_execution_report.md` |
+| Passenger boarded signal | Done | `docs/pilot_passenger_boarded_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

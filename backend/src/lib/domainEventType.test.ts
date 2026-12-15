@@ -55,6 +55,7 @@ describe('domain event types', () => {
     expect(Object.values(DomainEventType)).toContain('journey_underway_to_worksite');
     expect(Object.values(DomainEventType)).toContain('journey_arrived_at_worksite');
     expect(Object.values(DomainEventType)).toContain('journey_waiting_at_pickup');
-    expect(Object.values(DomainEventType)).toHaveLength(82);
+    expect(Object.values(DomainEventType)).toContain('journey_passenger_boarded');
+    expect(Object.values(DomainEventType)).toHaveLength(83);
   });
 });

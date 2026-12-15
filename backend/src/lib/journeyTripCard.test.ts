@@ -27,6 +27,9 @@ describe('buildJourneyTripCard', () => {
     expect(card.waitingAtPickupCount).toBe(0);
     expect(card.waitingAtPickupByMe).toBe(false);
     expect(card.canMarkWaitingAtPickup).toBe(false);
+    expect(card.boardedCount).toBe(0);
+    expect(card.boardedByMe).toBe(false);
+    expect(card.canMarkBoarded).toBe(false);
     expect(card.meetingPlaceId).toBeNull();
     expect(card.driverEnRouteToPickup).toBe(false);
     expect(card.canMarkDriverEnRoute).toBe(false);
@@ -46,10 +49,16 @@ describe('buildJourneyTripCard', () => {
       waitingAtPickupCount: 2,
       waitingAtPickupByMe: true,
       canMarkWaitingAtPickup: true,
+      boardedCount: 1,
+      boardedByMe: true,
+      canMarkBoarded: true,
     });
     expect(card.waitingAtPickupCount).toBe(2);
     expect(card.waitingAtPickupByMe).toBe(true);
     expect(card.canMarkWaitingAtPickup).toBe(false);
+    expect(card.boardedCount).toBe(1);
+    expect(card.boardedByMe).toBe(true);
+    expect(card.canMarkBoarded).toBe(false);
   });
 
   it('notes a mapped public landmark when catalogue coords are present', () => {

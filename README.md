@@ -184,6 +184,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot trip progress | Trip card shows ordered commute stages from manual signals | `docs/pilot_trip_progress_execution_report.md` |
 | Pilot UK places expand | Broader curated UK public pickup landmarks across cities | `docs/pilot_uk_places_expand_execution_report.md` |
 | Pilot vehicle details | Trip card shows colour, type and optional registration | `docs/pilot_vehicle_details_execution_report.md` |
+| Pilot passenger boarded | Members can mark boarded at pickup without live GPS | `docs/pilot_passenger_boarded_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |

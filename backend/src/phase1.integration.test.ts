@@ -902,6 +902,23 @@ describe('Phase 1 production seam', () => {
     expect(nextAfterWaiting.body.journey.tripCard.waitingAtPickupCount).toBeGreaterThanOrEqual(1);
     expect(nextAfterWaiting.body.journey.tripCard.canMarkWaitingAtPickup).toBe(false);
 
+    const passengerBoarded = await request(app)
+      .post(`/journeys/${journeyId}/boarded`)
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .set('Idempotency-Key', 'boarded-passenger-1')
+      .send({});
+    expect(passengerBoarded.status).toBe(200);
+    expect(passengerBoarded.body.boarded).toBe(true);
+    expect(passengerBoarded.body.boardedAt).toBeTruthy();
+
+    const nextAfterBoarded = await request(app)
+      .get('/journeys/next')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(nextAfterBoarded.status).toBe(200);
+    expect(nextAfterBoarded.body.journey.tripCard.boardedByMe).toBe(true);
+    expect(nextAfterBoarded.body.journey.tripCard.boardedCount).toBeGreaterThanOrEqual(1);
+    expect(nextAfterBoarded.body.journey.tripCard.canMarkBoarded).toBe(false);
+
     const passengerEnrouteDenied = await request(app)
       .post(`/journeys/${journeyId}/depart-for-pickup`)
       .set('Authorization', `Bearer ${passengerToken}`)

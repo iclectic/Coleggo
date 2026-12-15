@@ -145,6 +145,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Trip card progress phase from manual commute signals
 - Expand UK public meeting-place catalogue across more cities
 - Structured vehicle colour and registration on the trip card for pickup recognition
+- Passenger boarded signal on journey trip card (manual, not live GPS)
 
 ## Remaining (deferred)
 
