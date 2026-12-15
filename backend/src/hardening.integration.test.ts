@@ -170,6 +170,17 @@ describe('Pilot hardening steps', () => {
       });
     expect(incidentLimited.status).toBe(429);
     expect(incidentLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    const incidentReportLimitEvents = await prisma.domainEvent.findMany({
+      where: { type: 'rate_limit_exceeded' },
+      orderBy: { createdAt: 'desc' },
+      take: 10,
+    });
+    expect(
+      incidentReportLimitEvents.some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'incident-report';
+      }),
+    ).toBe(true);
     resetRateLimits();
 
     const queue = await request(app)
@@ -232,6 +243,17 @@ describe('Pilot hardening steps', () => {
       .send({ status: 'submitted' });
     expect(updateLimited.status).toBe(429);
     expect(updateLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    const incidentUpdateLimitEvents = await prisma.domainEvent.findMany({
+      where: { type: 'rate_limit_exceeded' },
+      orderBy: { createdAt: 'desc' },
+      take: 10,
+    });
+    expect(
+      incidentUpdateLimitEvents.some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'incident-update';
+      }),
+    ).toBe(true);
     resetRateLimits();
 
     const session = await request(app)

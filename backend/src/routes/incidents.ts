@@ -62,7 +62,12 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
 router.post('/', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`incident-report:${req.userId ?? 'unknown'}`, 10, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many incident reports. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many incident reports. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'incident-report' },
+    );
     return;
   }
   const schema = z.object({
@@ -111,7 +116,12 @@ router.post('/', requireAuth, withIdempotency, async (req: AuthRequest, res) => 
 router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`incident-update:${req.userId ?? 'unknown'}`, 20, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many incident update attempts. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many incident update attempts. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'incident-update' },
+    );
     return;
   }
   const id = paramId(req, 'id');

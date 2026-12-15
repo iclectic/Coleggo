@@ -185,6 +185,7 @@
 | Rate-limit exceeded audit | Done | `docs/pilot_rate_limit_audit_execution_report.md` |
 | Message rate-limit audit | Done | `docs/pilot_message_rate_audit_execution_report.md` |
 | Membership rate-limit audit | Done | `docs/pilot_membership_rate_audit_execution_report.md` |
+| Incident rate-limit audit | Done | `docs/pilot_incident_rate_audit_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
