@@ -25,6 +25,7 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
   bool _ssoMock = true;
   bool _ssoExchangeReady = false;
   String? _ssoNote;
+  String? _mockCode;
 
   @override
   void initState() {
@@ -93,14 +94,21 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
     if (!_formKey.currentState!.validate()) return;
     if (!_sent) {
       setState(() => _busy = true);
-      final started = await ref
+      final mockCode = await ref
           .read(appControllerProvider.notifier)
           .startWorkEmailVerification(_email.text.trim());
       if (!mounted) return;
+      final error = ref.read(appControllerProvider).errorMessage;
       setState(() {
         _busy = false;
-        _sent = started;
+        _sent = error == null;
+        _mockCode = mockCode;
       });
+      if (error != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error)),
+        );
+      }
       return;
     }
     setState(() => _busy = true);
@@ -113,9 +121,11 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
       context.go('/setup');
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'That code does not match. Use the prototype code 246810.',
+            _mockCode == null
+                ? 'That verification code does not match.'
+                : 'That verification code does not match. Mock code: $_mockCode',
           ),
         ),
       );
@@ -191,7 +201,7 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    'This prototype backend check confirms access to a workplace verification method, not a person’s identity or character.',
+                    'Prove you can open a workplace email on the allowlist. This confirms organisation membership for safer colleague matching, not a person’s character or criminal history.',
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 28),
@@ -218,10 +228,12 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
                       keyboardType: TextInputType.number,
                       maxLength: 6,
                       autofocus: true,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         labelText: 'Six-digit code',
-                        prefixIcon: Icon(Icons.pin_outlined),
-                        helperText: 'Prototype code: 246810',
+                        prefixIcon: const Icon(Icons.pin_outlined),
+                        helperText: _mockCode == null
+                            ? 'Enter the code from your work inbox'
+                            : 'Mock delivery code: $_mockCode',
                       ),
                       validator: (value) => value?.length == 6
                           ? null
@@ -233,8 +245,10 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
                         color: Theme.of(context).colorScheme.primaryContainer,
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Text(
-                        'Prototype verification session created. No message has left this device.',
+                      child: Text(
+                        _mockCode == null
+                            ? 'A verification code was issued for mailbox proof. Live email delivery stays deferred until after human validation.'
+                            : 'Mock mailbox mode issued code $_mockCode. No external email left this environment.',
                       ),
                     ),
                   ],
@@ -245,7 +259,7 @@ class _VerificationScreenState extends ConsumerState<VerificationScreen> {
                       _sent ? Icons.verified_rounded : Icons.send_rounded,
                     ),
                     label: Text(
-                      _sent ? 'Verify and continue' : 'Send mock code',
+                      _sent ? 'Verify and continue' : 'Send verification code',
                     ),
                   ),
                   if (_ssoAvailable) ...[

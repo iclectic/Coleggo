@@ -75,6 +75,7 @@ describe('rateLimit diagnostics', () => {
     checkRateLimit('join:user-1', 10, 60_000);
     checkRateLimit('telemetry:user-1', 30, 60_000);
     checkRateLimit('set-password:user-1', 10, 60_000);
+    checkRateLimit('verify-workplace-start:user-1', 5, 60_000);
     checkRateLimit('verify-workplace:user-1', 10, 60_000);
     checkRateLimit('social-link:user-1', 20, 60_000);
     checkRateLimit('social-unlink:user-1', 20, 60_000);
@@ -132,6 +133,9 @@ describe('rateLimit diagnostics', () => {
     const telemetry = snapshot.find((item) => item.key === 'telemetry');
     const message = snapshot.find((item) => item.key === 'message');
     const setPassword = snapshot.find((item) => item.key === 'set-password');
+    const verifyWorkplaceStart = snapshot.find(
+      (item) => item.key === 'verify-workplace-start',
+    );
     const verifyWorkplace = snapshot.find((item) => item.key === 'verify-workplace');
     const socialLink = snapshot.find((item) => item.key === 'social-link');
     const socialUnlink = snapshot.find((item) => item.key === 'social-unlink');
@@ -191,6 +195,8 @@ describe('rateLimit diagnostics', () => {
     expect(message?.remaining).toBe(20);
     expect(setPassword?.used).toBe(1);
     expect(setPassword?.remaining).toBe(9);
+    expect(verifyWorkplaceStart?.used).toBe(1);
+    expect(verifyWorkplaceStart?.remaining).toBe(4);
     expect(verifyWorkplace?.used).toBe(1);
     expect(verifyWorkplace?.remaining).toBe(9);
     expect(socialLink?.used).toBe(1);
@@ -293,7 +299,7 @@ describe('rateLimit diagnostics', () => {
     expect(workplacesRead?.remaining).toBe(59);
     expect(jobsCatalog?.used).toBe(1);
     expect(jobsCatalog?.remaining).toBe(59);
-    expect(snapshot).toHaveLength(56);
+    expect(snapshot).toHaveLength(57);
   });
 
   it('snapshots remaining capacity for known IP policies', () => {

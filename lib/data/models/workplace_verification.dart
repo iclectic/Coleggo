@@ -9,6 +9,7 @@ class WorkplaceVerificationSession {
     required this.status,
     required this.createdAt,
     required this.expiresAt,
+    this.mockCode,
   });
 
   final String id;
@@ -18,6 +19,9 @@ class WorkplaceVerificationSession {
   final WorkplaceVerificationStatus status;
   final DateTime createdAt;
   final DateTime expiresAt;
+
+  /// Present only when the backend is in mock work-email mode.
+  final String? mockCode;
 
   bool get isExpired => DateTime.now().isAfter(expiresAt);
 }

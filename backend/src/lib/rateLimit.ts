@@ -100,10 +100,16 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     description: 'Password set or change',
   },
   {
+    keyPrefix: 'verify-workplace-start:',
+    limit: 5,
+    windowMs: 60_000,
+    description: 'Workplace verification code sends',
+  },
+  {
     keyPrefix: 'verify-workplace:',
     limit: 10,
     windowMs: 60_000,
-    description: 'Workplace verification attempts',
+    description: 'Workplace verification code confirms',
   },
   {
     keyPrefix: 'social-link:',

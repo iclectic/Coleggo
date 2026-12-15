@@ -472,6 +472,7 @@ class MockWorkplaceVerificationRepository
         status: WorkplaceVerificationStatus.codeSent,
         createdAt: DateTime.now(),
         expiresAt: DateTime.now().add(const Duration(minutes: 15)),
+        mockCode: AppConstants.mockCode,
       ),
     );
   }

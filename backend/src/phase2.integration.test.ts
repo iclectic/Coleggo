@@ -186,10 +186,19 @@ describe('Phase 2 workplace operating system', () => {
     passengerToken = passenger.body.accessToken;
     passengerProfileId = passenger.body.user.profile.id;
 
+    const startVerify = await request(app)
+      .post('/auth/verify-workplace/start')
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .send({ email: 'pat@riverworks-partners.example' });
+    expect(startVerify.status).toBe(200);
+    expect(startVerify.body.mockCode).toMatch(/^\d{6}$/);
     const verified = await request(app)
       .post('/auth/verify-workplace')
       .set('Authorization', `Bearer ${passengerToken}`)
-      .send({ email: 'pat@riverworks-partners.example' });
+      .send({
+        email: 'pat@riverworks-partners.example',
+        code: startVerify.body.mockCode,
+      });
     expect(verified.status).toBe(200);
     expect(verified.body.verified).toBe(true);
     expect(verified.body.expiresAt).toBeTruthy();
