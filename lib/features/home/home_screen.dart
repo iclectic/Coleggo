@@ -456,6 +456,20 @@ class _NextJourneyCard extends ConsumerWidget {
                       : '${journey!.tripCard!.boardedCount} member(s) boarded'),
               style: Theme.of(context).textTheme.bodySmall,
             ),
+            if ((journey!.tripCard!.expectedAtPickupLabel ?? '')
+                    .trim()
+                    .isNotEmpty ||
+                journey!.tripCard!.expectedAtPickupCount > 0)
+              Text(
+                (journey!.tripCard!.expectedAtPickupLabel ?? '')
+                        .trim()
+                        .isNotEmpty
+                    ? journey!.tripCard!.expectedAtPickupLabel!
+                    : (journey!.tripCard!.expectedAtPickupByMe
+                        ? 'You are still expected · ${journey!.tripCard!.expectedAtPickupCount} member(s) still expected'
+                        : '${journey!.tripCard!.expectedAtPickupCount} member(s) still expected'),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             if (!journey!.tripCard!.meetingPointAcknowledgedByMe) ...[
               const SizedBox(height: 8),
               OutlinedButton(
