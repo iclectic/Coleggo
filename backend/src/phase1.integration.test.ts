@@ -835,6 +835,37 @@ describe('Phase 1 production seam', () => {
   });
 
   it('confirms attendance, cancels, selects backup, and reports reliability + metrics', async () => {
+    const passengerUser = await prisma.user.findFirst({
+      where: { email: 'passenger@greencorridor.example' },
+      include: { profile: true },
+    });
+    expect(passengerUser?.profile).toBeTruthy();
+    await prisma.profile.update({
+      where: { id: passengerUser!.profile!.id },
+      data: { workplaceVerified: false, verifiedAt: null },
+    });
+    const blockedConfirm = await request(app)
+      .post(`/journeys/${journeyId}/confirm`)
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .set('Idempotency-Key', 'confirm-unverified')
+      .send({ status: 'travelling' });
+    expect(blockedConfirm.status).toBe(403);
+    expect(blockedConfirm.body.error).toMatch(/Verify your workplace email before confirming/i);
+
+    const reverifyStart = await request(app)
+      .post('/auth/verify-workplace/start')
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .send({ email: 'passenger@greencorridor.example' });
+    expect(reverifyStart.status).toBe(200);
+    const reverify = await request(app)
+      .post('/auth/verify-workplace')
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .send({
+        email: 'passenger@greencorridor.example',
+        code: reverifyStart.body.mockCode,
+      });
+    expect(reverify.status).toBe(200);
+
     const confirm = await request(app)
       .post(`/journeys/${journeyId}/confirm`)
       .set('Authorization', `Bearer ${passengerToken}`)
@@ -871,6 +902,7 @@ describe('Phase 1 production seam', () => {
         departureMinutes: 1050,
         availableSeats: 2,
         workplaceVerified: true,
+        verifiedAt: new Date(),
       },
     });
     backupDriverProfileId = backup.id;
