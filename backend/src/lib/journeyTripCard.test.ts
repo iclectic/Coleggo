@@ -729,6 +729,24 @@ describe('buildJourneyTripCard', () => {
     expect(card.timingNote).toMatch(/marked complete/i);
   });
 
+  it('nudges thank-you after commute complete when the viewer can still thank', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
+      journeyCompleted: true,
+      driverMarkedCompleteAt: '2026-12-15T08:05:00.000Z',
+      canThankDriver: true,
+      thankedByMe: false,
+    });
+    expect(card.suggestThankDriver).toBe(true);
+    expect(card.suggestThankDriverLabel).toMatch(/marked complete/i);
+    expect(card.timingNote).toMatch(/thank the driver/i);
+    expect(card.summaryCopy).toMatch(/Thank-you:/);
+  });
+
   it('exposes passenger thank-you after worksite arrival', () => {
     const card = buildJourneyTripCard({
       departureWindow: '07:10-07:25',

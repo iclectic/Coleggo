@@ -1360,7 +1360,9 @@ export function buildJourneyTripCard(input: {
   });
   const suggestThankDriver = canThankDriver;
   const suggestThankDriverLabel = suggestThankDriver
-    ? 'Thank the driver for this commute when ready. This is a courtesy signal, not a tip or payment.'
+    ? (journeyCompleted
+      ? 'This commute is marked complete. Thank the driver when ready. This is a courtesy signal, not a tip or payment.'
+      : 'Thank the driver for this commute when ready. This is a courtesy signal, not a tip or payment.')
     : null;
   const canLeaveFeedback =
     Boolean(input.canLeaveFeedback)
@@ -1401,7 +1403,10 @@ export function buildJourneyTripCard(input: {
     && !passengersAtWorksite;
   let timingNote =
     'Times are the Circle plan for this journey, not live traffic ETA. Live map tracking comes later.';
-  if (journeyCompleted) {
+  if (journeyCompleted && suggestThankDriver) {
+    timingNote =
+      'This commute is marked complete. Thank the driver when ready. This is a courtesy signal, not a tip or live GPS confirmation.';
+  } else if (journeyCompleted) {
     timingNote =
       'This commute is marked complete. This is a manual signal, not live GPS confirmation.';
   } else if (arrivedWorksite && suggestLeaveFeedback) {

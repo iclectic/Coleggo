@@ -541,6 +541,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 298. Passenger thank-you after worksite arrival. **Done** (`docs/pilot_passenger_thanks_execution_report.md`).
 299. Clear passenger thank-you after a mistaken mark. **Done** (`docs/pilot_clear_thanks_execution_report.md`).
 300. Suggest thank the driver after worksite arrival. **Done** (`docs/pilot_suggest_thanks_execution_report.md`).
+301. Stronger thank-you nudge after commute complete. **Done** (`docs/pilot_complete_thanks_nudge_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

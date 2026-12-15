@@ -4435,13 +4435,27 @@ router.post('/:id/complete', requireAuth, withIdempotency, async (req: AuthReque
       previousState: journey.state,
     },
   });
+  const thanksAttendances = await prisma.attendance.findMany({
+    where: { journeyId: id },
+    select: { profileId: true, thankedDriverAt: true },
+  });
+  const thankedProfileIds = new Set(
+    thanksAttendances
+      .filter((row) => Boolean(row.thankedDriverAt))
+      .map((row) => row.profileId),
+  );
   for (const member of journey.circle.memberships) {
     if (member.profileId === profile.id || member.paused) continue;
+    const canThankRecipient =
+      member.profileId !== assignedDriverId
+      && !thankedProfileIds.has(member.profileId);
     await notifyUser({
       userId: member.profile.userId,
       type: NotificationType.system,
       title: 'Commute marked complete',
-      body: `${profile.firstName} has marked this commute complete. This is a manual signal, not live GPS confirmation.`,
+      body: canThankRecipient
+        ? `${profile.firstName} has marked this commute complete. Thank the driver when ready if you have not already. This is a courtesy signal, not a tip or live GPS confirmation.`
+        : `${profile.firstName} has marked this commute complete. This is a manual signal, not live GPS confirmation.`,
       priority: NotificationPriority.normal,
     });
   }
