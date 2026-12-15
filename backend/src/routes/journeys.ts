@@ -33,6 +33,10 @@ import {
   composeDriverDelayLabel,
   composePassengerDelayLabel,
 } from '../lib/journeyTripCard';
+import {
+  buildLocationSharePins,
+  coarsenCoordinates,
+} from '../lib/journeyLocationShare';
 import { assertTransition } from '../lib/journeyStates';
 import {
   completedJourneyArchiveAt,
@@ -75,6 +79,7 @@ import {
   WORKPLACE_VERIFICATION_REQUIRED_FOR_PICKUP_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_UNDERWAY_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_WAITING_PICKUP_MESSAGE,
+  WORKPLACE_VERIFICATION_REQUIRED_FOR_LOCATION_SHARE_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_SPOTTED_VEHICLE_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_WALKING_PICKUP_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_BOARDED_MESSAGE,
@@ -5594,6 +5599,16 @@ router.post('/:id/complete', requireAuth, withIdempotency, async (req: AuthReque
       driverId: journey.driverId ?? profile.id,
     },
   });
+  // Journey-only location shares end when the commute is complete.
+  await prisma.attendance.updateMany({
+    where: { journeyId: id, locationSharingEnabled: true },
+    data: {
+      locationSharingEnabled: false,
+      approxSharedLatitude: null,
+      approxSharedLongitude: null,
+      locationSharedAt: null,
+    },
+  });
   await recordEvent({
     type: 'journey_completed',
     actorUserId: req.userId,
@@ -7651,5 +7666,288 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     })),
   };
 }
+
+const locationShareBody = z.object({
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+});
+
+/**
+ * Journey-only opt-in: share a coarsened approximate location with Circle peers on this commute.
+ * Not continuous home GPS; cleared when sharing stops or the journey is no longer active.
+ */
+router.post('/:id/location-share', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`location-share:${req.userId ?? 'unknown'}`, 30, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many location-share updates. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'location-share' },
+    );
+    return;
+  }
+  const parsed = locationShareBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'latitude and longitude are required as valid WGS84 numbers.' });
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_LOCATION_SHARE_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (
+    journey.state !== JourneyState.scheduled
+    && journey.state !== JourneyState.awaitingConfirmation
+    && journey.state !== JourneyState.confirmed
+  ) {
+    res.status(409).json({
+      error: `Cannot share location while the journey is ${journey.state}.`,
+    });
+    return;
+  }
+  if (journey.driverMarkedCompleteAt) {
+    res.status(409).json({
+      error: 'Cannot share location after the commute is marked complete.',
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  if (!membership || membership.paused) {
+    res.status(403).json({ error: 'Only active Circle members can share journey location.' });
+    return;
+  }
+  const coarsened = coarsenCoordinates(parsed.data.latitude, parsed.data.longitude);
+  const sharedAt = new Date();
+  const attendance = await prisma.attendance.upsert({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+    create: {
+      journeyId: id,
+      profileId: profile.id,
+      status: AttendanceStatus.unsure,
+      locationSharingEnabled: true,
+      approxSharedLatitude: coarsened.approxLatitude,
+      approxSharedLongitude: coarsened.approxLongitude,
+      locationSharedAt: sharedAt,
+    },
+    update: {
+      locationSharingEnabled: true,
+      approxSharedLatitude: coarsened.approxLatitude,
+      approxSharedLongitude: coarsened.approxLongitude,
+      locationSharedAt: sharedAt,
+    },
+  });
+  await recordEvent({
+    type: 'journey_location_share_updated',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      attendanceId: attendance.id,
+      approxLatitude: coarsened.approxLatitude,
+      approxLongitude: coarsened.approxLongitude,
+      locationSharedAt: sharedAt.toISOString(),
+    },
+  });
+  for (const member of journey.circle.memberships) {
+    if (member.profileId === profile.id || member.paused) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: NotificationType.system,
+      title: 'Colleague shared approximate location',
+      body: `${profile.firstName} shared an approximate location for this journey only. Exact home addresses are never shared.`,
+      priority: NotificationPriority.normal,
+    });
+  }
+  res.json({
+    sharing: true,
+    approxLatitude: attendance.approxSharedLatitude,
+    approxLongitude: attendance.approxSharedLongitude,
+    locationSharedAt: attendance.locationSharedAt,
+    note: 'Approximate journey-only share. Coordinates are coarsened and not continuous home GPS.',
+  });
+});
+
+/**
+ * Stop sharing approximate location for this journey.
+ */
+router.post('/:id/clear-location-share', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`location-share:${req.userId ?? 'unknown'}`, 30, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many location-share updates. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'location-share' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_LOCATION_SHARE_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  if (!membership || membership.paused) {
+    res.status(403).json({ error: 'Only active Circle members can clear journey location sharing.' });
+    return;
+  }
+  const existing = await prisma.attendance.findUnique({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+  });
+  if (!existing?.locationSharingEnabled) {
+    res.json({
+      sharing: false,
+      alreadyCleared: true,
+      approxLatitude: null,
+      approxLongitude: null,
+      locationSharedAt: null,
+    });
+    return;
+  }
+  const attendance = await prisma.attendance.update({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+    data: {
+      locationSharingEnabled: false,
+      approxSharedLatitude: null,
+      approxSharedLongitude: null,
+      locationSharedAt: null,
+    },
+  });
+  await recordEvent({
+    type: 'journey_location_share_cleared',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      attendanceId: attendance.id,
+      previousLocationSharedAt: existing.locationSharedAt?.toISOString() ?? null,
+    },
+  });
+  res.json({
+    sharing: false,
+    alreadyCleared: false,
+    approxLatitude: null,
+    approxLongitude: null,
+    locationSharedAt: null,
+  });
+});
+
+/**
+ * List active coarsened location shares for peers on this journey.
+ */
+router.get('/:id/location-shares', requireAuth, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`location-share:${req.userId ?? 'unknown'}`, 30, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many location-share reads. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'location-share' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: true,
+        },
+      },
+      attendances: {
+        include: { profile: true },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  if (!membership || membership.paused) {
+    res.status(403).json({ error: 'Only active Circle members can view journey location shares.' });
+    return;
+  }
+  const pins = buildLocationSharePins({
+    viewerProfileId: profile.id,
+    shares: journey.attendances.map((attendance) => ({
+      profileId: attendance.profileId,
+      firstName: attendance.profile.firstName,
+      initials: attendance.profile.initials,
+      locationSharingEnabled: attendance.locationSharingEnabled,
+      approxSharedLatitude: attendance.approxSharedLatitude,
+      approxSharedLongitude: attendance.approxSharedLongitude,
+      locationSharedAt: attendance.locationSharedAt,
+    })),
+  });
+  const mine = pins.find((pin) => pin.isMe) ?? null;
+  res.json({
+    note:
+      'Approximate journey-only peer locations. Coordinates are coarsened and expire after 30 minutes without refresh. Exact home addresses are never shared.',
+    sharingByMe: Boolean(mine),
+    pins,
+  });
+});
 
 export default router;

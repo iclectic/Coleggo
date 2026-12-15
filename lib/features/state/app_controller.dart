@@ -17,6 +17,7 @@ import '../../data/models/meeting_place.dart';
 import '../../data/models/notification_record.dart';
 import '../../data/models/recent_journey_page.dart';
 import '../../data/models/ride_request.dart';
+import '../../data/models/location_share_pin.dart';
 import '../../data/models/world_city.dart';
 import '../../data/repositories/backend_domain_repositories.dart';
 import '../../data/repositories/repository_interfaces.dart';
@@ -4855,6 +4856,83 @@ class AppController extends Notifier<AppState> {
       }
     }
     return best;
+  }
+
+  /// Journey-only opt-in approximate peer location pins (coarsened, not home GPS).
+  Future<JourneyLocationShares> loadJourneyLocationShares(String journeyId) async {
+    if (!ref.read(backendModeEnabledProvider)) {
+      return const JourneyLocationShares(sharingByMe: false, pins: []);
+    }
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>('/journeys/$journeyId/location-shares');
+      final data = response.data;
+      if (data is Map<String, dynamic>) {
+        return JourneyLocationShares.fromJson(data);
+      }
+    } on DioException catch (error) {
+      state = state.copyWith(
+        errorMessage: error.response?.data is Map
+            ? (error.response?.data['error'] as String?)
+            : 'Could not load journey location shares.',
+      );
+    }
+    return const JourneyLocationShares(sharingByMe: false, pins: []);
+  }
+
+  Future<JourneyLocationShares?> shareJourneyLocation({
+    required String journeyId,
+    required double latitude,
+    required double longitude,
+  }) async {
+    if (!ref.read(backendModeEnabledProvider)) {
+      state = state.copyWith(
+        errorMessage:
+            'Location sharing needs backend mode. Exact home GPS is never stored.',
+      );
+      return null;
+    }
+    try {
+      await ref.read(backendApiClientProvider).post<Map<String, dynamic>>(
+            '/journeys/$journeyId/location-share',
+            data: {
+              'latitude': latitude,
+              'longitude': longitude,
+            },
+            idempotencyKey:
+                'location-share-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
+          );
+      return await loadJourneyLocationShares(journeyId);
+    } on DioException catch (error) {
+      state = state.copyWith(
+        errorMessage: error.response?.data is Map
+            ? (error.response?.data['error'] as String?)
+            : 'Could not share approximate location.',
+      );
+      return null;
+    }
+  }
+
+  Future<JourneyLocationShares?> clearJourneyLocationShare(String journeyId) async {
+    if (!ref.read(backendModeEnabledProvider)) {
+      return const JourneyLocationShares(sharingByMe: false, pins: []);
+    }
+    try {
+      await ref.read(backendApiClientProvider).post<Map<String, dynamic>>(
+            '/journeys/$journeyId/clear-location-share',
+            idempotencyKey:
+                'clear-location-share-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
+          );
+      return await loadJourneyLocationShares(journeyId);
+    } on DioException catch (error) {
+      state = state.copyWith(
+        errorMessage: error.response?.data is Map
+            ? (error.response?.data['error'] as String?)
+            : 'Could not clear location sharing.',
+      );
+      return null;
+    }
   }
 
   /// Curated public pickup landmarks worldwide. Live Google/Mapbox search stays deferred.

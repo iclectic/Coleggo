@@ -157,6 +157,10 @@ export const WORKPLACE_VERIFICATION_REQUIRED_FOR_PASSENGER_WORKSITE_MESSAGE =
 export const WORKPLACE_VERIFICATION_REQUIRED_FOR_WAITING_PICKUP_MESSAGE =
   'Verify your workplace email before marking that you are waiting at pickup.';
 
+/** Journey location share trust: current workplace verification is required before sharing approximate location. */
+export const WORKPLACE_VERIFICATION_REQUIRED_FOR_LOCATION_SHARE_MESSAGE =
+  'Verify your workplace email before sharing your approximate location on this journey.';
+
 /** Spotted-vehicle trust: current workplace verification is required before signalling vehicle recognition. */
 export const WORKPLACE_VERIFICATION_REQUIRED_FOR_SPOTTED_VEHICLE_MESSAGE =
   'Verify your workplace email before marking that you can see the vehicle at pickup.';

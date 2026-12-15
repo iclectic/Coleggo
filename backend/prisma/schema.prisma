@@ -226,6 +226,8 @@ enum DomainEventType {
   journey_passenger_arrived_worksite_cleared
   journey_all_boarded_arrived_worksite
   journey_all_travelling_boarded
+  journey_location_share_updated
+  journey_location_share_cleared
   journey_completed
   journey_completed_cleared
   journey_completed_archived
@@ -628,6 +630,14 @@ model Attendance {
   passengerDelayMinutes      Int?
   /// When this member marked they cannot make today's pickup (manual skip).
   skippedAt                  DateTime?
+  /// Journey-only opt-in: share coarsened approximate location with Circle peers on this commute.
+  locationSharingEnabled     Boolean           @default(false)
+  /// Coarsened approximate latitude while locationSharingEnabled (never exact home GPS).
+  approxSharedLatitude       Float?
+  /// Coarsened approximate longitude while locationSharingEnabled (never exact home GPS).
+  approxSharedLongitude      Float?
+  /// When the approximate location was last refreshed for this journey.
+  locationSharedAt           DateTime?
   updatedAt                  DateTime          @updatedAt
   journey                    JourneyOccurrence @relation(fields: [journeyId], references: [id], onDelete: Cascade)
   profile                    Profile           @relation(fields: [profileId], references: [id], onDelete: Cascade)
