@@ -1,6 +1,6 @@
 import { parseDepartureWindow } from './jobs/generateJourneys';
 import { isPastWorkingDay, workingDayExpiresAt } from './workingDayExpiry';
-import { COMPLETED_TRIP_CONTEXT_ROUTE } from './tripDeepLink';
+import { completedTripContextRoute } from './tripDeepLink';
 import { buildPickupMapsUrl, buildWorksiteMapsUrl } from './tripSummaryMaps';
 
 export type TripProgressPhase =
@@ -1378,6 +1378,7 @@ function buildProgress(input: {
 }
 
 export function buildJourneyTripCard(input: {
+  journeyId?: string | null;
   departureWindow: string;
   meetingPointLabel: string | null | undefined;
   pickupRecognitionNote?: string | null;
@@ -2805,7 +2806,9 @@ export function buildJourneyTripCard(input: {
       suggestThankDriverLabel,
       suggestMarkJourneyCompleteLabel,
       journeyCompleted,
-      completedTripDeepLink: journeyCompleted ? COMPLETED_TRIP_CONTEXT_ROUTE : null,
+      completedTripDeepLink: journeyCompleted
+        ? completedTripContextRoute(input.journeyId)
+        : null,
       thanksLabel,
       allEligibleThankedLabel,
       thanksPendingLabel,

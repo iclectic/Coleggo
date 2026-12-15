@@ -17,7 +17,7 @@ Open the home trip board from complete and all-thanks notifications, and embed t
 
 ## Deferred
 
-Native share sheets for the completed trip summary. **Done** in item 352 (`docs/pilot_complete_share_execution_report.md`).
+Native share sheets for the completed trip summary. **Done** in item 352 (`docs/pilot_complete_share_execution_report.md`). Journey-specific `/journeys/:id` deep-links **Done** in item 356 (`docs/pilot_journey_deeplink_execution_report.md`).
 
 ## Proof
 

@@ -10,7 +10,7 @@ import { assertTransition } from './journeyStates';
 import { areAllEligiblePassengersThanked } from './journeyTripCard';
 import { notifyUser } from './notifyUser';
 import { recordEvent } from './audit';
-import { COMPLETED_TRIP_CONTEXT_ROUTE } from './tripDeepLink';
+import { completedTripContextRoute } from './tripDeepLink';
 
 type MembershipRow = {
   profileId: string;
@@ -151,7 +151,7 @@ export async function tryAutoCompleteSettledJourney(
         'Thanks and peer feedback are complete, so this commute was marked complete. '
         + 'This is a manual signal, not live GPS confirmation.',
       priority: NotificationPriority.normal,
-      contextRoute: COMPLETED_TRIP_CONTEXT_ROUTE,
+      contextRoute: completedTripContextRoute(input.journeyId),
     });
   }
 
