@@ -499,6 +499,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 256. Clear cannot-make-this-pickup skip on the trip card. **Done** (`docs/pilot_clear_skip_execution_report.md`).
 257. Named waiting-at-pickup roster on the trip card. **Done** (`docs/pilot_waiting_roster_execution_report.md`).
 258. Named boarded roster on the trip card. **Done** (`docs/pilot_boarded_roster_execution_report.md`).
+259. Named walking-to-pickup roster on the trip card. **Done** (`docs/pilot_walking_roster_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

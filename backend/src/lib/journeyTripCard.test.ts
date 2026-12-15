@@ -155,6 +155,30 @@ describe('buildJourneyTripCard', () => {
     expect(card.canSkipToday).toBe(false);
   });
 
+  it('names colleagues on the way to pickup on the trip card', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      walkingToPickupCount: 2,
+      walkingToPickupMembers: [
+        { profileId: 'p1', firstName: 'Alex' },
+        { profileId: 'p2', firstName: 'Jordan' },
+      ],
+    });
+    expect(card.walkingToPickupMembers).toEqual([
+      { profileId: 'p1', firstName: 'Alex' },
+      { profileId: 'p2', firstName: 'Jordan' },
+    ]);
+    expect(card.walkingToPickupLabel).toBe(
+      'Alex and Jordan are on the way to pickup',
+    );
+    expect(card.summaryCopy).toContain(
+      'On the way: Alex and Jordan are on the way to pickup',
+    );
+  });
+
   it('names colleagues who have boarded on the trip card', () => {
     const card = buildJourneyTripCard({
       departureWindow: '07:10-07:25',

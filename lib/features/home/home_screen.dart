@@ -433,9 +433,11 @@ class _NextJourneyCard extends ConsumerWidget {
               style: Theme.of(context).textTheme.bodySmall,
             ),
             Text(
-              journey!.tripCard!.walkingToPickupByMe
-                  ? 'You are on the way to pickup · ${journey!.tripCard!.walkingToPickupCount} member(s) on the way'
-                  : '${journey!.tripCard!.walkingToPickupCount} member(s) on the way to pickup',
+              (journey!.tripCard!.walkingToPickupLabel ?? '').trim().isNotEmpty
+                  ? journey!.tripCard!.walkingToPickupLabel!
+                  : (journey!.tripCard!.walkingToPickupByMe
+                      ? 'You are on the way to pickup · ${journey!.tripCard!.walkingToPickupCount} member(s) on the way'
+                      : '${journey!.tripCard!.walkingToPickupCount} member(s) on the way to pickup'),
               style: Theme.of(context).textTheme.bodySmall,
             ),
             Text(
