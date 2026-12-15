@@ -47,6 +47,10 @@ export type JourneyTripCard = {
   departureWindowStartMinutes: number | null;
   departureWindowEndMinutes: number | null;
   plannedWorksiteArrivalMinutes: number | null;
+  /** Human-readable planned pickup window, for example "07:10 to 07:25". */
+  plannedPickupLabel: string | null;
+  /** Human-readable planned worksite arrival, for example "08:30". */
+  plannedDestinationLabel: string | null;
   worksiteName: string;
   workplaceName: string;
   worksiteApproxLatitude: number | null;
@@ -74,6 +78,28 @@ export function composeVehicleDisplay(input: {
   if (body) return body;
   if (registration) return registration;
   return null;
+}
+
+export function formatClockMinutes(minutes: number): string {
+  const wrapped = ((minutes % (24 * 60)) + (24 * 60)) % (24 * 60);
+  const hours = Math.floor(wrapped / 60);
+  const mins = wrapped % 60;
+  return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+}
+
+export function composePlannedPickupLabel(
+  startMinutes: number | null,
+  endMinutes: number | null,
+): string | null {
+  if (startMinutes == null || endMinutes == null) return null;
+  return `${formatClockMinutes(startMinutes)} to ${formatClockMinutes(endMinutes)}`;
+}
+
+export function composePlannedDestinationLabel(
+  arrivalMinutes: number | null,
+): string | null {
+  if (arrivalMinutes == null) return null;
+  return formatClockMinutes(arrivalMinutes);
 }
 
 function buildProgress(input: {
@@ -254,6 +280,11 @@ export function buildJourneyTripCard(input: {
     departureWindowStartMinutes: window?.start ?? null,
     departureWindowEndMinutes: window?.end ?? null,
     plannedWorksiteArrivalMinutes: arrival,
+    plannedPickupLabel: composePlannedPickupLabel(
+      window?.start ?? null,
+      window?.end ?? null,
+    ),
+    plannedDestinationLabel: composePlannedDestinationLabel(arrival),
     worksiteName: input.worksiteName,
     workplaceName: input.workplaceName,
     worksiteApproxLatitude: input.worksiteApproxLatitude ?? null,

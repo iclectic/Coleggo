@@ -233,6 +233,7 @@
 | Structured vehicle details | Done | `docs/pilot_vehicle_details_execution_report.md` |
 | Passenger boarded signal | Done | `docs/pilot_passenger_boarded_execution_report.md` |
 | Worksite public map coords | Done | `docs/pilot_worksite_coords_execution_report.md` |
+| Planned ETA labels | Done | `docs/pilot_planned_eta_labels_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
