@@ -4848,6 +4848,26 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
         || 'Colleague',
     }),
   );
+  const travellingToWorksiteAttendances = journey.attendances.filter(
+    (a: {
+      boardedAt: Date | null;
+      passengerArrivedAtWorksiteAt: Date | null;
+      status: AttendanceStatus;
+    }) =>
+      Boolean(a.boardedAt)
+      && !a.passengerArrivedAtWorksiteAt
+      && a.status !== AttendanceStatus.notTravelling,
+  );
+  const travellingToWorksiteCount = travellingToWorksiteAttendances.length;
+  const travellingToWorksiteMembers = travellingToWorksiteAttendances.map(
+    (a: { profileId: string; profile?: { firstName?: string } }) => ({
+      profileId: a.profileId,
+      firstName:
+        a.profile?.firstName?.trim()
+        || membershipNameById.get(a.profileId)
+        || 'Colleague',
+    }),
+  );
   const myAck = journey.attendances.find((a: { profileId: string }) => a.profileId === currentProfileId);
   const myMembership = journey.circle.memberships?.find(
     (member: { profileId: string; role: MembershipRole; paused?: boolean }) =>
@@ -5127,6 +5147,10 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     expectedAtPickupByMe:
       myAck?.status === AttendanceStatus.travelling && !myAck?.boardedAt,
     expectedAtPickupMembers,
+    travellingToWorksiteCount,
+    travellingToWorksiteByMe:
+      Boolean(myAck?.boardedAt) && !myAck?.passengerArrivedAtWorksiteAt,
+    travellingToWorksiteMembers,
     boardedCount,
     boardedByMe: Boolean(myAck?.boardedAt),
     canMarkBoarded,
