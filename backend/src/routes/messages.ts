@@ -98,7 +98,12 @@ router.post('/circles/:id/messages', requireAuth, withIdempotency, async (req: A
 
   const sharedLimit = checkRateLimit(`message:${profile.id}`, MESSAGE_RATE_LIMIT, MESSAGE_RATE_WINDOW_MS);
   if (!sharedLimit.allowed) {
-    respondRateLimited(res, sharedLimit, 'Message rate limit exceeded. Please wait a minute.');
+    await respondRateLimited(
+      res,
+      sharedLimit,
+      'Message rate limit exceeded. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'message' },
+    );
     return;
   }
   const recentCount = await prisma.message.count({
@@ -108,10 +113,11 @@ router.post('/circles/:id/messages', requireAuth, withIdempotency, async (req: A
     },
   });
   if (recentCount >= MESSAGE_RATE_LIMIT) {
-    respondRateLimited(
+    await respondRateLimited(
       res,
       { retryAfterSeconds: Math.ceil(MESSAGE_RATE_WINDOW_MS / 1000) },
       'Message rate limit exceeded. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'message' },
     );
     return;
   }

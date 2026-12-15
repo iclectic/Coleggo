@@ -183,6 +183,7 @@
 | Outbox rate-limit retry | Done | `docs/pilot_outbox_rate_limit_execution_report.md` |
 | Outbox Retry-After delayed flush | Done | `docs/pilot_outbox_retry_after_execution_report.md` |
 | Rate-limit exceeded audit | Done | `docs/pilot_rate_limit_audit_execution_report.md` |
+| Message rate-limit audit | Done | `docs/pilot_message_rate_audit_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

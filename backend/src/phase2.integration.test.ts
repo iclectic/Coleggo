@@ -537,6 +537,36 @@ describe('Phase 2 workplace operating system', () => {
       .set('Authorization', `Bearer ${organiserToken}`);
     expect(messagesReadLimited.status).toBe(429);
     expect(messagesReadLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+
+    resetRateLimits();
+    for (let i = 0; i < 20; i += 1) {
+      const probe = await request(app)
+        .post(`/circles/${circleId}/messages`)
+        .set('Authorization', `Bearer ${passengerToken}`)
+        .set('Idempotency-Key', `msg-rate-probe-${i}`)
+        .send({ body: `Rate probe ${i}` });
+      expect([201, 429]).toContain(probe.status);
+    }
+    const messageSendLimited = await request(app)
+      .post(`/circles/${circleId}/messages`)
+      .set('Authorization', `Bearer ${passengerToken}`)
+      .set('Idempotency-Key', 'msg-rate-probe-limited')
+      .send({ body: 'Rate probe limited' });
+    expect(messageSendLimited.status).toBe(429);
+    expect(messageSendLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    const messageLimitEvents = await prisma.domainEvent.findMany({
+      where: { type: 'rate_limit_exceeded' },
+      orderBy: { createdAt: 'desc' },
+      take: 10,
+    });
+    expect(messageLimitEvents.length).toBeGreaterThan(0);
+    expect(
+      messageLimitEvents.some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'message';
+      }),
+    ).toBe(true);
+    resetRateLimits();
     resetRateLimits();
 
     const notesBeforeRisky = await request(app)
