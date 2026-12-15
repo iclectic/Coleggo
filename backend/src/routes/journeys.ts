@@ -27,6 +27,8 @@ import {
 import { assertTransition } from '../lib/journeyStates';
 import {
   completedNextJourneyWindowStart,
+  pickEarliestActiveNextJourney,
+  pickEarliestCompletedNextJourney,
   preferActiveNextJourney,
 } from '../lib/nextJourney';
 import { notifyUser } from '../lib/notifyUser';
@@ -127,11 +129,12 @@ router.get('/next', requireAuth, async (req: AuthRequest, res) => {
     res.status(404).json({ error: 'Profile not found' });
     return;
   }
-  const membership = await prisma.circleMembership.findFirst({
-    where: { profileId: profile.id },
-    include: { circle: true },
+  const memberships = await prisma.circleMembership.findMany({
+    where: { profileId: profile.id, paused: false },
+    select: { circleId: true },
   });
-  if (!membership) {
+  const circleIds = [...new Set(memberships.map((member) => member.circleId))];
+  if (circleIds.length === 0) {
     res.json({ journey: null });
     return;
   }
@@ -156,9 +159,9 @@ router.get('/next', requireAuth, async (req: AuthRequest, res) => {
       },
     },
   } as const;
-  const activeJourney = await prisma.journeyOccurrence.findFirst({
+  const activeCandidates = await prisma.journeyOccurrence.findMany({
     where: {
-      circleId: membership.circleId,
+      circleId: { in: circleIds },
       state: {
         in: [
           JourneyState.scheduled,
@@ -170,11 +173,12 @@ router.get('/next', requireAuth, async (req: AuthRequest, res) => {
     orderBy: { scheduledFor: 'asc' },
     include: nextJourneyInclude,
   });
-  const completedToday = activeJourney
-    ? null
-    : await prisma.journeyOccurrence.findFirst({
+  const activeJourney = pickEarliestActiveNextJourney(activeCandidates);
+  const completedCandidates = activeJourney
+    ? []
+    : await prisma.journeyOccurrence.findMany({
       where: {
-        circleId: membership.circleId,
+        circleId: { in: circleIds },
         state: JourneyState.completed,
         scheduledFor: { gte: startOfToday },
         driverMarkedCompleteAt: { gte: completedWindowStart },
@@ -182,12 +186,16 @@ router.get('/next', requireAuth, async (req: AuthRequest, res) => {
       orderBy: { scheduledFor: 'asc' },
       include: nextJourneyInclude,
     });
+  const completedToday = pickEarliestCompletedNextJourney(completedCandidates);
   const journey = preferActiveNextJourney(activeJourney, completedToday);
   if (!journey) {
-    res.json({ journey: null });
+    res.json({ journey: null, circleCount: circleIds.length });
     return;
   }
-  res.json({ journey: await toJourneyDto(journey, profile.id) });
+  res.json({
+    journey: await toJourneyDto(journey, profile.id),
+    circleCount: circleIds.length,
+  });
 });
 
 router.post('/:id/confirm', requireAuth, withIdempotency, async (req: AuthRequest, res) => {

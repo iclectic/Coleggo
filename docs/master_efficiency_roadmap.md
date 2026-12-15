@@ -577,6 +577,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 334. Clear mistaken peer commute feedback for one colleague. **Done** (`docs/pilot_clear_feedback_execution_report.md`).
 335. Bulk clear-all peer commute feedback in one tap. **Done** (`docs/pilot_clear_all_feedback_execution_report.md`).
 336. Show and change submitted peer commute feedback tags. **Done** (`docs/pilot_feedback_tags_execution_report.md`).
+337. Multi-Circle next-journey selection across active memberships. **Done** (`docs/pilot_multi_circle_next_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

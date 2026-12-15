@@ -33,3 +33,37 @@ export function preferActiveNextJourney<T extends { state: JourneyState | string
   }
   return null;
 }
+
+/**
+ * Among active journeys from several Circles, pick the earliest scheduled one.
+ * Ties keep the first stable candidate in input order.
+ */
+export function pickEarliestActiveNextJourney<
+  T extends { state: JourneyState | string; scheduledFor: Date | string },
+>(candidates: T[]): T | null {
+  const active = candidates.filter((item) => isActiveNextJourneyState(item.state));
+  if (active.length === 0) return null;
+  return active.reduce((earliest, candidate) => {
+    const earliestAt = new Date(earliest.scheduledFor).getTime();
+    const candidateAt = new Date(candidate.scheduledFor).getTime();
+    return candidateAt < earliestAt ? candidate : earliest;
+  });
+}
+
+/**
+ * Among completed journeys still inside the clear-complete window, pick the
+ * earliest scheduled one across Circles.
+ */
+export function pickEarliestCompletedNextJourney<
+  T extends { state: JourneyState | string; scheduledFor: Date | string },
+>(candidates: T[]): T | null {
+  const completed = candidates.filter(
+    (item) => item.state === JourneyState.completed,
+  );
+  if (completed.length === 0) return null;
+  return completed.reduce((earliest, candidate) => {
+    const earliestAt = new Date(earliest.scheduledFor).getTime();
+    const candidateAt = new Date(candidate.scheduledFor).getTime();
+    return candidateAt < earliestAt ? candidate : earliest;
+  });
+}

@@ -3,6 +3,8 @@ import {
   COMPLETED_NEXT_JOURNEY_WINDOW_MS,
   completedNextJourneyWindowStart,
   isActiveNextJourneyState,
+  pickEarliestActiveNextJourney,
+  pickEarliestCompletedNextJourney,
   preferActiveNextJourney,
 } from './nextJourney';
 
@@ -53,5 +55,49 @@ describe('completedNextJourneyWindowStart', () => {
     expect(completedNextJourneyWindowStart(now).toISOString()).toBe(
       new Date(now.getTime() - COMPLETED_NEXT_JOURNEY_WINDOW_MS).toISOString(),
     );
+  });
+});
+
+describe('pickEarliestActiveNextJourney', () => {
+  it('picks the earliest active journey across Circles', () => {
+    const later = {
+      id: 'later',
+      state: JourneyState.confirmed,
+      scheduledFor: '2026-12-15T08:00:00.000Z',
+    };
+    const earlier = {
+      id: 'earlier',
+      state: JourneyState.scheduled,
+      scheduledFor: '2026-12-15T07:00:00.000Z',
+    };
+    expect(pickEarliestActiveNextJourney([later, earlier])).toEqual(earlier);
+  });
+
+  it('ignores completed candidates when selecting active', () => {
+    expect(
+      pickEarliestActiveNextJourney([
+        {
+          id: 'done',
+          state: JourneyState.completed,
+          scheduledFor: '2026-12-15T06:00:00.000Z',
+        },
+      ]),
+    ).toBeNull();
+  });
+});
+
+describe('pickEarliestCompletedNextJourney', () => {
+  it('picks the earliest completed journey across Circles', () => {
+    const later = {
+      id: 'later-done',
+      state: JourneyState.completed,
+      scheduledFor: '2026-12-15T09:00:00.000Z',
+    };
+    const earlier = {
+      id: 'earlier-done',
+      state: JourneyState.completed,
+      scheduledFor: '2026-12-15T08:00:00.000Z',
+    };
+    expect(pickEarliestCompletedNextJourney([later, earlier])).toEqual(earlier);
   });
 });
