@@ -669,5 +669,63 @@ describe('Pilot hardening steps', () => {
         return payload?.keyPrefix === 'transfer-organiser';
       }),
     ).toBe(true);
+    resetRateLimits();
+
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const response = await request(app)
+        .post('/requests/probe-cancel/cancel')
+        .set('Authorization', `Bearer ${token}`)
+        .set('Idempotency-Key', `harden-request-cancel-probe-${attempt}`)
+        .send({});
+      expect([400, 404, 429]).toContain(response.status);
+    }
+    const requestCancelLimited = await request(app)
+      .post('/requests/probe-cancel/cancel')
+      .set('Authorization', `Bearer ${token}`)
+      .set('Idempotency-Key', 'harden-request-cancel-probe-overflow')
+      .send({});
+    expect(requestCancelLimited.status).toBe(429);
+    expect(requestCancelLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'request-cancel';
+      }),
+    ).toBe(true);
+    resetRateLimits();
+
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      const response = await request(app)
+        .post(`/circles/${circleId}/pause-participation`)
+        .set('Authorization', `Bearer ${token}`)
+        .set('Idempotency-Key', `harden-pause-participation-probe-${attempt}`)
+        .send({});
+      expect([400, 429]).toContain(response.status);
+    }
+    const pauseParticipationLimited = await request(app)
+      .post(`/circles/${circleId}/pause-participation`)
+      .set('Authorization', `Bearer ${token}`)
+      .set('Idempotency-Key', 'harden-pause-participation-probe-overflow')
+      .send({});
+    expect(pauseParticipationLimited.status).toBe(429);
+    expect(pauseParticipationLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'pause-participation';
+      }),
+    ).toBe(true);
   });
 });
