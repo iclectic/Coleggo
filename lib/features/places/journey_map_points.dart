@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:latlong2/latlong.dart';
 
 import '../../data/models/location_share_pin.dart';
@@ -20,6 +22,48 @@ double meetingPinCameraZoom({required bool settle}) =>
 /// Snack copy after detecting a preferred city from the map screen.
 String cityDetectedSnackMessage(String cityName) =>
     'Maps will frame around $cityName.';
+
+/// Prompt when the device looks nearer a different curated city.
+const double kPreferredCityMismatchKm = 80;
+
+/// Great-circle distance in kilometres between two WGS84 points.
+double haversineKm(
+  double lat1,
+  double lng1,
+  double lat2,
+  double lng2,
+) {
+  const earthRadiusKm = 6371.0;
+  final dLat = _degreesToRadians(lat2 - lat1);
+  final dLng = _degreesToRadians(lng2 - lng1);
+  final a = math.sin(dLat / 2) * math.sin(dLat / 2) +
+      math.cos(_degreesToRadians(lat1)) *
+          math.cos(_degreesToRadians(lat2)) *
+          math.sin(dLng / 2) *
+          math.sin(dLng / 2);
+  return 2 * earthRadiusKm * math.asin(math.min(1, math.sqrt(a)));
+}
+
+double _degreesToRadians(double degrees) => degrees * math.pi / 180;
+
+/// Whether to offer switching the preferred map city.
+bool shouldPromptPreferredCityMismatch({
+  required String preferredCityId,
+  required String nearestCityId,
+  required double distanceFromPreferredKm,
+  double thresholdKm = kPreferredCityMismatchKm,
+}) {
+  if (preferredCityId.isEmpty || nearestCityId.isEmpty) return false;
+  if (preferredCityId == nearestCityId) return false;
+  return distanceFromPreferredKm >= thresholdKm;
+}
+
+/// Banner copy when the device looks nearer another curated city.
+String preferredCityMismatchMessage({
+  required String preferredCityName,
+  required String nearerCityName,
+}) =>
+    'You appear nearer to $nearerCityName than $preferredCityName. Switch the map?';
 
 /// Collects map centres for the city map camera fit.
 List<LatLng> buildJourneyMapPoints({

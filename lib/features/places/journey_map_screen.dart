@@ -40,6 +40,8 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
   String? _highlightedCircleName;
   bool _pulseHighlightedPin = false;
   Timer? _pulseTimer;
+  WorldCity? _suggestedCity;
+  String? _dismissedMismatchCityId;
   bool _loading = true;
 
   @override
@@ -137,8 +139,29 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
 
     final device = await notifier.readDeviceLocationFix();
     LatLng? devicePoint;
+    WorldCity? suggestedCity;
     if (device.isOk && device.fix != null) {
       devicePoint = LatLng(device.fix!.latitude, device.fix!.longitude);
+      final nearest = await notifier.nearestWorldCity(
+        latitude: device.fix!.latitude,
+        longitude: device.fix!.longitude,
+      );
+      if (nearest != null) {
+        final distanceKm = haversineKm(
+          city.latitude,
+          city.longitude,
+          device.fix!.latitude,
+          device.fix!.longitude,
+        );
+        final shouldPrompt = shouldPromptPreferredCityMismatch(
+          preferredCityId: city.id,
+          nearestCityId: nearest.id,
+          distanceFromPreferredKm: distanceKm,
+        );
+        if (shouldPrompt && nearest.id != _dismissedMismatchCityId) {
+          suggestedCity = nearest;
+        }
+      }
     }
 
     if (!mounted) return;
@@ -154,12 +177,35 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
       _devicePoint = devicePoint;
       _highlightedPlaceId = highlight.placeId;
       _highlightedCircleName = highlight.circleName;
+      _suggestedCity = suggestedCity;
       _loading = false;
     });
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _fitPins();
+    });
+  }
+
+  Future<void> _acceptSuggestedCity(WorldCity city) async {
+    await ref.read(appControllerProvider.notifier).savePreferredCity(city);
+    if (!mounted) return;
+    setState(() {
+      _suggestedCity = null;
+      _dismissedMismatchCityId = null;
+    });
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(
+      SnackBar(content: Text(cityDetectedSnackMessage(city.name))),
+    );
+    await _load();
+  }
+
+  void _dismissSuggestedCity() {
+    final suggested = _suggestedCity;
+    setState(() {
+      _dismissedMismatchCityId = suggested?.id;
+      _suggestedCity = null;
     });
   }
 
@@ -492,6 +538,36 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
       ),
       body: Column(
         children: [
+          if (_suggestedCity != null)
+            Material(
+              color: Theme.of(context).colorScheme.secondaryContainer,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        preferredCityMismatchMessage(
+                          preferredCityName: _city.name,
+                          nearerCityName: _suggestedCity!.name,
+                        ),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: _loading ? null : _dismissSuggestedCity,
+                      child: const Text('Keep'),
+                    ),
+                    FilledButton(
+                      onPressed: _loading
+                          ? null
+                          : () => _acceptSuggestedCity(_suggestedCity!),
+                      child: const Text('Switch'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: Text(
