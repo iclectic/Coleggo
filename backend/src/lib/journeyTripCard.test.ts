@@ -83,11 +83,31 @@ describe('buildJourneyTripCard', () => {
       driverArrivedAtPickupAt: '2026-12-15T07:12:00.000Z',
       driverUnderwayToWorksiteAt: '2026-12-15T07:18:00.000Z',
       canMarkJourneyUnderway: true,
+      canMarkArrivedAtWorksite: true,
     });
     expect(card.driverUnderwayToWorksite).toBe(true);
     expect(card.driverArrivedAtPickup).toBe(false);
     expect(card.canMarkJourneyUnderway).toBe(false);
+    expect(card.canMarkArrivedAtWorksite).toBe(true);
     expect(card.timingNote).toMatch(/underway/i);
+  });
+
+  it('marks arrived at worksite without claiming live GPS confirmation', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverDepartedForPickupAt: '2026-12-15T07:05:00.000Z',
+      driverArrivedAtPickupAt: '2026-12-15T07:12:00.000Z',
+      driverUnderwayToWorksiteAt: '2026-12-15T07:18:00.000Z',
+      driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
+      canMarkArrivedAtWorksite: true,
+    });
+    expect(card.driverArrivedAtWorksite).toBe(true);
+    expect(card.driverUnderwayToWorksite).toBe(false);
+    expect(card.canMarkArrivedAtWorksite).toBe(false);
+    expect(card.timingNote).toMatch(/arrival at worksite/i);
   });
 
   it('tolerates a missing meeting point and invalid window', () => {

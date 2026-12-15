@@ -124,3 +124,7 @@ export const WORKPLACE_VERIFICATION_REQUIRED_FOR_ARRIVED_MESSAGE =
 /** Underway trust: current workplace verification is required before signalling the shared commute to worksite. */
 export const WORKPLACE_VERIFICATION_REQUIRED_FOR_UNDERWAY_MESSAGE =
   'Verify your workplace email before marking that the commute to worksite is underway.';
+
+/** Worksite arrival trust: current workplace verification is required before signalling arrival at worksite. */
+export const WORKPLACE_VERIFICATION_REQUIRED_FOR_WORKSITE_ARRIVED_MESSAGE =
+  'Verify your workplace email before marking that you have arrived at worksite.';

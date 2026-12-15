@@ -352,7 +352,15 @@ class _NextJourneyCard extends ConsumerWidget {
               ),
             ],
           ],
-          if (journey?.tripCard?.driverUnderwayToWorksite == true) ...[
+          if (journey?.tripCard?.driverArrivedAtWorksite == true) ...[
+            const SizedBox(height: 8),
+            Text(
+              journey!.tripCard!.worksiteName == null
+                  ? 'Arrived at worksite'
+                  : 'Arrived at ${journey!.tripCard!.worksiteName}',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+          ] else if (journey?.tripCard?.driverUnderwayToWorksite == true) ...[
             const SizedBox(height: 8),
             Text(
               journey!.tripCard!.worksiteName == null
@@ -402,6 +410,15 @@ class _NextJourneyCard extends ConsumerWidget {
                   .read(appControllerProvider.notifier)
                   .markJourneyUnderway(journey!.id),
               child: const Text('Mark commute underway'),
+            ),
+          ],
+          if (journey?.tripCard?.canMarkArrivedAtWorksite == true) ...[
+            const SizedBox(height: 8),
+            FilledButton(
+              onPressed: () => ref
+                  .read(appControllerProvider.notifier)
+                  .markArrivedAtWorksite(journey!.id),
+              child: const Text('Mark arrived at worksite'),
             ),
           ],
           if (journey?.tripCard?.vehicleSummary != null) ...[
