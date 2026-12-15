@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma';
+import { checkRateLimit } from '../lib/rateLimit';
 import { paramId, requireAuth, type AuthRequest } from '../middleware/auth';
 
 const router = Router();
@@ -41,6 +42,11 @@ function publicProfile(profile: {
 
 /** Worksite colleague directory (no exact addresses or coordinates). */
 router.get('/', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`profiles:${req.userId ?? 'unknown'}`, 30, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({ error: 'Too many profile directory requests. Try again shortly.' });
+    return;
+  }
   const me = await prisma.profile.findUnique({
     where: { userId: req.userId },
     include: { worksite: true },
@@ -64,6 +70,11 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.get('/:id', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`profiles:${req.userId ?? 'unknown'}`, 30, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({ error: 'Too many profile directory requests. Try again shortly.' });
+    return;
+  }
   const id = paramId(req, 'id');
   if (!id) {
     res.status(400).json({ error: 'Invalid id' });

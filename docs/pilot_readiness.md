@@ -158,6 +158,7 @@
 | Membership pause participation rate limit | Done | `docs/pilot_pause_participation_limit_execution_report.md` |
 | Notification mark-read rate limit | Done | `docs/pilot_notif_read_limit_execution_report.md` |
 | Match ranking rate limit | Done | `docs/pilot_match_limit_execution_report.md` |
+| Colleague profile directory rate limit | Done | `docs/pilot_profiles_limit_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
