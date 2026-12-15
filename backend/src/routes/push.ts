@@ -22,10 +22,15 @@ function tokenSuffix(token: string): string {
   return token.slice(-4);
 }
 
-router.get('/provider', requireAuth, (req: AuthRequest, res) => {
+router.get('/provider', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`push-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many push status reads. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many push status reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'push-read' },
+    );
     return;
   }
   res.json(getPushProviderStatus());
@@ -95,7 +100,12 @@ router.post('/devices', requireAuth, async (req: AuthRequest, res) => {
 router.get('/devices', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`push-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many push status reads. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many push status reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'push-read' },
+    );
     return;
   }
   const devices = await prisma.devicePushToken.findMany({
@@ -152,7 +162,12 @@ router.delete('/devices/:token', requireAuth, async (req: AuthRequest, res) => {
 router.get('/deliveries', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`push-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many push status reads. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many push status reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'push-read' },
+    );
     return;
   }
   if (process.env.NODE_ENV === 'production' && process.env.ALLOW_PUSH_INSPECTION !== 'true') {

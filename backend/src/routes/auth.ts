@@ -377,7 +377,12 @@ router.post('/login', async (req, res) => {
 router.get('/oidc/status', async (req, res) => {
   const rate = checkRateLimit(`auth-status:${req.ip ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many auth status reads. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many auth status reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'auth-status' },
+    );
     return;
   }
   const config = getRuntimeConfig();
@@ -554,7 +559,12 @@ router.post('/oidc/callback', async (req, res) => {
 router.get('/oauth/status', async (req, res) => {
   const rate = checkRateLimit(`auth-status:${req.ip ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many auth status reads. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many auth status reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'auth-status' },
+    );
     return;
   }
   const config = getRuntimeConfig();
@@ -568,7 +578,12 @@ router.get('/oauth/status', async (req, res) => {
 router.get('/oauth/:provider/status', async (req, res) => {
   const rate = checkRateLimit(`auth-status:${req.ip ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many auth status reads. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many auth status reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'auth-status' },
+    );
     return;
   }
   const provider = String(req.params.provider ?? '');
@@ -910,7 +925,12 @@ router.post('/oauth/:provider/link', requireAuth, async (req: AuthRequest, res) 
 router.get('/oauth/identities', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`auth-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many account reads. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many account reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'auth-read' },
+    );
     return;
   }
   const user = await prisma.user.findUnique({
@@ -1359,7 +1379,12 @@ router.post('/logout-all', requireAuth, async (req: AuthRequest, res) => {
 router.get('/me', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`auth-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many account reads. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many account reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'auth-read' },
+    );
     return;
   }
   const user = await prisma.user.findUnique({
@@ -1460,7 +1485,12 @@ router.post('/verify-workplace', requireAuth, async (req: AuthRequest, res) => {
 router.get('/preferences', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`auth-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many account reads. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many account reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'auth-read' },
+    );
     return;
   }
   const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
@@ -1545,7 +1575,12 @@ router.patch('/preferences', requireAuth, async (req: AuthRequest, res) => {
 router.get('/privacy-status', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`auth-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many account reads. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many account reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'auth-read' },
+    );
     return;
   }
   const user = await prisma.user.findUnique({

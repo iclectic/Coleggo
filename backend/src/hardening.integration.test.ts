@@ -1068,5 +1068,55 @@ describe('Pilot hardening steps', () => {
         return payload?.keyPrefix === 'register-account';
       }),
     ).toBe(true);
+    resetRateLimits();
+
+    for (let attempt = 0; attempt < 60; attempt += 1) {
+      const response = await request(app)
+        .get('/metrics/efficiency')
+        .set('Authorization', `Bearer ${token}`);
+      expect([200, 429]).toContain(response.status);
+    }
+    const metricsLimited = await request(app)
+      .get('/metrics/efficiency')
+      .set('Authorization', `Bearer ${token}`);
+    expect(metricsLimited.status).toBe(429);
+    expect(metricsLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'metrics';
+      }),
+    ).toBe(true);
+    resetRateLimits();
+
+    for (let attempt = 0; attempt < 60; attempt += 1) {
+      const response = await request(app)
+        .get('/auth/me')
+        .set('Authorization', `Bearer ${token}`);
+      expect([200, 429]).toContain(response.status);
+    }
+    const authReadLimited = await request(app)
+      .get('/auth/me')
+      .set('Authorization', `Bearer ${token}`);
+    expect(authReadLimited.status).toBe(429);
+    expect(authReadLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    expect(
+      (
+        await prisma.domainEvent.findMany({
+          where: { type: 'rate_limit_exceeded' },
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).some((event) => {
+        const payload = event.payload as { keyPrefix?: string } | null;
+        return payload?.keyPrefix === 'auth-read';
+      }),
+    ).toBe(true);
   });
 });

@@ -56,7 +56,12 @@ async function requireLegalHoldManager(req: AuthRequest, res: import('express').
 router.get('/', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`legal-holds-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many legal hold list reads. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many legal hold list reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'legal-holds-read' },
+    );
     return;
   }
   const profile = await prisma.profile.findUnique({

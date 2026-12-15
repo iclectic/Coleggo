@@ -41,7 +41,12 @@ async function checkManualJobRate(
 router.get('/catalog', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`jobs-catalog:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
-    respondRateLimited(res, rate, 'Too many job catalogue reads. Try again shortly.');
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many job catalogue reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'jobs-catalog' },
+    );
     return;
   }
   const allowed =
