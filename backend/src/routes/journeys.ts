@@ -27,6 +27,7 @@ import {
   PASSENGER_DELAY_MINUTE_PRESETS,
   areAllBoardedArrivedAtWorksite,
   areAllEligiblePassengersThanked,
+  areAllTravellingPassengersBoarded,
   buildJourneyTripCard,
   composeDriverDelayLabel,
   composePassengerDelayLabel,
@@ -7506,6 +7507,10 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     canClearDriverReadyToBoard,
     canMarkJourneyUnderway,
     canClearJourneyUnderway,
+    allTravellingBoarded: areAllTravellingPassengersBoarded({
+      driverProfileId: journey.driverId ?? leadMembership?.profileId ?? null,
+      attendances: journey.attendances ?? [],
+    }),
     canMarkArrivedAtWorksite,
     canClearArrivedAtWorksite,
     journeyCompleted,

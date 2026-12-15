@@ -147,6 +147,14 @@ export type JourneyTripCard = {
   canClearDriverReadyToBoard: boolean;
   canMarkJourneyUnderway: boolean;
   canClearJourneyUnderway: boolean;
+  /** True when every travelling passenger has boarded and the driver has not marked underway. */
+  allTravellingBoarded: boolean;
+  /** Banner copy when allTravellingBoarded is true. */
+  allTravellingBoardedLabel: string | null;
+  /** True when the driver should mark commute underway after all travelling passengers boarded. */
+  suggestMarkJourneyUnderway: boolean;
+  /** Prompt copy when suggestMarkJourneyUnderway is true. */
+  suggestMarkJourneyUnderwayLabel: string | null;
   canMarkArrivedAtWorksite: boolean;
   canClearArrivedAtWorksite: boolean;
   /** True when the driver should confirm arrival after all boarded colleagues marked worksite arrival. */
@@ -691,6 +699,30 @@ export function areAllBoardedArrivedAtWorksite(
 }
 
 /**
+ * True when every confirmed travelling passenger (excluding the driver) has boarded.
+ * Manual signals only; not live GPS or seat sensors.
+ */
+export function areAllTravellingPassengersBoarded(input: {
+  driverProfileId?: string | null;
+  attendances: Array<{
+    profileId?: string | null;
+    boardedAt?: Date | string | null;
+    status?: string | null;
+  }>;
+}): boolean {
+  const driverId = input.driverProfileId?.trim() || null;
+  const expected = input.attendances.filter((row) => {
+    if (!row.profileId || row.status === 'notTravelling') return false;
+    if (driverId && row.profileId === driverId) return false;
+    return row.status === 'travelling' || Boolean(row.boardedAt);
+  });
+  return (
+    expected.length > 0
+    && expected.every((row) => Boolean(row.boardedAt))
+  );
+}
+
+/**
  * True when at least one eligible passenger exists and every eligible passenger has thanked the driver.
  * Eligible passengers are active non-driver members who have not skipped today.
  */
@@ -1109,6 +1141,8 @@ export function composeTripSummaryCopy(input: {
   waitingAtPickupLabel?: string | null;
   spottedVehicleLabel?: string | null;
   boardedLabel?: string | null;
+  allTravellingBoardedLabel?: string | null;
+  suggestMarkJourneyUnderwayLabel?: string | null;
   passengerArrivedAtWorksiteLabel?: string | null;
   allBoardedArrivedAtWorksiteLabel?: string | null;
   suggestLeaveFeedbackLabel?: string | null;
@@ -1195,6 +1229,12 @@ export function composeTripSummaryCopy(input: {
       : null,
     input.boardedLabel?.trim()
       ? `Boarded: ${input.boardedLabel.trim()}`
+      : null,
+    input.allTravellingBoardedLabel?.trim()
+      ? `Boarded check: ${input.allTravellingBoardedLabel.trim()}`
+      : null,
+    input.suggestMarkJourneyUnderwayLabel?.trim()
+      ? `Underway: ${input.suggestMarkJourneyUnderwayLabel.trim()}`
       : null,
     input.passengerArrivedAtWorksiteLabel?.trim()
       ? `At worksite: ${input.passengerArrivedAtWorksiteLabel.trim()}`
@@ -1496,6 +1536,7 @@ export function buildJourneyTripCard(input: {
   canClearDriverReadyToBoard?: boolean;
   canMarkJourneyUnderway?: boolean;
   canClearJourneyUnderway?: boolean;
+  allTravellingBoarded?: boolean;
   canMarkArrivedAtWorksite?: boolean;
   canClearArrivedAtWorksite?: boolean;
   journeyCompleted?: boolean;
@@ -1682,6 +1723,21 @@ export function buildJourneyTripCard(input: {
   const suggestMarkArrivedAtWorksiteLabel = suggestMarkArrivedAtWorksite
     ? 'Colleagues have marked arrival. Confirm arrived at worksite when ready.'
     : null;
+  const canMarkJourneyUnderway =
+    Boolean(input.canMarkJourneyUnderway) && !underwayAt && !arrivedWorksite;
+  const allTravellingBoarded =
+    Boolean(input.allTravellingBoarded)
+    && !underwayAt
+    && !arrivedWorksite
+    && !journeyCompleted;
+  const allTravellingBoardedLabel = allTravellingBoarded
+    ? 'All travelling colleagues have boarded'
+    : null;
+  const suggestMarkJourneyUnderway =
+    allTravellingBoarded && canMarkJourneyUnderway;
+  const suggestMarkJourneyUnderwayLabel = suggestMarkJourneyUnderway
+    ? 'All travelling colleagues have boarded. Mark commute underway when ready.'
+    : null;
   const feedbackPendingMembers = (input.feedbackTargets ?? [])
     .filter((target) => !target.alreadySubmitted)
     .map((target) => ({
@@ -1835,6 +1891,12 @@ export function buildJourneyTripCard(input: {
   } else if (underway) {
     timingNote =
       'Commute to worksite is underway. Planned worksite arrival is still the Circle timetable, not live traffic ETA.';
+  } else if (driverDelayed && allTravellingBoarded) {
+    timingNote =
+      `Driver marked ${driverDelayLabel!.toLowerCase()}. All travelling colleagues have boarded. Mark commute underway when ready. Planned worksite arrival is still the Circle timetable, not live traffic ETA.`;
+  } else if (allTravellingBoarded) {
+    timingNote =
+      'All travelling colleagues have boarded. Mark commute underway when ready. Planned worksite arrival is still the Circle timetable, not live traffic ETA.';
   } else if (driverDelayed && boarded) {
     timingNote =
       `Driver marked ${driverDelayLabel!.toLowerCase()}. One or more colleagues have boarded. Planned worksite arrival is still the Circle timetable, not live traffic ETA.`;
@@ -2497,10 +2559,13 @@ export function buildJourneyTripCard(input: {
       && Boolean(readyToBoardAt)
       && !underwayAt
       && !arrivedWorksiteAt,
-    canMarkJourneyUnderway:
-      Boolean(input.canMarkJourneyUnderway) && !underwayAt && !arrivedWorksiteAt,
+    canMarkJourneyUnderway,
     canClearJourneyUnderway:
       Boolean(input.canClearJourneyUnderway) && Boolean(underwayAt) && !arrivedWorksiteAt,
+    allTravellingBoarded,
+    allTravellingBoardedLabel,
+    suggestMarkJourneyUnderway,
+    suggestMarkJourneyUnderwayLabel,
     canMarkArrivedAtWorksite,
     canClearArrivedAtWorksite:
       Boolean(input.canClearArrivedAtWorksite)
@@ -2828,6 +2893,8 @@ export function buildJourneyTripCard(input: {
         boardedCount: input.boardedCount,
         boardedByMe: input.boardedByMe,
       }),
+      allTravellingBoardedLabel,
+      suggestMarkJourneyUnderwayLabel,
       passengerArrivedAtWorksiteLabel: composePassengerArrivedAtWorksiteLabel({
         members: input.passengerArrivedAtWorksiteMembers,
         passengerArrivedAtWorksiteCount: input.passengerArrivedAtWorksiteCount,
