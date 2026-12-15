@@ -148,7 +148,12 @@ router.get('/next', requireAuth, async (req: AuthRequest, res) => {
     attendances: { include: { profile: true } },
     cancellations: true,
     feedback: {
-      select: { fromProfileId: true, aboutProfileId: true, createdAt: true },
+      select: {
+        fromProfileId: true,
+        aboutProfileId: true,
+        updatedAt: true,
+        tags: true,
+      },
     },
   } as const;
   const activeJourney = await prisma.journeyOccurrence.findFirst({
@@ -6861,7 +6866,12 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
   const feedbackRows = journey.feedback
     ?? await prisma.journeyFeedback.findMany({
       where: { journeyId: journey.id },
-      select: { fromProfileId: true, aboutProfileId: true, updatedAt: true },
+      select: {
+        fromProfileId: true,
+        aboutProfileId: true,
+        updatedAt: true,
+        tags: true,
+      },
     });
   const myFeedbackRows = feedbackRows.filter(
     (row: { fromProfileId: string }) => row.fromProfileId === currentProfileId,
@@ -6869,18 +6879,23 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     fromProfileId: string;
     aboutProfileId: string;
     updatedAt?: Date | string | null;
+    tags?: string[] | null;
   }>;
   const submittedAtByProfileId: Record<string, string> = {};
+  const submittedTagsByProfileId: Record<string, string[]> = {};
   let feedbackSubmittedAt: Date | null = null;
   for (const row of myFeedbackRows) {
     const updatedAt = row.updatedAt;
-    if (!updatedAt) continue;
-    const next = updatedAt instanceof Date ? updatedAt : new Date(updatedAt);
-    if (Number.isNaN(next.getTime())) continue;
-    submittedAtByProfileId[row.aboutProfileId] = next.toISOString();
-    if (!feedbackSubmittedAt || next.getTime() > feedbackSubmittedAt.getTime()) {
-      feedbackSubmittedAt = next;
+    if (updatedAt) {
+      const next = updatedAt instanceof Date ? updatedAt : new Date(updatedAt);
+      if (!Number.isNaN(next.getTime())) {
+        submittedAtByProfileId[row.aboutProfileId] = next.toISOString();
+        if (!feedbackSubmittedAt || next.getTime() > feedbackSubmittedAt.getTime()) {
+          feedbackSubmittedAt = next;
+        }
+      }
     }
+    submittedTagsByProfileId[row.aboutProfileId] = (row.tags ?? []).map(String);
   }
   const feedbackTargets = buildCommuteFeedbackTargets({
     currentProfileId,
@@ -6890,8 +6905,9 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
         firstName: member.profile?.firstName ?? 'Colleague',
       }),
     ),
-    submittedAboutIds: Object.keys(submittedAtByProfileId),
+    submittedAboutIds: myFeedbackRows.map((row) => row.aboutProfileId),
     submittedAtByProfileId,
+    submittedTagsByProfileId,
   });
   const canLeaveFeedback =
     Boolean(myMembership)
@@ -6903,6 +6919,12 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     Boolean(myMembership)
     && !myMembership?.paused
     && Boolean(journey.driverArrivedAtWorksiteAt)
+    && myFeedbackRows.length > 0;
+  const canChangeFeedback =
+    Boolean(myMembership)
+    && !myMembership?.paused
+    && Boolean(journey.driverArrivedAtWorksiteAt)
+    && !journeyCompleted
     && myFeedbackRows.length > 0;
   const thanksAttendances = journey.attendances.filter(
     (a: { thankedDriverAt: Date | null }) => Boolean(a.thankedDriverAt),
@@ -7092,6 +7114,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     feedbackSubmittedAt,
     canLeaveFeedback,
     canClearFeedback,
+    canChangeFeedback,
     feedbackTagOptions: listCommuteFeedbackTagOptions(),
   });
   return {

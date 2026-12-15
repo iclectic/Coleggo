@@ -319,10 +319,15 @@ export type JourneyTripCard = {
     submittedMayBeStale?: boolean;
     suggestRefreshStale?: boolean;
     canClear?: boolean;
+    canChangeTags?: boolean;
+    tags?: string[];
+    tagLabels?: string[];
   }>;
   canLeaveFeedback: boolean;
   /** True when the viewer can clear at least one of their commute feedback rows. */
   canClearFeedback: boolean;
+  /** True when the viewer can change tags on at least one submitted feedback row. */
+  canChangeFeedback: boolean;
   feedbackTagOptions: Array<{
     id: string;
     label: string;
@@ -1497,11 +1502,15 @@ export function buildJourneyTripCard(input: {
     submittedMayBeStale?: boolean;
     suggestRefreshStale?: boolean;
     canClear?: boolean;
+    canChangeTags?: boolean;
+    tags?: string[] | null;
+    tagLabels?: string[] | null;
   }>;
   /** When the viewer last submitted commute feedback for this journey, if known. */
   feedbackSubmittedAt?: Date | string | null;
   canLeaveFeedback?: boolean;
   canClearFeedback?: boolean;
+  canChangeFeedback?: boolean;
   feedbackTagOptions?: Array<{
     id: string;
     label: string;
@@ -2075,6 +2084,10 @@ export function buildJourneyTripCard(input: {
     ? 'This thank-you mark may be out of date. Confirm it is still accurate, or clear it if not.'
     : null;
   const canClearFeedbackAllowed = Boolean(input.canClearFeedback) && arrivedWorksite;
+  const canChangeFeedbackAllowed =
+    Boolean(input.canChangeFeedback ?? input.canClearFeedback)
+    && arrivedWorksite
+    && !journeyCompleted;
   const feedbackTargetsWithStale = (input.feedbackTargets ?? []).map((target) => {
     const alreadySubmitted = Boolean(target.alreadySubmitted);
     const submittedMayBeStale = alreadySubmitted
@@ -2086,6 +2099,18 @@ export function buildJourneyTripCard(input: {
           ? target.canClear
           : canClearFeedbackAllowed
       );
+    const canChangeTags = alreadySubmitted
+      && (
+        typeof target.canChangeTags === 'boolean'
+          ? target.canChangeTags
+          : canChangeFeedbackAllowed
+      );
+    const tags = alreadySubmitted
+      ? (target.tags ?? []).map((tag) => String(tag)).filter((tag) => tag.length > 0)
+      : [];
+    const tagLabels = alreadySubmitted
+      ? (target.tagLabels ?? []).map((label) => String(label).trim()).filter((label) => label.length > 0)
+      : [];
     const suggestRefreshStale =
       alreadySubmitted && submittedMayBeStale && arrivedWorksite && canClear;
     return {
@@ -2094,6 +2119,9 @@ export function buildJourneyTripCard(input: {
       submittedMayBeStale,
       suggestRefreshStale,
       canClear,
+      canChangeTags,
+      tags,
+      tagLabels,
       submittedAgeLabel: alreadySubmitted
         ? (target.submittedAgeLabel
           ?? composeSignalAgeLabel(target.submittedAt, signalNow))
@@ -2105,6 +2133,9 @@ export function buildJourneyTripCard(input: {
   const canClearFeedback =
     canClearFeedbackAllowed
     && feedbackTargetsWithStale.some((target) => target.canClear);
+  const canChangeFeedback =
+    canChangeFeedbackAllowed
+    && feedbackTargetsWithStale.some((target) => target.canChangeTags);
   const suggestRefreshStaleFeedback =
     arrivedWorksite
     && (
@@ -2545,8 +2576,12 @@ export function buildJourneyTripCard(input: {
       submittedMayBeStale: Boolean(target.submittedMayBeStale),
       suggestRefreshStale: Boolean(target.suggestRefreshStale),
       canClear: Boolean(target.canClear),
+      canChangeTags: Boolean(target.canChangeTags),
+      tags: target.tags ?? [],
+      tagLabels: target.tagLabels ?? [],
     })),
     canClearFeedback,
+    canChangeFeedback,
     canLeaveFeedback,
     feedbackTagOptions: input.feedbackTagOptions ?? [],
     feedbackPendingCount,

@@ -16,7 +16,7 @@ Let a passenger clear every peer commute feedback row they left for a journey in
 
 ## Deferred
 
-Timed auto-expiry of feedback after the working day.
+Show and change submitted feedback tags. **Done** in item 336 (`docs/pilot_feedback_tags_execution_report.md`). Timed auto-expiry of feedback after the working day remains open.
 
 ## Proof
 

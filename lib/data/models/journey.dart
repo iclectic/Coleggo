@@ -357,6 +357,9 @@ class CommuteFeedbackTarget {
     this.submittedMayBeStale = false,
     this.suggestRefreshStale = false,
     this.canClear = false,
+    this.canChangeTags = false,
+    this.tags = const [],
+    this.tagLabels = const [],
   });
 
   final String profileId;
@@ -367,6 +370,9 @@ class CommuteFeedbackTarget {
   final bool submittedMayBeStale;
   final bool suggestRefreshStale;
   final bool canClear;
+  final bool canChangeTags;
+  final List<String> tags;
+  final List<String> tagLabels;
 
   factory CommuteFeedbackTarget.fromJson(Map<String, dynamic> json) =>
       CommuteFeedbackTarget(
@@ -380,6 +386,15 @@ class CommuteFeedbackTarget {
         submittedMayBeStale: json['submittedMayBeStale'] == true,
         suggestRefreshStale: json['suggestRefreshStale'] == true,
         canClear: json['canClear'] == true,
+        canChangeTags: json['canChangeTags'] == true,
+        tags: (json['tags'] as List<dynamic>? ?? const [])
+            .map((item) => item.toString())
+            .where((item) => item.isNotEmpty)
+            .toList(),
+        tagLabels: (json['tagLabels'] as List<dynamic>? ?? const [])
+            .map((item) => item.toString())
+            .where((item) => item.trim().isNotEmpty)
+            .toList(),
       );
 }
 
@@ -578,6 +593,7 @@ class JourneyTripCard {
     this.feedbackTargets = const [],
     this.canLeaveFeedback = false,
     this.canClearFeedback = false,
+    this.canChangeFeedback = false,
     this.feedbackTagOptions = const [],
     this.feedbackPendingCount = 0,
     this.feedbackPendingMembers = const [],
@@ -796,6 +812,7 @@ class JourneyTripCard {
   final List<CommuteFeedbackTarget> feedbackTargets;
   final bool canLeaveFeedback;
   final bool canClearFeedback;
+  final bool canChangeFeedback;
   final List<CommuteFeedbackTagOption> feedbackTagOptions;
   final int feedbackPendingCount;
   final List<FeedbackPendingMember> feedbackPendingMembers;
@@ -1120,6 +1137,7 @@ class JourneyTripCard {
             .toList(),
         canLeaveFeedback: json['canLeaveFeedback'] == true,
         canClearFeedback: json['canClearFeedback'] == true,
+        canChangeFeedback: json['canChangeFeedback'] == true,
         feedbackTagOptions:
             (json['feedbackTagOptions'] as List<dynamic>? ?? const [])
                 .whereType<Map<String, dynamic>>()

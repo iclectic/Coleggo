@@ -22,6 +22,10 @@ export type CommuteFeedbackTarget = {
   submittedAt?: string | null;
   /** Relative age for that submission, for example "about 5 minutes ago". */
   submittedAgeLabel?: string | null;
+  /** Behavioural tags the viewer left about this colleague. */
+  tags?: CommuteFeedbackTag[];
+  /** Human-readable labels for those tags. */
+  tagLabels?: string[];
 };
 
 export type CommuteFeedbackTagOption = {
@@ -66,9 +70,15 @@ export function buildCommuteFeedbackTargets(input: {
   members: Array<{ profileId: string; firstName: string }>;
   submittedAboutIds: Iterable<string>;
   submittedAtByProfileId?: Record<string, string | Date | null | undefined>;
+  submittedTagsByProfileId?: Record<
+    string,
+    Iterable<CommuteFeedbackTag | string> | null | undefined
+  >;
 }): CommuteFeedbackTarget[] {
   const submitted = new Set(input.submittedAboutIds);
   const submittedAtByProfileId = input.submittedAtByProfileId ?? {};
+  const submittedTagsByProfileId = input.submittedTagsByProfileId ?? {};
+  const knownTags = new Set(COMMUTE_FEEDBACK_TAGS as readonly string[]);
   return input.members
     .filter((member) => member.profileId !== input.currentProfileId)
     .map((member) => {
@@ -78,12 +88,22 @@ export function buildCommuteFeedbackTargets(input: {
         : rawSubmittedAt instanceof Date
           ? rawSubmittedAt.toISOString()
           : String(rawSubmittedAt);
+      const rawTags = submittedTagsByProfileId[member.profileId];
+      const tags = submitted.has(member.profileId) && rawTags
+        ? [...new Set(
+          [...rawTags]
+            .map((tag) => String(tag))
+            .filter((tag): tag is CommuteFeedbackTag => knownTags.has(tag)),
+        )]
+        : [];
       return {
         profileId: member.profileId,
         firstName: member.firstName,
         alreadySubmitted: submitted.has(member.profileId),
         submittedAt: submitted.has(member.profileId) ? submittedAt : null,
         submittedAgeLabel: null,
+        tags,
+        tagLabels: tags.map((tag) => commuteFeedbackTagLabel(tag)),
       };
     });
 }

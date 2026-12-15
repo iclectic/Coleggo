@@ -1682,6 +1682,33 @@ describe('buildJourneyTripCard', () => {
     expect(card.feedbackTargets.every((target) => target.canClear)).toBe(true);
   });
 
+  it('exposes submitted feedback tags and change affordance', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverArrivedAtWorksiteAt: '2026-12-15T08:00:00.000Z',
+      canClearFeedback: true,
+      canChangeFeedback: true,
+      feedbackTargets: [
+        {
+          profileId: 'p-driver',
+          firstName: 'Amina',
+          alreadySubmitted: true,
+          submittedAt: '2026-12-15T08:05:00.000Z',
+          tags: ['ready_on_time', 'respectful'],
+          tagLabels: ['Ready on time', 'Respectful'],
+        },
+      ],
+      now: '2026-12-15T08:10:00.000Z',
+    });
+    expect(card.canChangeFeedback).toBe(true);
+    expect(card.feedbackTargets[0]?.canChangeTags).toBe(true);
+    expect(card.feedbackTargets[0]?.tags).toEqual(['ready_on_time', 'respectful']);
+    expect(card.feedbackTargets[0]?.tagLabels).toEqual(['Ready on time', 'Respectful']);
+  });
+
   it('uses a longer stale threshold for boarded and worksite arrivals', () => {
     const boarded = buildJourneyTripCard({
       departureWindow: '07:10-07:25',

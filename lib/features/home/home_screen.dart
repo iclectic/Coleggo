@@ -1777,6 +1777,25 @@ class _CommuteFeedbackPanelState
               _doneFeedbackLine(target),
               style: Theme.of(context).textTheme.bodySmall,
             ),
+            if (target.tagLabels.isNotEmpty)
+              Text(
+                'Tags: ${target.tagLabels.join(', ')}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            if (target.canChangeTags) ...[
+              const SizedBox(height: 4),
+              OutlinedButton(
+                onPressed: () {
+                  setState(() {
+                    _selectedProfileId = target.profileId;
+                    _selectedTags
+                      ..clear()
+                      ..addAll(target.tags.take(3));
+                  });
+                },
+                child: Text('Change tags for ${target.firstName}'),
+              ),
+            ],
             if (target.suggestRefreshStale) ...[
               const SizedBox(height: 4),
               OutlinedButton(
@@ -1869,7 +1888,15 @@ class _CommuteFeedbackPanelState
                       _selectedTags.clear();
                     });
                   },
-            child: const Text('Send feedback'),
+            child: Text(
+              widget.targets.any(
+                    (target) =>
+                        target.profileId == _selectedProfileId &&
+                        target.alreadySubmitted,
+                  )
+                  ? 'Update feedback'
+                  : 'Send feedback',
+            ),
           ),
         ],
       ],
