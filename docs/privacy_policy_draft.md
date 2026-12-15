@@ -13,7 +13,7 @@
 Coleggo processes information you provide when creating and using an account:
 
 - account information, including workplace email address and password hash;
-- profile information, including first name, initials, workplace, worksite, broad home area, commute corridor, commute days, journey timing, role, available seats and optional vehicle summary;
+- profile information, including first name, initials, workplace, worksite, broad home area, commute corridor, commute days, journey timing, role, available seats and optional vehicle summary, colour and registration shared with Circle colleagues for pickup recognition;
 - commute-circle membership, requests, attendance, cancellations and in-app notifications;
 - workplace-verification result; and
 - technical information needed to operate and secure the service, such as authentication tokens and service logs.

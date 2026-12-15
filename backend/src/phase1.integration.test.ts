@@ -91,7 +91,9 @@ describe('Phase 1 production seam', () => {
       departureMinutes: 1050,
       role: 'driver',
       availableSeats: 3,
-      vehicleSummary: 'Grey hatchback',
+      vehicleSummary: 'hatchback',
+      vehicleColour: 'Grey',
+      vehicleRegistration: 'ab12 cde',
     });
     expect(organiser.status).toBe(201);
     expect(organiser.body.accessToken).toBeTruthy();
@@ -857,7 +859,10 @@ describe('Phase 1 production seam', () => {
     expect(next.status).toBe(200);
     expect(next.body.journey).toBeTruthy();
     expect(next.body.journey.tripCard.meetingPointLabel).toContain('Sparkbrook');
-    expect(next.body.journey.tripCard.vehicleSummary).toBe('Grey hatchback');
+    expect(next.body.journey.tripCard.vehicleSummary).toBe('hatchback');
+    expect(next.body.journey.tripCard.vehicleColour).toBe('Grey');
+    expect(next.body.journey.tripCard.vehicleRegistration).toBe('AB12 CDE');
+    expect(next.body.journey.tripCard.vehicleDisplay).toBe('Grey hatchback · AB12 CDE');
     expect(next.body.journey.tripCard.departureWindowStartMinutes).toBe(430);
     expect(next.body.journey.tripCard.plannedWorksiteArrivalMinutes).toBe(510);
     expect(next.body.journey.tripCard.timingNote).toMatch(/not live traffic ETA/i);

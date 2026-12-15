@@ -385,6 +385,10 @@ model Profile {
   departureMinutes     Int
   availableSeats       Int                @default(0)
   vehicleSummary       String?
+  /// Optional vehicle colour for colleague recognition at pickup (not a marketplace listing).
+  vehicleColour        String?
+  /// Optional UK registration mark shared with Circle colleagues for pickup recognition.
+  vehicleRegistration  String?
   workplaceVerified    Boolean            @default(false)
   verifiedAt           DateTime?
   /// Quiet hours start minute-of-day (0-1439). Null means no quiet hours.

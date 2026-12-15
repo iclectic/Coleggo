@@ -89,11 +89,11 @@ class ProfileScreen extends ConsumerWidget {
                           'Shift pattern',
                           '${shift.name} · ${shift.dayType.name}',
                         ),
-                      if (profile.vehicleSummary != null)
+                      if (profile.vehicleDisplay != null)
                         _Item(
                           Icons.directions_car_outlined,
-                          'Vehicle summary',
-                          profile.vehicleSummary!,
+                          'Vehicle',
+                          profile.vehicleDisplay!,
                         ),
                     ],
                   ),

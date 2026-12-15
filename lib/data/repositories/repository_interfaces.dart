@@ -44,6 +44,8 @@ abstract interface class AuthRepository {
     required CommuteRole role,
     int availableSeats,
     String? vehicleSummary,
+    String? vehicleColour,
+    String? vehicleRegistration,
   });
   Future<RepositoryResult<AuthUser>> login(String email, String password);
   Future<RepositoryResult<String>> beginOidcLogin({String state = 'coleggo'});

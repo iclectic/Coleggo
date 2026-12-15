@@ -8,12 +8,17 @@ describe('buildJourneyTripCard', () => {
       worksiteName: 'Riverside Gate',
       workplaceName: 'Green Corridor',
       driverFirstName: 'Owen',
-      vehicleSummary: 'Grey hatchback',
+      vehicleSummary: 'hatchback',
+      vehicleColour: 'Grey',
+      vehicleRegistration: 'ab12 cde',
       plannedWorksiteArrivalMinutes: 510,
     });
 
     expect(card.meetingPointLabel).toBe('Station forecourt bay 2');
-    expect(card.vehicleSummary).toBe('Grey hatchback');
+    expect(card.vehicleSummary).toBe('hatchback');
+    expect(card.vehicleColour).toBe('Grey');
+    expect(card.vehicleRegistration).toBe('AB12 CDE');
+    expect(card.vehicleDisplay).toBe('Grey hatchback · AB12 CDE');
     expect(card.departureWindowStartMinutes).toBe(430);
     expect(card.departureWindowEndMinutes).toBe(445);
     expect(card.plannedWorksiteArrivalMinutes).toBe(510);

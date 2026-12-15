@@ -132,6 +132,9 @@ class JourneyTripCard {
     this.progressSteps = const [],
     this.departureWindow,
     this.vehicleSummary,
+    this.vehicleColour,
+    this.vehicleRegistration,
+    this.vehicleDisplay,
     this.driverFirstName,
     this.worksiteName,
     this.workplaceName,
@@ -164,6 +167,9 @@ class JourneyTripCard {
   final List<TripProgressStep> progressSteps;
   final String? departureWindow;
   final String? vehicleSummary;
+  final String? vehicleColour;
+  final String? vehicleRegistration;
+  final String? vehicleDisplay;
   final String? driverFirstName;
   final String? worksiteName;
   final String? workplaceName;
@@ -216,6 +222,9 @@ class JourneyTripCard {
             .toList(),
         departureWindow: json['departureWindow'] as String?,
         vehicleSummary: json['vehicleSummary'] as String?,
+        vehicleColour: json['vehicleColour'] as String?,
+        vehicleRegistration: json['vehicleRegistration'] as String?,
+        vehicleDisplay: json['vehicleDisplay'] as String?,
         driverFirstName: json['driverFirstName'] as String?,
         worksiteName: json['worksiteName'] as String?,
         workplaceName: json['workplaceName'] as String?,

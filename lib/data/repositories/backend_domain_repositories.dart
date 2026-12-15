@@ -82,6 +82,8 @@ class BackendProfileRepository implements ProfileRepository {
         departureMinutes: json['departureMinutes'] as int,
         availableSeats: json['availableSeats'] as int? ?? 0,
         vehicleSummary: json['vehicleSummary'] as String?,
+        vehicleColour: json['vehicleColour'] as String?,
+        vehicleRegistration: json['vehicleRegistration'] as String?,
         verifiedWorkplace: json['verifiedWorkplace'] as bool? ?? false,
       );
 }
@@ -270,6 +272,8 @@ class BackendMatchRepository implements MatchRepository {
         departureMinutes: profileJson['departureMinutes'] as int,
         availableSeats: profileJson['availableSeats'] as int? ?? 0,
         vehicleSummary: profileJson['vehicleSummary'] as String?,
+        vehicleColour: profileJson['vehicleColour'] as String?,
+        vehicleRegistration: profileJson['vehicleRegistration'] as String?,
         verifiedWorkplace: true,
       ),
       score: json['score'] as int,

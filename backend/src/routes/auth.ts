@@ -58,6 +58,8 @@ const registerSchema = z.object({
   role: z.enum(['driver', 'passenger', 'both']),
   availableSeats: z.number().int().default(0),
   vehicleSummary: z.string().optional(),
+  vehicleColour: z.string().max(40).optional(),
+  vehicleRegistration: z.string().regex(/^[A-Za-z0-9 ]{2,10}$/).optional(),
   invitationCode: z.string().min(4).optional(),
 });
 
@@ -78,6 +80,8 @@ const migrateSchema = z.object({
     role: z.enum(['driver', 'passenger', 'both']),
     availableSeats: z.number().int().default(0),
     vehicleSummary: z.string().optional(),
+    vehicleColour: z.string().max(40).optional(),
+    vehicleRegistration: z.string().regex(/^[A-Za-z0-9 ]{2,10}$/).optional(),
   }).optional(),
   commute: z.object({
     days: z.array(z.number().int().min(1).max(7)),
@@ -287,6 +291,8 @@ router.post('/register', async (req, res) => {
           departureMinutes: data.departureMinutes,
           availableSeats: data.availableSeats,
           vehicleSummary: data.vehicleSummary,
+          vehicleColour: data.vehicleColour?.trim() || null,
+          vehicleRegistration: data.vehicleRegistration?.trim().toUpperCase() || null,
         },
       },
     },
@@ -1951,6 +1957,8 @@ router.get('/export', requireAuth, async (req: AuthRequest, res) => {
             departureMinutes: user.profile.departureMinutes,
             availableSeats: user.profile.availableSeats,
             vehicleSummary: user.profile.vehicleSummary,
+            vehicleColour: user.profile.vehicleColour,
+            vehicleRegistration: user.profile.vehicleRegistration,
             workplaceVerified: user.profile.workplaceVerified,
             worksite: {
               id: user.profile.worksite.id,
@@ -2108,6 +2116,10 @@ router.post('/migrate', requireAuth, async (req: AuthRequest, res) => {
       role,
       availableSeats: data.profile?.availableSeats ?? profile.availableSeats,
       vehicleSummary: data.profile?.vehicleSummary ?? profile.vehicleSummary,
+      vehicleColour: data.profile?.vehicleColour?.trim()
+        ?? profile.vehicleColour,
+      vehicleRegistration: data.profile?.vehicleRegistration?.trim().toUpperCase()
+        ?? profile.vehicleRegistration,
     },
   });
 
@@ -2213,6 +2225,8 @@ function toUserDto(user: any) {
           departureMinutes: user.profile.departureMinutes,
           availableSeats: user.profile.availableSeats,
           vehicleSummary: user.profile.vehicleSummary,
+          vehicleColour: user.profile.vehicleColour,
+          vehicleRegistration: user.profile.vehicleRegistration,
           workplaceVerified: user.profile.workplaceVerified ?? false,
           verificationCurrent,
           verifiedAt: user.profile.verifiedAt,

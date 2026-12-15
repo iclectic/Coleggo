@@ -48,9 +48,28 @@ export type JourneyTripCard = {
   workplaceName: string;
   driverFirstName: string | null;
   vehicleSummary: string | null;
+  vehicleColour: string | null;
+  vehicleRegistration: string | null;
+  /** Friendly composed vehicle line for pickup recognition. */
+  vehicleDisplay: string | null;
   /** Honest copy: planned timetable, not live GPS traffic ETA. */
   timingNote: string;
 };
+
+export function composeVehicleDisplay(input: {
+  vehicleSummary?: string | null;
+  vehicleColour?: string | null;
+  vehicleRegistration?: string | null;
+}): string | null {
+  const summary = input.vehicleSummary?.trim() || '';
+  const colour = input.vehicleColour?.trim() || '';
+  const registration = input.vehicleRegistration?.trim().toUpperCase() || '';
+  const body = [colour, summary].filter(Boolean).join(' ').trim();
+  if (body && registration) return `${body} · ${registration}`;
+  if (body) return body;
+  if (registration) return registration;
+  return null;
+}
 
 function buildProgress(input: {
   enRoute: boolean;
@@ -108,6 +127,8 @@ export function buildJourneyTripCard(input: {
   workplaceName: string;
   driverFirstName?: string | null;
   vehicleSummary?: string | null;
+  vehicleColour?: string | null;
+  vehicleRegistration?: string | null;
   plannedWorksiteArrivalMinutes?: number | null;
   meetingPointAcknowledgedCount?: number;
   meetingPointAcknowledgedByMe?: boolean;
@@ -214,6 +235,13 @@ export function buildJourneyTripCard(input: {
     workplaceName: input.workplaceName,
     driverFirstName: input.driverFirstName ?? null,
     vehicleSummary: input.vehicleSummary?.trim() || null,
+    vehicleColour: input.vehicleColour?.trim() || null,
+    vehicleRegistration: input.vehicleRegistration?.trim().toUpperCase() || null,
+    vehicleDisplay: composeVehicleDisplay({
+      vehicleSummary: input.vehicleSummary,
+      vehicleColour: input.vehicleColour,
+      vehicleRegistration: input.vehicleRegistration,
+    }),
     timingNote,
   };
 }

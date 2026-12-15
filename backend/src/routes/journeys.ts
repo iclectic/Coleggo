@@ -1214,6 +1214,8 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     workplaceName: journey.circle.worksite?.workplace?.name ?? 'Workplace',
     driverFirstName: driverProfile?.firstName ?? null,
     vehicleSummary: driverProfile?.vehicleSummary ?? null,
+    vehicleColour: driverProfile?.vehicleColour ?? null,
+    vehicleRegistration: driverProfile?.vehicleRegistration ?? null,
     plannedWorksiteArrivalMinutes: driverProfile?.arrivalMinutes ?? null,
     meetingPointAcknowledgedCount,
     meetingPointAcknowledgedByMe: Boolean(myAck?.meetingPointAcknowledgedAt),

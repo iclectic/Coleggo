@@ -231,11 +231,11 @@ class _MatchDetailsScreenState extends ConsumerState<MatchDetailsScreen> {
                     label: 'Departure window',
                     value: 'Around ${formatMinutes(profile.departureMinutes)}',
                   ),
-                  if (profile.vehicleSummary != null)
+                  if (profile.vehicleDisplay != null)
                     _Detail(
                       icon: Icons.directions_car_outlined,
                       label: 'Vehicle',
-                      value: profile.vehicleSummary!,
+                      value: profile.vehicleDisplay!,
                     ),
                   if (profile.role.canDrive)
                     _Detail(

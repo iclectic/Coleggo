@@ -19,6 +19,8 @@ function publicProfile(profile: {
   departureMinutes: number;
   availableSeats: number;
   vehicleSummary: string | null;
+  vehicleColour: string | null;
+  vehicleRegistration: string | null;
   workplaceVerified: boolean;
   worksite: { workplaceId: string };
 }) {
@@ -36,6 +38,8 @@ function publicProfile(profile: {
     departureMinutes: profile.departureMinutes,
     availableSeats: profile.availableSeats,
     vehicleSummary: profile.vehicleSummary,
+    vehicleColour: profile.vehicleColour,
+    vehicleRegistration: profile.vehicleRegistration,
     verifiedWorkplace: profile.workplaceVerified,
   };
 }
