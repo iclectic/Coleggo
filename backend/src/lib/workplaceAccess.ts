@@ -125,6 +125,10 @@ export const WORKPLACE_VERIFICATION_REQUIRED_FOR_ARRIVED_MESSAGE =
 export const WORKPLACE_VERIFICATION_REQUIRED_FOR_LAST_CALL_MESSAGE =
   'Verify your workplace email before sending a last-call signal at pickup.';
 
+/** Ready-to-board trust: current workplace verification is required before signalling ready for boarding. */
+export const WORKPLACE_VERIFICATION_REQUIRED_FOR_READY_BOARD_MESSAGE =
+  'Verify your workplace email before marking that you are ready for boarding at pickup.';
+
 /** Looking-at-pickup trust: current workplace verification is required before signalling looking for a passenger. */
 export const WORKPLACE_VERIFICATION_REQUIRED_FOR_LOOKING_PICKUP_MESSAGE =
   'Verify your workplace email before marking that you are looking for a passenger at pickup.';

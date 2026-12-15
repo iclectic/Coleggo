@@ -136,6 +136,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     description: 'Driver last-call-at-pickup signals',
   },
   {
+    keyPrefix: 'ready-board:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Driver ready-for-boarding-at-pickup signals',
+  },
+  {
     keyPrefix: 'journey-underway:',
     limit: 20,
     windowMs: 60_000,

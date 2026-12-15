@@ -641,6 +641,18 @@ class _NextJourneyCard extends ConsumerWidget {
               'Manual signal, not live GPS',
               style: Theme.of(context).textTheme.bodySmall,
             ),
+          ] else if (journey?.tripCard?.driverReadyToBoard == true) ...[
+            const SizedBox(height: 8),
+            Text(
+              journey!.tripCard!.driverFirstName == null
+                  ? 'Driver is ready for boarding at the agreed pickup'
+                  : '${journey!.tripCard!.driverFirstName} is ready for boarding at the agreed pickup',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            Text(
+              'Manual signal, not live GPS',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           ] else if (journey?.tripCard?.driverArrivedAtPickup == true) ...[
             const SizedBox(height: 8),
             Text(
@@ -813,6 +825,15 @@ class _NextJourneyCard extends ConsumerWidget {
                   .read(appControllerProvider.notifier)
                   .clearDriverArrivedAtPickup(journey!.id),
               child: const Text('Clear arrived at pickup'),
+            ),
+          ],
+          if (journey?.tripCard?.canMarkDriverReadyToBoard == true) ...[
+            const SizedBox(height: 8),
+            FilledButton(
+              onPressed: () => ref
+                  .read(appControllerProvider.notifier)
+                  .markDriverReadyToBoard(journey!.id),
+              child: const Text('Ready for boarding'),
             ),
           ],
           if (journey?.tripCard?.canMarkDriverLooking == true) ...[

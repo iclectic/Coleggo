@@ -30,6 +30,7 @@ import {
   WORKPLACE_VERIFICATION_REQUIRED_FOR_ARRIVED_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_LOOKING_PICKUP_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_LAST_CALL_MESSAGE,
+  WORKPLACE_VERIFICATION_REQUIRED_FOR_READY_BOARD_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_BACKUP_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_DELAYED_MESSAGE,
   WORKPLACE_VERIFICATION_REQUIRED_FOR_PASSENGER_DELAYED_MESSAGE,
@@ -1660,6 +1661,7 @@ router.post('/:id/clear-depart-for-pickup', requireAuth, withIdempotency, async 
     journey.driverArrivedAtPickupAt
     || journey.driverLookingAtPickupAt
     || journey.driverLastCallAt
+    || journey.driverReadyToBoardAt
     || journey.driverUnderwayToWorksiteAt
     || journey.driverArrivedAtWorksiteAt
   ) {
@@ -2717,6 +2719,7 @@ router.post('/:id/clear-arrive-at-pickup', requireAuth, withIdempotency, async (
   if (
     journey.driverLookingAtPickupAt
     || journey.driverLastCallAt
+    || journey.driverReadyToBoardAt
     || journey.driverUnderwayToWorksiteAt
     || journey.driverArrivedAtWorksiteAt
   ) {
@@ -3060,6 +3063,148 @@ router.post('/:id/clear-looking-at-pickup', requireAuth, withIdempotency, async 
  * Manual driver signal: last call at the agreed public pickup before leaving.
  * Backfills looking/arrival/en-route timestamps if earlier steps were skipped.
  */
+/**
+ * Manual driver signal: ready for boarding at the agreed public pickup.
+ * Not live GPS; passengers know the vehicle is open without continuous location sharing.
+ */
+router.post('/:id/ready-to-board', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const rate = checkRateLimit(`ready-board:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many ready-to-board signals. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'ready-board' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_READY_BOARD_MESSAGE });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+      attendances: true,
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (!journey.circle.meetingPointLabel) {
+    res.status(409).json({
+      error: 'Set an agreed pickup point before marking ready for boarding.',
+    });
+    return;
+  }
+  if (
+    journey.state !== JourneyState.scheduled
+    && journey.state !== JourneyState.awaitingConfirmation
+    && journey.state !== JourneyState.confirmed
+  ) {
+    res.status(409).json({
+      error: `Cannot mark ready for boarding while the journey is ${journey.state}.`,
+    });
+    return;
+  }
+  if (journey.driverUnderwayToWorksiteAt || journey.driverArrivedAtWorksiteAt) {
+    res.status(409).json({
+      error: 'Cannot mark ready for boarding after the commute has left for worksite.',
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  const leadMembership = journey.circle.memberships.find(
+    (member) =>
+      member.role === MembershipRole.organiser || member.role === MembershipRole.driver,
+  );
+  const assignedDriverId = journey.driverId ?? leadMembership?.profileId ?? null;
+  const canSignal =
+    Boolean(membership)
+    && !membership?.paused
+    && (
+      assignedDriverId === profile.id
+      || membership?.role === MembershipRole.organiser
+      || membership?.role === MembershipRole.driver
+      || membership?.role === MembershipRole.backupDriver
+    );
+  if (!canSignal) {
+    res.status(403).json({
+      error: 'Only the journey driver or Circle organiser can mark ready for boarding.',
+    });
+    return;
+  }
+  if (journey.driverReadyToBoardAt) {
+    res.json({
+      readyToBoard: true,
+      alreadyMarked: true,
+      driverReadyToBoardAt: journey.driverReadyToBoardAt,
+      driverArrivedAtPickupAt: journey.driverArrivedAtPickupAt,
+      meetingPointLabel: journey.circle.meetingPointLabel,
+    });
+    return;
+  }
+  const readyAt = new Date();
+  const updated = await prisma.journeyOccurrence.update({
+    where: { id },
+    data: {
+      driverReadyToBoardAt: readyAt,
+      driverArrivedAtPickupAt: journey.driverArrivedAtPickupAt ?? readyAt,
+      driverDepartedForPickupAt: journey.driverDepartedForPickupAt ?? readyAt,
+      driverId: journey.driverId ?? profile.id,
+    },
+  });
+  await recordEvent({
+    type: 'journey_driver_ready_to_board',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      meetingPointLabel: journey.circle.meetingPointLabel,
+      driverProfileId: profile.id,
+      driverReadyToBoardAt: readyAt.toISOString(),
+    },
+  });
+  for (const member of journey.circle.memberships) {
+    if (member.profileId === profile.id || member.paused) continue;
+    const attendance = journey.attendances.find((row) => row.profileId === member.profileId);
+    if (attendance?.status === AttendanceStatus.notTravelling) continue;
+    if (attendance?.boardedAt) continue;
+    await notifyUser({
+      userId: member.profile.userId,
+      type: NotificationType.system,
+      title: 'Ready for boarding',
+      body: `${profile.firstName} is ready for boarding at ${journey.circle.meetingPointLabel}. This is a manual signal, not live GPS.`,
+      priority: NotificationPriority.actionRequired,
+    });
+  }
+  res.json({
+    readyToBoard: true,
+    alreadyMarked: false,
+    driverReadyToBoardAt: updated.driverReadyToBoardAt,
+    driverArrivedAtPickupAt: updated.driverArrivedAtPickupAt,
+    meetingPointLabel: journey.circle.meetingPointLabel,
+  });
+});
+
 router.post('/:id/last-call-pickup', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
   const id = paramId(req, 'id');
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
@@ -4327,6 +4472,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     && !journey.driverArrivedAtPickupAt
     && !journey.driverLookingAtPickupAt
     && !journey.driverLastCallAt
+    && !journey.driverReadyToBoardAt
     && !journey.driverUnderwayToWorksiteAt
     && !journey.driverArrivedAtWorksiteAt;
   const canMarkDriverArrived =
@@ -4339,6 +4485,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     && Boolean(journey.driverArrivedAtPickupAt)
     && !journey.driverLookingAtPickupAt
     && !journey.driverLastCallAt
+    && !journey.driverReadyToBoardAt
     && !journey.driverUnderwayToWorksiteAt
     && !journey.driverArrivedAtWorksiteAt;
   const canMarkDriverLooking =
@@ -4360,6 +4507,11 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
   const canClearDriverLastCall =
     isDriverActor
     && Boolean(journey.driverLastCallAt)
+    && !journey.driverUnderwayToWorksiteAt
+    && !journey.driverArrivedAtWorksiteAt;
+  const canMarkDriverReadyToBoard =
+    isDriverActor
+    && !journey.driverReadyToBoardAt
     && !journey.driverUnderwayToWorksiteAt
     && !journey.driverArrivedAtWorksiteAt;
   const canMarkJourneyUnderway =
@@ -4567,6 +4719,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     driverArrivedAtPickupAt: journey.driverArrivedAtPickupAt ?? null,
     driverLookingAtPickupAt: journey.driverLookingAtPickupAt ?? null,
     driverLastCallAt: journey.driverLastCallAt ?? null,
+    driverReadyToBoardAt: journey.driverReadyToBoardAt ?? null,
     driverUnderwayToWorksiteAt: journey.driverUnderwayToWorksiteAt ?? null,
     driverArrivedAtWorksiteAt: journey.driverArrivedAtWorksiteAt ?? null,
     driverDelayedAt: journey.driverDelayedAt ?? null,
@@ -4579,6 +4732,7 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     canClearDriverLooking,
     canMarkDriverLastCall,
     canClearDriverLastCall,
+    canMarkDriverReadyToBoard,
     canMarkJourneyUnderway,
     canClearJourneyUnderway,
     canMarkArrivedAtWorksite,
