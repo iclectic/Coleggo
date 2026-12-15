@@ -341,6 +341,8 @@ class JourneyTripCard {
     this.driverLookingAtPickup = false,
     this.driverLastCallAt,
     this.driverLastCall = false,
+    this.driverReadyToBoardAt,
+    this.driverReadyToBoard = false,
     this.driverUnderwayToWorksite = false,
     this.driverArrivedAtWorksite = false,
     this.canMarkDriverEnRoute = false,
@@ -351,6 +353,7 @@ class JourneyTripCard {
     this.canClearDriverLooking = false,
     this.canMarkDriverLastCall = false,
     this.canClearDriverLastCall = false,
+    this.canMarkDriverReadyToBoard = false,
     this.canMarkJourneyUnderway = false,
     this.canClearJourneyUnderway = false,
     this.canMarkArrivedAtWorksite = false,
@@ -451,6 +454,8 @@ class JourneyTripCard {
   final bool driverLookingAtPickup;
   final DateTime? driverLastCallAt;
   final bool driverLastCall;
+  final DateTime? driverReadyToBoardAt;
+  final bool driverReadyToBoard;
   final bool driverUnderwayToWorksite;
   final bool driverArrivedAtWorksite;
   final bool canMarkDriverEnRoute;
@@ -461,6 +466,7 @@ class JourneyTripCard {
   final bool canClearDriverLooking;
   final bool canMarkDriverLastCall;
   final bool canClearDriverLastCall;
+  final bool canMarkDriverReadyToBoard;
   final bool canMarkJourneyUnderway;
   final bool canClearJourneyUnderway;
   final bool canMarkArrivedAtWorksite;
@@ -605,6 +611,10 @@ class JourneyTripCard {
             ? null
             : DateTime.tryParse(json['driverLastCallAt'] as String),
         driverLastCall: json['driverLastCall'] == true,
+        driverReadyToBoardAt: json['driverReadyToBoardAt'] == null
+            ? null
+            : DateTime.tryParse(json['driverReadyToBoardAt'] as String),
+        driverReadyToBoard: json['driverReadyToBoard'] == true,
         driverUnderwayToWorksite: json['driverUnderwayToWorksite'] == true,
         driverArrivedAtWorksite: json['driverArrivedAtWorksite'] == true,
         canMarkDriverEnRoute: json['canMarkDriverEnRoute'] == true,
@@ -614,6 +624,7 @@ class JourneyTripCard {
         canMarkDriverLooking: json['canMarkDriverLooking'] == true,
         canClearDriverLooking: json['canClearDriverLooking'] == true,
         canMarkDriverLastCall: json['canMarkDriverLastCall'] == true,
+        canMarkDriverReadyToBoard: json['canMarkDriverReadyToBoard'] == true,
         canClearDriverLastCall: json['canClearDriverLastCall'] == true,
         canMarkJourneyUnderway: json['canMarkJourneyUnderway'] == true,
         canClearJourneyUnderway: json['canClearJourneyUnderway'] == true,
