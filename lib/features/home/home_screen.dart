@@ -383,6 +383,12 @@ class _NextJourneyCard extends ConsumerWidget {
                   : '${journey!.tripCard!.meetingPointAcknowledgedCount} member(s) acknowledged this pickup',
               style: Theme.of(context).textTheme.bodySmall,
             ),
+            Text(
+              journey!.tripCard!.waitingAtPickupByMe
+                  ? 'You are waiting at pickup · ${journey!.tripCard!.waitingAtPickupCount} member(s) waiting'
+                  : '${journey!.tripCard!.waitingAtPickupCount} member(s) waiting at pickup',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
             if (!journey!.tripCard!.meetingPointAcknowledgedByMe) ...[
               const SizedBox(height: 8),
               OutlinedButton(
@@ -390,6 +396,15 @@ class _NextJourneyCard extends ConsumerWidget {
                     .read(appControllerProvider.notifier)
                     .acknowledgeMeetingPoint(journey!.id),
                 child: const Text('Acknowledge pickup point'),
+              ),
+            ],
+            if (journey!.tripCard!.canMarkWaitingAtPickup) ...[
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => ref
+                    .read(appControllerProvider.notifier)
+                    .markWaitingAtPickup(journey!.id),
+                child: const Text('I am waiting at pickup'),
               ),
             ],
           ],

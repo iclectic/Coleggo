@@ -88,6 +88,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     description: 'Journey pickup acknowledgements',
   },
   {
+    keyPrefix: 'waiting-pickup:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Passenger waiting-at-pickup signals',
+  },
+  {
     keyPrefix: 'driver-enroute:',
     limit: 20,
     windowMs: 60_000,
