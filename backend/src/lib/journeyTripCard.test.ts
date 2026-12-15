@@ -650,13 +650,28 @@ describe('buildJourneyTripCard', () => {
       driverArrivedAtPickupAt: '2026-12-15T07:12:00.000Z',
       driverUnderwayToWorksiteAt: '2026-12-15T07:18:00.000Z',
       canMarkJourneyUnderway: true,
+      canClearJourneyUnderway: true,
       canMarkArrivedAtWorksite: true,
     });
     expect(card.driverUnderwayToWorksite).toBe(true);
     expect(card.driverArrivedAtPickup).toBe(false);
     expect(card.canMarkJourneyUnderway).toBe(false);
+    expect(card.canClearJourneyUnderway).toBe(true);
     expect(card.canMarkArrivedAtWorksite).toBe(true);
     expect(card.timingNote).toMatch(/underway/i);
+  });
+
+  it('hides clear underway after worksite arrival', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverUnderwayToWorksiteAt: '2026-12-15T07:18:00.000Z',
+      driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
+      canClearJourneyUnderway: true,
+    });
+    expect(card.canClearJourneyUnderway).toBe(false);
   });
 
   it('marks arrived at worksite without claiming live GPS confirmation', () => {

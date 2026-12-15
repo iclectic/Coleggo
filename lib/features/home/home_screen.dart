@@ -851,6 +851,15 @@ class _NextJourneyCard extends ConsumerWidget {
               child: const Text('Mark commute underway'),
             ),
           ],
+          if (journey?.tripCard?.canClearJourneyUnderway == true) ...[
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => ref
+                  .read(appControllerProvider.notifier)
+                  .clearJourneyUnderway(journey!.id),
+              child: const Text('Clear commute underway'),
+            ),
+          ],
           if (journey?.tripCard?.canMarkArrivedAtWorksite == true) ...[
             const SizedBox(height: 8),
             FilledButton(

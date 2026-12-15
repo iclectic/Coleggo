@@ -486,6 +486,23 @@ class BackendJourneyRepository implements JourneyRepository {
   }
 
   @override
+  Future<RepositoryResult<void>> clearJourneyUnderway({
+    required String journeyId,
+    String? idempotencyKey,
+  }) async {
+    try {
+      await _client.post<Map<String, dynamic>>(
+        '/journeys/$journeyId/clear-underway-to-worksite',
+        data: const <String, dynamic>{},
+        idempotencyKey: idempotencyKey,
+      );
+      return const RepositoryResult.data(null);
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  @override
   Future<RepositoryResult<void>> markArrivedAtWorksite({
     required String journeyId,
     String? idempotencyKey,

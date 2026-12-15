@@ -3532,6 +3532,26 @@ class AppController extends Notifier<AppState> {
     }
   }
 
+  Future<void> clearJourneyUnderway(String journeyId) async {
+    final journeyRepo = ref.read(journeyRepositoryProvider);
+    final result = await journeyRepo.clearJourneyUnderway(
+      journeyId: journeyId,
+      idempotencyKey:
+          'clear-underway-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage:
+            result.errorMessage ?? 'Could not clear commute underway.',
+      );
+      return;
+    }
+    final journeys = await journeyRepo.getJourneys();
+    if (!journeys.hasError && journeys.value != null) {
+      await _setAndPersist(state.copyWith(journeys: journeys.value!));
+    }
+  }
+
   Future<void> clearDriverLookingAtPickup(String journeyId) async {
     final journeyRepo = ref.read(journeyRepositoryProvider);
     final result = await journeyRepo.clearDriverLookingAtPickup(
