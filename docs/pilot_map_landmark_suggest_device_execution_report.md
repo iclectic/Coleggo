@@ -19,7 +19,7 @@ Unchanged: uses the approximate device point already shown on the map; no new GP
 
 ## Deferred
 
-Tuning the suggestion radius when ranking from the device; offline caching of accepted suggestions.
+Tuning the suggestion radius when ranking from the device; offline caching of accepted suggestions. Distance on chips **Done** in item 403.
 
 ## Proof
 

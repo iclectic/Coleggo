@@ -782,7 +782,17 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
               Icons.lightbulb_outline,
               color: Theme.of(context).colorScheme.primary,
             ),
-            label: Text(landmarkFilterSuggestionChipLabel(place)),
+            label: Text(
+              landmarkFilterSuggestionChipLabel(
+                place,
+                distanceKm: haversineKm(
+                  suggestionNear.latitude,
+                  suggestionNear.longitude,
+                  place.approxLatitude,
+                  place.approxLongitude,
+                ),
+              ),
+            ),
             onPressed: () => _applyLandmarkFilterQuery(place.label),
           ),
         ),

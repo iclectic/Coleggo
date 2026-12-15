@@ -167,6 +167,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Suggest curated landmark spellings when the city-map filter misses
 - Cap city-map landmark spelling suggestions to the nearest curated hits
 - Prefer device location when ranking city-map landmark spelling suggestions
+- Show how far suggested landmarks are from the ranking origin
 - Driver journey-underway-to-worksite signal on trip card (manual, not live GPS)
 - Driver arrived-at-worksite signal on trip card (manual, not live GPS)
 - Open worksite destination in external Maps (Google Maps URL; no embedded SDK)

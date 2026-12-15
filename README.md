@@ -205,6 +205,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot map landmark suggest | Suggest curated landmark spellings when the filter misses | `docs/pilot_map_landmark_suggest_execution_report.md` |
 | Pilot map landmark suggest near | Cap spelling suggestions to the nearest curated hits | `docs/pilot_map_landmark_suggest_near_execution_report.md` |
 | Pilot map landmark suggest device | Prefer device location when ranking spelling suggestions | `docs/pilot_map_landmark_suggest_device_execution_report.md` |
+| Pilot map landmark suggest distance | Show how far suggested landmarks are from the ranking origin | `docs/pilot_map_landmark_suggest_distance_execution_report.md` |
 | Pilot meeting-place bind | Circle and trip card store curated landmark id and approx public coords | `docs/pilot_meeting_place_bind_execution_report.md` |
 | Pilot driver en-route | Driver can mark heading to the agreed pickup without live GPS | `docs/pilot_driver_enroute_execution_report.md` |
 | Pilot driver arrived | Driver can mark arrival at the agreed pickup without live GPS | `docs/pilot_driver_arrived_execution_report.md` |
