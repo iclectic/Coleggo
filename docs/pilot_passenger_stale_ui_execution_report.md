@@ -15,7 +15,7 @@ Show existing MayBeStale warnings as separate notes on the passenger worksite-ar
 
 ## Deferred
 
-None for this slice. Soft stale coverage for active trip signals is complete for the current home board rows.
+None for this slice.
 
 ## Proof
 
