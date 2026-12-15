@@ -16,7 +16,7 @@ After worksite arrival, nudge passengers who can still thank the driver with cle
 
 ## Deferred
 
-Automatic reminders on a timer after arrival.
+Automatic thank-you reminders on a timer after complete. **Done** in item 347 (`docs/pilot_thanks_remind_execution_report.md`). Peer-feedback reminders after arrival. **Done** in item 348 (`docs/pilot_feedback_remind_execution_report.md`).
 
 ## Proof
 

@@ -5916,6 +5916,7 @@ router.post('/:id/clear-arrive-at-worksite', requireAuth, withIdempotency, async
     where: { id },
     data: {
       driverArrivedAtWorksiteAt: null,
+      feedbackReminderSentAt: null,
     },
   });
   await recordEvent({

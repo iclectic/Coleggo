@@ -588,6 +588,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 345. Timed auto-expiry of skip-today marks after the working day. **Done** (`docs/pilot_skip_expiry_execution_report.md`).
 346. Separate organiser presets for archive versus next-board completed-journey hours. **Done** (`docs/pilot_archive_presets_execution_report.md`).
 347. Timed thank-you reminders after commute complete. **Done** (`docs/pilot_thanks_remind_execution_report.md`).
+348. Timed peer-feedback reminders after worksite arrival. **Done** (`docs/pilot_feedback_remind_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
