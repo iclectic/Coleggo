@@ -20,17 +20,40 @@ describe('meetingPlaces', () => {
     expect(WORLD_MEETING_PLACE_CATALOG.some((place) => place.cityId === 'de-berlin')).toBe(
       true,
     );
-    const berlin = searchMeetingPlaces({ cityId: 'de-berlin' });
-    expect(berlin.length).toBeGreaterThanOrEqual(2);
+    const berlin = searchMeetingPlaces({ cityId: 'de-berlin', limit: 30 });
+    expect(berlin.length).toBeGreaterThanOrEqual(5);
     expect(berlin.every((place) => place.cityId === 'de-berlin')).toBe(true);
     expect(berlin.every((place) => place.region === 'DE')).toBe(true);
+
+    const london = searchMeetingPlaces({ cityId: 'gb-london', limit: 30 });
+    expect(london.length).toBeGreaterThanOrEqual(5);
 
     const madrid = searchMeetingPlaces({ cityId: 'es-madrid' });
     expect(madrid.length).toBeGreaterThanOrEqual(2);
     expect(madrid.every((place) => place.region === 'ES')).toBe(true);
 
-    const lagos = searchMeetingPlaces({ cityId: 'ng-lagos' });
-    expect(lagos.length).toBeGreaterThanOrEqual(2);
+    const lagos = searchMeetingPlaces({ cityId: 'ng-lagos', limit: 30 });
+    expect(lagos.length).toBeGreaterThanOrEqual(5);
+
+    const topCities = [
+      'de-berlin',
+      'gb-london',
+      'fr-paris',
+      'us-new-york',
+      'de-munich',
+      'nl-amsterdam',
+      'jp-tokyo',
+      'au-sydney',
+      'ng-lagos',
+      'gb-manchester',
+      'ie-dublin',
+    ];
+    for (const cityId of topCities) {
+      expect(
+        WORLD_MEETING_PLACE_CATALOG.filter((place) => place.cityId === cityId)
+          .length,
+      ).toBeGreaterThanOrEqual(5);
+    }
 
     const coveredCityIds = new Set(
       WORLD_MEETING_PLACE_CATALOG.map((place) => place.cityId).filter(Boolean),
