@@ -1080,6 +1080,9 @@ describe('buildJourneyTripCard', () => {
       thanksCount: 1,
       thankedByMe: true,
       thankedDriverAt: '2026-12-15T07:45:00.000Z',
+      costShareAgreement:
+        'Optional fuel and running-cost share between colleagues.',
+      costShareAmountPence: 250,
       canThankDriver: true,
       thanksMembers: [{ profileId: 'p2', firstName: 'Alex' }],
       now: '2026-12-15T07:50:00.000Z',
@@ -1089,6 +1092,10 @@ describe('buildJourneyTripCard', () => {
     expect(afterThanks.thankedByMe).toBe(true);
     expect(afterThanks.thankedDriverAgeLabel).toBe('about 5 minutes ago');
     expect(afterThanks.canClearThanks).toBe(false);
+    expect(afterThanks.suggestCostShareAfterThanks).toBe(true);
+    expect(afterThanks.suggestCostShareAfterThanksLabel).toMatch(/£2\.50/);
+    expect(afterThanks.costShareAmountPence).toBe(250);
+    expect(afterThanks.summaryCopy).toMatch(/Cost-share:/);
 
     const clearable = buildJourneyTripCard({
       departureWindow: '07:10-07:25',

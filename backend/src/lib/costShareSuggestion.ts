@@ -58,3 +58,57 @@ export function suggestCostShare(input: CostShareSuggestionInput): CostShareSugg
     },
   };
 }
+
+export const COST_SHARE_THANKS_DISCLAIMER =
+  'Optional colleague cost-share only. Settle outside the app. Not a tip, fare, or driver earnings.';
+
+/**
+ * Soft cost-share reminder after a passenger thanks the driver.
+ * Uses the Circle's agreed optional share; never invents a payment rail.
+ */
+export function composeThanksCostShareNudge(input: {
+  thankedByMe?: boolean | null;
+  costShareAgreement?: string | null;
+  costShareAmountPence?: number | null;
+}): {
+  suggestCostShareAfterThanks: boolean;
+  suggestCostShareAfterThanksLabel: string | null;
+  costShareAgreement: string | null;
+  costShareAmountPence: number | null;
+  costShareDisclaimer: string | null;
+} {
+  const agreement = input.costShareAgreement?.trim() || null;
+  const amountPence =
+    typeof input.costShareAmountPence === 'number'
+    && Number.isFinite(input.costShareAmountPence)
+    && input.costShareAmountPence >= 0
+      ? Math.round(input.costShareAmountPence)
+      : null;
+  const suggest =
+    Boolean(input.thankedByMe)
+    && Boolean(agreement);
+  if (!suggest || !agreement) {
+    return {
+      suggestCostShareAfterThanks: false,
+      suggestCostShareAfterThanksLabel: null,
+      costShareAgreement: null,
+      costShareAmountPence: null,
+      costShareDisclaimer: null,
+    };
+  }
+  const amountLabel = amountPence == null
+    ? null
+    : `About £${(amountPence / 100).toFixed(2)} per journey.`;
+  const label = [
+    'Thanks sent. This Circle has an optional colleague cost-share.',
+    amountLabel,
+    COST_SHARE_THANKS_DISCLAIMER,
+  ].filter(Boolean).join(' ');
+  return {
+    suggestCostShareAfterThanks: true,
+    suggestCostShareAfterThanksLabel: label,
+    costShareAgreement: agreement,
+    costShareAmountPence: amountPence,
+    costShareDisclaimer: COST_SHARE_THANKS_DISCLAIMER,
+  };
+}

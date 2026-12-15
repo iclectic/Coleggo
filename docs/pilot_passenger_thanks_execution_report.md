@@ -17,7 +17,7 @@ Let passengers thank the driver after worksite arrival as a manual courtesy sign
 
 ## Deferred
 
-Clear/undo thank-you; tip or cost-share prompts after thanks.
+Clear/undo thank-you. **Done** in item 299 (`docs/pilot_clear_thanks_execution_report.md`). Cost-share prompts after thanks. **Done** in item 360 (`docs/pilot_thanks_cost_share_execution_report.md`). Tip rails remain out of scope.
 
 ## Proof
 

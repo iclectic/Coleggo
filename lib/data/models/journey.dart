@@ -565,6 +565,11 @@ class JourneyTripCard {
     this.thanksPendingLabel,
     this.suggestThankDriver = false,
     this.suggestThankDriverLabel,
+    this.suggestCostShareAfterThanks = false,
+    this.suggestCostShareAfterThanksLabel,
+    this.costShareAgreement,
+    this.costShareAmountPence,
+    this.costShareDisclaimer,
     this.driverDelayedAt,
     this.driverDelayMinutes,
     this.driverDelayed = false,
@@ -792,6 +797,11 @@ class JourneyTripCard {
   final String? thanksPendingLabel;
   final bool suggestThankDriver;
   final String? suggestThankDriverLabel;
+  final bool suggestCostShareAfterThanks;
+  final String? suggestCostShareAfterThanksLabel;
+  final String? costShareAgreement;
+  final int? costShareAmountPence;
+  final String? costShareDisclaimer;
   final DateTime? driverDelayedAt;
   final int? driverDelayMinutes;
   final bool driverDelayed;
@@ -1109,6 +1119,13 @@ class JourneyTripCard {
         thanksPendingLabel: json['thanksPendingLabel'] as String?,
         suggestThankDriver: json['suggestThankDriver'] == true,
         suggestThankDriverLabel: json['suggestThankDriverLabel'] as String?,
+        suggestCostShareAfterThanks:
+            json['suggestCostShareAfterThanks'] == true,
+        suggestCostShareAfterThanksLabel:
+            json['suggestCostShareAfterThanksLabel'] as String?,
+        costShareAgreement: json['costShareAgreement'] as String?,
+        costShareAmountPence: json['costShareAmountPence'] as int?,
+        costShareDisclaimer: json['costShareDisclaimer'] as String?,
         driverDelayedAt: json['driverDelayedAt'] == null
             ? null
             : DateTime.tryParse(json['driverDelayedAt'] as String),

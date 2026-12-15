@@ -1535,6 +1535,29 @@ class _NextJourneyCard extends ConsumerWidget {
               child: const Text('Clear thank-you'),
             ),
           ],
+          if ((journey?.tripCard?.suggestCostShareAfterThanksLabel ?? '')
+                  .trim()
+                  .isNotEmpty ||
+              journey?.tripCard?.suggestCostShareAfterThanks == true) ...[
+            const SizedBox(height: 8),
+            Text(
+              (journey!.tripCard!.suggestCostShareAfterThanksLabel ?? '')
+                      .trim()
+                      .isNotEmpty
+                  ? journey!.tripCard!.suggestCostShareAfterThanksLabel!
+                  : 'Thanks sent. This Circle has an optional colleague cost-share. Settle outside the app. Not a tip, fare, or driver earnings.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            if ((journey!.tripCard!.costShareAgreement ?? '')
+                .trim()
+                .isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                journey!.tripCard!.costShareAgreement!,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ],
           if (journey?.tripCard?.suggestRefreshStaleThanks == true) ...[
             const SizedBox(height: 8),
             if ((journey!.tripCard!.suggestRefreshStaleThanksLabel ?? '')

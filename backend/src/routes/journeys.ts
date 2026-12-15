@@ -12,6 +12,7 @@ import { recordEvent } from '../lib/audit';
 import { assertAttendanceTransition } from '../lib/attendanceStates';
 import { tryAutoArriveAtWorksite } from '../lib/autoArriveAtWorksite';
 import { tryAutoCompleteSettledJourney } from '../lib/autoCompleteSettledJourney';
+import { composeThanksCostShareNudge } from '../lib/costShareSuggestion';
 import {
   buildCommuteFeedbackTargets,
   commuteFeedbackExpiresAt,
@@ -5705,6 +5706,11 @@ router.post('/:id/thanks', requireAuth, withIdempotency, async (req: AuthRequest
       where: { journeyId: id },
       select: { profileId: true, status: true, thankedDriverAt: true },
     });
+    const existingNudge = composeThanksCostShareNudge({
+      thankedByMe: true,
+      costShareAgreement: journey.circle.costShareAgreement,
+      costShareAmountPence: journey.circle.costShareAmountPence,
+    });
     res.json({
       thanked: true,
       alreadyMarked: true,
@@ -5715,6 +5721,7 @@ router.post('/:id/thanks', requireAuth, withIdempotency, async (req: AuthRequest
         attendances: existingAttendances,
         driverArrivedAtWorksiteAt: journey.driverArrivedAtWorksiteAt,
       }),
+      ...existingNudge,
     });
     return;
   }
@@ -5807,6 +5814,11 @@ router.post('/:id/thanks', requireAuth, withIdempotency, async (req: AuthRequest
     actorUserId: req.userId ?? null,
     actorProfileId: profile.id,
   });
+  const costShareNudge = composeThanksCostShareNudge({
+    thankedByMe: true,
+    costShareAgreement: journey.circle.costShareAgreement,
+    costShareAmountPence: journey.circle.costShareAmountPence,
+  });
   res.json({
     thanked: true,
     alreadyMarked: false,
@@ -5815,6 +5827,7 @@ router.post('/:id/thanks', requireAuth, withIdempotency, async (req: AuthRequest
     allPeerFeedbackSettled: autoComplete.allPeerFeedbackSettled,
     journeyAutoCompleted: autoComplete.autoCompleted,
     driverMarkedCompleteAt: autoComplete.completedAt,
+    ...costShareNudge,
   });
 });
 
@@ -7461,6 +7474,8 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     canClearThanks,
     thanksExpiresAt,
     thanksWorkingDayNote,
+    costShareAgreement: journey.circle.costShareAgreement ?? null,
+    costShareAmountPence: journey.circle.costShareAmountPence ?? null,
     allEligibleThanked,
     thanksMembers,
     thanksPendingMembers,
