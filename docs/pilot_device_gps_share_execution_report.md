@@ -24,7 +24,7 @@ When a member opts in to share approximate location on an active journey, prefer
 
 ## Deferred
 
-Embedded interactive map with live peer markers (roadmap 373).
+Embedded interactive map with live peer markers (roadmap 373). **Done** (`docs/pilot_city_map_execution_report.md`).
 
 ## Proof
 

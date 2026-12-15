@@ -2,6 +2,7 @@
     <!-- Journey-only approximate location share and city framing; never continuous home tracking. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="Coleggo"
         android:name="${applicationName}"

@@ -1,0 +1,268 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:latlong2/latlong.dart';
+
+import '../../data/models/journey.dart';
+import '../../data/models/location_share_pin.dart';
+import '../../data/models/world_city.dart';
+import '../state/providers.dart';
+import 'journey_map_points.dart';
+
+/// Interactive OpenStreetMap view of the preferred city, pickup, worksite and peer pins.
+class JourneyMapScreen extends ConsumerStatefulWidget {
+  const JourneyMapScreen({super.key, this.journeyId});
+
+  final String? journeyId;
+
+  @override
+  ConsumerState<JourneyMapScreen> createState() => _JourneyMapScreenState();
+}
+
+class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen> {
+  final _mapController = MapController();
+  WorldCity _city = localWorldCities.first;
+  JourneyOccurrence? _journey;
+  JourneyLocationShares _shares = const JourneyLocationShares(
+    sharingByMe: false,
+    pins: [],
+  );
+  LatLng? _devicePoint;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _mapController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    setState(() => _loading = true);
+    final notifier = ref.read(appControllerProvider.notifier);
+    final state = ref.read(appControllerProvider);
+    final city = notifier.loadPreferredCity();
+
+    JourneyOccurrence? journey;
+    final requestedId = widget.journeyId;
+    if (requestedId != null) {
+      for (final item in state.journeys) {
+        if (item.id == requestedId) {
+          journey = item;
+          break;
+        }
+      }
+    }
+    journey ??= state.journeys.isEmpty ? null : state.journeys.first;
+
+    JourneyLocationShares shares = const JourneyLocationShares(
+      sharingByMe: false,
+      pins: [],
+    );
+    if (journey != null && ref.read(backendModeEnabledProvider)) {
+      shares = await notifier.loadJourneyLocationShares(journey.id);
+    }
+
+    final device = await notifier.readDeviceLocationFix();
+    LatLng? devicePoint;
+    if (device.isOk && device.fix != null) {
+      devicePoint = LatLng(device.fix!.latitude, device.fix!.longitude);
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _city = city;
+      _journey = journey;
+      _shares = shares;
+      _devicePoint = devicePoint;
+      _loading = false;
+    });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _fitPins();
+    });
+  }
+
+  void _fitPins() {
+    final trip = _journey?.tripCard;
+    final points = buildJourneyMapPoints(
+      city: _city,
+      devicePoint: _devicePoint,
+      meetingPlaceLatitude: trip?.meetingPlaceApproxLatitude,
+      meetingPlaceLongitude: trip?.meetingPlaceApproxLongitude,
+      worksiteLatitude: trip?.worksiteApproxLatitude,
+      worksiteLongitude: trip?.worksiteApproxLongitude,
+      pins: _shares.pins,
+    );
+    if (points.length == 1) {
+      _mapController.move(points.first, 12);
+      return;
+    }
+    try {
+      final bounds = LatLngBounds.fromPoints(points);
+      _mapController.fitCamera(
+        CameraFit.bounds(
+          bounds: bounds,
+          padding: const EdgeInsets.all(48),
+          maxZoom: 14,
+        ),
+      );
+    } on Exception {
+      _mapController.move(LatLng(_city.latitude, _city.longitude), 12);
+    }
+  }
+
+  Marker _pinMarker({
+    required LatLng point,
+    required Color color,
+    required IconData icon,
+    required String label,
+  }) {
+    return Marker(
+      point: point,
+      width: 48,
+      height: 48,
+      alignment: Alignment.bottomCenter,
+      child: Tooltip(
+        message: label,
+        child: Icon(icon, color: color, size: 36),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final trip = _journey?.tripCard;
+    final markers = <Marker>[
+      _pinMarker(
+        point: LatLng(_city.latitude, _city.longitude),
+        color: Theme.of(context).colorScheme.primary,
+        icon: Icons.location_city,
+        label: _city.displayLabel,
+      ),
+      if (_devicePoint != null)
+        _pinMarker(
+          point: _devicePoint!,
+          color: Colors.teal,
+          icon: Icons.my_location,
+          label: 'You (approximate)',
+        ),
+      if (trip?.meetingPlaceApproxLatitude != null &&
+          trip?.meetingPlaceApproxLongitude != null)
+        _pinMarker(
+          point: LatLng(
+            trip!.meetingPlaceApproxLatitude!,
+            trip.meetingPlaceApproxLongitude!,
+          ),
+          color: Colors.indigo,
+          icon: Icons.hail,
+          label: trip.meetingPointLabel ?? 'Pickup',
+        ),
+      if (trip?.worksiteApproxLatitude != null &&
+          trip?.worksiteApproxLongitude != null)
+        _pinMarker(
+          point: LatLng(
+            trip!.worksiteApproxLatitude!,
+            trip.worksiteApproxLongitude!,
+          ),
+          color: Colors.deepOrange,
+          icon: Icons.apartment,
+          label: trip.worksiteName ?? 'Worksite',
+        ),
+      for (final pin in _shares.pins)
+        _pinMarker(
+          point: LatLng(pin.approxLatitude, pin.approxLongitude),
+          color: pin.isMe ? Colors.teal : Colors.purple,
+          icon: Icons.person_pin_circle,
+          label: pin.isMe
+              ? '${pin.firstName} (you, approximate)'
+              : '${pin.firstName} (approximate)',
+        ),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(_city.name),
+        actions: [
+          IconButton(
+            tooltip: 'Refresh',
+            onPressed: _loading ? null : _load,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: Text(
+              'City map with public pickup, worksite and journey-only colleague pins. Exact home addresses are never shown.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+            ),
+          ),
+          Expanded(
+            child: _loading
+                ? const Center(child: CircularProgressIndicator())
+                : FlutterMap(
+                    mapController: _mapController,
+                    options: MapOptions(
+                      initialCenter: LatLng(_city.latitude, _city.longitude),
+                      initialZoom: 12,
+                    ),
+                    children: [
+                      TileLayer(
+                        urlTemplate:
+                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                        userAgentPackageName: 'com.coleggo.coleggo',
+                      ),
+                      MarkerLayer(markers: markers),
+                      const RichAttributionWidget(
+                        attributions: [
+                          TextSourceAttribution(
+                            'OpenStreetMap contributors',
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+          ),
+          if (!_loading && _shares.pins.isNotEmpty)
+            SizedBox(
+              height: 72,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                children: [
+                  for (final pin in _shares.pins)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ActionChip(
+                        avatar: Icon(
+                          Icons.person_pin_circle,
+                          color: pin.isMe ? Colors.teal : Colors.purple,
+                        ),
+                        label: Text(
+                          pin.isMe ? '${pin.firstName} (you)' : pin.firstName,
+                        ),
+                        onPressed: () => _mapController.move(
+                          LatLng(pin.approxLatitude, pin.approxLongitude),
+                          14,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

@@ -133,11 +133,20 @@ class HomeScreen extends ConsumerWidget {
                     subtitle: const Text(
                       'Maps and public pickups frame around this city.',
                     ),
-                    trailing: TextButton(
-                      onPressed: () => context.push('/city'),
-                      child: const Text('Change'),
+                    trailing: Wrap(
+                      spacing: 4,
+                      children: [
+                        TextButton(
+                          onPressed: () => context.push('/map'),
+                          child: const Text('Map'),
+                        ),
+                        TextButton(
+                          onPressed: () => context.push('/city'),
+                          child: const Text('Change'),
+                        ),
+                      ],
                     ),
-                    onTap: () => context.push('/city'),
+                    onTap: () => context.push('/map'),
                   );
                 },
               ),
@@ -2083,6 +2092,13 @@ class _JourneyLocationShareSectionState
                       icon: const Icon(Icons.my_location),
                       label: const Text('Update my pin'),
                     ),
+                  TextButton.icon(
+                    onPressed: () => context.push(
+                      '/map?journeyId=${Uri.encodeQueryComponent(widget.journey.id)}',
+                    ),
+                    icon: const Icon(Icons.map),
+                    label: const Text('Open city map'),
+                  ),
                 ],
               ),
               if (_shares.pins.isEmpty)
