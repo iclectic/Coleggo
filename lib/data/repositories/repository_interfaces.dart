@@ -273,6 +273,11 @@ abstract interface class JourneyRepository {
     String? signalKey,
     String? idempotencyKey,
   });
+  Future<RepositoryResult<void>> refreshDelaySignal({
+    required String journeyId,
+    required String role,
+    String? idempotencyKey,
+  });
   Future<RepositoryResult<void>> markDriverDelayed({
     required String journeyId,
     required int minutes,

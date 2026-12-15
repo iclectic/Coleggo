@@ -565,6 +565,14 @@ class MockJourneyRepository implements JourneyRepository {
       const RepositoryResult.data(null);
 
   @override
+  Future<RepositoryResult<void>> refreshDelaySignal({
+    required String journeyId,
+    required String role,
+    String? idempotencyKey,
+  }) async =>
+      const RepositoryResult.data(null);
+
+  @override
   Future<RepositoryResult<void>> markDriverDelayed({
     required String journeyId,
     required int minutes,

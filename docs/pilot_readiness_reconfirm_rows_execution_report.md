@@ -16,7 +16,7 @@ When more than one passenger readiness mark is active and may be out of date, le
 
 ## Deferred
 
-One-tap reconfirm for stale driver or passenger delay marks.
+One-tap reconfirm for stale driver or passenger delay marks. **Done** in item 328 (`docs/pilot_delay_reconfirm_execution_report.md`).
 
 ## Proof
 

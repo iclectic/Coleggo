@@ -351,6 +351,24 @@ class BackendJourneyRepository implements JourneyRepository {
   }
 
   @override
+  Future<RepositoryResult<void>> refreshDelaySignal({
+    required String journeyId,
+    required String role,
+    String? idempotencyKey,
+  }) async {
+    try {
+      await _client.post<Map<String, dynamic>>(
+        '/journeys/$journeyId/refresh-delay-signal',
+        data: <String, dynamic>{'role': role},
+        idempotencyKey: idempotencyKey,
+      );
+      return const RepositoryResult.data(null);
+    } on DioException catch (e) {
+      return RepositoryResult.failure(handleDioError(e));
+    }
+  }
+
+  @override
   Future<RepositoryResult<void>> markDriverDelayed({
     required String journeyId,
     required int minutes,

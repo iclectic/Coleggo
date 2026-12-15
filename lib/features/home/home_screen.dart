@@ -1048,6 +1048,15 @@ class _NextJourneyCard extends ConsumerWidget {
               ),
             ),
           ],
+          if (journey?.tripCard?.suggestRefreshStaleDriverDelayed == true) ...[
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => ref
+                  .read(appControllerProvider.notifier)
+                  .refreshDelaySignal(journey!.id, role: 'driver'),
+              child: const Text('Confirm delay still accurate'),
+            ),
+          ],
           if (journey?.tripCard?.canMarkPassengerDelayed == true) ...[
             const SizedBox(height: 8),
             Text(
@@ -1076,6 +1085,25 @@ class _NextJourneyCard extends ConsumerWidget {
                   .read(appControllerProvider.notifier)
                   .clearPassengerDelayed(journey!.id),
               child: const Text('Clear late-to-pickup estimate'),
+            ),
+          ],
+          if (journey?.tripCard?.suggestRefreshStalePassengerDelayed ==
+              true) ...[
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => ref
+                  .read(appControllerProvider.notifier)
+                  .refreshDelaySignal(journey!.id, role: 'passenger'),
+              child: const Text('Confirm late-to-pickup still accurate'),
+            ),
+          ],
+          if ((journey?.tripCard?.suggestRefreshStaleDelayLabel ?? '')
+              .trim()
+              .isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              journey!.tripCard!.suggestRefreshStaleDelayLabel!,
+              style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
           if ((journey?.tripCard?.skippedTodayLabel ?? '').trim().isNotEmpty) ...[

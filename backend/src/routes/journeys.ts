@@ -93,6 +93,10 @@ const refreshReadinessBodySchema = z.object({
     .optional(),
 });
 
+const refreshDelayBodySchema = z.object({
+  role: z.enum(['driver', 'passenger']),
+});
+
 /**
  * Conflict rule for attendance: server upsert wins. Clients may queue offline
  * confirmations and replay with Idempotency-Key; the latest accepted server
@@ -2997,6 +3001,175 @@ router.post('/:id/clear-passenger-delay', requireAuth, withIdempotency, async (r
     passengerDelayedAt: attendance.passengerDelayedAt,
     passengerDelayMinutes: attendance.passengerDelayMinutes,
     passengerDelayLabel: null,
+  });
+});
+
+/**
+ * One-tap reconfirm of a driver or passenger delay estimate.
+ * Re-stamps the delay timestamp without changing the minute band or inventing live GPS.
+ */
+router.post('/:id/refresh-delay-signal', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
+  const parsed = refreshDelayBodySchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({
+      error: parsed.error.issues[0]?.message ?? 'Invalid delay refresh request.',
+    });
+    return;
+  }
+  const rate = checkRateLimit(`refresh-delay:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many delay refreshes. Please wait a minute.',
+      { actorUserId: req.userId, keyPrefix: 'refresh-delay' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({
+      error: parsed.data.role === 'driver'
+        ? WORKPLACE_VERIFICATION_REQUIRED_FOR_DELAYED_MESSAGE
+        : WORKPLACE_VERIFICATION_REQUIRED_FOR_PASSENGER_DELAYED_MESSAGE,
+    });
+    return;
+  }
+  const journey = await prisma.journeyOccurrence.findUnique({
+    where: { id },
+    include: {
+      circle: {
+        include: {
+          memberships: { include: { profile: true } },
+        },
+      },
+    },
+  });
+  if (!journey) {
+    res.status(404).json({ error: 'Journey not found' });
+    return;
+  }
+  if (
+    journey.state !== JourneyState.scheduled
+    && journey.state !== JourneyState.awaitingConfirmation
+    && journey.state !== JourneyState.confirmed
+  ) {
+    res.status(409).json({
+      error: `Cannot refresh a delay estimate while the journey is ${journey.state}.`,
+    });
+    return;
+  }
+  if (journey.driverArrivedAtWorksiteAt || journey.driverMarkedCompleteAt) {
+    res.status(409).json({
+      error: 'Cannot refresh a delay estimate after arrival at worksite or completion.',
+    });
+    return;
+  }
+  const membership = journey.circle.memberships.find(
+    (member) => member.profileId === profile.id,
+  );
+  if (!membership || membership.paused) {
+    res.status(403).json({
+      error: 'Only an active Circle member can refresh a delay estimate.',
+    });
+    return;
+  }
+  const refreshedAt = new Date();
+  if (parsed.data.role === 'driver') {
+    const leadMembership = journey.circle.memberships.find(
+      (member) =>
+        member.role === MembershipRole.organiser || member.role === MembershipRole.driver,
+    );
+    const assignedDriverId = journey.driverId ?? leadMembership?.profileId ?? null;
+    const canSignal =
+      assignedDriverId === profile.id
+      || membership.role === MembershipRole.organiser
+      || membership.role === MembershipRole.driver
+      || membership.role === MembershipRole.backupDriver;
+    if (!canSignal) {
+      res.status(403).json({
+        error: 'Only the journey driver or Circle organiser can refresh a running-late estimate.',
+      });
+      return;
+    }
+    if (!journey.driverDelayedAt || journey.driverDelayMinutes == null) {
+      res.status(409).json({
+        error: 'No running-late estimate is available to refresh.',
+      });
+      return;
+    }
+    const updated = await prisma.journeyOccurrence.update({
+      where: { id },
+      data: { driverDelayedAt: refreshedAt },
+    });
+    await recordEvent({
+      type: 'journey_delay_signal_refreshed',
+      actorUserId: req.userId,
+      subjectType: 'journey',
+      subjectId: id,
+      payload: {
+        role: 'driver',
+        delayMinutes: updated.driverDelayMinutes,
+        refreshedAt: refreshedAt.toISOString(),
+      },
+    });
+    res.json({
+      refreshed: true,
+      role: 'driver',
+      refreshedAt: refreshedAt.toISOString(),
+      driverDelayedAt: updated.driverDelayedAt,
+      driverDelayMinutes: updated.driverDelayMinutes,
+      driverDelayLabel: composeDriverDelayLabel(updated.driverDelayMinutes, {
+        leg: journey.driverUnderwayToWorksiteAt ? 'worksite' : 'pickup',
+      }),
+    });
+    return;
+  }
+
+  const existing = await prisma.attendance.findUnique({
+    where: { journeyId_profileId: { journeyId: id, profileId: profile.id } },
+  });
+  if (
+    !existing?.passengerDelayedAt
+    || existing.passengerDelayMinutes == null
+  ) {
+    res.status(409).json({
+      error: 'No late-to-pickup estimate is available to refresh.',
+    });
+    return;
+  }
+  const attendance = await prisma.attendance.update({
+    where: { id: existing.id },
+    data: { passengerDelayedAt: refreshedAt },
+  });
+  await recordEvent({
+    type: 'journey_delay_signal_refreshed',
+    actorUserId: req.userId,
+    subjectType: 'journey',
+    subjectId: id,
+    payload: {
+      role: 'passenger',
+      attendanceId: attendance.id,
+      delayMinutes: attendance.passengerDelayMinutes,
+      refreshedAt: refreshedAt.toISOString(),
+    },
+  });
+  res.json({
+    refreshed: true,
+    role: 'passenger',
+    refreshedAt: refreshedAt.toISOString(),
+    passengerDelayedAt: attendance.passengerDelayedAt,
+    passengerDelayMinutes: attendance.passengerDelayMinutes,
+    passengerDelayLabel: composePassengerDelayLabel(attendance.passengerDelayMinutes),
   });
 });
 
