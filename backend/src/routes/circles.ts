@@ -181,6 +181,14 @@ router.get('/:id', requireAuth, async (req: AuthRequest, res) => {
 });
 
 router.post('/:id/pause', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`circle-pause:${req.userId ?? 'unknown'}`, 10, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many circle pause or resume attempts. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const id = paramId(req, 'id');
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
   const access = await requireOrganiser(req.userId, id);
@@ -220,6 +228,14 @@ router.post('/:id/pause', requireAuth, withIdempotency, async (req: AuthRequest,
 });
 
 router.post('/:id/resume', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`circle-pause:${req.userId ?? 'unknown'}`, 10, 60_000);
+  if (!rate.allowed) {
+    res.status(429).json({
+      error: 'Too many circle pause or resume attempts. Please wait a minute.',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+    return;
+  }
   const id = paramId(req, 'id');
   if (!id) { res.status(400).json({ error: 'Invalid id' }); return; }
   const access = await requireOrganiser(req.userId, id);
