@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/open_pickup_maps.dart';
+import '../../core/utils/open_worksite_maps.dart';
 import '../../core/widgets/profile_avatar.dart';
 import '../../data/models/commute_circle.dart';
 import '../../data/models/commute_request.dart';
@@ -39,13 +40,20 @@ class CircleDetailsScreen extends ConsumerWidget {
     final journey = state.journeys
         .where((item) => item.circleId == circle.id)
         .firstOrNull;
-    final worksiteName = circle.worksiteId.isEmpty
-        ? 'Worksite'
-        : ref
-                .watch(workplaceRepositoryProvider)
-                .findWorksite(circle.worksiteId)
-                ?.name ??
-            'Worksite';
+    final workplaces = ref.watch(workplaceRepositoryProvider);
+    final worksite = circle.worksiteId.isEmpty
+        ? null
+        : workplaces.findWorksite(circle.worksiteId);
+    final worksiteName = worksite?.name ?? 'Worksite';
+    String? workplaceName;
+    if (circle.worksiteId.isNotEmpty) {
+      for (final workplace in workplaces.getWorkplaces()) {
+        if (workplace.worksites.any((site) => site.id == circle.worksiteId)) {
+          workplaceName = workplace.name;
+          break;
+        }
+      }
+    }
     final isOrganiser = membership?.role == CircleMemberRole.primaryDriver;
     return Scaffold(
       appBar: AppBar(
@@ -86,19 +94,35 @@ class CircleDetailsScreen extends ConsumerWidget {
                     ? '$worksiteName · ${circle.meetingPointArea} (mapped public landmark)'
                     : '$worksiteName · ${circle.meetingPointArea}',
               ),
-              if (circle.hasMappedPublicLandmark) ...[
+              if ((worksiteName.trim().isNotEmpty &&
+                      worksiteName != 'Worksite') ||
+                  circle.hasMappedPublicLandmark) ...[
                 const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: OutlinedButton(
-                    onPressed: () => openPickupInMaps(
-                      context,
-                      latitude: circle.meetingPlaceApproxLatitude!,
-                      longitude: circle.meetingPlaceApproxLongitude!,
-                      label: circle.meetingPointArea,
-                    ),
-                    child: const Text('Open pickup in Maps'),
-                  ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    if (worksiteName.trim().isNotEmpty &&
+                        worksiteName != 'Worksite')
+                      OutlinedButton(
+                        onPressed: () => openWorksiteInMaps(
+                          context,
+                          worksiteName: worksiteName,
+                          workplaceName: workplaceName,
+                        ),
+                        child: const Text('Open worksite in Maps'),
+                      ),
+                    if (circle.hasMappedPublicLandmark)
+                      OutlinedButton(
+                        onPressed: () => openPickupInMaps(
+                          context,
+                          latitude: circle.meetingPlaceApproxLatitude!,
+                          longitude: circle.meetingPlaceApproxLongitude!,
+                          label: circle.meetingPointArea,
+                        ),
+                        child: const Text('Open pickup in Maps'),
+                      ),
+                  ],
                 ),
               ],
               if (circle.costShareAgreement != null) ...[

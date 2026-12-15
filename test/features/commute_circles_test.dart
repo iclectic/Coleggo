@@ -106,8 +106,11 @@ void main() {
           .first,
     );
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Open secure messages'), 220);
-    await tester.tap(find.text('Open secure messages'));
+    final openMessages = find.text('Open secure messages');
+    await tester.scrollUntilVisible(openMessages, 280);
+    await tester.ensureVisible(openMessages);
+    await tester.pumpAndSettle();
+    await tester.tap(openMessages);
     await tester.pumpAndSettle();
 
     expect(find.text('Secure messages'), findsOneWidget);

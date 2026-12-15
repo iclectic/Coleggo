@@ -139,6 +139,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Open agreed public pickup in external Maps (Google Maps URL; no embedded SDK)
 - Driver journey-underway-to-worksite signal on trip card (manual, not live GPS)
 - Driver arrived-at-worksite signal on trip card (manual, not live GPS)
+- Open worksite destination in external Maps (Google Maps URL; no embedded SDK)
 
 ## Remaining (deferred)
 
