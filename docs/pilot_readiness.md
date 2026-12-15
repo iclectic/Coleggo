@@ -273,6 +273,7 @@
 | Awaiting-confirmation roster | Done | `docs/pilot_unconfirmed_roster_execution_report.md` |
 | Passenger arrived at worksite | Done | `docs/pilot_passenger_worksite_execution_report.md` |
 | Clear passenger arrived at worksite | Done | `docs/pilot_clear_passenger_worksite_execution_report.md` |
+| Passenger worksite progress stage | Done | `docs/pilot_worksite_progress_execution_report.md` |
 
 ## Human gate (blocking company scale)
 

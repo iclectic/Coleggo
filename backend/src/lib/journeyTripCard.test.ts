@@ -72,7 +72,7 @@ describe('buildJourneyTripCard', () => {
     expect(card.feedbackTagOptions).toEqual([]);
     expect(card.progressPhase).toBe('planned');
     expect(card.progressLabel).toBe('Planned commute');
-    expect(card.progressSteps).toHaveLength(6);
+    expect(card.progressSteps).toHaveLength(7);
     expect(card.progressSteps[0]?.current).toBe(true);
     expect(card.timingNote).toMatch(/not live traffic ETA/i);
     expect(card.summaryCopy).toContain('Coleggo journey summary');
@@ -396,6 +396,24 @@ describe('buildJourneyTripCard', () => {
     expect(card.summaryCopy).toMatch(
       /At worksite: Alex and Jordan have arrived at worksite/,
     );
+    expect(card.progressPhase).toBe('passengers_at_worksite');
+    expect(card.progressLabel).toBe('Colleagues arrived at worksite');
+    expect(card.timingNote).toMatch(/colleagues have marked arrival at worksite/i);
+  });
+
+  it('keeps driver arrived-at-worksite ahead of passenger worksite progress', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
+      passengerArrivedAtWorksiteCount: 2,
+      passengerArrivedAtWorksiteByMe: true,
+    });
+    expect(card.progressPhase).toBe('arrived_at_worksite');
+    expect(card.progressSteps.find((step) => step.id === 'passengers_at_worksite')?.done)
+      .toBe(true);
   });
 
   it('allows clear passenger arrived-at-worksite when already marked', () => {
