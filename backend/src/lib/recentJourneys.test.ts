@@ -1,14 +1,16 @@
 import { JourneyState } from '@prisma/client';
 import {
+  normalizeRecentJourneyCursor,
   normalizeRecentJourneyLimit,
   normalizeRecentJourneyOffset,
+  nextRecentJourneyCursor,
   pickRecentMemberJourneys,
   toRecentJourneySummary,
   trimRecentJourneyOverfetch,
 } from './recentJourneys';
 
 describe('recentJourneys', () => {
-  it('normalises the recent history page size and offset', () => {
+  it('normalises the recent history page size, offset and cursor', () => {
     expect(normalizeRecentJourneyLimit(undefined)).toBe(10);
     expect(normalizeRecentJourneyLimit(0)).toBe(10);
     expect(normalizeRecentJourneyLimit(3)).toBe(3);
@@ -16,6 +18,15 @@ describe('recentJourneys', () => {
     expect(normalizeRecentJourneyOffset(undefined)).toBe(0);
     expect(normalizeRecentJourneyOffset(-4)).toBe(0);
     expect(normalizeRecentJourneyOffset(12)).toBe(12);
+    expect(normalizeRecentJourneyCursor(undefined)).toBeNull();
+    expect(normalizeRecentJourneyCursor('  ')).toBeNull();
+    expect(normalizeRecentJourneyCursor(' journey-abc ')).toBe('journey-abc');
+  });
+
+  it('returns the next keyset cursor from the last page item', () => {
+    expect(nextRecentJourneyCursor([{ id: 'a' }, { id: 'b' }], true)).toBe('b');
+    expect(nextRecentJourneyCursor([{ id: 'a' }], false)).toBeNull();
+    expect(nextRecentJourneyCursor([], true)).toBeNull();
   });
 
   it('trims a database over-fetch into a page beyond a former in-memory window', () => {

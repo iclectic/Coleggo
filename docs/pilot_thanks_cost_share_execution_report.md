@@ -17,7 +17,7 @@ After a passenger thanks the driver, softly remind them of the Circle’s option
 
 ## Deferred
 
-In-app settlement or tip rails. Keyset history cursors remain deferred from item 358.
+In-app settlement or tip rails. Keyset history cursors **Done** in item 361 (`docs/pilot_history_cursor_execution_report.md`).
 
 ## Proof
 

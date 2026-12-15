@@ -601,6 +601,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 358. Database-backed journey history paging beyond the former fetch window. **Done** (`docs/pilot_history_db_page_execution_report.md`).
 359. Auto-mark driver worksite arrival when all boarded colleagues have arrived. **Done** (`docs/pilot_auto_worksite_arrive_execution_report.md`).
 360. Soft cost-share nudge after passenger thanks. **Done** (`docs/pilot_thanks_cost_share_execution_report.md`).
+361. Keyset cursor paging for journey history. **Done** (`docs/pilot_history_cursor_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

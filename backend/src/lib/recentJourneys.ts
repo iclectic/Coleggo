@@ -31,6 +31,23 @@ export function normalizeRecentJourneyOffset(raw?: number | null): number {
   return Math.round(raw);
 }
 
+/** Opaque journey-id cursor for keyset paging (Prisma `cursor` / `skip: 1`). */
+export function normalizeRecentJourneyCursor(
+  raw?: string | null,
+): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+export function nextRecentJourneyCursor<T extends { id: string }>(
+  items: T[],
+  hasMore: boolean,
+): string | null {
+  if (!hasMore || items.length === 0) return null;
+  return items[items.length - 1]?.id ?? null;
+}
+
 /** Trim a DB over-fetch (`take: limit + 1`) into a page payload. */
 export function trimRecentJourneyOverfetch<T>(
   rows: T[],

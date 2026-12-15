@@ -441,6 +441,7 @@ class MockJourneyRepository implements JourneyRepository {
   Future<RepositoryResult<RecentJourneyPage>> getRecentJourneyPage({
     int limit = 10,
     int offset = 0,
+    String? cursor,
   }) async {
     final all = MockData.journeys()
         .where(
@@ -462,16 +463,26 @@ class MockJourneyRepository implements JourneyRepository {
           ),
         )
         .toList();
-    final slice = all.skip(offset).take(limit + 1).toList();
+    var start = offset;
+    final cursorId = cursor?.trim();
+    if (cursorId != null && cursorId.isNotEmpty) {
+      final cursorIndex = all.indexWhere((journey) => journey.id == cursorId);
+      start = cursorIndex >= 0 ? cursorIndex + 1 : all.length;
+    }
+    final slice = all.skip(start).take(limit + 1).toList();
     final hasMore = slice.length > limit;
     final journeys = hasMore ? slice.take(limit).toList() : slice;
     return RepositoryResult.data(
       RecentJourneyPage(
         journeys: journeys,
         limit: limit,
-        offset: offset,
+        offset: cursorId != null && cursorId.isNotEmpty ? 0 : offset,
+        cursor: cursorId != null && cursorId.isNotEmpty ? cursorId : null,
         hasMore: hasMore,
-        nextOffset: hasMore ? offset + limit : null,
+        nextOffset: hasMore && (cursorId == null || cursorId.isEmpty)
+            ? offset + limit
+            : null,
+        nextCursor: hasMore && journeys.isNotEmpty ? journeys.last.id : null,
       ),
     );
   }

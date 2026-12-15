@@ -17,7 +17,7 @@ Let colleagues page through completed and archived Circle journeys beyond the fo
 
 ## Deferred
 
-Keyset cursors (`cursor` / `nextCursor`) if offset drift becomes an issue at company scale.
+Keyset cursors (`cursor` / `nextCursor`). **Done** in item 361 (`docs/pilot_history_cursor_execution_report.md`).
 
 ## Proof
 

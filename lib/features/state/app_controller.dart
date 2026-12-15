@@ -136,10 +136,11 @@ class AppController extends Notifier<AppState> {
   Future<RecentJourneyPage?> loadRecentJourneyPage({
     int limit = 10,
     int offset = 0,
+    String? cursor,
   }) async {
     final result = await ref
         .read(journeyRepositoryProvider)
-        .getRecentJourneyPage(limit: limit, offset: offset);
+        .getRecentJourneyPage(limit: limit, offset: offset, cursor: cursor);
     if (result.hasError || result.value == null) {
       return null;
     }

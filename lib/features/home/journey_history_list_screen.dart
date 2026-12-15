@@ -22,6 +22,7 @@ class _JourneyHistoryListScreenState
   bool _loadingMore = false;
   bool _hasMore = false;
   int? _nextOffset;
+  String? _nextCursor;
   String? _error;
 
   @override
@@ -44,6 +45,7 @@ class _JourneyHistoryListScreenState
         .loadRecentJourneyPage(
           limit: 10,
           offset: reset ? 0 : (_nextOffset ?? _journeys.length),
+          cursor: reset ? null : _nextCursor,
         );
     if (!mounted) return;
     setState(() {
@@ -59,6 +61,7 @@ class _JourneyHistoryListScreenState
         }
         _hasMore = page.hasMore;
         _nextOffset = page.nextOffset;
+        _nextCursor = page.nextCursor;
         _error = null;
       }
       _loading = false;

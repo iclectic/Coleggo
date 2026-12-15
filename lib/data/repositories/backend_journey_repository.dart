@@ -50,11 +50,18 @@ class BackendJourneyRepository implements JourneyRepository {
   Future<RepositoryResult<RecentJourneyPage>> getRecentJourneyPage({
     int limit = 10,
     int offset = 0,
+    String? cursor,
   }) async {
     try {
       final response = await _client.get<Map<String, dynamic>>(
         '/journeys/recent',
-        queryParameters: {'limit': limit, 'offset': offset},
+        queryParameters: {
+          'limit': limit,
+          if (cursor != null && cursor.trim().isNotEmpty)
+            'cursor': cursor.trim()
+          else
+            'offset': offset,
+        },
       );
       final data = response.data;
       if (data == null) {
