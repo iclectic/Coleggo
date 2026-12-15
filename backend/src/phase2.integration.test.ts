@@ -883,6 +883,7 @@ describe('Phase 2 workplace operating system', () => {
     expect(passengerView.status).toBe(200);
     expect(passengerView.body.invitationCode).toBeTruthy();
     expect(passengerView.body.canRotate).toBe(false);
+    expect(passengerView.body.workplaceVerified).toBe(true);
 
     const passengerRotate = await request(app)
       .post('/workplaces/me/invitation/rotate')
@@ -890,12 +891,50 @@ describe('Phase 2 workplace operating system', () => {
     expect(passengerRotate.status).toBe(403);
     expect(passengerRotate.body.error).toMatch(/organisers/i);
 
+    const organiserUser = await prisma.user.findFirst({
+      where: { email: 'ops@riverworks.example' },
+      include: { profile: true },
+    });
+    expect(organiserUser?.profile).toBeTruthy();
+    await prisma.profile.update({
+      where: { id: organiserUser!.profile!.id },
+      data: { workplaceVerified: false, verifiedAt: null },
+    });
+    const unverifiedView = await request(app)
+      .get('/workplaces/me/invitation')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(unverifiedView.status).toBe(200);
+    expect(unverifiedView.body.invitationCode).toBeNull();
+    expect(unverifiedView.body.canRotate).toBe(false);
+    expect(unverifiedView.body.workplaceVerified).toBe(false);
+    const unverifiedRotate = await request(app)
+      .post('/workplaces/me/invitation/rotate')
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(unverifiedRotate.status).toBe(403);
+    expect(unverifiedRotate.body.error).toMatch(/Verify your workplace email before rotating/i);
+
+    const reverifyStart = await request(app)
+      .post('/auth/verify-workplace/start')
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .send({ email: 'ops@riverworks.example' });
+    expect(reverifyStart.status).toBe(200);
+    const reverify = await request(app)
+      .post('/auth/verify-workplace')
+      .set('Authorization', `Bearer ${organiserToken}`)
+      .send({
+        email: 'ops@riverworks.example',
+        code: reverifyStart.body.mockCode,
+      });
+    expect(reverify.status).toBe(200);
+    expect(reverify.body.verified).toBe(true);
+
     const current = await request(app)
       .get('/workplaces/me/invitation')
       .set('Authorization', `Bearer ${organiserToken}`);
     expect(current.status).toBe(200);
     expect(current.body.invitationCode).toBeTruthy();
     expect(current.body.canRotate).toBe(true);
+    expect(current.body.workplaceVerified).toBe(true);
 
     resetRateLimits();
     for (let i = 0; i < 60; i += 1) {

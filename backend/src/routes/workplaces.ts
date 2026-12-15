@@ -8,6 +8,7 @@ import {
 import { prisma } from '../lib/prisma';
 import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import {
+  WORKPLACE_VERIFICATION_REQUIRED_FOR_INVITE_MESSAGE,
   canRotateWorkplaceInvitation,
   isVerificationCurrent,
   verificationExpiresAt,
@@ -242,13 +243,16 @@ router.get('/me/invitation', requireAuth, async (req: AuthRequest, res) => {
     return;
   }
   const workplace = profile.worksite.workplace;
-  const canRotate = await canRotateWorkplaceInvitation(profile.id, profile.worksiteId);
+  const verified = isVerificationCurrent(profile, workplace);
+  const canRotate =
+    verified && (await canRotateWorkplaceInvitation(profile.id, profile.worksiteId));
   res.json({
     workplaceId: workplace.id,
     workplaceName: workplace.name,
-    invitationCode: workplace.invitationCode,
+    invitationCode: verified ? workplace.invitationCode : null,
     domain: workplace.domain,
     canRotate,
+    workplaceVerified: verified,
   });
 });
 
@@ -269,6 +273,10 @@ router.post('/me/invitation/rotate', requireAuth, async (req: AuthRequest, res) 
   });
   if (!profile?.worksite?.workplace) {
     res.status(404).json({ error: 'Workplace not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_INVITE_MESSAGE });
     return;
   }
   const canRotate = await canRotateWorkplaceInvitation(profile.id, profile.worksiteId);

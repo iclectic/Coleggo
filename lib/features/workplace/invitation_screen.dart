@@ -49,6 +49,7 @@ class _InvitationScreenState extends ConsumerState<InvitationScreen> {
   Widget build(BuildContext context) {
     final code = _invite?['invitationCode'] as String?;
     final canRotate = _invite?['canRotate'] == true;
+    final verified = _invite?['workplaceVerified'] == true;
     return Scaffold(
       appBar: AppBar(title: const Text('Workplace invitation')),
       body: _loading
@@ -61,10 +62,21 @@ class _InvitationScreenState extends ConsumerState<InvitationScreen> {
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 16),
+                if (!verified) ...[
+                  Text(
+                    'Verify your workplace email to view or rotate the invitation code.',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Invitation code'),
-                  subtitle: Text(code ?? 'No invitation code set'),
+                  subtitle: Text(
+                    !verified
+                        ? 'Hidden until workplace verification is current'
+                        : (code ?? 'No invitation code set'),
+                  ),
                   trailing: code == null
                       ? null
                       : IconButton(
@@ -85,7 +97,7 @@ class _InvitationScreenState extends ConsumerState<InvitationScreen> {
                     onPressed: _rotate,
                     child: const Text('Rotate invitation code'),
                   )
-                else
+                else if (verified)
                   Text(
                     'Only Circle organisers can rotate this code. You can still copy and share it.',
                     style: Theme.of(context).textTheme.bodySmall,
