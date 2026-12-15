@@ -28,4 +28,14 @@ void main() {
     );
     expect(uri.queryParameters['query'], 'Green Corridor Riverside Gate');
   });
+
+  test('prefers public worksite coordinates when present', () {
+    final uri = buildWorksiteMapsUri(
+      worksiteName: 'Riverside Campus',
+      workplaceName: 'Green Corridor',
+      latitude: 52.4862,
+      longitude: -1.8904,
+    );
+    expect(uri.queryParameters['query'], 'Riverside Campus@52.4862,-1.8904');
+  });
 }

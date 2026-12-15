@@ -94,6 +94,8 @@ router.get('/', async (req, res) => {
       worksites: workplace.worksites.map((worksite) => ({
         id: worksite.id,
         name: worksite.name,
+        approxLatitude: worksite.approxLatitude,
+        approxLongitude: worksite.approxLongitude,
       })),
     })),
   });
@@ -131,6 +133,8 @@ router.get('/me', requireAuth, async (req: AuthRequest, res) => {
       worksites: workplace.worksites.map((worksite) => ({
         id: worksite.id,
         name: worksite.name,
+        approxLatitude: worksite.approxLatitude,
+        approxLongitude: worksite.approxLongitude,
       })),
     },
     worksiteId: profile.worksiteId,
@@ -217,6 +221,8 @@ router.post('/invite/resolve', async (req, res) => {
       worksites: workplace.worksites.map((worksite) => ({
         id: worksite.id,
         name: worksite.name,
+        approxLatitude: worksite.approxLatitude,
+        approxLongitude: worksite.approxLongitude,
       })),
     },
   });

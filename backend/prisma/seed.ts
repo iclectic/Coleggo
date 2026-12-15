@@ -43,7 +43,13 @@ async function main() {
   });
 
   const worksite = await prisma.worksite.create({
-    data: { workplaceId: workplace.id, name: 'Central Exchange' },
+    data: {
+      workplaceId: workplace.id,
+      name: 'Central Exchange',
+      // Public Birmingham city-centre campus pin for Maps demos.
+      approxLatitude: 52.4797,
+      approxLongitude: -1.9026,
+    },
   });
 
   const driverProfile = await prisma.profile.create({

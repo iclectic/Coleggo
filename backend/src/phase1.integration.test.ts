@@ -47,7 +47,13 @@ describe('Phase 1 production seam', () => {
         name: 'Green Corridor Co',
         slug: 'green-corridor',
         domain: 'greencorridor.example',
-        worksites: { create: { name: 'Riverside Campus' } },
+        worksites: {
+          create: {
+            name: 'Riverside Campus',
+            approxLatitude: 52.4862,
+            approxLongitude: -1.8904,
+          },
+        },
       },
       include: { worksites: true },
     });
@@ -863,6 +869,8 @@ describe('Phase 1 production seam', () => {
     expect(next.body.journey.tripCard.vehicleColour).toBe('Grey');
     expect(next.body.journey.tripCard.vehicleRegistration).toBe('AB12 CDE');
     expect(next.body.journey.tripCard.vehicleDisplay).toBe('Grey hatchback · AB12 CDE');
+    expect(next.body.journey.tripCard.worksiteApproxLatitude).toBe(52.4862);
+    expect(next.body.journey.tripCard.worksiteApproxLongitude).toBe(-1.8904);
     expect(next.body.journey.tripCard.departureWindowStartMinutes).toBe(430);
     expect(next.body.journey.tripCard.plannedWorksiteArrivalMinutes).toBe(510);
     expect(next.body.journey.tripCard.timingNote).toMatch(/not live traffic ETA/i);

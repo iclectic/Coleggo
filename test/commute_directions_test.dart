@@ -35,4 +35,19 @@ void main() {
     expect(uri.queryParameters['origin'], '51.5282,-0.1337');
     expect(uri.queryParameters['destination'], 'Dockside Hub');
   });
+
+  test('uses worksite public coordinates as destination when present', () {
+    final uri = buildCommuteDirectionsUri(
+      originLatitude: 52.4144,
+      originLongitude: -1.7559,
+      originLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Campus',
+      destinationLatitude: 52.4862,
+      destinationLongitude: -1.8904,
+    );
+    expect(
+      uri.queryParameters['destination'],
+      'Riverside Campus@52.4862,-1.8904',
+    );
+  });
 }

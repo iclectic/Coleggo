@@ -1976,6 +1976,8 @@ class AppController extends Notifier<AppState> {
           driverFirstName: card.driverFirstName,
           worksiteName: card.worksiteName,
           workplaceName: card.workplaceName,
+          worksiteApproxLatitude: card.worksiteApproxLatitude,
+          worksiteApproxLongitude: card.worksiteApproxLongitude,
           timingNote: card.timingNote,
         ),
       );
@@ -2046,6 +2048,8 @@ class AppController extends Notifier<AppState> {
           driverFirstName: card.driverFirstName,
           worksiteName: card.worksiteName,
           workplaceName: card.workplaceName,
+          worksiteApproxLatitude: card.worksiteApproxLatitude,
+          worksiteApproxLongitude: card.worksiteApproxLongitude,
           timingNote: card.timingNote,
         ),
       );
@@ -2110,6 +2114,8 @@ class AppController extends Notifier<AppState> {
           driverFirstName: card.driverFirstName,
           worksiteName: card.worksiteName,
           workplaceName: card.workplaceName,
+          worksiteApproxLatitude: card.worksiteApproxLatitude,
+          worksiteApproxLongitude: card.worksiteApproxLongitude,
           timingNote:
               'Driver has marked heading to the agreed pickup. Arrival window is still the Circle plan, not live traffic ETA.',
         ),
@@ -2176,6 +2182,8 @@ class AppController extends Notifier<AppState> {
           driverFirstName: card.driverFirstName,
           worksiteName: card.worksiteName,
           workplaceName: card.workplaceName,
+          worksiteApproxLatitude: card.worksiteApproxLatitude,
+          worksiteApproxLongitude: card.worksiteApproxLongitude,
           timingNote:
               'Driver has marked arrival at the agreed pickup. Worksite arrival is still the Circle plan, not live traffic ETA.',
         ),
@@ -2242,6 +2250,8 @@ class AppController extends Notifier<AppState> {
           driverFirstName: card.driverFirstName,
           worksiteName: card.worksiteName,
           workplaceName: card.workplaceName,
+          worksiteApproxLatitude: card.worksiteApproxLatitude,
+          worksiteApproxLongitude: card.worksiteApproxLongitude,
           timingNote:
               'Commute to worksite is underway. Planned worksite arrival is still the Circle timetable, not live traffic ETA.',
         ),
@@ -2308,6 +2318,8 @@ class AppController extends Notifier<AppState> {
           driverFirstName: card.driverFirstName,
           worksiteName: card.worksiteName,
           workplaceName: card.workplaceName,
+          worksiteApproxLatitude: card.worksiteApproxLatitude,
+          worksiteApproxLongitude: card.worksiteApproxLongitude,
           timingNote:
               'Driver has marked arrival at worksite. This is a manual signal, not live GPS confirmation.',
         ),

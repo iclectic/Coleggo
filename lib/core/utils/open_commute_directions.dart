@@ -10,9 +10,12 @@ Future<void> openCommuteDirectionsInMaps(
   required String worksiteName,
   String? workplaceName,
   String? originLabel,
+  double? destinationLatitude,
+  double? destinationLongitude,
 }) async {
   final trimmedWorksite = worksiteName.trim();
-  if (trimmedWorksite.isEmpty) {
+  if (trimmedWorksite.isEmpty &&
+      (destinationLatitude == null || destinationLongitude == null)) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -27,9 +30,11 @@ Future<void> openCommuteDirectionsInMaps(
   final uri = buildCommuteDirectionsUri(
     originLatitude: originLatitude,
     originLongitude: originLongitude,
-    worksiteName: trimmedWorksite,
+    worksiteName: trimmedWorksite.isEmpty ? 'Worksite' : trimmedWorksite,
     workplaceName: workplaceName,
     originLabel: originLabel,
+    destinationLatitude: destinationLatitude,
+    destinationLongitude: destinationLongitude,
   );
   final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
   if (!launched && context.mounted) {
