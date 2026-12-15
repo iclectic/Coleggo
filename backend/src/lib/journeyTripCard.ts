@@ -88,6 +88,16 @@ export type JourneyTripCard = {
   }>;
   /** Human-readable confirmed roster, for example "Alex and Jordan are confirmed for this journey". */
   confirmedLabel: string | null;
+  /** Members who have not yet confirmed travelling (and have not skipped). */
+  awaitingConfirmationCount: number;
+  awaitingConfirmationByMe: boolean;
+  /** First names of colleagues still to confirm (privacy-safe given names only). */
+  awaitingConfirmationMembers: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
+  /** Human-readable awaiting roster, for example "Alex and Jordan have not confirmed yet". */
+  awaitingConfirmationLabel: string | null;
   /** Human-readable seat fill, for example "2 of 4 seats confirmed · 1 boarded". */
   seatFillLabel: string | null;
   driverDepartedForPickupAt: string | null;
@@ -526,6 +536,38 @@ export function composeConfirmedTravellingLabel(input: {
   return `${head} and ${tail} are confirmed for this journey`;
 }
 
+export function composeAwaitingConfirmationLabel(input: {
+  members?: Array<{ firstName?: string | null }> | null;
+  awaitingConfirmationCount?: number | null;
+  awaitingConfirmationByMe?: boolean;
+}): string | null {
+  const names = (input.members ?? [])
+    .map((member) => member.firstName?.trim())
+    .filter((name): name is string => Boolean(name));
+  const uniqueNames = [...new Set(names)];
+  const count = Math.max(
+    Math.round(input.awaitingConfirmationCount ?? 0),
+    uniqueNames.length,
+  );
+  if (count <= 0) return null;
+  if (uniqueNames.length === 0) {
+    return input.awaitingConfirmationByMe
+      ? (count === 1
+        ? 'You have not confirmed yet'
+        : `You and ${count - 1} colleague(s) have not confirmed yet`)
+      : `${count} member(s) have not confirmed yet`;
+  }
+  if (uniqueNames.length === 1) {
+    return `${uniqueNames[0]} has not confirmed yet`;
+  }
+  if (uniqueNames.length === 2) {
+    return `${uniqueNames[0]} and ${uniqueNames[1]} have not confirmed yet`;
+  }
+  const head = uniqueNames.slice(0, -1).join(', ');
+  const tail = uniqueNames[uniqueNames.length - 1];
+  return `${head} and ${tail} have not confirmed yet`;
+}
+
 export function composeTripSummaryCopy(input: {
   workplaceName?: string | null;
   worksiteName?: string | null;
@@ -540,6 +582,7 @@ export function composeTripSummaryCopy(input: {
   progressLabel?: string | null;
   seatFillLabel?: string | null;
   confirmedLabel?: string | null;
+  awaitingConfirmationLabel?: string | null;
   skippedTodayLabel?: string | null;
   expectedAtPickupLabel?: string | null;
   meetingPointAcknowledgedLabel?: string | null;
@@ -576,6 +619,9 @@ export function composeTripSummaryCopy(input: {
     input.seatFillLabel?.trim() ? `Seats: ${input.seatFillLabel.trim()}` : null,
     input.confirmedLabel?.trim()
       ? `Confirmed: ${input.confirmedLabel.trim()}`
+      : null,
+    input.awaitingConfirmationLabel?.trim()
+      ? `Awaiting confirmation: ${input.awaitingConfirmationLabel.trim()}`
       : null,
     input.skippedTodayLabel?.trim()
       ? `Skipped: ${input.skippedTodayLabel.trim()}`
@@ -783,6 +829,12 @@ export function buildJourneyTripCard(input: {
   confirmedCount?: number | null;
   confirmedByMe?: boolean;
   confirmedMembers?: Array<{
+    profileId: string;
+    firstName: string;
+  }>;
+  awaitingConfirmationCount?: number;
+  awaitingConfirmationByMe?: boolean;
+  awaitingConfirmationMembers?: Array<{
     profileId: string;
     firstName: string;
   }>;
@@ -1128,6 +1180,22 @@ export function buildJourneyTripCard(input: {
       confirmedCount: input.confirmedCount,
       confirmedByMe: input.confirmedByMe,
     }),
+    awaitingConfirmationCount: Math.max(
+      0,
+      Math.round(input.awaitingConfirmationCount ?? 0),
+    ),
+    awaitingConfirmationByMe: Boolean(input.awaitingConfirmationByMe),
+    awaitingConfirmationMembers: (input.awaitingConfirmationMembers ?? [])
+      .map((member) => ({
+        profileId: member.profileId,
+        firstName: member.firstName?.trim() || 'Colleague',
+      }))
+      .filter((member) => Boolean(member.profileId)),
+    awaitingConfirmationLabel: composeAwaitingConfirmationLabel({
+      members: input.awaitingConfirmationMembers,
+      awaitingConfirmationCount: input.awaitingConfirmationCount,
+      awaitingConfirmationByMe: input.awaitingConfirmationByMe,
+    }),
     seatFillLabel,
     driverDepartedForPickupAt: departedAt,
     driverArrivedAtPickupAt: arrivedAt,
@@ -1310,6 +1378,11 @@ export function buildJourneyTripCard(input: {
         members: input.confirmedMembers,
         confirmedCount: input.confirmedCount,
         confirmedByMe: input.confirmedByMe,
+      }),
+      awaitingConfirmationLabel: composeAwaitingConfirmationLabel({
+        members: input.awaitingConfirmationMembers,
+        awaitingConfirmationCount: input.awaitingConfirmationCount,
+        awaitingConfirmationByMe: input.awaitingConfirmationByMe,
       }),
       meetingPointAcknowledgedLabel: composeMeetingPointAcknowledgedLabel({
         members: input.meetingPointAcknowledgedMembers,

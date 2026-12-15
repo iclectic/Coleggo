@@ -321,6 +321,33 @@ describe('buildJourneyTripCard', () => {
     );
   });
 
+  it('names colleagues still awaiting confirmation on the trip card', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      awaitingConfirmationCount: 2,
+      awaitingConfirmationByMe: true,
+      awaitingConfirmationMembers: [
+        { profileId: 'p1', firstName: 'Alex' },
+        { profileId: 'p2', firstName: 'Jordan' },
+      ],
+    });
+    expect(card.awaitingConfirmationCount).toBe(2);
+    expect(card.awaitingConfirmationByMe).toBe(true);
+    expect(card.awaitingConfirmationMembers.map((m) => m.firstName)).toEqual([
+      'Alex',
+      'Jordan',
+    ]);
+    expect(card.awaitingConfirmationLabel).toBe(
+      'Alex and Jordan have not confirmed yet',
+    );
+    expect(card.summaryCopy).toMatch(
+      /Awaiting confirmation: Alex and Jordan have not confirmed yet/,
+    );
+  });
+
   it('names colleagues on the way to pickup on the trip card', () => {
     const card = buildJourneyTripCard({
       departureWindow: '07:10-07:25',

@@ -973,6 +973,22 @@ class _NextJourneyCard extends ConsumerWidget {
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ],
+          if ((journey?.tripCard?.awaitingConfirmationLabel ?? '')
+                  .trim()
+                  .isNotEmpty ||
+              (journey?.tripCard?.awaitingConfirmationCount ?? 0) > 0) ...[
+            const SizedBox(height: 4),
+            Text(
+              (journey!.tripCard!.awaitingConfirmationLabel ?? '')
+                      .trim()
+                      .isNotEmpty
+                  ? journey!.tripCard!.awaitingConfirmationLabel!
+                  : (journey!.tripCard!.awaitingConfirmationByMe
+                      ? 'You have not confirmed yet · ${journey!.tripCard!.awaitingConfirmationCount} member(s) still to confirm'
+                      : '${journey!.tripCard!.awaitingConfirmationCount} member(s) have not confirmed yet'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
           if (journey?.tripCard?.summaryCopy != null &&
               journey!.tripCard!.summaryCopy!.trim().isNotEmpty) ...[
             const SizedBox(height: 8),

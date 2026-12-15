@@ -519,6 +519,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 276. Named confirmed-travelling roster on the trip card. **Done** (`docs/pilot_confirmed_roster_execution_report.md`).
 277. Driver ready-for-boarding signal on the trip card (manual, not live GPS). **Done** (`docs/pilot_ready_board_execution_report.md`).
 278. Clear ready-for-boarding signal on the trip card. **Done** (`docs/pilot_clear_ready_board_execution_report.md`).
+279. Named awaiting-confirmation roster on the trip card. **Done** (`docs/pilot_unconfirmed_roster_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 
