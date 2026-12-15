@@ -148,6 +148,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     description: 'Refresh stale skip-today marks',
   },
   {
+    keyPrefix: 'refresh-ack:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Refresh stale pickup acknowledgements',
+  },
+  {
     keyPrefix: 'driver-arrived:',
     limit: 20,
     windowMs: 60_000,

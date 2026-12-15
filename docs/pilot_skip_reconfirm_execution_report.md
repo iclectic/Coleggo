@@ -17,7 +17,7 @@ Let a passenger confirm they still cannot make this pickup by refreshing the ski
 
 ## Deferred
 
-One-tap reconfirm for stale meeting-point acknowledgement marks.
+One-tap reconfirm for stale meeting-point acknowledgement marks. **Done** in item 330 (`docs/pilot_ack_reconfirm_execution_report.md`).
 
 ## Proof
 

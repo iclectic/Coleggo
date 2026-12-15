@@ -2469,6 +2469,26 @@ class AppController extends Notifier<AppState> {
     }
   }
 
+  Future<void> refreshAckSignal(String journeyId) async {
+    final journeyRepo = ref.read(journeyRepositoryProvider);
+    final result = await journeyRepo.refreshAckSignal(
+      journeyId: journeyId,
+      idempotencyKey:
+          'refresh-ack-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
+    );
+    if (result.hasError) {
+      state = state.copyWith(
+        errorMessage: result.errorMessage
+            ?? 'Could not confirm this pickup acknowledgement.',
+      );
+      return;
+    }
+    final journeys = await journeyRepo.getJourneys();
+    if (!journeys.hasError && journeys.value != null) {
+      await _setAndPersist(state.copyWith(journeys: journeys.value!));
+    }
+  }
+
   Future<void> markDriverEnRoute(String journeyId) async {
     final journeyRepo = ref.read(journeyRepositoryProvider);
     final result = await journeyRepo.markDriverEnRoute(
@@ -2660,6 +2680,8 @@ class AppController extends Notifier<AppState> {
           suggestRefreshStaleDelayLabel: card.suggestRefreshStaleDelayLabel,
           suggestRefreshStaleSkipToday: card.suggestRefreshStaleSkipToday,
           suggestRefreshStaleSkipTodayLabel: card.suggestRefreshStaleSkipTodayLabel,
+          suggestRefreshStaleMeetingPointAck: card.suggestRefreshStaleMeetingPointAck,
+          suggestRefreshStaleMeetingPointAckLabel: card.suggestRefreshStaleMeetingPointAckLabel,
           progressSteps: card.progressSteps,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
@@ -2776,6 +2798,8 @@ class AppController extends Notifier<AppState> {
           suggestRefreshStaleDelayLabel: card.suggestRefreshStaleDelayLabel,
           suggestRefreshStaleSkipToday: card.suggestRefreshStaleSkipToday,
           suggestRefreshStaleSkipTodayLabel: card.suggestRefreshStaleSkipTodayLabel,
+          suggestRefreshStaleMeetingPointAck: card.suggestRefreshStaleMeetingPointAck,
+          suggestRefreshStaleMeetingPointAckLabel: card.suggestRefreshStaleMeetingPointAckLabel,
           progressSteps: card.progressSteps,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
@@ -2890,6 +2914,8 @@ class AppController extends Notifier<AppState> {
           suggestRefreshStaleDelayLabel: card.suggestRefreshStaleDelayLabel,
           suggestRefreshStaleSkipToday: card.suggestRefreshStaleSkipToday,
           suggestRefreshStaleSkipTodayLabel: card.suggestRefreshStaleSkipTodayLabel,
+          suggestRefreshStaleMeetingPointAck: card.suggestRefreshStaleMeetingPointAck,
+          suggestRefreshStaleMeetingPointAckLabel: card.suggestRefreshStaleMeetingPointAckLabel,
           progressSteps: card.progressSteps,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
@@ -3004,6 +3030,8 @@ class AppController extends Notifier<AppState> {
           suggestRefreshStaleDelayLabel: card.suggestRefreshStaleDelayLabel,
           suggestRefreshStaleSkipToday: card.suggestRefreshStaleSkipToday,
           suggestRefreshStaleSkipTodayLabel: card.suggestRefreshStaleSkipTodayLabel,
+          suggestRefreshStaleMeetingPointAck: card.suggestRefreshStaleMeetingPointAck,
+          suggestRefreshStaleMeetingPointAckLabel: card.suggestRefreshStaleMeetingPointAckLabel,
           progressSteps: card.progressSteps,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
@@ -3132,6 +3160,8 @@ class AppController extends Notifier<AppState> {
           suggestRefreshStaleDelayLabel: card.suggestRefreshStaleDelayLabel,
           suggestRefreshStaleSkipToday: card.suggestRefreshStaleSkipToday,
           suggestRefreshStaleSkipTodayLabel: card.suggestRefreshStaleSkipTodayLabel,
+          suggestRefreshStaleMeetingPointAck: card.suggestRefreshStaleMeetingPointAck,
+          suggestRefreshStaleMeetingPointAckLabel: card.suggestRefreshStaleMeetingPointAckLabel,
           progressSteps: card.progressSteps,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
@@ -3255,6 +3285,8 @@ class AppController extends Notifier<AppState> {
           suggestRefreshStaleDelayLabel: card.suggestRefreshStaleDelayLabel,
           suggestRefreshStaleSkipToday: card.suggestRefreshStaleSkipToday,
           suggestRefreshStaleSkipTodayLabel: card.suggestRefreshStaleSkipTodayLabel,
+          suggestRefreshStaleMeetingPointAck: card.suggestRefreshStaleMeetingPointAck,
+          suggestRefreshStaleMeetingPointAckLabel: card.suggestRefreshStaleMeetingPointAckLabel,
           progressSteps: card.progressSteps,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
@@ -3525,6 +3557,8 @@ class AppController extends Notifier<AppState> {
           suggestRefreshStaleDelayLabel: card.suggestRefreshStaleDelayLabel,
           suggestRefreshStaleSkipToday: card.suggestRefreshStaleSkipToday,
           suggestRefreshStaleSkipTodayLabel: card.suggestRefreshStaleSkipTodayLabel,
+          suggestRefreshStaleMeetingPointAck: card.suggestRefreshStaleMeetingPointAck,
+          suggestRefreshStaleMeetingPointAckLabel: card.suggestRefreshStaleMeetingPointAckLabel,
           progressSteps: card.progressSteps,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
@@ -3656,6 +3690,8 @@ class AppController extends Notifier<AppState> {
           suggestRefreshStaleDelayLabel: card.suggestRefreshStaleDelayLabel,
           suggestRefreshStaleSkipToday: card.suggestRefreshStaleSkipToday,
           suggestRefreshStaleSkipTodayLabel: card.suggestRefreshStaleSkipTodayLabel,
+          suggestRefreshStaleMeetingPointAck: card.suggestRefreshStaleMeetingPointAck,
+          suggestRefreshStaleMeetingPointAckLabel: card.suggestRefreshStaleMeetingPointAckLabel,
           progressSteps: card.progressSteps,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
@@ -3793,6 +3829,8 @@ class AppController extends Notifier<AppState> {
           suggestRefreshStaleDelayLabel: card.suggestRefreshStaleDelayLabel,
           suggestRefreshStaleSkipToday: card.suggestRefreshStaleSkipToday,
           suggestRefreshStaleSkipTodayLabel: card.suggestRefreshStaleSkipTodayLabel,
+          suggestRefreshStaleMeetingPointAck: card.suggestRefreshStaleMeetingPointAck,
+          suggestRefreshStaleMeetingPointAckLabel: card.suggestRefreshStaleMeetingPointAckLabel,
           progressSteps: card.progressSteps,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
@@ -4009,6 +4047,8 @@ class AppController extends Notifier<AppState> {
           suggestRefreshStaleDelayLabel: card.suggestRefreshStaleDelayLabel,
           suggestRefreshStaleSkipToday: card.suggestRefreshStaleSkipToday,
           suggestRefreshStaleSkipTodayLabel: card.suggestRefreshStaleSkipTodayLabel,
+          suggestRefreshStaleMeetingPointAck: card.suggestRefreshStaleMeetingPointAck,
+          suggestRefreshStaleMeetingPointAckLabel: card.suggestRefreshStaleMeetingPointAckLabel,
           progressSteps: card.progressSteps,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,
@@ -4243,6 +4283,8 @@ class AppController extends Notifier<AppState> {
           suggestRefreshStaleDelayLabel: card.suggestRefreshStaleDelayLabel,
           suggestRefreshStaleSkipToday: card.suggestRefreshStaleSkipToday,
           suggestRefreshStaleSkipTodayLabel: card.suggestRefreshStaleSkipTodayLabel,
+          suggestRefreshStaleMeetingPointAck: card.suggestRefreshStaleMeetingPointAck,
+          suggestRefreshStaleMeetingPointAckLabel: card.suggestRefreshStaleMeetingPointAckLabel,
           progressSteps: card.progressSteps,
           departureWindow: card.departureWindow,
           plannedPickupLabel: card.plannedPickupLabel,

@@ -570,6 +570,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 327. Per-row reconfirm when several passenger readiness marks are stale. **Done** (`docs/pilot_readiness_reconfirm_rows_execution_report.md`).
 328. One-tap reconfirm that refreshes a stale delay estimate. **Done** (`docs/pilot_delay_reconfirm_execution_report.md`).
 329. One-tap reconfirm that refreshes a stale skip-today mark. **Done** (`docs/pilot_skip_reconfirm_execution_report.md`).
+330. One-tap reconfirm that refreshes a stale pickup acknowledgement. **Done** (`docs/pilot_ack_reconfirm_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

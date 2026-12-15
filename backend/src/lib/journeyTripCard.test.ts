@@ -1523,6 +1523,25 @@ describe('buildJourneyTripCard', () => {
     );
   });
 
+  it('suggests reconfirming a stale pickup acknowledgement', () => {
+    const card = buildJourneyTripCard({
+      departureWindow: '07:10-07:25',
+      meetingPointLabel: 'Solihull station entrance',
+      worksiteName: 'Riverside Gate',
+      workplaceName: 'Green Corridor',
+      meetingPointAcknowledgedByMe: true,
+      meetingPointAcknowledgedAt: '2026-12-15T06:40:00.000Z',
+      canClearMeetingPointAcknowledged: true,
+      now: '2026-12-15T07:05:00.000Z',
+    });
+    expect(card.meetingPointAcknowledgedAgeLabel).toBe('about 25 minutes ago');
+    expect(card.meetingPointAcknowledgedMayBeStale).toBe(true);
+    expect(card.suggestRefreshStaleMeetingPointAck).toBe(true);
+    expect(card.suggestRefreshStaleMeetingPointAckLabel).toMatch(
+      /confirm it is still accurate/i,
+    );
+  });
+
   it('uses a longer stale threshold for boarded and worksite arrivals', () => {
     const boarded = buildJourneyTripCard({
       departureWindow: '07:10-07:25',

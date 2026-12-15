@@ -506,6 +506,7 @@ class JourneyTripCard {
     this.driverDelayedAgeLabel,
     this.driverDelayedMayBeStale = false,
     this.meetingPointAcknowledgedAgeLabel,
+    this.meetingPointAcknowledgedMayBeStale = false,
     this.skippedTodayAgeLabel,
     this.skippedTodayMayBeStale = false,
     this.thankedDriverAgeLabel,
@@ -586,6 +587,8 @@ class JourneyTripCard {
     this.suggestRefreshStaleDelayLabel,
     this.suggestRefreshStaleSkipToday = false,
     this.suggestRefreshStaleSkipTodayLabel,
+    this.suggestRefreshStaleMeetingPointAck = false,
+    this.suggestRefreshStaleMeetingPointAckLabel,
     this.progressSteps = const [],
     this.departureWindow,
     this.plannedPickupLabel,
@@ -714,6 +717,7 @@ class JourneyTripCard {
   final String? driverDelayedAgeLabel;
   final bool driverDelayedMayBeStale;
   final String? meetingPointAcknowledgedAgeLabel;
+  final bool meetingPointAcknowledgedMayBeStale;
   final String? skippedTodayAgeLabel;
   final bool skippedTodayMayBeStale;
   final String? thankedDriverAgeLabel;
@@ -794,6 +798,8 @@ class JourneyTripCard {
   final String? suggestRefreshStaleDelayLabel;
   final bool suggestRefreshStaleSkipToday;
   final String? suggestRefreshStaleSkipTodayLabel;
+  final bool suggestRefreshStaleMeetingPointAck;
+  final String? suggestRefreshStaleMeetingPointAckLabel;
   final List<TripProgressStep> progressSteps;
   final String? departureWindow;
   final String? plannedPickupLabel;
@@ -994,6 +1000,8 @@ class JourneyTripCard {
         driverDelayedMayBeStale: json['driverDelayedMayBeStale'] == true,
         meetingPointAcknowledgedAgeLabel:
             json['meetingPointAcknowledgedAgeLabel'] as String?,
+        meetingPointAcknowledgedMayBeStale:
+            json['meetingPointAcknowledgedMayBeStale'] == true,
         skippedTodayAgeLabel: json['skippedTodayAgeLabel'] as String?,
         skippedTodayMayBeStale: json['skippedTodayMayBeStale'] == true,
         thankedDriverAgeLabel: json['thankedDriverAgeLabel'] as String?,
@@ -1125,6 +1133,10 @@ class JourneyTripCard {
             json['suggestRefreshStaleSkipToday'] == true,
         suggestRefreshStaleSkipTodayLabel:
             json['suggestRefreshStaleSkipTodayLabel'] as String?,
+        suggestRefreshStaleMeetingPointAck:
+            json['suggestRefreshStaleMeetingPointAck'] == true,
+        suggestRefreshStaleMeetingPointAckLabel:
+            json['suggestRefreshStaleMeetingPointAckLabel'] as String?,
         progressSteps: (json['progressSteps'] as List<dynamic>? ?? const [])
             .whereType<Map<String, dynamic>>()
             .map(TripProgressStep.fromJson)

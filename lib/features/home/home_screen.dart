@@ -446,6 +446,11 @@ class _NextJourneyCard extends ConsumerWidget {
               }(),
               style: Theme.of(context).textTheme.bodySmall,
             ),
+            if (journey!.tripCard!.meetingPointAcknowledgedMayBeStale)
+              Text(
+                'This manual signal may be out of date',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             Text(
               () {
                 final base =
@@ -623,6 +628,24 @@ class _NextJourneyCard extends ConsumerWidget {
                     .read(appControllerProvider.notifier)
                     .clearAcknowledgeMeetingPoint(journey!.id),
                 child: const Text('Clear pickup acknowledgement'),
+              ),
+            ],
+            if (journey!.tripCard!.suggestRefreshStaleMeetingPointAck) ...[
+              const SizedBox(height: 8),
+              if ((journey!.tripCard!.suggestRefreshStaleMeetingPointAckLabel ??
+                          '')
+                      .trim()
+                      .isNotEmpty)
+                Text(
+                  journey!.tripCard!.suggestRefreshStaleMeetingPointAckLabel!,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () => ref
+                    .read(appControllerProvider.notifier)
+                    .refreshAckSignal(journey!.id),
+                child: const Text('Confirm acknowledgement still accurate'),
               ),
             ],
             if (journey!.tripCard!.canMarkWalkingToPickup) ...[
