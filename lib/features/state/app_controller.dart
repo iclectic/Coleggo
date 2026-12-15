@@ -1894,11 +1894,10 @@ class AppController extends Notifier<AppState> {
       journeyId: journeyId,
       idempotencyKey: 'pickup-ack-$journeyId-${DateTime.now().millisecondsSinceEpoch}',
     );
-    if (result.failure != null) return;
+    if (result.hasError) return;
     final journeys = await journeyRepo.getJourneys();
-    if (journeys.data != null) {
-      await _setAndPersist(state.copyWith(journeys: journeys.data!));
-    }
+    if (journeys.hasError || journeys.value == null) return;
+    await _setAndPersist(state.copyWith(journeys: journeys.value!));
   }
 
   Future<void> cancelJourney(String journeyId, {String? reason}) async {
