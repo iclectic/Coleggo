@@ -120,6 +120,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Phase and feature integration suites assert Retry-After headers on HTTP 429
 - Master roadmap critical-gaps truth-up for closed pilot seams vs deferred live credentials
 - Work-email mailbox proof OTP (mock delivery seam; live mailer deferred)
+- Workplace OIDC sets server-side workplaceVerified when IdP email matches allowlist
 
 ## Remaining (deferred)
 
