@@ -308,6 +308,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     windowMs: 60_000,
     description: 'Request inbox reads',
   },
+  {
+    keyPrefix: 'messages-read:',
+    limit: 60,
+    windowMs: 60_000,
+    description: 'Circle message inbox reads',
+  },
 ];
 
 export function snapshotUserRateLimits(userId: string, profileId?: string): Array<{

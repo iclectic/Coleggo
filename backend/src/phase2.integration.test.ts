@@ -492,6 +492,20 @@ describe('Phase 2 workplace operating system', () => {
     expect(listed.status).toBe(200);
     expect(listed.body.messages.length).toBe(1);
 
+    resetRateLimits();
+    for (let i = 0; i < 60; i += 1) {
+      const ok = await request(app)
+        .get(`/circles/${circleId}/messages`)
+        .set('Authorization', `Bearer ${organiserToken}`);
+      expect(ok.status).toBe(200);
+    }
+    const messagesReadLimited = await request(app)
+      .get(`/circles/${circleId}/messages`)
+      .set('Authorization', `Bearer ${organiserToken}`);
+    expect(messagesReadLimited.status).toBe(429);
+    expect(messagesReadLimited.body.retryAfterSeconds).toBeGreaterThan(0);
+    resetRateLimits();
+
     const notesBeforeRisky = await request(app)
       .get('/notifications')
       .set('Authorization', `Bearer ${passengerToken}`);
