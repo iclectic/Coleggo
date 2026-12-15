@@ -785,13 +785,16 @@ class BackendJourneyRepository implements JourneyRepository {
   @override
   Future<RepositoryResult<void>> clearFeedback({
     required String journeyId,
-    required String aboutProfileId,
+    String? aboutProfileId,
     String? idempotencyKey,
   }) async {
     try {
       await _client.post<Map<String, dynamic>>(
         '/journeys/$journeyId/clear-feedback',
-        data: <String, dynamic>{'aboutProfileId': aboutProfileId},
+        data: <String, dynamic>{
+          if (aboutProfileId != null && aboutProfileId.isNotEmpty)
+            'aboutProfileId': aboutProfileId,
+        },
         idempotencyKey: idempotencyKey,
       );
       return const RepositoryResult.data(null);

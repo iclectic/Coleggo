@@ -760,7 +760,7 @@ class MockJourneyRepository implements JourneyRepository {
   @override
   Future<RepositoryResult<void>> clearFeedback({
     required String journeyId,
-    required String aboutProfileId,
+    String? aboutProfileId,
     String? idempotencyKey,
   }) async =>
       const RepositoryResult.data(null);

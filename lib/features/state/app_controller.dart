@@ -4454,14 +4454,14 @@ class AppController extends Notifier<AppState> {
 
   Future<void> clearFeedback({
     required String journeyId,
-    required String aboutProfileId,
+    String? aboutProfileId,
   }) async {
     final journeyRepo = ref.read(journeyRepositoryProvider);
     final result = await journeyRepo.clearFeedback(
       journeyId: journeyId,
       aboutProfileId: aboutProfileId,
       idempotencyKey:
-          'clear-feedback-$journeyId-$aboutProfileId-${DateTime.now().millisecondsSinceEpoch}',
+          'clear-feedback-$journeyId-${aboutProfileId ?? 'all'}-${DateTime.now().millisecondsSinceEpoch}',
     );
     if (result.hasError) {
       state = state.copyWith(
