@@ -118,6 +118,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Facilitator demo script for Retry-After and rate-limit snapshots
 - Hardening probes assert Retry-After headers on every HTTP 429
 - Phase and feature integration suites assert Retry-After headers on HTTP 429
+- Master roadmap critical-gaps truth-up for closed pilot seams vs deferred live credentials
 
 ## Remaining (deferred)
 
