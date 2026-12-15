@@ -110,6 +110,9 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Social unlink rate limit and failure audit
 - Auth rate-limit policies in facilitator diagnostics snapshot
 - Persist idempotency keys before sending responses (race-safe replays)
+- Shared Retry-After helper and Flutter/outbox 429 handling
+- Domain `rate_limit_exceeded` audits on write and read HTTP 429 routes
+- Static guard requiring audit `keyPrefix` on every route `respondRateLimited` call
 
 ## Remaining (deferred)
 

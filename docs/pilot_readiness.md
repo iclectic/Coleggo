@@ -198,6 +198,7 @@
 | Auth write rate-limit audit | Done | `docs/pilot_auth_write_rate_audit_execution_report.md` |
 | Auth IP rate-limit audit | Done | `docs/pilot_auth_ip_rate_audit_execution_report.md` |
 | Read rate-limit audit | Done | `docs/pilot_read_rate_audit_execution_report.md` |
+| Rate-limit audit coverage guard | Done | `docs/pilot_rate_audit_guard_execution_report.md` |
 
 ## Human gate (blocking company scale)
 
