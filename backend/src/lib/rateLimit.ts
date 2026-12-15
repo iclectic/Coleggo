@@ -340,6 +340,12 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     description: 'Workplace invitation code rotations',
   },
   {
+    keyPrefix: 'workplace-completed-window:',
+    limit: 10,
+    windowMs: 60_000,
+    description: 'Workplace completed next-journey window updates',
+  },
+  {
     keyPrefix: 'message-report:',
     limit: 20,
     windowMs: 60_000,

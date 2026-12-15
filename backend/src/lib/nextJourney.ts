@@ -6,17 +6,41 @@ const ACTIVE_NEXT_STATES: JourneyState[] = [
   JourneyState.confirmed,
 ];
 
+/** Default hours a completed commute stays on the next-journey board for clear-complete. */
+export const DEFAULT_COMPLETED_NEXT_JOURNEY_WINDOW_HOURS = 4;
+
+/** Allowed workplace presets for the completed next-journey window. */
+export const COMPLETED_NEXT_JOURNEY_WINDOW_HOUR_PRESETS = [2, 4, 6, 8, 12] as const;
+
 /** How long a completed commute stays on the next-journey board for clear-complete. */
-export const COMPLETED_NEXT_JOURNEY_WINDOW_MS = 4 * 60 * 60 * 1000;
+export const COMPLETED_NEXT_JOURNEY_WINDOW_MS =
+  DEFAULT_COMPLETED_NEXT_JOURNEY_WINDOW_HOURS * 60 * 60 * 1000;
 
 /** Active commute states that should win over today's completed journeys. */
 export function isActiveNextJourneyState(state: JourneyState | string): boolean {
   return ACTIVE_NEXT_STATES.includes(state as JourneyState);
 }
 
+/** Clamp workplace hours to a known preset, defaulting to four hours. */
+export function normalizeCompletedNextJourneyWindowHours(
+  hours?: number | null,
+): number {
+  if (
+    typeof hours === 'number'
+    && (COMPLETED_NEXT_JOURNEY_WINDOW_HOUR_PRESETS as readonly number[]).includes(hours)
+  ) {
+    return hours;
+  }
+  return DEFAULT_COMPLETED_NEXT_JOURNEY_WINDOW_HOURS;
+}
+
 /** Earliest complete mark that may still appear on the next-journey board. */
-export function completedNextJourneyWindowStart(now = new Date()): Date {
-  return new Date(now.getTime() - COMPLETED_NEXT_JOURNEY_WINDOW_MS);
+export function completedNextJourneyWindowStart(
+  now = new Date(),
+  hours: number = DEFAULT_COMPLETED_NEXT_JOURNEY_WINDOW_HOURS,
+): Date {
+  const normalizedHours = normalizeCompletedNextJourneyWindowHours(hours);
+  return new Date(now.getTime() - normalizedHours * 60 * 60 * 1000);
 }
 
 /**

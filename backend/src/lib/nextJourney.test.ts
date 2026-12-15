@@ -3,6 +3,7 @@ import {
   COMPLETED_NEXT_JOURNEY_WINDOW_MS,
   completedNextJourneyWindowStart,
   isActiveNextJourneyState,
+  normalizeCompletedNextJourneyWindowHours,
   pickEarliestActiveNextJourney,
   pickEarliestCompletedNextJourney,
   preferActiveNextJourney,
@@ -50,11 +51,26 @@ describe('isActiveNextJourneyState', () => {
 });
 
 describe('completedNextJourneyWindowStart', () => {
-  it('is four hours before now', () => {
+  it('is four hours before now by default', () => {
     const now = new Date('2026-12-15T12:00:00.000Z');
     expect(completedNextJourneyWindowStart(now).toISOString()).toBe(
       new Date(now.getTime() - COMPLETED_NEXT_JOURNEY_WINDOW_MS).toISOString(),
     );
+  });
+
+  it('honours a workplace window of two hours', () => {
+    const now = new Date('2026-12-15T12:00:00.000Z');
+    expect(completedNextJourneyWindowStart(now, 2).toISOString()).toBe(
+      '2026-12-15T10:00:00.000Z',
+    );
+  });
+});
+
+describe('normalizeCompletedNextJourneyWindowHours', () => {
+  it('keeps known presets and defaults unknown values to four', () => {
+    expect(normalizeCompletedNextJourneyWindowHours(6)).toBe(6);
+    expect(normalizeCompletedNextJourneyWindowHours(3)).toBe(4);
+    expect(normalizeCompletedNextJourneyWindowHours(null)).toBe(4);
   });
 });
 

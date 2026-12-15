@@ -17,7 +17,7 @@ When several Circles each have a simultaneous next journey, let the colleague ch
 
 ## Deferred
 
-Configurable completed-window hours per workplace.
+Configurable completed-window hours per workplace. **Done** in item 339 (`docs/pilot_complete_window_hours_execution_report.md`).
 
 ## Proof
 

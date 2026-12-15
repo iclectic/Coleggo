@@ -27,6 +27,7 @@ import {
 import { assertTransition } from '../lib/journeyStates';
 import {
   completedNextJourneyWindowStart,
+  normalizeCompletedNextJourneyWindowHours,
   pickEarliestActiveNextJourney,
   pickEarliestCompletedNextJourney,
   preferActiveNextJourney,
@@ -124,7 +125,10 @@ router.get('/next', requireAuth, async (req: AuthRequest, res) => {
     );
     return;
   }
-  const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
   if (!profile) {
     res.status(404).json({ error: 'Profile not found' });
     return;
@@ -134,13 +138,24 @@ router.get('/next', requireAuth, async (req: AuthRequest, res) => {
     select: { circleId: true },
   });
   const circleIds = [...new Set(memberships.map((member) => member.circleId))];
+  const completedWindowHours = normalizeCompletedNextJourneyWindowHours(
+    profile.worksite?.workplace?.completedNextJourneyWindowHours,
+  );
   if (circleIds.length === 0) {
-    res.json({ journey: null });
+    res.json({
+      journey: null,
+      journeys: [],
+      circleCount: 0,
+      completedNextJourneyWindowHours: completedWindowHours,
+    });
     return;
   }
   const startOfToday = new Date();
   startOfToday.setUTCHours(0, 0, 0, 0);
-  const completedWindowStart = completedNextJourneyWindowStart();
+  const completedWindowStart = completedNextJourneyWindowStart(
+    new Date(),
+    completedWindowHours,
+  );
   const nextJourneyInclude = {
     circle: {
       include: {
@@ -196,6 +211,7 @@ router.get('/next', requireAuth, async (req: AuthRequest, res) => {
       journey: null,
       journeys: [],
       circleCount: circleIds.length,
+      completedNextJourneyWindowHours: completedWindowHours,
     });
     return;
   }
@@ -211,6 +227,7 @@ router.get('/next', requireAuth, async (req: AuthRequest, res) => {
     journey: journeys[0] ?? null,
     journeys,
     circleCount: circleIds.length,
+    completedNextJourneyWindowHours: completedWindowHours,
   });
 });
 

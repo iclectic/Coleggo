@@ -16,7 +16,7 @@ When a colleague belongs to more than one active Circle, choose the earliest nex
 
 ## Deferred
 
-A chooser UI when several Circles have simultaneous next journeys. **Done** in item 338 (`docs/pilot_next_chooser_execution_report.md`). Configurable completed-window hours per workplace remains open.
+A chooser UI when several Circles have simultaneous next journeys. **Done** in item 338 (`docs/pilot_next_chooser_execution_report.md`). Configurable completed-window hours per workplace. **Done** in item 339 (`docs/pilot_complete_window_hours_execution_report.md`).
 
 ## Proof
 

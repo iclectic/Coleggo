@@ -31,6 +31,7 @@ const workplace = {
   allowedDomains: ['northstar-contractors.example'],
   invitationCode: 'NORTH-PILOT',
   verificationValidDays: 90,
+  completedNextJourneyWindowHours: 4,
   createdAt: new Date(),
 };
 

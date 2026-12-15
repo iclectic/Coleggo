@@ -601,6 +601,27 @@ class AppController extends Notifier<AppState> {
     }
   }
 
+  Future<Map<String, dynamic>?> updateCompletedNextJourneyWindow(
+    int hours,
+  ) async {
+    if (!ref.read(backendModeEnabledProvider)) return null;
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .patch<Map<String, dynamic>>(
+            '/workplaces/me/completed-window',
+            data: <String, dynamic>{'hours': hours},
+          );
+      return response.data;
+    } on Object {
+      state = state.copyWith(
+        errorMessage:
+            'The completed journey window could not be updated.',
+      );
+      return null;
+    }
+  }
+
   /// Starts work-email mailbox proof. Returns mock code when the API is in mock mode.
   Future<String?> startWorkEmailVerification(String email) async {
     final workplaceId = state.selectedWorkplaceId;

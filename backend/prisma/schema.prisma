@@ -256,6 +256,7 @@ enum DomainEventType {
   circle_resumed
   circle_archived
   workplace_invitation_rotated
+  workplace_completed_window_updated
   auth_social_registered
   auth_social_linked
   auth_social_unlinked
@@ -398,6 +399,8 @@ model Workplace {
   allowedDomains         String[]   @default([])
   invitationCode         String?    @unique
   verificationValidDays  Int        @default(90)
+  /// Hours a completed commute stays on the next-journey board for clear-complete.
+  completedNextJourneyWindowHours Int @default(4)
   createdAt              DateTime   @default(now())
   worksites              Worksite[]
 
