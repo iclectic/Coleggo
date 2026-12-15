@@ -151,6 +151,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot auth write rate-limit audit | Domain audit when authenticated auth writes hit HTTP 429 | `docs/pilot_auth_write_rate_audit_execution_report.md` |
 | Pilot auth IP rate-limit audit | Domain audit when IP-keyed auth writes hit HTTP 429 | `docs/pilot_auth_ip_rate_audit_execution_report.md` |
 | Pilot read rate-limit audit | Domain audit when remaining read-path HTTP 429 responses hit rate limits | `docs/pilot_read_rate_audit_execution_report.md` |
+| Pilot rate-limit audit guard | Static coverage test requires audit keyPrefix on every route 429 | `docs/pilot_rate_audit_guard_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |
