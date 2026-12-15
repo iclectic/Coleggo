@@ -38,6 +38,7 @@ describe('rateLimit diagnostics', () => {
     checkRateLimit('journey-backup:user-1', 10, 60_000);
     checkRateLimit('request-cancel:user-1', 20, 60_000);
     checkRateLimit('circle-accept:user-1', 20, 60_000);
+    checkRateLimit('circle-decline:user-1', 20, 60_000);
 
     const snapshot = snapshotUserRateLimits('user-1', 'profile-1');
     const join = snapshot.find((item) => item.key === 'join');
@@ -68,6 +69,7 @@ describe('rateLimit diagnostics', () => {
     const journeyBackup = snapshot.find((item) => item.key === 'journey-backup');
     const requestCancel = snapshot.find((item) => item.key === 'request-cancel');
     const circleAccept = snapshot.find((item) => item.key === 'circle-accept');
+    const circleDecline = snapshot.find((item) => item.key === 'circle-decline');
 
     expect(join?.used).toBe(2);
     expect(join?.remaining).toBe(8);
@@ -124,6 +126,8 @@ describe('rateLimit diagnostics', () => {
     expect(requestCancel?.remaining).toBe(19);
     expect(circleAccept?.used).toBe(1);
     expect(circleAccept?.remaining).toBe(19);
-    expect(snapshot).toHaveLength(29);
+    expect(circleDecline?.used).toBe(1);
+    expect(circleDecline?.remaining).toBe(19);
+    expect(snapshot).toHaveLength(30);
   });
 });
