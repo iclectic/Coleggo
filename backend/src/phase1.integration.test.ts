@@ -597,6 +597,19 @@ describe('Phase 1 production seam', () => {
     expect(next.body.journey).toBeTruthy();
     journeyId = next.body.journey.id;
 
+    resetRateLimits();
+    for (let i = 0; i < 60; i += 1) {
+      const ok = await request(app)
+        .get('/journeys/next')
+        .set('Authorization', `Bearer ${passengerToken}`);
+      expect(ok.status).toBe(200);
+    }
+    const journeysNextLimited = await request(app)
+      .get('/journeys/next')
+      .set('Authorization', `Bearer ${passengerToken}`);
+    expect(journeysNextLimited.status).toBe(429);
+    resetRateLimits();
+
     // System jobs record null actorUserId, so they are not in /metrics/audit-events.
     const openedEvents = await prisma.domainEvent.findMany({
       where: { type: 'journey_confirmation_opened' },
