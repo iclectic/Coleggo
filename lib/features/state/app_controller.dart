@@ -26,9 +26,14 @@ enum SocialSignInResult { success, needsLink, failed }
 
 class AppController extends Notifier<AppState> {
   bool _telemetryHooksInstalled = false;
+  Timer? _outboxRetryTimer;
+  String? _lastOutboxError;
 
   @override
   AppState build() {
+    ref.onDispose(() {
+      _outboxRetryTimer?.cancel();
+    });
     Future<void>.microtask(_restore);
     return const AppState(isLoading: true);
   }
@@ -2050,12 +2055,18 @@ class AppController extends Notifier<AppState> {
             .firstOrNull;
         if (thread == null) {
           final opened = await openCircleThread(circleId);
-          if (opened == null) return OutboxFlushOutcome.retry;
+          if (opened == null) {
+            _lastOutboxError = null;
+            return OutboxFlushOutcome.retry;
+          }
         }
         final liveThread = state.messageThreads
             .where((item) => item.contextId == circleId || item.id == circleId)
             .firstOrNull;
-        if (liveThread == null) return OutboxFlushOutcome.retry;
+        if (liveThread == null) {
+          _lastOutboxError = null;
+          return OutboxFlushOutcome.retry;
+        }
         final result = await messagingRepo.sendMessage(
           thread: liveThread,
           senderProfileId: profileId,
@@ -2067,6 +2078,7 @@ class AppController extends Notifier<AppState> {
         final profile = state.profile;
         final commute = state.commute;
         if (profile == null || commute == null) {
+          _lastOutboxError = null;
           return OutboxFlushOutcome.retry;
         }
         final result = await circleRepo.requestToJoin(
@@ -2131,6 +2143,7 @@ class AppController extends Notifier<AppState> {
   }
 
   OutboxFlushOutcome _outcomeFromResult(RepositoryResult<Object?> result) {
+    _lastOutboxError = result.errorMessage;
     if (!result.hasError) return OutboxFlushOutcome.flushed;
     if (_isConflictOrGone(result.errorMessage)) {
       return OutboxFlushOutcome.discarded;
@@ -2143,12 +2156,20 @@ class AppController extends Notifier<AppState> {
     return OutboxFlushOutcome.discarded;
   }
 
+  void _scheduleOutboxRetry(int seconds) {
+    _outboxRetryTimer?.cancel();
+    _outboxRetryTimer = Timer(Duration(seconds: seconds), () {
+      unawaited(flushOfflineOutbox());
+    });
+  }
+
   /// Replay queued domain writes after connectivity returns.
   Future<int> flushOfflineOutbox() async {
     if (!ref.read(backendModeEnabledProvider)) return 0;
     final outbox = ref.read(offlineOutboxServiceProvider);
     var flushed = 0;
     for (final entry in outbox.pending()) {
+      _lastOutboxError = null;
       final outcome = await _dispatchOutbox(
         entry.type,
         entry.payload,
@@ -2159,6 +2180,12 @@ class AppController extends Notifier<AppState> {
         flushed += 1;
       } else if (outcome == OutboxFlushOutcome.discarded) {
         await outbox.remove(entry.id);
+      } else {
+        // Stop hammering shared buckets; schedule a delayed retry after 429s.
+        if (isRateLimitedFailure(_lastOutboxError)) {
+          _scheduleOutboxRetry(outboxRetryDelaySeconds(_lastOutboxError));
+        }
+        break;
       }
     }
     if (flushed > 0) {

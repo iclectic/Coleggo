@@ -134,6 +134,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot rate-limit Retry-After | Shared helper sets Retry-After on every in-process HTTP 429 | `docs/pilot_rate_limit_retry_after_execution_report.md` |
 | Pilot client Retry-After | Flutter surfaces wait guidance from Retry-After on HTTP 429 | `docs/pilot_client_retry_after_execution_report.md` |
 | Pilot outbox rate-limit retry | Offline outbox keeps HTTP 429 writes queued | `docs/pilot_outbox_rate_limit_execution_report.md` |
+| Pilot outbox Retry-After flush | Offline outbox schedules a delayed flush after Retry-After | `docs/pilot_outbox_retry_after_execution_report.md` |
 | Pilot SLO client | Flutter API reliability / audit snapshot | `docs/pilot_slo_client_execution_report.md` |
 | Pilot organiser ops | Attendance, backup, seats, days, windows, meeting points, exports, rate limits | `docs/pilot_readiness.md`, `backend/scripts/demo_pilot_organiser_ops.sh` |
 | Pilot overnight | Overnight windows, journey generation, confirmation missed math, demo | `docs/pilot_overnight_window_execution_report.md`, `backend/scripts/demo_pilot_overnight.sh` |

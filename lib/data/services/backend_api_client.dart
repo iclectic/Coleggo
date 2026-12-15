@@ -136,6 +136,26 @@ bool isRateLimitedFailure(String? message) {
       RegExp(r'please wait \d+ seconds?').hasMatch(lower);
 }
 
+/// Seconds parsed from [handleDioError] wait copy, if present.
+int? parseWaitSecondsFromMessage(String? message) {
+  if (message == null || message.isEmpty) return null;
+  final match = RegExp(r'Please wait (\d+) seconds?').firstMatch(message);
+  if (match == null) return null;
+  return int.tryParse(match.group(1)!);
+}
+
+/// Delay before automatically retrying an outbox flush after a rate limit.
+int outboxRetryDelaySeconds(
+  String? message, {
+  int fallback = 30,
+  int cap = 60,
+}) {
+  final parsed = parseWaitSecondsFromMessage(message) ?? fallback;
+  if (parsed < 1) return 1;
+  if (parsed > cap) return cap;
+  return parsed;
+}
+
 String handleDioError(DioException error) {
   final response = error.response;
   String? message;
