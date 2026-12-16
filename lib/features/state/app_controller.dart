@@ -4760,6 +4760,7 @@ class AppController extends Notifier<AppState> {
       nextCityId: city.id,
     )) {
       await ref.read(mapCameraPrefsProvider).clear(city.id);
+      await ref.read(landmarkFilterPrefsProvider).clear(city.id);
     }
     ref.read(preferredCityRevisionProvider.notifier).bump();
   }

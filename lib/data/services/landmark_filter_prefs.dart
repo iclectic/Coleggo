@@ -36,6 +36,9 @@ class LandmarkFilterPrefs {
     await _preferences.setString(prefsKey, jsonEncode(map));
   }
 
+  /// Drop the persisted landmark filter for [cityId].
+  Future<void> clear(String cityId) => save(cityId: cityId, query: '');
+
   Map<String, String> _readAll() {
     final raw = _preferences.getString(prefsKey);
     if (raw == null || raw.isEmpty) return {};
