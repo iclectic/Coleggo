@@ -215,6 +215,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot map landmark filter sheet overview | Restore the city-map overview when the filter is cleared after a detail sheet | `docs/pilot_map_landmark_filter_sheet_overview_execution_report.md` |
 | Pilot map landmark sheet camera | Remember the city-map camera before opening a landmark detail sheet | `docs/pilot_map_landmark_sheet_camera_execution_report.md` |
 | Pilot map landmark sheet rotation | Restore remembered city-map camera rotation after a landmark detail sheet | `docs/pilot_map_landmark_sheet_rotation_execution_report.md` |
+| Pilot map landmark sheet animate | Animate restoring the remembered city-map camera after a landmark detail sheet | `docs/pilot_map_landmark_sheet_animate_execution_report.md` |
 | Pilot meeting-place bind | Circle and trip card store curated landmark id and approx public coords | `docs/pilot_meeting_place_bind_execution_report.md` |
 | Pilot driver en-route | Driver can mark heading to the agreed pickup without live GPS | `docs/pilot_driver_enroute_execution_report.md` |
 | Pilot driver arrived | Driver can mark arrival at the agreed pickup without live GPS | `docs/pilot_driver_arrived_execution_report.md` |
