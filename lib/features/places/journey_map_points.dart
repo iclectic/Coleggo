@@ -295,6 +295,21 @@ bool shouldRestoreRememberedMapCamera({
     shouldRestoreLandmarkFilterOverviewAfterSheet(query: query) &&
     hasRememberedCamera;
 
+/// Snapshot of city-map centre, zoom and rotation before a landmark sheet.
+typedef RememberedMapCamera = ({
+  LatLng center,
+  double zoom,
+  double rotation,
+});
+
+/// Build a remembered camera snapshot for restore after a landmark sheet.
+RememberedMapCamera rememberedMapCamera({
+  required LatLng center,
+  required double zoom,
+  required double rotation,
+}) =>
+    (center: center, zoom: zoom, rotation: rotation);
+
 /// Chip label for a suggested landmark spelling on a filter miss.
 String landmarkFilterSuggestionChipLabel(
   MeetingPlaceSuggestion place, {

@@ -538,6 +538,18 @@ void main() {
       ),
       isFalse,
     );
+    expect(
+      rememberedMapCamera(
+        center: const LatLng(52.52, 13.405),
+        zoom: 12,
+        rotation: 15,
+      ),
+      (
+        center: const LatLng(52.52, 13.405),
+        zoom: 12.0,
+        rotation: 15.0,
+      ),
+    );
   });
 
   test('suggestLandmarkSpellings prefers nearer curated hits', () {
