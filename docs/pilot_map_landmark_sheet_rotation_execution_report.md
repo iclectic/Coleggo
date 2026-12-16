@@ -19,7 +19,7 @@ Unchanged: local camera state only.
 
 ## Deferred
 
-Persisting remembered camera across app restarts; animating the restore.
+Persisting remembered camera across app restarts. Animating the restore **Done** in item 413.
 
 ## Proof
 

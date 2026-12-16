@@ -310,6 +310,17 @@ RememberedMapCamera rememberedMapCamera({
 }) =>
     (center: center, zoom: zoom, rotation: rotation);
 
+/// How long the animated restore of a remembered city-map camera runs.
+const Duration kLandmarkCameraRestoreDuration = Duration(milliseconds: 450);
+
+/// Whether restoring the remembered camera should animate.
+///
+/// Snap instantly when the traveller prefers reduced motion.
+bool shouldAnimateRememberedMapCameraRestore({
+  required bool prefersReducedMotion,
+}) =>
+    !prefersReducedMotion;
+
 /// Chip label for a suggested landmark spelling on a filter miss.
 String landmarkFilterSuggestionChipLabel(
   MeetingPlaceSuggestion place, {

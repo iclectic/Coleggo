@@ -29,7 +29,10 @@ class JourneyMapScreen extends ConsumerStatefulWidget {
 }
 
 class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
-    with WidgetsBindingObserver, RouteAware {
+    with
+        WidgetsBindingObserver,
+        RouteAware,
+        SingleTickerProviderStateMixin {
   final _mapController = MapController();
   final _landmarkSearchController = TextEditingController();
   String _landmarkQuery = '';
@@ -48,6 +51,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
   Timer? _ageTimer;
   Timer? _landmarkFilterSaveTimer;
   Timer? _landmarkFilterFitTimer;
+  AnimationController? _cameraRestoreController;
   bool _landmarkSheetOpen = false;
   RememberedMapCamera? _cameraBeforeLandmarkSheet;
   DateTime _ageNow = DateTime.now();
@@ -88,9 +92,73 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
     _ageTimer?.cancel();
     _landmarkFilterSaveTimer?.cancel();
     _landmarkFilterFitTimer?.cancel();
+    _cancelCameraRestoreAnimation();
     _landmarkSearchController.dispose();
     _mapController.dispose();
     super.dispose();
+  }
+
+  void _cancelCameraRestoreAnimation() {
+    _cameraRestoreController?.stop();
+    _cameraRestoreController?.dispose();
+    _cameraRestoreController = null;
+  }
+
+  void _restoreRememberedMapCamera(RememberedMapCamera target) {
+    final reduceMotion = prefersReducedMapMotion(context);
+    if (!shouldAnimateRememberedMapCameraRestore(
+      prefersReducedMotion: reduceMotion,
+    )) {
+      _mapController.moveAndRotate(
+        target.center,
+        target.zoom,
+        target.rotation,
+      );
+      return;
+    }
+
+    _cancelCameraRestoreAnimation();
+    final camera = _mapController.camera;
+    final latTween = Tween<double>(
+      begin: camera.center.latitude,
+      end: target.center.latitude,
+    );
+    final lngTween = Tween<double>(
+      begin: camera.center.longitude,
+      end: target.center.longitude,
+    );
+    final zoomTween = Tween<double>(begin: camera.zoom, end: target.zoom);
+    final rotationTween = Tween<double>(
+      begin: camera.rotation,
+      end: target.rotation,
+    );
+    final controller = AnimationController(
+      duration: kLandmarkCameraRestoreDuration,
+      vsync: this,
+    );
+    _cameraRestoreController = controller;
+    final animation = CurvedAnimation(
+      parent: controller,
+      curve: Curves.fastOutSlowIn,
+    );
+    controller.addListener(() {
+      _mapController.moveAndRotate(
+        LatLng(latTween.evaluate(animation), lngTween.evaluate(animation)),
+        zoomTween.evaluate(animation),
+        rotationTween.evaluate(animation),
+      );
+    });
+    animation.addStatusListener((status) {
+      if (status == AnimationStatus.completed ||
+          status == AnimationStatus.dismissed) {
+        if (identical(_cameraRestoreController, controller)) {
+          _cancelCameraRestoreAnimation();
+        } else {
+          controller.dispose();
+        }
+      }
+    });
+    controller.forward();
   }
 
   void _clearLandmarkFilter() {
@@ -670,11 +738,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
           query: _landmarkQuery,
           hasRememberedCamera: remembered != null,
         )) {
-          _mapController.moveAndRotate(
-            remembered!.center,
-            remembered.zoom,
-            remembered.rotation,
-          );
+          _restoreRememberedMapCamera(remembered!);
         } else if (shouldRefitLandmarkFilterAfterSheet(
           query: _landmarkQuery,
         )) {

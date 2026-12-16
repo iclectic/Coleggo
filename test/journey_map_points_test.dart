@@ -550,6 +550,15 @@ void main() {
         rotation: 15.0,
       ),
     );
+    expect(kLandmarkCameraRestoreDuration, const Duration(milliseconds: 450));
+    expect(
+      shouldAnimateRememberedMapCameraRestore(prefersReducedMotion: false),
+      isTrue,
+    );
+    expect(
+      shouldAnimateRememberedMapCameraRestore(prefersReducedMotion: true),
+      isFalse,
+    );
   });
 
   test('suggestLandmarkSpellings prefers nearer curated hits', () {
