@@ -21,10 +21,15 @@ double meetingPinCameraZoom({required bool settle}) =>
     settle ? kMeetingPinSettleZoom : kMeetingPinFocusZoom;
 
 /// Snack copy after detecting a preferred city from the map screen.
+///
+/// [cityName] may be a bare name or a full display label such as
+/// `Berlin, Germany`.
 String cityDetectedSnackMessage(String cityName) =>
     'Maps will frame around $cityName.';
 
 /// Snack copy after saving a preferred city, noting cleared local map state.
+///
+/// Pass [WorldCity.displayLabel] as [cityName] so same-named cities stay clear.
 String preferredCitySavedSnackMessage({
   required String cityName,
   required bool clearedLocalMapState,

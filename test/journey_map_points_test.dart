@@ -152,6 +152,13 @@ void main() {
     );
     expect(
       preferredCitySavedSnackMessage(
+        cityName: 'Berlin, Germany',
+        clearedLocalMapState: false,
+      ),
+      'Maps will frame around Berlin, Germany.',
+    );
+    expect(
+      preferredCitySavedSnackMessage(
         cityName: 'Berlin',
         clearedLocalMapState: false,
         offerSwitchUndo: true,

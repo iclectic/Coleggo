@@ -79,7 +79,7 @@ class _CityScreenState extends ConsumerState<CityScreen> {
     await _reload();
     if (!mounted) return;
     _showPreferredCitySavedSnack(
-      cityName: city.name,
+      cityName: city.displayLabel,
       undo: undo,
     );
   }
@@ -197,7 +197,7 @@ class _CityScreenState extends ConsumerState<CityScreen> {
                                   await _reload();
                                   if (!mounted) return;
                                   _showPreferredCitySavedSnack(
-                                    cityName: detected.city.name,
+                                    cityName: detected.city.displayLabel,
                                     undo: detected.undo,
                                   );
                                 } else {
