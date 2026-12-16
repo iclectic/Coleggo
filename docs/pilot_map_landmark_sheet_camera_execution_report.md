@@ -20,7 +20,7 @@ Unchanged: local camera coordinates only; no new location reads.
 
 ## Deferred
 
-Persisting remembered camera across app restarts; restoring rotation as well as centre and zoom.
+Persisting remembered camera across app restarts. Restoring rotation as well as centre and zoom **Done** in item 412.
 
 ## Proof
 
