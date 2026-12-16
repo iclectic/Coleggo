@@ -19,7 +19,7 @@ Unchanged: local camera timing only.
 
 ## Deferred
 
-Immediate (non-debounced) overview restore; remembering zoom before the sheet opened.
+Immediate (non-debounced) overview restore. Remembering zoom before the sheet opened **Done** in item 411.
 
 ## Proof
 
