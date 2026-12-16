@@ -220,12 +220,33 @@ String landmarkSuggestionDistanceLabel(double km) {
   return '${km.round()} km';
 }
 
+/// Soft cap for landmark names inside suggestion chips.
+const int kLandmarkSuggestionLabelMaxChars = 28;
+
+/// Shorten a curated landmark label for a compact city-map chip.
+String shortenLandmarkSuggestionLabel(
+  String label, {
+  int maxChars = kLandmarkSuggestionLabelMaxChars,
+}) {
+  final trimmed = label.trim();
+  if (maxChars < 4 || trimmed.length <= maxChars) return trimmed;
+  final slice = trimmed.substring(0, maxChars);
+  final space = slice.lastIndexOf(' ');
+  final head = space >= 12 ? slice.substring(0, space) : slice.trimRight();
+  return '$head…';
+}
+
 /// Chip label for a suggested landmark spelling on a filter miss.
 String landmarkFilterSuggestionChipLabel(
   MeetingPlaceSuggestion place, {
   double? distanceKm,
+  int maxLabelChars = kLandmarkSuggestionLabelMaxChars,
 }) {
-  final base = 'Try ${place.label}';
+  final shortLabel = shortenLandmarkSuggestionLabel(
+    place.label,
+    maxChars: maxLabelChars,
+  );
+  final base = 'Try $shortLabel';
   if (distanceKm == null) return base;
   return '$base · ${landmarkSuggestionDistanceLabel(distanceKm)}';
 }
