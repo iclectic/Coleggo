@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -70,21 +72,45 @@ class _CityScreenState extends ConsumerState<CityScreen> {
   }
 
   Future<void> _selectCity(WorldCity city) async {
-    final cleared = await ref
-        .read(appControllerProvider.notifier)
-        .savePreferredCity(city);
+    final notifier = ref.read(appControllerProvider.notifier);
+    final cleared = await notifier.savePreferredCity(city);
     if (!mounted) return;
     setState(() => _selected = city);
     await _reload();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
+    _showPreferredCitySavedSnack(
+      cityName: city.name,
+      cleared: cleared,
+    );
+  }
+
+  void _showPreferredCitySavedSnack({
+    required String cityName,
+    required ClearedCityMapLocalState? cleared,
+  }) {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    final offerUndo = shouldOfferPreferredCityClearUndo(snapshot: cleared);
+    messenger.showSnackBar(
       SnackBar(
         content: Text(
           preferredCitySavedSnackMessage(
-            cityName: city.name,
-            clearedLocalMapState: cleared,
+            cityName: cityName,
+            clearedLocalMapState: offerUndo,
           ),
         ),
+        action: offerUndo
+            ? SnackBarAction(
+                label: 'Undo',
+                onPressed: () {
+                  unawaited(
+                    ref
+                        .read(appControllerProvider.notifier)
+                        .restoreClearedCityMapLocalState(cleared!),
+                  );
+                },
+              )
+            : null,
       ),
     );
   }
@@ -151,32 +177,17 @@ class _CityScreenState extends ConsumerState<CityScreen> {
                             ? null
                             : () async {
                                 setState(() => _loading = true);
-                                final messenger =
-                                    ScaffoldMessenger.of(context);
-                                final notifier =
-                                    ref.read(appControllerProvider.notifier);
-                                final previousId =
-                                    notifier.loadPreferredCity().id;
-                                final city = await notifier
+                                final detected = await ref
+                                    .read(appControllerProvider.notifier)
                                     .detectPreferredCityFromDevice();
                                 if (!mounted) return;
-                                if (city != null) {
-                                  setState(() => _selected = city);
+                                if (detected != null) {
+                                  setState(() => _selected = detected.city);
                                   await _reload();
                                   if (!mounted) return;
-                                  messenger.showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        preferredCitySavedSnackMessage(
-                                          cityName: city.name,
-                                          clearedLocalMapState:
-                                              shouldClearPersistedMapCameraOnPreferredCityChange(
-                                            previousCityId: previousId,
-                                            nextCityId: city.id,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
+                                  _showPreferredCitySavedSnack(
+                                    cityName: detected.city.name,
+                                    cleared: detected.clearedLocalMapState,
                                   );
                                 } else {
                                   setState(() => _loading = false);

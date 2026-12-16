@@ -420,11 +420,11 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
 
   Future<void> _detectCityFromDevice() async {
     setState(() => _loading = true);
-    final notifier = ref.read(appControllerProvider.notifier);
-    final previousId = notifier.loadPreferredCity().id;
-    final city = await notifier.detectPreferredCityFromDevice();
+    final detected = await ref
+        .read(appControllerProvider.notifier)
+        .detectPreferredCityFromDevice();
     if (!mounted) return;
-    if (city == null) {
+    if (detected == null) {
       setState(() => _loading = false);
       final error = ref.read(appControllerProvider).errorMessage;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -436,21 +436,45 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
       );
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
+    _showPreferredCitySavedSnack(
+      cityName: detected.city.name,
+      cleared: detected.clearedLocalMapState,
+    );
+    await _load();
+  }
+
+  void _showPreferredCitySavedSnack({
+    required String cityName,
+    required ClearedCityMapLocalState? cleared,
+  }) {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    final offerUndo = shouldOfferPreferredCityClearUndo(snapshot: cleared);
+    messenger.showSnackBar(
       SnackBar(
         content: Text(
           preferredCitySavedSnackMessage(
-            cityName: city.name,
-            clearedLocalMapState:
-                shouldClearPersistedMapCameraOnPreferredCityChange(
-              previousCityId: previousId,
-              nextCityId: city.id,
-            ),
+            cityName: cityName,
+            clearedLocalMapState: offerUndo,
           ),
         ),
+        action: offerUndo
+            ? SnackBarAction(
+                label: 'Undo',
+                onPressed: () {
+                  unawaited(
+                    ref
+                        .read(appControllerProvider.notifier)
+                        .restoreClearedCityMapLocalState(cleared!)
+                        .then((_) {
+                      if (mounted) unawaited(_load());
+                    }),
+                  );
+                },
+              )
+            : null,
       ),
     );
-    await _load();
   }
 
   Future<void> _load() async {
@@ -567,16 +591,9 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
         .savePreferredCity(city);
     if (!mounted) return;
     setState(() => _suggestedCity = null);
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          preferredCitySavedSnackMessage(
-            cityName: city.name,
-            clearedLocalMapState: cleared,
-          ),
-        ),
-      ),
+    _showPreferredCitySavedSnack(
+      cityName: city.name,
+      cleared: cleared,
     );
     await _load();
   }

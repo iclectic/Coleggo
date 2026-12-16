@@ -658,7 +658,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 415. Clear persisted city-map camera when the preferred city changes. **Done** (`docs/pilot_map_camera_clear_city_execution_report.md`).
 416. Clear the city-map landmark filter when the preferred city changes. **Done** (`docs/pilot_map_filter_clear_city_execution_report.md`).
 417. Confirm with a quiet snack when city-map local state is cleared by a preferred city change. **Done** (`docs/pilot_map_city_clear_snack_execution_report.md`).
-418. Offer undo when preferred city change clears city-map local state.
+418. Offer undo when preferred city change clears city-map local state. **Done** (`docs/pilot_map_city_clear_undo_execution_report.md`).
+419. Undo the preferred city switch itself from the city-change confirmation snack.
 
 ## Critique of earlier plans (keep / change / drop)
 

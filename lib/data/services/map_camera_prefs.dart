@@ -18,6 +18,34 @@ bool shouldClearPersistedMapCameraOnPreferredCityChange({
   return previous != next;
 }
 
+/// Snapshot of city-map local state cleared when preferred city changes.
+typedef ClearedCityMapLocalState = ({
+  String cityId,
+  String filterQuery,
+  RememberedMapCamera? camera,
+});
+
+/// Build a cleared city-map local state snapshot for undo.
+ClearedCityMapLocalState clearedCityMapLocalState({
+  required String cityId,
+  required String filterQuery,
+  RememberedMapCamera? camera,
+}) =>
+    (
+      cityId: cityId,
+      filterQuery: filterQuery,
+      camera: camera,
+    );
+
+/// Whether the cleared snapshot has anything worth restoring.
+bool shouldOfferPreferredCityClearUndo({
+  required ClearedCityMapLocalState? snapshot,
+}) {
+  if (snapshot == null) return false;
+  if (snapshot.filterQuery.trim().isNotEmpty) return true;
+  return snapshot.camera != null;
+}
+
 /// Persists the last city-map camera per preferred city.
 class MapCameraPrefs {
   MapCameraPrefs(this._preferences);
