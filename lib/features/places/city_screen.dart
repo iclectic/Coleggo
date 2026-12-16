@@ -101,6 +101,7 @@ class _CityScreenState extends ConsumerState<CityScreen> {
             cityName: cityName,
             clearedLocalMapState: clearedLocalMapState,
             offerSwitchUndo: offerSwitchUndo,
+            previousCityName: undo?.previousCity.name,
           ),
         ),
         duration: preferredCitySavedSnackDuration(

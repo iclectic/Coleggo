@@ -662,7 +662,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 419. Undo the preferred city switch itself from the city-change confirmation snack. **Done** (`docs/pilot_map_city_switch_undo_execution_report.md`).
 420. Keep the preferred city-change Undo snack visible a little longer. **Done** (`docs/pilot_map_city_undo_duration_execution_report.md`).
 421. Mention Undo in the preferred city-change snack copy when the action is available. **Done** (`docs/pilot_map_city_undo_copy_execution_report.md`).
-422. Name the previous preferred city in the Undo snack hint.
+422. Name the previous preferred city in the Undo snack hint. **Done** (`docs/pilot_map_city_undo_name_execution_report.md`).
+423. Use the previous city's full display label in the Undo snack hint.
 
 ## Critique of earlier plans (keep / change / drop)
 

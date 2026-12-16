@@ -186,6 +186,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Undo the preferred city switch itself from the city-change confirmation snack
 - Keep the preferred city-change Undo snack visible a little longer
 - Mention Undo in the preferred city-change snack copy when the action is available
+- Name the previous preferred city in the Undo snack hint
 - Driver journey-underway-to-worksite signal on trip card (manual, not live GPS)
 - Driver arrived-at-worksite signal on trip card (manual, not live GPS)
 - Open worksite destination in external Maps (Google Maps URL; no embedded SDK)

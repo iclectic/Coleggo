@@ -29,12 +29,15 @@ String preferredCitySavedSnackMessage({
   required String cityName,
   required bool clearedLocalMapState,
   bool offerSwitchUndo = false,
+  String? previousCityName,
 }) {
   final base = clearedLocalMapState
       ? 'Maps will frame around $cityName. Previous search and view cleared.'
       : cityDetectedSnackMessage(cityName);
   if (!offerSwitchUndo) return base;
-  return '$base Tap Undo to switch back.';
+  final previous = previousCityName?.trim() ?? '';
+  if (previous.isEmpty) return '$base Tap Undo to switch back.';
+  return '$base Tap Undo to switch back to $previous.';
 }
 
 /// How long the preferred city-change snack stays when Undo is offered.
