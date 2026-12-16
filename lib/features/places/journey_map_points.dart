@@ -269,6 +269,12 @@ bool shouldScheduleLandmarkFilterFit({
 }) =>
     !landmarkSheetOpen;
 
+/// Whether to re-run the landmark filter camera fit after a detail sheet closes.
+bool shouldRefitLandmarkFilterAfterSheet({
+  required String query,
+}) =>
+    query.trim().isNotEmpty;
+
 /// Chip label for a suggested landmark spelling on a filter miss.
 String landmarkFilterSuggestionChipLabel(
   MeetingPlaceSuggestion place, {
