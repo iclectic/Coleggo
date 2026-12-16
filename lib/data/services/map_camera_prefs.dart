@@ -1,0 +1,75 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../features/places/journey_map_points.dart';
+
+/// Persists the last city-map camera per preferred city.
+class MapCameraPrefs {
+  MapCameraPrefs(this._preferences);
+
+  final SharedPreferences _preferences;
+  static const prefsKey = 'coleggo_map_camera_v1';
+
+  RememberedMapCamera? load(String cityId) {
+    final needle = cityId.trim();
+    if (needle.isEmpty) return null;
+    final map = _readAll();
+    return map[needle];
+  }
+
+  Future<void> save({
+    required String cityId,
+    required RememberedMapCamera camera,
+  }) async {
+    final needle = cityId.trim();
+    if (needle.isEmpty) return;
+    final map = _readAll();
+    map[needle] = camera;
+    await _preferences.setString(
+      prefsKey,
+      jsonEncode({
+        for (final entry in map.entries)
+          entry.key: encodeRememberedMapCamera(entry.value),
+      }),
+    );
+  }
+
+  Future<void> clear(String cityId) async {
+    final needle = cityId.trim();
+    if (needle.isEmpty) return;
+    final map = _readAll();
+    if (!map.containsKey(needle)) return;
+    map.remove(needle);
+    if (map.isEmpty) {
+      await _preferences.remove(prefsKey);
+      return;
+    }
+    await _preferences.setString(
+      prefsKey,
+      jsonEncode({
+        for (final entry in map.entries)
+          entry.key: encodeRememberedMapCamera(entry.value),
+      }),
+    );
+  }
+
+  Map<String, RememberedMapCamera> _readAll() {
+    final raw = _preferences.getString(prefsKey);
+    if (raw == null || raw.isEmpty) return {};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return {};
+      final out = <String, RememberedMapCamera>{};
+      decoded.forEach((key, value) {
+        if (key is! String || key.isEmpty) return;
+        final camera = decodeRememberedMapCamera(value);
+        if (camera == null) return;
+        out[key] = camera;
+      });
+      return out;
+    } on FormatException {
+      return {};
+    }
+  }
+}
