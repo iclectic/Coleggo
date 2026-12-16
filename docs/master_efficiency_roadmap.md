@@ -650,7 +650,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 407. Open the landmark detail sheet after applying a spelling suggestion. **Done** (`docs/pilot_map_landmark_suggest_sheet_execution_report.md`).
 408. Pause city-map landmark filter camera fits while a detail sheet is open. **Done** (`docs/pilot_map_landmark_filter_sheet_pause_execution_report.md`).
 409. Re-apply the landmark filter camera fit after the detail sheet closes. **Done** (`docs/pilot_map_landmark_filter_sheet_refit_execution_report.md`).
-410. Restore the city-map overview when the landmark filter is cleared after a detail sheet.
+410. Restore the city-map overview when the landmark filter is cleared after a detail sheet. **Done** (`docs/pilot_map_landmark_filter_sheet_overview_execution_report.md`).
+411. Remember the city-map camera before opening a landmark detail sheet.
 
 ## Critique of earlier plans (keep / change / drop)
 

@@ -174,6 +174,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Open the landmark detail sheet after applying a spelling suggestion
 - Pause city-map landmark filter camera fits while a detail sheet is open
 - Re-apply the landmark filter camera fit after the detail sheet closes
+- Restore the city-map overview when the landmark filter is cleared after a detail sheet
 - Driver journey-underway-to-worksite signal on trip card (manual, not live GPS)
 - Driver arrived-at-worksite signal on trip card (manual, not live GPS)
 - Open worksite destination in external Maps (Google Maps URL; no embedded SDK)

@@ -657,7 +657,10 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
     } finally {
       if (mounted) {
         _landmarkSheetOpen = false;
-        if (shouldRefitLandmarkFilterAfterSheet(query: _landmarkQuery)) {
+        if (shouldRefitLandmarkFilterAfterSheet(query: _landmarkQuery) ||
+            shouldRestoreLandmarkFilterOverviewAfterSheet(
+              query: _landmarkQuery,
+            )) {
           _scheduleLandmarkFilterFit();
         }
       }
