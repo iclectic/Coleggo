@@ -21,5 +21,9 @@ void main() {
     await prefs.save(cityId: 'de-berlin', query: '  ');
     expect(prefs.load('de-berlin'), isEmpty);
     expect(prefs.load('uk-london'), 'King\'s Cross');
+
+    await prefs.save(cityId: 'uk-london', query: 'King\'s Cross');
+    await prefs.clear('uk-london');
+    expect(prefs.load('uk-london'), isEmpty);
   });
 }

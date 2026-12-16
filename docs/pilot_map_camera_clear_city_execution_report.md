@@ -19,7 +19,7 @@ Local device storage only; clearing reduces retained approximate camera state.
 
 ## Deferred
 
-Clearing landmark filters on city change; syncing camera prefs across devices.
+Clearing landmark filters on city change **Done** in item 416. Syncing camera prefs across devices.
 
 ## Proof
 
