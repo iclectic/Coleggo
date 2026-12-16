@@ -777,23 +777,30 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
       for (final place in spellingSuggestions)
         Padding(
           padding: const EdgeInsets.only(right: 8),
-          child: ActionChip(
-            avatar: Icon(
-              Icons.lightbulb_outline,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-            label: Text(
-              landmarkFilterSuggestionChipLabel(
-                place,
-                distanceKm: haversineKm(
-                  suggestionNear.latitude,
-                  suggestionNear.longitude,
-                  place.approxLatitude,
-                  place.approxLongitude,
+          child: Builder(
+            builder: (context) {
+              final chip = ActionChip(
+                avatar: Icon(
+                  Icons.lightbulb_outline,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
-              ),
-            ),
-            onPressed: () => _applyLandmarkFilterQuery(place.label),
+                label: Text(
+                  landmarkFilterSuggestionChipLabel(
+                    place,
+                    distanceKm: haversineKm(
+                      suggestionNear.latitude,
+                      suggestionNear.longitude,
+                      place.approxLatitude,
+                      place.approxLongitude,
+                    ),
+                  ),
+                ),
+                onPressed: () => _applyLandmarkFilterQuery(place.label),
+              );
+              final tooltip = landmarkSuggestionTooltipLabel(place);
+              if (tooltip == null) return chip;
+              return Tooltip(message: tooltip, child: chip);
+            },
           ),
         ),
       if (highlighted != null)

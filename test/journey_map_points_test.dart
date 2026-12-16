@@ -464,6 +464,22 @@ void main() {
       landmarkFilterSuggestionChipLabel(hbf, distanceKm: 1.4),
       'Try Berlin Hauptbahnhof… · 1.4 km',
     );
+    expect(
+      landmarkSuggestionTooltipLabel(hbf),
+      hbf.label,
+    );
+    expect(
+      landmarkSuggestionTooltipLabel(
+        const MeetingPlaceSuggestion(
+          id: 'short',
+          label: 'Short stop',
+          locality: 'Berlin',
+          approxLatitude: 52.52,
+          approxLongitude: 13.4,
+        ),
+      ),
+      isNull,
+    );
   });
 
   test('suggestLandmarkSpellings prefers nearer curated hits', () {
