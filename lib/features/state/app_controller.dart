@@ -4752,17 +4752,20 @@ class AppController extends Notifier<AppState> {
     return findLocalWorldCityById(defaultWorldCityId) ?? localWorldCities.first;
   }
 
-  Future<void> savePreferredCity(WorldCity city) async {
+  /// Saves the preferred map city. Returns true when local map state was cleared.
+  Future<bool> savePreferredCity(WorldCity city) async {
     final previous = loadPreferredCity();
     await ref.read(preferredCityPrefsProvider).save(city);
-    if (shouldClearPersistedMapCameraOnPreferredCityChange(
+    final cleared = shouldClearPersistedMapCameraOnPreferredCityChange(
       previousCityId: previous.id,
       nextCityId: city.id,
-    )) {
+    );
+    if (cleared) {
       await ref.read(mapCameraPrefsProvider).clear(city.id);
       await ref.read(landmarkFilterPrefsProvider).clear(city.id);
     }
     ref.read(preferredCityRevisionProvider.notifier).bump();
+    return cleared;
   }
 
   /// Curated worldwide cities for map framing.

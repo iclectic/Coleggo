@@ -7,6 +7,7 @@ import '../../core/utils/open_city_maps.dart';
 import '../../core/utils/open_pickup_maps.dart';
 import '../../data/models/meeting_place.dart';
 import '../../data/models/world_city.dart';
+import '../../data/services/map_camera_prefs.dart';
 import '../state/providers.dart';
 import 'journey_map_points.dart';
 
@@ -69,13 +70,22 @@ class _CityScreenState extends ConsumerState<CityScreen> {
   }
 
   Future<void> _selectCity(WorldCity city) async {
-    await ref.read(appControllerProvider.notifier).savePreferredCity(city);
+    final cleared = await ref
+        .read(appControllerProvider.notifier)
+        .savePreferredCity(city);
     if (!mounted) return;
     setState(() => _selected = city);
     await _reload();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Maps will frame around ${city.name}.')),
+      SnackBar(
+        content: Text(
+          preferredCitySavedSnackMessage(
+            cityName: city.name,
+            clearedLocalMapState: cleared,
+          ),
+        ),
+      ),
     );
   }
 
@@ -143,8 +153,11 @@ class _CityScreenState extends ConsumerState<CityScreen> {
                                 setState(() => _loading = true);
                                 final messenger =
                                     ScaffoldMessenger.of(context);
-                                final city = await ref
-                                    .read(appControllerProvider.notifier)
+                                final notifier =
+                                    ref.read(appControllerProvider.notifier);
+                                final previousId =
+                                    notifier.loadPreferredCity().id;
+                                final city = await notifier
                                     .detectPreferredCityFromDevice();
                                 if (!mounted) return;
                                 if (city != null) {
@@ -154,7 +167,14 @@ class _CityScreenState extends ConsumerState<CityScreen> {
                                   messenger.showSnackBar(
                                     SnackBar(
                                       content: Text(
-                                        cityDetectedSnackMessage(city.name),
+                                        preferredCitySavedSnackMessage(
+                                          cityName: city.name,
+                                          clearedLocalMapState:
+                                              shouldClearPersistedMapCameraOnPreferredCityChange(
+                                            previousCityId: previousId,
+                                            nextCityId: city.id,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   );

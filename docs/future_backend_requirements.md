@@ -181,6 +181,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Persist the remembered city-map camera across app restarts for the preferred city
 - Clear persisted city-map camera when the preferred city changes
 - Clear the city-map landmark filter when the preferred city changes
+- Confirm with a quiet snack when city-map local state is cleared by a preferred city change
 - Driver journey-underway-to-worksite signal on trip card (manual, not live GPS)
 - Driver arrived-at-worksite signal on trip card (manual, not live GPS)
 - Open worksite destination in external Maps (Google Maps URL; no embedded SDK)

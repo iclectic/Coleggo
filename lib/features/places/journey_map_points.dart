@@ -24,6 +24,15 @@ double meetingPinCameraZoom({required bool settle}) =>
 String cityDetectedSnackMessage(String cityName) =>
     'Maps will frame around $cityName.';
 
+/// Snack copy after saving a preferred city, noting cleared local map state.
+String preferredCitySavedSnackMessage({
+  required String cityName,
+  required bool clearedLocalMapState,
+}) {
+  if (!clearedLocalMapState) return cityDetectedSnackMessage(cityName);
+  return 'Maps will frame around $cityName. Previous search and view cleared.';
+}
+
 /// Prompt when the device looks nearer a different curated city.
 const double kPreferredCityMismatchKm = 80;
 

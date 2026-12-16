@@ -19,7 +19,7 @@ Local device storage only; clearing reduces retained search text.
 
 ## Deferred
 
-Snack confirmation when city-change clearing happens; syncing filters across devices.
+Snack confirmation when city-change clearing happens **Done** in item 417. Syncing filters across devices.
 
 ## Proof
 
