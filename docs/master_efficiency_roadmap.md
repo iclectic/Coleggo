@@ -647,7 +647,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 404. Shorten long landmark suggestion chip labels on the city map. **Done** (`docs/pilot_map_landmark_suggest_short_execution_report.md`).
 405. Show the full landmark label in a tooltip on shortened suggestion chips. **Done** (`docs/pilot_map_landmark_suggest_tooltip_execution_report.md`).
 406. Fit the city-map camera when a landmark spelling suggestion is applied. **Done** (`docs/pilot_map_landmark_suggest_fit_execution_report.md`).
-407. Open the landmark detail sheet after applying a spelling suggestion.
+407. Open the landmark detail sheet after applying a spelling suggestion. **Done** (`docs/pilot_map_landmark_suggest_sheet_execution_report.md`).
+408. Pause city-map landmark filter camera fits while a detail sheet is open.
 
 ## Critique of earlier plans (keep / change / drop)
 

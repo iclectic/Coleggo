@@ -257,6 +257,12 @@ LatLng landmarkSuggestionCameraPoint(MeetingPlaceSuggestion place) =>
 /// Zoom used when focusing the map on an applied spelling suggestion.
 const double kLandmarkSuggestionFocusZoom = kMeetingPinFocusZoom;
 
+/// Whether applying a spelling suggestion should open the landmark sheet.
+bool shouldOpenLandmarkSheetForSuggestion({
+  required MeetingPlaceSuggestion? focusPlace,
+}) =>
+    focusPlace != null;
+
 /// Chip label for a suggested landmark spelling on a filter miss.
 String landmarkFilterSuggestionChipLabel(
   MeetingPlaceSuggestion place, {

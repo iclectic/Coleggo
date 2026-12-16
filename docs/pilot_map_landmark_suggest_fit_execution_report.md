@@ -19,7 +19,7 @@ Unchanged: camera moves only to already-loaded curated public landmark coordinat
 
 ## Deferred
 
-Animated camera tween; opening the landmark sheet after focus.
+Animated camera tween. Opening the landmark sheet after focus **Done** in item 407.
 
 ## Proof
 

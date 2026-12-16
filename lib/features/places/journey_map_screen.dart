@@ -129,10 +129,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
     _scheduleLandmarkFilterSave(_city.id, query);
     if (focusPlace != null) {
       _landmarkFilterFitTimer?.cancel();
-      _mapController.move(
-        landmarkSuggestionCameraPoint(focusPlace),
-        kLandmarkSuggestionFocusZoom,
-      );
+      _openLandmark(focusPlace);
       return;
     }
     _scheduleLandmarkFilterFit();
@@ -631,8 +628,8 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
 
   void _openLandmark(MeetingPlaceSuggestion place) {
     _mapController.move(
-      LatLng(place.approxLatitude, place.approxLongitude),
-      14,
+      landmarkSuggestionCameraPoint(place),
+      kLandmarkSuggestionFocusZoom,
     );
     final bindTargets = _organiserBindTargets();
     showLandmarkDetailSheet(

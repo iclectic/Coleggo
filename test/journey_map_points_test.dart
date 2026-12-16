@@ -485,6 +485,14 @@ void main() {
       LatLng(hbf.approxLatitude, hbf.approxLongitude),
     );
     expect(kLandmarkSuggestionFocusZoom, kMeetingPinFocusZoom);
+    expect(
+      shouldOpenLandmarkSheetForSuggestion(focusPlace: hbf),
+      isTrue,
+    );
+    expect(
+      shouldOpenLandmarkSheetForSuggestion(focusPlace: null),
+      isFalse,
+    );
   });
 
   test('suggestLandmarkSpellings prefers nearer curated hits', () {

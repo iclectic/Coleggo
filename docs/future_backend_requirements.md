@@ -171,6 +171,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Shorten long landmark suggestion chip labels on the city map
 - Show the full landmark label in a tooltip on shortened suggestion chips
 - Fit the city-map camera when a landmark spelling suggestion is applied
+- Open the landmark detail sheet after applying a spelling suggestion
 - Driver journey-underway-to-worksite signal on trip card (manual, not live GPS)
 - Driver arrived-at-worksite signal on trip card (manual, not live GPS)
 - Open worksite destination in external Maps (Google Maps URL; no embedded SDK)
