@@ -48,6 +48,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
   Timer? _ageTimer;
   Timer? _landmarkFilterSaveTimer;
   Timer? _landmarkFilterFitTimer;
+  bool _landmarkSheetOpen = false;
   DateTime _ageNow = DateTime.now();
   WorldCity? _suggestedCity;
   bool _appInForeground = true;
@@ -149,6 +150,11 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
 
   void _scheduleLandmarkFilterFit() {
     _landmarkFilterFitTimer?.cancel();
+    if (!shouldScheduleLandmarkFilterFit(
+      landmarkSheetOpen: _landmarkSheetOpen,
+    )) {
+      return;
+    }
     _landmarkFilterFitTimer = Timer(const Duration(milliseconds: 400), () {
       if (!mounted) return;
       _applyLandmarkFilterCamera();
@@ -156,6 +162,11 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
   }
 
   void _applyLandmarkFilterCamera() {
+    if (!shouldScheduleLandmarkFilterFit(
+      landmarkSheetOpen: _landmarkSheetOpen,
+    )) {
+      return;
+    }
     final filtered = _mapPlaces;
     if (!shouldFitLandmarkFilterCamera(
       query: _landmarkQuery,
@@ -626,20 +637,28 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
     );
   }
 
-  void _openLandmark(MeetingPlaceSuggestion place) {
+  Future<void> _openLandmark(MeetingPlaceSuggestion place) async {
     _mapController.move(
       landmarkSuggestionCameraPoint(place),
       kLandmarkSuggestionFocusZoom,
     );
+    _landmarkFilterFitTimer?.cancel();
+    _landmarkSheetOpen = true;
     final bindTargets = _organiserBindTargets();
-    showLandmarkDetailSheet(
-      context,
-      place: place,
-      bindTargets: bindTargets,
-      onBindMeetingPoint: bindTargets.isEmpty
-          ? null
-          : (target) => _bindMeetingPoint(place: place, target: target),
-    );
+    try {
+      await showLandmarkDetailSheet(
+        context,
+        place: place,
+        bindTargets: bindTargets,
+        onBindMeetingPoint: bindTargets.isEmpty
+            ? null
+            : (target) => _bindMeetingPoint(place: place, target: target),
+      );
+    } finally {
+      if (mounted) {
+        _landmarkSheetOpen = false;
+      }
+    }
   }
 
   @override
