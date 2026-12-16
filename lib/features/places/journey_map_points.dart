@@ -310,6 +310,38 @@ RememberedMapCamera rememberedMapCamera({
 }) =>
     (center: center, zoom: zoom, rotation: rotation);
 
+/// Encode a remembered camera for local persistence.
+Map<String, Object> encodeRememberedMapCamera(RememberedMapCamera camera) => {
+      'lat': camera.center.latitude,
+      'lng': camera.center.longitude,
+      'zoom': camera.zoom,
+      'rotation': camera.rotation,
+    };
+
+/// Decode a remembered camera from local persistence.
+RememberedMapCamera? decodeRememberedMapCamera(Object? raw) {
+  if (raw is! Map) return null;
+  final lat = raw['lat'];
+  final lng = raw['lng'];
+  final zoom = raw['zoom'];
+  final rotation = raw['rotation'];
+  if (lat is! num || lng is! num || zoom is! num || rotation is! num) {
+    return null;
+  }
+  return rememberedMapCamera(
+    center: LatLng(lat.toDouble(), lng.toDouble()),
+    zoom: zoom.toDouble(),
+    rotation: rotation.toDouble(),
+  );
+}
+
+/// Whether to restore a persisted city-map camera on load.
+bool shouldRestorePersistedMapCamera({
+  required String query,
+  required bool hasPersistedCamera,
+}) =>
+    query.trim().isEmpty && hasPersistedCamera;
+
 /// How long the animated restore of a remembered city-map camera runs.
 const Duration kLandmarkCameraRestoreDuration = Duration(milliseconds: 450);
 

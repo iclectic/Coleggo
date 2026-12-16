@@ -21,6 +21,7 @@ import '../../data/services/offline_outbox_service.dart';
 import '../../data/services/device_location_service.dart';
 import '../../data/services/city_mismatch_dismiss_prefs.dart';
 import '../../data/services/landmark_filter_prefs.dart';
+import '../../data/services/map_camera_prefs.dart';
 import '../../data/services/map_motion_prefs.dart';
 import '../../data/services/preferred_city_prefs.dart';
 import '../../data/services/token_storage_service.dart';
@@ -57,6 +58,10 @@ final cityMismatchDismissPrefsProvider = Provider(
 
 final landmarkFilterPrefsProvider = Provider(
   (ref) => LandmarkFilterPrefs(ref.watch(sharedPreferencesProvider)),
+);
+
+final mapCameraPrefsProvider = Provider(
+  (ref) => MapCameraPrefs(ref.watch(sharedPreferencesProvider)),
 );
 
 final deviceLocationServiceProvider = Provider(

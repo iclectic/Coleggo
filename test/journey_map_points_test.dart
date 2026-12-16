@@ -559,6 +559,36 @@ void main() {
       shouldAnimateRememberedMapCameraRestore(prefersReducedMotion: true),
       isFalse,
     );
+    final encoded = encodeRememberedMapCamera(
+      rememberedMapCamera(
+        center: const LatLng(52.52, 13.405),
+        zoom: 12,
+        rotation: 15,
+      ),
+    );
+    expect(
+      decodeRememberedMapCamera(encoded),
+      rememberedMapCamera(
+        center: const LatLng(52.52, 13.405),
+        zoom: 12,
+        rotation: 15,
+      ),
+    );
+    expect(decodeRememberedMapCamera({'lat': 1}), isNull);
+    expect(
+      shouldRestorePersistedMapCamera(
+        query: '  ',
+        hasPersistedCamera: true,
+      ),
+      isTrue,
+    );
+    expect(
+      shouldRestorePersistedMapCamera(
+        query: 'haupt',
+        hasPersistedCamera: true,
+      ),
+      isFalse,
+    );
   });
 
   test('suggestLandmarkSpellings prefers nearer curated hits', () {

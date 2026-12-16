@@ -20,7 +20,7 @@ Unchanged: local camera state only.
 
 ## Deferred
 
-Persisting remembered camera across app restarts.
+Persisting remembered camera across app restarts **Done** in item 414.
 
 ## Proof
 

@@ -51,6 +51,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
   Timer? _ageTimer;
   Timer? _landmarkFilterSaveTimer;
   Timer? _landmarkFilterFitTimer;
+  Timer? _mapCameraSaveTimer;
   AnimationController? _cameraRestoreController;
   bool _landmarkSheetOpen = false;
   RememberedMapCamera? _cameraBeforeLandmarkSheet;
@@ -92,10 +93,49 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
     _ageTimer?.cancel();
     _landmarkFilterSaveTimer?.cancel();
     _landmarkFilterFitTimer?.cancel();
+    _mapCameraSaveTimer?.cancel();
     _cancelCameraRestoreAnimation();
     _landmarkSearchController.dispose();
     _mapController.dispose();
     super.dispose();
+  }
+
+  void _scheduleMapCameraSave() {
+    if (_landmarkSheetOpen) return;
+    if (_landmarkQuery.trim().isNotEmpty) return;
+    _mapCameraSaveTimer?.cancel();
+    _mapCameraSaveTimer = Timer(const Duration(milliseconds: 400), () {
+      if (!mounted || _landmarkSheetOpen) return;
+      if (_landmarkQuery.trim().isNotEmpty) return;
+      final camera = _mapController.camera;
+      unawaited(
+        ref.read(mapCameraPrefsProvider).save(
+              cityId: _city.id,
+              camera: rememberedMapCamera(
+                center: camera.center,
+                zoom: camera.zoom,
+                rotation: camera.rotation,
+              ),
+            ),
+      );
+    });
+  }
+
+  void _persistRememberedMapCamera(RememberedMapCamera camera) {
+    unawaited(
+      ref.read(mapCameraPrefsProvider).save(
+            cityId: _city.id,
+            camera: camera,
+          ),
+    );
+  }
+
+  void _applyPersistedMapCamera(RememberedMapCamera camera) {
+    _mapController.moveAndRotate(
+      camera.center,
+      camera.zoom,
+      camera.rotation,
+    );
   }
 
   void _cancelCameraRestoreAnimation() {
@@ -470,6 +510,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
     );
     final savedFilter =
         ref.read(landmarkFilterPrefsProvider).load(city.id);
+    final savedCamera = ref.read(mapCameraPrefsProvider).load(city.id);
     setState(() {
       _city = city;
       _journey = journey;
@@ -496,6 +537,11 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
         filtered: _mapPlaces,
       )) {
         _applyLandmarkFilterCamera();
+      } else if (shouldRestorePersistedMapCamera(
+        query: savedFilter,
+        hasPersistedCamera: savedCamera != null,
+      )) {
+        _applyPersistedMapCamera(savedCamera!);
       } else {
         _fitPins();
       }
@@ -708,11 +754,13 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
 
   Future<void> _openLandmark(MeetingPlaceSuggestion place) async {
     final camera = _mapController.camera;
-    _cameraBeforeLandmarkSheet = rememberedMapCamera(
+    final remembered = rememberedMapCamera(
       center: camera.center,
       zoom: camera.zoom,
       rotation: camera.rotation,
     );
+    _cameraBeforeLandmarkSheet = remembered;
+    _persistRememberedMapCamera(remembered);
     _mapController.move(
       landmarkSuggestionCameraPoint(place),
       kLandmarkSuggestionFocusZoom,
@@ -1061,6 +1109,12 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
                     options: MapOptions(
                       initialCenter: LatLng(_city.latitude, _city.longitude),
                       initialZoom: 12,
+                      onMapEvent: (event) {
+                        if (event is MapEventMoveEnd ||
+                            event is MapEventRotateEnd) {
+                          _scheduleMapCameraSave();
+                        }
+                      },
                     ),
                     children: [
                       TileLayer(
