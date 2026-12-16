@@ -151,6 +151,23 @@ void main() {
       'Maps will frame around Berlin. Previous search and view cleared.',
     );
     expect(
+      preferredCitySavedSnackMessage(
+        cityName: 'Berlin',
+        clearedLocalMapState: false,
+        offerSwitchUndo: true,
+      ),
+      'Maps will frame around Berlin. Tap Undo to switch back.',
+    );
+    expect(
+      preferredCitySavedSnackMessage(
+        cityName: 'Berlin',
+        clearedLocalMapState: true,
+        offerSwitchUndo: true,
+      ),
+      'Maps will frame around Berlin. Previous search and view cleared. '
+      'Tap Undo to switch back.',
+    );
+    expect(
       preferredCitySavedSnackDuration(offerSwitchUndo: false),
       kPreferredCitySavedSnackDuration,
     );
