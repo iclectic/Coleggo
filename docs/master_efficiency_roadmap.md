@@ -651,7 +651,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 408. Pause city-map landmark filter camera fits while a detail sheet is open. **Done** (`docs/pilot_map_landmark_filter_sheet_pause_execution_report.md`).
 409. Re-apply the landmark filter camera fit after the detail sheet closes. **Done** (`docs/pilot_map_landmark_filter_sheet_refit_execution_report.md`).
 410. Restore the city-map overview when the landmark filter is cleared after a detail sheet. **Done** (`docs/pilot_map_landmark_filter_sheet_overview_execution_report.md`).
-411. Remember the city-map camera before opening a landmark detail sheet.
+411. Remember the city-map camera before opening a landmark detail sheet. **Done** (`docs/pilot_map_landmark_sheet_camera_execution_report.md`).
+412. Restore remembered city-map camera rotation after a landmark detail sheet.
 
 ## Critique of earlier plans (keep / change / drop)
 

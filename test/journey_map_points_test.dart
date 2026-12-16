@@ -517,6 +517,27 @@ void main() {
       shouldRestoreLandmarkFilterOverviewAfterSheet(query: '  '),
       isTrue,
     );
+    expect(
+      shouldRestoreRememberedMapCamera(
+        query: '  ',
+        hasRememberedCamera: true,
+      ),
+      isTrue,
+    );
+    expect(
+      shouldRestoreRememberedMapCamera(
+        query: 'haupt',
+        hasRememberedCamera: true,
+      ),
+      isFalse,
+    );
+    expect(
+      shouldRestoreRememberedMapCamera(
+        query: '  ',
+        hasRememberedCamera: false,
+      ),
+      isFalse,
+    );
   });
 
   test('suggestLandmarkSpellings prefers nearer curated hits', () {

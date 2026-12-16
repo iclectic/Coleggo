@@ -287,6 +287,14 @@ bool shouldRestoreLandmarkFilterOverviewAfterSheet({
 }) =>
     query.trim().isEmpty;
 
+/// Whether to restore the camera captured before the landmark sheet opened.
+bool shouldRestoreRememberedMapCamera({
+  required String query,
+  required bool hasRememberedCamera,
+}) =>
+    shouldRestoreLandmarkFilterOverviewAfterSheet(query: query) &&
+    hasRememberedCamera;
+
 /// Chip label for a suggested landmark spelling on a filter miss.
 String landmarkFilterSuggestionChipLabel(
   MeetingPlaceSuggestion place, {

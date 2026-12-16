@@ -49,6 +49,8 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
   Timer? _landmarkFilterSaveTimer;
   Timer? _landmarkFilterFitTimer;
   bool _landmarkSheetOpen = false;
+  LatLng? _cameraBeforeLandmarkSheet;
+  double? _zoomBeforeLandmarkSheet;
   DateTime _ageNow = DateTime.now();
   WorldCity? _suggestedCity;
   bool _appInForeground = true;
@@ -638,6 +640,9 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
   }
 
   Future<void> _openLandmark(MeetingPlaceSuggestion place) async {
+    final camera = _mapController.camera;
+    _cameraBeforeLandmarkSheet = camera.center;
+    _zoomBeforeLandmarkSheet = camera.zoom;
     _mapController.move(
       landmarkSuggestionCameraPoint(place),
       kLandmarkSuggestionFocusZoom,
@@ -657,10 +662,19 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
     } finally {
       if (mounted) {
         _landmarkSheetOpen = false;
-        if (shouldRefitLandmarkFilterAfterSheet(query: _landmarkQuery) ||
-            shouldRestoreLandmarkFilterOverviewAfterSheet(
-              query: _landmarkQuery,
-            )) {
+        final rememberedCenter = _cameraBeforeLandmarkSheet;
+        final rememberedZoom = _zoomBeforeLandmarkSheet;
+        _cameraBeforeLandmarkSheet = null;
+        _zoomBeforeLandmarkSheet = null;
+        if (shouldRestoreRememberedMapCamera(
+          query: _landmarkQuery,
+          hasRememberedCamera:
+              rememberedCenter != null && rememberedZoom != null,
+        )) {
+          _mapController.move(rememberedCenter!, rememberedZoom!);
+        } else if (shouldRefitLandmarkFilterAfterSheet(
+          query: _landmarkQuery,
+        )) {
           _scheduleLandmarkFilterFit();
         }
       }
