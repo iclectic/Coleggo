@@ -263,6 +263,12 @@ bool shouldOpenLandmarkSheetForSuggestion({
 }) =>
     focusPlace != null;
 
+/// Whether the city-map landmark filter may move the camera.
+bool shouldScheduleLandmarkFilterFit({
+  required bool landmarkSheetOpen,
+}) =>
+    !landmarkSheetOpen;
+
 /// Chip label for a suggested landmark spelling on a filter miss.
 String landmarkFilterSuggestionChipLabel(
   MeetingPlaceSuggestion place, {

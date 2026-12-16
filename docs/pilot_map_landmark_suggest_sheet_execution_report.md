@@ -19,7 +19,7 @@ Unchanged: sheet shows already-loaded curated public landmark details only.
 
 ## Deferred
 
-Optional skip of the sheet for power users; bind confirmation from the suggestion chip itself.
+Optional skip of the sheet for power users; bind confirmation from the suggestion chip itself. Pausing filter fits under the sheet **Done** in item 408.
 
 ## Proof
 

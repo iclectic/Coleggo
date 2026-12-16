@@ -493,6 +493,14 @@ void main() {
       shouldOpenLandmarkSheetForSuggestion(focusPlace: null),
       isFalse,
     );
+    expect(
+      shouldScheduleLandmarkFilterFit(landmarkSheetOpen: false),
+      isTrue,
+    );
+    expect(
+      shouldScheduleLandmarkFilterFit(landmarkSheetOpen: true),
+      isFalse,
+    );
   });
 
   test('suggestLandmarkSpellings prefers nearer curated hits', () {
