@@ -225,6 +225,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot map city undo duration | Keep the preferred city-change Undo snack visible a little longer | `docs/pilot_map_city_undo_duration_execution_report.md` |
 | Pilot map city undo copy | Mention Undo in the preferred city-change snack copy when the action is available | `docs/pilot_map_city_undo_copy_execution_report.md` |
 | Pilot map city undo name | Name the previous preferred city in the Undo snack hint | `docs/pilot_map_city_undo_name_execution_report.md` |
+| Pilot map city undo label | Use the previous city's full display label in the Undo snack hint | `docs/pilot_map_city_undo_label_execution_report.md` |
 | Pilot meeting-place bind | Circle and trip card store curated landmark id and approx public coords | `docs/pilot_meeting_place_bind_execution_report.md` |
 | Pilot driver en-route | Driver can mark heading to the agreed pickup without live GPS | `docs/pilot_driver_enroute_execution_report.md` |
 | Pilot driver arrived | Driver can mark arrival at the agreed pickup without live GPS | `docs/pilot_driver_arrived_execution_report.md` |
