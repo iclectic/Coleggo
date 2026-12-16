@@ -116,7 +116,10 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
     _applyLandmarkFilterQuery(query);
   }
 
-  void _applyLandmarkFilterQuery(String query) {
+  void _applyLandmarkFilterQuery(
+    String query, {
+    MeetingPlaceSuggestion? focusPlace,
+  }) {
     if (!mounted) return;
     _landmarkSearchController.value = TextEditingValue(
       text: query,
@@ -124,6 +127,14 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
     );
     setState(() => _landmarkQuery = query);
     _scheduleLandmarkFilterSave(_city.id, query);
+    if (focusPlace != null) {
+      _landmarkFilterFitTimer?.cancel();
+      _mapController.move(
+        landmarkSuggestionCameraPoint(focusPlace),
+        kLandmarkSuggestionFocusZoom,
+      );
+      return;
+    }
     _scheduleLandmarkFilterFit();
   }
 
@@ -795,7 +806,10 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
                     ),
                   ),
                 ),
-                onPressed: () => _applyLandmarkFilterQuery(place.label),
+                onPressed: () => _applyLandmarkFilterQuery(
+                  place.label,
+                  focusPlace: place,
+                ),
               );
               final tooltip = landmarkSuggestionTooltipLabel(place);
               if (tooltip == null) return chip;

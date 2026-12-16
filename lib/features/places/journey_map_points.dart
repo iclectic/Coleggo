@@ -250,6 +250,13 @@ String? landmarkSuggestionTooltipLabel(
   return full;
 }
 
+/// Camera centre when a spelling suggestion is applied on the city map.
+LatLng landmarkSuggestionCameraPoint(MeetingPlaceSuggestion place) =>
+    LatLng(place.approxLatitude, place.approxLongitude);
+
+/// Zoom used when focusing the map on an applied spelling suggestion.
+const double kLandmarkSuggestionFocusZoom = kMeetingPinFocusZoom;
+
 /// Chip label for a suggested landmark spelling on a filter miss.
 String landmarkFilterSuggestionChipLabel(
   MeetingPlaceSuggestion place, {
