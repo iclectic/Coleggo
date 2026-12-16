@@ -179,6 +179,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Restore remembered city-map camera rotation after a landmark detail sheet
 - Animate restoring the remembered city-map camera after a landmark detail sheet
 - Persist the remembered city-map camera across app restarts for the preferred city
+- Clear persisted city-map camera when the preferred city changes
 - Driver journey-underway-to-worksite signal on trip card (manual, not live GPS)
 - Driver arrived-at-worksite signal on trip card (manual, not live GPS)
 - Open worksite destination in external Maps (Google Maps URL; no embedded SDK)
