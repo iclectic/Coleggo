@@ -437,7 +437,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
       return;
     }
     _showPreferredCitySavedSnack(
-      cityName: detected.city.name,
+      cityName: detected.city.displayLabel,
       undo: detected.undo,
     );
     await _load();
@@ -600,7 +600,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
     if (!mounted) return;
     setState(() => _suggestedCity = null);
     _showPreferredCitySavedSnack(
-      cityName: city.name,
+      cityName: city.displayLabel,
       undo: undo,
     );
     await _load();

@@ -19,7 +19,7 @@ Uses the curated city display label already stored locally.
 
 ## Deferred
 
-Showing the current city's full label in the main snack line.
+Showing the current city's full label in the main snack line **Done** in item 424.
 
 ## Proof
 
