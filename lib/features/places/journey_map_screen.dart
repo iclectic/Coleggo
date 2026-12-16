@@ -12,6 +12,7 @@ import '../../data/models/location_share_pin.dart';
 import '../../data/models/meeting_place.dart';
 import '../../data/models/world_city.dart';
 import '../../data/services/backend_api_client.dart';
+import '../../data/services/map_camera_prefs.dart';
 import '../state/providers.dart';
 import 'journey_map_points.dart';
 import 'landmark_detail_sheet.dart';
@@ -419,9 +420,9 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
 
   Future<void> _detectCityFromDevice() async {
     setState(() => _loading = true);
-    final city = await ref
-        .read(appControllerProvider.notifier)
-        .detectPreferredCityFromDevice();
+    final notifier = ref.read(appControllerProvider.notifier);
+    final previousId = notifier.loadPreferredCity().id;
+    final city = await notifier.detectPreferredCityFromDevice();
     if (!mounted) return;
     if (city == null) {
       setState(() => _loading = false);
@@ -436,7 +437,18 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
       return;
     }
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(cityDetectedSnackMessage(city.name))),
+      SnackBar(
+        content: Text(
+          preferredCitySavedSnackMessage(
+            cityName: city.name,
+            clearedLocalMapState:
+                shouldClearPersistedMapCameraOnPreferredCityChange(
+              previousCityId: previousId,
+              nextCityId: city.id,
+            ),
+          ),
+        ),
+      ),
     );
     await _load();
   }
@@ -550,12 +562,21 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
 
   Future<void> _acceptSuggestedCity(WorldCity city) async {
     await ref.read(cityMismatchDismissPrefsProvider).clear();
-    await ref.read(appControllerProvider.notifier).savePreferredCity(city);
+    final cleared = await ref
+        .read(appControllerProvider.notifier)
+        .savePreferredCity(city);
     if (!mounted) return;
     setState(() => _suggestedCity = null);
     final messenger = ScaffoldMessenger.of(context);
     messenger.showSnackBar(
-      SnackBar(content: Text(cityDetectedSnackMessage(city.name))),
+      SnackBar(
+        content: Text(
+          preferredCitySavedSnackMessage(
+            cityName: city.name,
+            clearedLocalMapState: cleared,
+          ),
+        ),
+      ),
     );
     await _load();
   }

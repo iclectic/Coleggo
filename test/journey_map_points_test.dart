@@ -136,6 +136,20 @@ void main() {
       cityDetectedSnackMessage('Berlin'),
       'Maps will frame around Berlin.',
     );
+    expect(
+      preferredCitySavedSnackMessage(
+        cityName: 'Berlin',
+        clearedLocalMapState: false,
+      ),
+      'Maps will frame around Berlin.',
+    );
+    expect(
+      preferredCitySavedSnackMessage(
+        cityName: 'Berlin',
+        clearedLocalMapState: true,
+      ),
+      'Maps will frame around Berlin. Previous search and view cleared.',
+    );
   });
 
   test('haversineKm is near zero for identical points', () {
