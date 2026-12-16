@@ -4,6 +4,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../features/places/journey_map_points.dart';
 
+/// Whether changing preferred city should clear that city's persisted camera.
+///
+/// Clears only when the preferred city id actually changes, so re-saving the
+/// same city keeps the remembered overview.
+bool shouldClearPersistedMapCameraOnPreferredCityChange({
+  required String previousCityId,
+  required String nextCityId,
+}) {
+  final previous = previousCityId.trim();
+  final next = nextCityId.trim();
+  if (previous.isEmpty || next.isEmpty) return false;
+  return previous != next;
+}
+
 /// Persists the last city-map camera per preferred city.
 class MapCameraPrefs {
   MapCameraPrefs(this._preferences);

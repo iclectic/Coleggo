@@ -655,7 +655,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 412. Restore remembered city-map camera rotation after a landmark detail sheet. **Done** (`docs/pilot_map_landmark_sheet_rotation_execution_report.md`).
 413. Animate restoring the remembered city-map camera after a landmark detail sheet. **Done** (`docs/pilot_map_landmark_sheet_animate_execution_report.md`).
 414. Persist the remembered city-map camera across app restarts for the preferred city. **Done** (`docs/pilot_map_landmark_sheet_persist_execution_report.md`).
-415. Clear persisted city-map camera when the preferred city changes.
+415. Clear persisted city-map camera when the preferred city changes. **Done** (`docs/pilot_map_camera_clear_city_execution_report.md`).
+416. Clear the city-map landmark filter when the preferred city changes.
 
 ## Critique of earlier plans (keep / change / drop)
 

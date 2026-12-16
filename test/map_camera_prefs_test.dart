@@ -34,4 +34,28 @@ void main() {
     expect(prefs.load('de-berlin'), isNull);
     expect(prefs.load('uk-london'), london);
   });
+
+  test('shouldClearPersistedMapCameraOnPreferredCityChange only on change', () {
+    expect(
+      shouldClearPersistedMapCameraOnPreferredCityChange(
+        previousCityId: 'de-berlin',
+        nextCityId: 'uk-london',
+      ),
+      isTrue,
+    );
+    expect(
+      shouldClearPersistedMapCameraOnPreferredCityChange(
+        previousCityId: 'de-berlin',
+        nextCityId: 'de-berlin',
+      ),
+      isFalse,
+    );
+    expect(
+      shouldClearPersistedMapCameraOnPreferredCityChange(
+        previousCityId: '  ',
+        nextCityId: 'uk-london',
+      ),
+      isFalse,
+    );
+  });
 }

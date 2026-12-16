@@ -24,6 +24,7 @@ import '../../data/repositories/repository_interfaces.dart';
 import '../../data/services/backend_api_client.dart';
 import '../../data/services/client_telemetry_service.dart';
 import '../../data/services/device_location_service.dart';
+import '../../data/services/map_camera_prefs.dart';
 import '../../data/services/offline_outbox_service.dart';
 import 'providers.dart';
 
@@ -4752,7 +4753,14 @@ class AppController extends Notifier<AppState> {
   }
 
   Future<void> savePreferredCity(WorldCity city) async {
+    final previous = loadPreferredCity();
     await ref.read(preferredCityPrefsProvider).save(city);
+    if (shouldClearPersistedMapCameraOnPreferredCityChange(
+      previousCityId: previous.id,
+      nextCityId: city.id,
+    )) {
+      await ref.read(mapCameraPrefsProvider).clear(city.id);
+    }
     ref.read(preferredCityRevisionProvider.notifier).bump();
   }
 

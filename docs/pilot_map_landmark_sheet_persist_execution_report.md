@@ -22,7 +22,7 @@ Local device storage only; approximate camera state, no peer coordinates.
 
 ## Deferred
 
-Syncing camera state across devices; clearing camera prefs when switching preferred city elsewhere.
+Syncing camera state across devices. Clearing camera prefs when switching preferred city **Done** in item 415.
 
 ## Proof
 
