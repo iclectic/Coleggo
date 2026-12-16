@@ -501,6 +501,14 @@ void main() {
       shouldScheduleLandmarkFilterFit(landmarkSheetOpen: true),
       isFalse,
     );
+    expect(
+      shouldRefitLandmarkFilterAfterSheet(query: 'haupt'),
+      isTrue,
+    );
+    expect(
+      shouldRefitLandmarkFilterAfterSheet(query: '  '),
+      isFalse,
+    );
   });
 
   test('suggestLandmarkSpellings prefers nearer curated hits', () {

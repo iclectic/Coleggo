@@ -19,7 +19,7 @@ Unchanged: local UI timing only.
 
 ## Deferred
 
-Re-running a pending filter fit after the sheet closes; pausing peer-pin poll chips similarly.
+Pausing peer-pin poll chips similarly. Re-running a pending filter fit after the sheet closes **Done** in item 409.
 
 ## Proof
 
