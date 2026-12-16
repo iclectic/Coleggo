@@ -4752,20 +4752,53 @@ class AppController extends Notifier<AppState> {
     return findLocalWorldCityById(defaultWorldCityId) ?? localWorldCities.first;
   }
 
-  /// Saves the preferred map city. Returns true when local map state was cleared.
-  Future<bool> savePreferredCity(WorldCity city) async {
+  /// Saves the preferred map city.
+  ///
+  /// Returns a snapshot when local map state for [city] was cleared, so callers
+  /// can offer undo.
+  Future<ClearedCityMapLocalState?> savePreferredCity(WorldCity city) async {
     final previous = loadPreferredCity();
     await ref.read(preferredCityPrefsProvider).save(city);
-    final cleared = shouldClearPersistedMapCameraOnPreferredCityChange(
+    final shouldClear = shouldClearPersistedMapCameraOnPreferredCityChange(
       previousCityId: previous.id,
       nextCityId: city.id,
     );
-    if (cleared) {
-      await ref.read(mapCameraPrefsProvider).clear(city.id);
-      await ref.read(landmarkFilterPrefsProvider).clear(city.id);
+    ClearedCityMapLocalState? snapshot;
+    if (shouldClear) {
+      final filterPrefs = ref.read(landmarkFilterPrefsProvider);
+      final cameraPrefs = ref.read(mapCameraPrefsProvider);
+      snapshot = clearedCityMapLocalState(
+        cityId: city.id,
+        filterQuery: filterPrefs.load(city.id),
+        camera: cameraPrefs.load(city.id),
+      );
+      await cameraPrefs.clear(city.id);
+      await filterPrefs.clear(city.id);
     }
     ref.read(preferredCityRevisionProvider.notifier).bump();
-    return cleared;
+    return snapshot;
+  }
+
+  /// Restores city-map local state cleared by [savePreferredCity].
+  Future<void> restoreClearedCityMapLocalState(
+    ClearedCityMapLocalState snapshot,
+  ) async {
+    final cityId = snapshot.cityId.trim();
+    if (cityId.isEmpty) return;
+    final filter = snapshot.filterQuery.trim();
+    if (filter.isNotEmpty) {
+      await ref.read(landmarkFilterPrefsProvider).save(
+            cityId: cityId,
+            query: filter,
+          );
+    }
+    final camera = snapshot.camera;
+    if (camera != null) {
+      await ref.read(mapCameraPrefsProvider).save(
+            cityId: cityId,
+            camera: camera,
+          );
+    }
   }
 
   /// Curated worldwide cities for map framing.
@@ -4921,7 +4954,8 @@ class AppController extends Notifier<AppState> {
     );
   }
 
-  Future<WorldCity?> detectPreferredCityFromDevice() async {
+  Future<({WorldCity city, ClearedCityMapLocalState? clearedLocalMapState})?>
+      detectPreferredCityFromDevice() async {
     final device = await readDeviceLocationFix();
     if (!device.isOk || device.fix == null) {
       state = state.copyWith(
@@ -4947,8 +4981,8 @@ class AppController extends Notifier<AppState> {
       );
       return null;
     }
-    await savePreferredCity(city);
-    return city;
+    final cleared = await savePreferredCity(city);
+    return (city: city, clearedLocalMapState: cleared);
   }
 
   Future<JourneyLocationShares?> shareJourneyLocation({

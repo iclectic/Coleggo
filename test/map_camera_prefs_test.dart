@@ -58,4 +58,43 @@ void main() {
       isFalse,
     );
   });
+
+  test('shouldOfferPreferredCityClearUndo when filter or camera exists', () {
+    expect(
+      shouldOfferPreferredCityClearUndo(snapshot: null),
+      isFalse,
+    );
+    expect(
+      shouldOfferPreferredCityClearUndo(
+        snapshot: clearedCityMapLocalState(
+          cityId: 'de-berlin',
+          filterQuery: '',
+        ),
+      ),
+      isFalse,
+    );
+    expect(
+      shouldOfferPreferredCityClearUndo(
+        snapshot: clearedCityMapLocalState(
+          cityId: 'de-berlin',
+          filterQuery: 'Hauptbahnhof',
+        ),
+      ),
+      isTrue,
+    );
+    expect(
+      shouldOfferPreferredCityClearUndo(
+        snapshot: clearedCityMapLocalState(
+          cityId: 'de-berlin',
+          filterQuery: '',
+          camera: rememberedMapCamera(
+            center: const LatLng(52.52, 13.405),
+            zoom: 12,
+            rotation: 0,
+          ),
+        ),
+      ),
+      isTrue,
+    );
+  });
 }

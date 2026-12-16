@@ -20,7 +20,7 @@ Unchanged: local state clearing only; snack does not expose coordinates.
 
 ## Deferred
 
-Undo for city-change clearing; syncing local map state across devices.
+Undo for city-change clearing **Done** in item 418. Syncing local map state across devices.
 
 ## Proof
 

@@ -33,6 +33,7 @@ String preferredCitySavedSnackMessage({
   return 'Maps will frame around $cityName. Previous search and view cleared.';
 }
 
+
 /// Prompt when the device looks nearer a different curated city.
 const double kPreferredCityMismatchKm = 80;
 
