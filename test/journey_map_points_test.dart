@@ -507,7 +507,15 @@ void main() {
     );
     expect(
       shouldRefitLandmarkFilterAfterSheet(query: '  '),
+      isTrue,
+    );
+    expect(
+      shouldRestoreLandmarkFilterOverviewAfterSheet(query: 'haupt'),
       isFalse,
+    );
+    expect(
+      shouldRestoreLandmarkFilterOverviewAfterSheet(query: '  '),
+      isTrue,
     );
   });
 

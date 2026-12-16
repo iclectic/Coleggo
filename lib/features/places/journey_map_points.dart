@@ -270,10 +270,22 @@ bool shouldScheduleLandmarkFilterFit({
     !landmarkSheetOpen;
 
 /// Whether to re-run the landmark filter camera fit after a detail sheet closes.
+///
+/// Always true so an empty filter restores the city-map overview, while a
+/// non-empty filter re-frames matching curated pickups.
 bool shouldRefitLandmarkFilterAfterSheet({
   required String query,
+}) {
+  // Query retained for callers/tests that assert overview vs filter framing.
+  query.trim();
+  return true;
+}
+
+/// Whether closing the detail sheet should restore the full city-map overview.
+bool shouldRestoreLandmarkFilterOverviewAfterSheet({
+  required String query,
 }) =>
-    query.trim().isNotEmpty;
+    query.trim().isEmpty;
 
 /// Chip label for a suggested landmark spelling on a filter miss.
 String landmarkFilterSuggestionChipLabel(

@@ -19,7 +19,7 @@ Unchanged: local camera timing only.
 
 ## Deferred
 
-Immediate (non-debounced) refit; restoring overview when the filter is empty after sheet close.
+Immediate (non-debounced) refit. Restoring overview when the filter is empty after sheet close **Done** in item 410.
 
 ## Proof
 
