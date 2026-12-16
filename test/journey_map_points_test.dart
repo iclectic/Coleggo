@@ -150,6 +150,18 @@ void main() {
       ),
       'Maps will frame around Berlin. Previous search and view cleared.',
     );
+    expect(
+      preferredCitySavedSnackDuration(offerSwitchUndo: false),
+      kPreferredCitySavedSnackDuration,
+    );
+    expect(
+      preferredCitySavedSnackDuration(offerSwitchUndo: true),
+      kPreferredCityChangeUndoSnackDuration,
+    );
+    expect(
+      kPreferredCityChangeUndoSnackDuration,
+      greaterThan(kPreferredCitySavedSnackDuration),
+    );
   });
 
   test('haversineKm is near zero for identical points', () {

@@ -33,6 +33,20 @@ String preferredCitySavedSnackMessage({
   return 'Maps will frame around $cityName. Previous search and view cleared.';
 }
 
+/// How long the preferred city-change snack stays when Undo is offered.
+const Duration kPreferredCityChangeUndoSnackDuration = Duration(seconds: 6);
+
+/// Default preferred city snack duration without Undo.
+const Duration kPreferredCitySavedSnackDuration = Duration(seconds: 4);
+
+/// Snack duration for a preferred city save, longer when Undo is available.
+Duration preferredCitySavedSnackDuration({
+  required bool offerSwitchUndo,
+}) =>
+    offerSwitchUndo
+        ? kPreferredCityChangeUndoSnackDuration
+        : kPreferredCitySavedSnackDuration;
+
 
 /// Prompt when the device looks nearer a different curated city.
 const double kPreferredCityMismatchKm = 80;

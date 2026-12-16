@@ -461,6 +461,9 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
             clearedLocalMapState: clearedLocalMapState,
           ),
         ),
+        duration: preferredCitySavedSnackDuration(
+          offerSwitchUndo: offerSwitchUndo,
+        ),
         action: offerSwitchUndo
             ? SnackBarAction(
                 label: 'Undo',

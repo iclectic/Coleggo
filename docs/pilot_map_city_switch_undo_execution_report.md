@@ -20,7 +20,7 @@ Local device storage only.
 
 ## Deferred
 
-Syncing preferred city undo across devices; longer-lived undo history.
+Syncing preferred city undo across devices. Longer Undo snack visibility **Done** in item 420.
 
 ## Proof
 
