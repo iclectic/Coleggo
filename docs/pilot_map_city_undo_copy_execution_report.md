@@ -19,7 +19,7 @@ Unchanged.
 
 ## Deferred
 
-Localising Undo hint copy.
+Localising Undo hint copy. Naming the previous city in the hint **Done** in item 422.
 
 ## Proof
 

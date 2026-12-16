@@ -163,9 +163,10 @@ void main() {
         cityName: 'Berlin',
         clearedLocalMapState: true,
         offerSwitchUndo: true,
+        previousCityName: 'Munich',
       ),
       'Maps will frame around Berlin. Previous search and view cleared. '
-      'Tap Undo to switch back.',
+      'Tap Undo to switch back to Munich.',
     );
     expect(
       preferredCitySavedSnackDuration(offerSwitchUndo: false),
