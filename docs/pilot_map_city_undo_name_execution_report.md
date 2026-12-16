@@ -20,7 +20,7 @@ Uses the curated city display name already stored locally.
 
 ## Deferred
 
-Using full display labels (city plus country) in the Undo hint.
+Using full display labels (city plus country) in the Undo hint **Done** in item 423.
 
 ## Proof
 

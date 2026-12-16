@@ -460,7 +460,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
             cityName: cityName,
             clearedLocalMapState: clearedLocalMapState,
             offerSwitchUndo: offerSwitchUndo,
-            previousCityName: undo?.previousCity.name,
+            previousCityLabel: undo?.previousCity.displayLabel,
           ),
         ),
         duration: preferredCitySavedSnackDuration(
