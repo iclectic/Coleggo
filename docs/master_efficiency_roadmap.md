@@ -646,7 +646,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 403. Show how far suggested landmarks are from the ranking origin. **Done** (`docs/pilot_map_landmark_suggest_distance_execution_report.md`).
 404. Shorten long landmark suggestion chip labels on the city map. **Done** (`docs/pilot_map_landmark_suggest_short_execution_report.md`).
 405. Show the full landmark label in a tooltip on shortened suggestion chips. **Done** (`docs/pilot_map_landmark_suggest_tooltip_execution_report.md`).
-406. Fit the city-map camera when a landmark spelling suggestion is applied.
+406. Fit the city-map camera when a landmark spelling suggestion is applied. **Done** (`docs/pilot_map_landmark_suggest_fit_execution_report.md`).
+407. Open the landmark detail sheet after applying a spelling suggestion.
 
 ## Critique of earlier plans (keep / change / drop)
 

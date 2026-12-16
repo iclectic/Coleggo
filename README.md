@@ -208,6 +208,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot map landmark suggest distance | Show how far suggested landmarks are from the ranking origin | `docs/pilot_map_landmark_suggest_distance_execution_report.md` |
 | Pilot map landmark suggest short | Shorten long landmark suggestion chip labels | `docs/pilot_map_landmark_suggest_short_execution_report.md` |
 | Pilot map landmark suggest tooltip | Full landmark tooltip on shortened suggestion chips | `docs/pilot_map_landmark_suggest_tooltip_execution_report.md` |
+| Pilot map landmark suggest fit | Fit the city-map camera when a spelling suggestion is applied | `docs/pilot_map_landmark_suggest_fit_execution_report.md` |
 | Pilot meeting-place bind | Circle and trip card store curated landmark id and approx public coords | `docs/pilot_meeting_place_bind_execution_report.md` |
 | Pilot driver en-route | Driver can mark heading to the agreed pickup without live GPS | `docs/pilot_driver_enroute_execution_report.md` |
 | Pilot driver arrived | Driver can mark arrival at the agreed pickup without live GPS | `docs/pilot_driver_arrived_execution_report.md` |

@@ -19,7 +19,7 @@ Unchanged: display-only full curated labels already loaded for the city.
 
 ## Deferred
 
-Long-press sheet with distance and bind actions; density-aware truncation.
+Density-aware truncation. Camera focus on apply **Done** in item 406.
 
 ## Proof
 

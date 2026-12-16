@@ -480,6 +480,11 @@ void main() {
       ),
       isNull,
     );
+    expect(
+      landmarkSuggestionCameraPoint(hbf),
+      LatLng(hbf.approxLatitude, hbf.approxLongitude),
+    );
+    expect(kLandmarkSuggestionFocusZoom, kMeetingPinFocusZoom);
   });
 
   test('suggestLandmarkSpellings prefers nearer curated hits', () {
