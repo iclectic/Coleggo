@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/world_city.dart';
 import '../../features/places/journey_map_points.dart';
 
 /// Whether changing preferred city should clear that city's persisted camera.
@@ -37,6 +38,22 @@ ClearedCityMapLocalState clearedCityMapLocalState({
       camera: camera,
     );
 
+/// Undo payload for a preferred city switch, including cleared local map state.
+typedef PreferredCityChangeUndo = ({
+  WorldCity previousCity,
+  ClearedCityMapLocalState clearedLocalMapState,
+});
+
+/// Build a preferred city switch undo payload.
+PreferredCityChangeUndo preferredCityChangeUndo({
+  required WorldCity previousCity,
+  required ClearedCityMapLocalState clearedLocalMapState,
+}) =>
+    (
+      previousCity: previousCity,
+      clearedLocalMapState: clearedLocalMapState,
+    );
+
 /// Whether the cleared snapshot has anything worth restoring.
 bool shouldOfferPreferredCityClearUndo({
   required ClearedCityMapLocalState? snapshot,
@@ -45,6 +62,12 @@ bool shouldOfferPreferredCityClearUndo({
   if (snapshot.filterQuery.trim().isNotEmpty) return true;
   return snapshot.camera != null;
 }
+
+/// Whether Undo should switch back to the previous preferred city.
+bool shouldOfferPreferredCitySwitchUndo({
+  required PreferredCityChangeUndo? undo,
+}) =>
+    undo != null;
 
 /// Persists the last city-map camera per preferred city.
 class MapCameraPrefs {

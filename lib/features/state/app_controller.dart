@@ -4754,29 +4754,37 @@ class AppController extends Notifier<AppState> {
 
   /// Saves the preferred map city.
   ///
-  /// Returns a snapshot when local map state for [city] was cleared, so callers
-  /// can offer undo.
-  Future<ClearedCityMapLocalState?> savePreferredCity(WorldCity city) async {
+  /// Returns an undo payload when the preferred city id changed, so callers can
+  /// switch back and restore any cleared local map state.
+  Future<PreferredCityChangeUndo?> savePreferredCity(
+    WorldCity city, {
+    bool clearLocalMapState = true,
+  }) async {
     final previous = loadPreferredCity();
     await ref.read(preferredCityPrefsProvider).save(city);
-    final shouldClear = shouldClearPersistedMapCameraOnPreferredCityChange(
-      previousCityId: previous.id,
-      nextCityId: city.id,
-    );
-    ClearedCityMapLocalState? snapshot;
+    final shouldClear = clearLocalMapState &&
+        shouldClearPersistedMapCameraOnPreferredCityChange(
+          previousCityId: previous.id,
+          nextCityId: city.id,
+        );
+    PreferredCityChangeUndo? undo;
     if (shouldClear) {
       final filterPrefs = ref.read(landmarkFilterPrefsProvider);
       final cameraPrefs = ref.read(mapCameraPrefsProvider);
-      snapshot = clearedCityMapLocalState(
+      final snapshot = clearedCityMapLocalState(
         cityId: city.id,
         filterQuery: filterPrefs.load(city.id),
         camera: cameraPrefs.load(city.id),
       );
       await cameraPrefs.clear(city.id);
       await filterPrefs.clear(city.id);
+      undo = preferredCityChangeUndo(
+        previousCity: previous,
+        clearedLocalMapState: snapshot,
+      );
     }
     ref.read(preferredCityRevisionProvider.notifier).bump();
-    return snapshot;
+    return undo;
   }
 
   /// Restores city-map local state cleared by [savePreferredCity].
@@ -4799,6 +4807,15 @@ class AppController extends Notifier<AppState> {
             camera: camera,
           );
     }
+  }
+
+  /// Switches back to the previous preferred city and restores cleared state.
+  Future<void> undoPreferredCityChange(PreferredCityChangeUndo undo) async {
+    await savePreferredCity(
+      undo.previousCity,
+      clearLocalMapState: false,
+    );
+    await restoreClearedCityMapLocalState(undo.clearedLocalMapState);
   }
 
   /// Curated worldwide cities for map framing.
@@ -4954,7 +4971,7 @@ class AppController extends Notifier<AppState> {
     );
   }
 
-  Future<({WorldCity city, ClearedCityMapLocalState? clearedLocalMapState})?>
+  Future<({WorldCity city, PreferredCityChangeUndo? undo})?>
       detectPreferredCityFromDevice() async {
     final device = await readDeviceLocationFix();
     if (!device.isOk || device.fix == null) {
@@ -4981,8 +4998,8 @@ class AppController extends Notifier<AppState> {
       );
       return null;
     }
-    final cleared = await savePreferredCity(city);
-    return (city: city, clearedLocalMapState: cleared);
+    final undo = await savePreferredCity(city);
+    return (city: city, undo: undo);
   }
 
   Future<JourneyLocationShares?> shareJourneyLocation({

@@ -659,7 +659,8 @@ Peer contributions may exist. Driver profit marketplaces should not.
 416. Clear the city-map landmark filter when the preferred city changes. **Done** (`docs/pilot_map_filter_clear_city_execution_report.md`).
 417. Confirm with a quiet snack when city-map local state is cleared by a preferred city change. **Done** (`docs/pilot_map_city_clear_snack_execution_report.md`).
 418. Offer undo when preferred city change clears city-map local state. **Done** (`docs/pilot_map_city_clear_undo_execution_report.md`).
-419. Undo the preferred city switch itself from the city-change confirmation snack.
+419. Undo the preferred city switch itself from the city-change confirmation snack. **Done** (`docs/pilot_map_city_switch_undo_execution_report.md`).
+420. Keep the preferred city-change Undo snack visible a little longer.
 
 ## Critique of earlier plans (keep / change / drop)
 
