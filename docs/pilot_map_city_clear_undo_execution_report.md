@@ -21,7 +21,7 @@ Local device storage only; undo restores approximate camera and search text alre
 
 ## Deferred
 
-Undoing the preferred city switch itself; syncing local map state across devices.
+Undoing the preferred city switch itself **Done** in item 419. Syncing local map state across devices.
 
 ## Proof
 

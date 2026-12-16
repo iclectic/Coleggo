@@ -183,6 +183,7 @@ Checklist of backend and client capabilities for Coleggo. Updated 28 November 20
 - Clear the city-map landmark filter when the preferred city changes
 - Confirm with a quiet snack when city-map local state is cleared by a preferred city change
 - Offer undo when preferred city change clears city-map local state
+- Undo the preferred city switch itself from the city-change confirmation snack
 - Driver journey-underway-to-worksite signal on trip card (manual, not live GPS)
 - Driver arrived-at-worksite signal on trip card (manual, not live GPS)
 - Open worksite destination in external Maps (Google Maps URL; no embedded SDK)

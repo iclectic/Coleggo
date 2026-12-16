@@ -438,34 +438,37 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
     }
     _showPreferredCitySavedSnack(
       cityName: detected.city.name,
-      cleared: detected.clearedLocalMapState,
+      undo: detected.undo,
     );
     await _load();
   }
 
   void _showPreferredCitySavedSnack({
     required String cityName,
-    required ClearedCityMapLocalState? cleared,
+    required PreferredCityChangeUndo? undo,
   }) {
     final messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
-    final offerUndo = shouldOfferPreferredCityClearUndo(snapshot: cleared);
+    final clearedLocalMapState = shouldOfferPreferredCityClearUndo(
+      snapshot: undo?.clearedLocalMapState,
+    );
+    final offerSwitchUndo = shouldOfferPreferredCitySwitchUndo(undo: undo);
     messenger.showSnackBar(
       SnackBar(
         content: Text(
           preferredCitySavedSnackMessage(
             cityName: cityName,
-            clearedLocalMapState: offerUndo,
+            clearedLocalMapState: clearedLocalMapState,
           ),
         ),
-        action: offerUndo
+        action: offerSwitchUndo
             ? SnackBarAction(
                 label: 'Undo',
                 onPressed: () {
                   unawaited(
                     ref
                         .read(appControllerProvider.notifier)
-                        .restoreClearedCityMapLocalState(cleared!)
+                        .undoPreferredCityChange(undo!)
                         .then((_) {
                       if (mounted) unawaited(_load());
                     }),
@@ -586,14 +589,14 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
 
   Future<void> _acceptSuggestedCity(WorldCity city) async {
     await ref.read(cityMismatchDismissPrefsProvider).clear();
-    final cleared = await ref
+    final undo = await ref
         .read(appControllerProvider.notifier)
         .savePreferredCity(city);
     if (!mounted) return;
     setState(() => _suggestedCity = null);
     _showPreferredCitySavedSnack(
       cityName: city.name,
-      cleared: cleared,
+      undo: undo,
     );
     await _load();
   }

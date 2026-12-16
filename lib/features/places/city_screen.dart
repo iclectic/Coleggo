@@ -73,41 +73,47 @@ class _CityScreenState extends ConsumerState<CityScreen> {
 
   Future<void> _selectCity(WorldCity city) async {
     final notifier = ref.read(appControllerProvider.notifier);
-    final cleared = await notifier.savePreferredCity(city);
+    final undo = await notifier.savePreferredCity(city);
     if (!mounted) return;
     setState(() => _selected = city);
     await _reload();
     if (!mounted) return;
     _showPreferredCitySavedSnack(
       cityName: city.name,
-      cleared: cleared,
+      undo: undo,
     );
   }
 
   void _showPreferredCitySavedSnack({
     required String cityName,
-    required ClearedCityMapLocalState? cleared,
+    required PreferredCityChangeUndo? undo,
   }) {
     final messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
-    final offerUndo = shouldOfferPreferredCityClearUndo(snapshot: cleared);
+    final clearedLocalMapState = shouldOfferPreferredCityClearUndo(
+      snapshot: undo?.clearedLocalMapState,
+    );
+    final offerSwitchUndo = shouldOfferPreferredCitySwitchUndo(undo: undo);
     messenger.showSnackBar(
       SnackBar(
         content: Text(
           preferredCitySavedSnackMessage(
             cityName: cityName,
-            clearedLocalMapState: offerUndo,
+            clearedLocalMapState: clearedLocalMapState,
           ),
         ),
-        action: offerUndo
+        action: offerSwitchUndo
             ? SnackBarAction(
                 label: 'Undo',
                 onPressed: () {
-                  unawaited(
-                    ref
+                  unawaited(() async {
+                    await ref
                         .read(appControllerProvider.notifier)
-                        .restoreClearedCityMapLocalState(cleared!),
-                  );
+                        .undoPreferredCityChange(undo!);
+                    if (!mounted) return;
+                    setState(() => _selected = undo.previousCity);
+                    await _reload();
+                  }());
                 },
               )
             : null,
@@ -187,7 +193,7 @@ class _CityScreenState extends ConsumerState<CityScreen> {
                                   if (!mounted) return;
                                   _showPreferredCitySavedSnack(
                                     cityName: detected.city.name,
-                                    cleared: detected.clearedLocalMapState,
+                                    undo: detected.undo,
                                   );
                                 } else {
                                   setState(() => _loading = false);

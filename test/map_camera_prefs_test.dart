@@ -1,3 +1,4 @@
+import 'package:coleggo/data/models/world_city.dart';
 import 'package:coleggo/data/services/map_camera_prefs.dart';
 import 'package:coleggo/features/places/journey_map_points.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -91,6 +92,31 @@ void main() {
             center: const LatLng(52.52, 13.405),
             zoom: 12,
             rotation: 0,
+          ),
+        ),
+      ),
+      isTrue,
+    );
+  });
+
+  test('shouldOfferPreferredCitySwitchUndo when undo payload exists', () {
+    expect(shouldOfferPreferredCitySwitchUndo(undo: null), isFalse);
+    const berlin = WorldCity(
+      id: 'de-berlin',
+      name: 'Berlin',
+      countryCode: 'DE',
+      countryName: 'Germany',
+      latitude: 52.52,
+      longitude: 13.405,
+      timeZone: 'Europe/Berlin',
+    );
+    expect(
+      shouldOfferPreferredCitySwitchUndo(
+        undo: preferredCityChangeUndo(
+          previousCity: berlin,
+          clearedLocalMapState: clearedCityMapLocalState(
+            cityId: 'uk-london',
+            filterQuery: '',
           ),
         ),
       ),
