@@ -19,7 +19,7 @@ Unchanged: display-only shortening of already-loaded curated labels.
 
 ## Deferred
 
-Tooltip with the full label on long-press; density-aware max length.
+Density-aware max length. Full-label tooltip **Done** in item 405.
 
 ## Proof
 

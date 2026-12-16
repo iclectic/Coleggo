@@ -236,6 +236,20 @@ String shortenLandmarkSuggestionLabel(
   return '$head…';
 }
 
+/// Full curated label for a tooltip when the chip text was shortened.
+String? landmarkSuggestionTooltipLabel(
+  MeetingPlaceSuggestion place, {
+  int maxLabelChars = kLandmarkSuggestionLabelMaxChars,
+}) {
+  final full = place.label.trim();
+  final short = shortenLandmarkSuggestionLabel(
+    full,
+    maxChars: maxLabelChars,
+  );
+  if (short == full) return null;
+  return full;
+}
+
 /// Chip label for a suggested landmark spelling on a filter miss.
 String landmarkFilterSuggestionChipLabel(
   MeetingPlaceSuggestion place, {
