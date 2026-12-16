@@ -20,7 +20,7 @@ Unchanged.
 
 ## Deferred
 
-Make Undo snack duration a user preference.
+Make Undo snack duration a user preference. Mentioning Undo in snack copy **Done** in item 421.
 
 ## Proof
 
