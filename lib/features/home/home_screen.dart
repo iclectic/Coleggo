@@ -131,7 +131,7 @@ class HomeScreen extends ConsumerWidget {
                     leading: const Icon(Icons.public),
                     title: Text(city.displayLabel),
                     subtitle: const Text(
-                      'Maps and public pickups frame around this city.',
+                      'The map follows your town, city or country.',
                     ),
                     trailing: Wrap(
                       spacing: 4,

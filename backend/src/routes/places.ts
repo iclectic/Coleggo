@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { searchMeetingPlaces } from '../lib/meetingPlaces';
+import { resolvePlaceFromCoordinates } from '../lib/reverseGeocode';
 import {
   findWorldCityById,
   nearestWorldCity,
@@ -74,6 +75,41 @@ router.get('/cities/nearest', requireAuth, async (req: AuthRequest, res) => {
 });
 
 /**
+ * Resolve town, city and country from approximate device coordinates.
+ * Works worldwide; coordinates are not stored as a home location.
+ */
+router.get('/reverse', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`world-cities:${req.userId ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many place lookups. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'world-cities' },
+    );
+    return;
+  }
+
+  const latRaw = typeof req.query.lat === 'string' ? Number(req.query.lat) : NaN;
+  const lngRaw = typeof req.query.lng === 'string' ? Number(req.query.lng) : NaN;
+  if (!Number.isFinite(latRaw) || !Number.isFinite(lngRaw)) {
+    res.status(400).json({ error: 'lat and lng query parameters are required.' });
+    return;
+  }
+  if (latRaw < -90 || latRaw > 90 || lngRaw < -180 || lngRaw > 180) {
+    res.status(400).json({ error: 'lat and lng must be valid WGS84 coordinates.' });
+    return;
+  }
+
+  const place = await resolvePlaceFromCoordinates(latRaw, lngRaw);
+  res.json({
+    note:
+      'Town, city and country for map framing. Coordinates are not stored as a home location.',
+    place,
+  });
+});
+
+/**
  * Curated public pickup landmarks worldwide (city- or country-scoped).
  * Live Google/Mapbox place search stays deferred; this is an in-repo catalog only.
  */
@@ -96,23 +132,25 @@ router.get('/meeting', requireAuth, async (req: AuthRequest, res) => {
   const limit = Number.isFinite(limitRaw) ? limitRaw : undefined;
 
   let region = regionRaw?.toUpperCase();
-  if (cityId) {
-    const city = findWorldCityById(cityId);
-    if (!city) {
-      res.status(400).json({ error: 'Unknown city catalogue id.' });
-      return;
+  const scopedCityId = cityId?.trim().toLowerCase() || '';
+  if (scopedCityId) {
+    const city = findWorldCityById(scopedCityId);
+    if (city) {
+      region = city.countryCode;
     }
-    region = city.countryCode;
-  } else if (!region) {
-    region = 'GB';
   }
 
   res.json({
     note:
       'Curated public pickup landmarks only. Exact home addresses are never suggested. Live map provider search is deferred.',
-    region,
-    cityId: cityId?.trim().toLowerCase() || null,
-    places: searchMeetingPlaces({ query, region, cityId, limit }),
+    region: region || null,
+    cityId: scopedCityId || null,
+    places: searchMeetingPlaces({
+      query,
+      region: region || undefined,
+      cityId: scopedCityId || undefined,
+      limit,
+    }),
   });
 });
 

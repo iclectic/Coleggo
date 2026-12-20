@@ -11,6 +11,9 @@ class PreferredCityPrefs {
   final SharedPreferences _preferences;
   static const _prefsKey = 'coleggo_preferred_world_city_v1';
 
+  /// True when a preferred map place has been saved on this device.
+  bool get hasSavedCity => load() != null;
+
   WorldCity? load() {
     final raw = _preferences.getString(_prefsKey);
     if (raw == null || raw.isEmpty) return null;

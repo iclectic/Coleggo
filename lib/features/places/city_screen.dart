@@ -52,10 +52,13 @@ class _CityScreenState extends ConsumerState<CityScreen> {
       final cities = await notifier.searchWorldCities(
         query: _searchController.text,
       );
-      final places = await notifier.searchMeetingPlaces(
-        cityId: _selected.id,
-        region: _selected.countryCode,
-      );
+      final landmarkCityId = landmarkCityIdFor(_selected);
+      final places = landmarkCityId == null
+          ? const <MeetingPlaceSuggestion>[]
+          : await notifier.searchMeetingPlaces(
+              cityId: landmarkCityId,
+              region: _selected.countryCode,
+            );
       if (!mounted) return;
       setState(() {
         _cities = cities;
@@ -137,12 +140,12 @@ class _CityScreenState extends ConsumerState<CityScreen> {
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [
               Text(
-                'Coleggo frames pickup maps around the city you are in, anywhere in the world.',
+                'Coleggo frames the map around where you are, in any town, city or country.',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: 8),
               Text(
-                'On an active journey, colleagues can opt in to share approximate pins from Home. Exact home addresses are never shown.',
+                        'Allow location to see yourself on the map. On an active journey, colleagues can opt in to share approximate pins from Home. Exact home addresses are never shown.',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -169,7 +172,7 @@ class _CityScreenState extends ConsumerState<CityScreen> {
                       FilledButton.icon(
                         onPressed: () => context.push('/map'),
                         icon: const Icon(Icons.map),
-                        label: Text('Open ${_selected.name} city map'),
+                        label: Text('Open ${_selected.mapTitle} map'),
                       ),
                       const SizedBox(height: 8),
                       OutlinedButton.icon(
@@ -205,13 +208,20 @@ class _CityScreenState extends ConsumerState<CityScreen> {
                                 }
                               },
                         icon: const Icon(Icons.my_location),
-                        label: const Text('Detect my city'),
+                        label: const Text('Use my location'),
                       ),
                     ],
                   ),
                 ),
               ),
               const SizedBox(height: 20),
+              Text(
+                'Search curated cities, or use your location for any town, city or country.',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
+              const SizedBox(height: 12),
               TextField(
                 controller: _searchController,
                 decoration: InputDecoration(

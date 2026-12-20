@@ -11,6 +11,8 @@ import '../../core/widgets/profile_avatar.dart';
 import '../../data/models/commute_circle.dart';
 import '../../data/models/commute_request.dart';
 import '../../data/models/journey.dart';
+import '../../data/models/meeting_place.dart';
+import '../../data/models/world_city.dart';
 import '../state/providers.dart';
 
 class CircleDetailsScreen extends ConsumerWidget {
@@ -315,10 +317,14 @@ class CircleDetailsScreen extends ConsumerWidget {
                         final notifier =
                             ref.read(appControllerProvider.notifier);
                         final preferredCity = notifier.loadPreferredCity();
-                        var suggestions = await notifier.searchMeetingPlaces(
-                          cityId: preferredCity.id,
-                          region: preferredCity.countryCode,
-                        );
+                        final landmarkCityId =
+                            landmarkCityIdFor(preferredCity);
+                        var suggestions = landmarkCityId == null
+                            ? const <MeetingPlaceSuggestion>[]
+                            : await notifier.searchMeetingPlaces(
+                                cityId: landmarkCityId,
+                                region: preferredCity.countryCode,
+                              );
                         if (!context.mounted) {
                           controller.dispose();
                           return;
@@ -354,13 +360,15 @@ class CircleDetailsScreen extends ConsumerWidget {
                                               TextCapitalization.sentences,
                                           onChanged: (value) async {
                                             selectedPlaceId = null;
-                                            final next = await notifier
-                                                .searchMeetingPlaces(
-                                              query: value,
-                                              cityId: preferredCity.id,
-                                              region:
-                                                  preferredCity.countryCode,
-                                            );
+                                            final next = landmarkCityId == null
+                                                ? const <MeetingPlaceSuggestion>[]
+                                                : await notifier
+                                                    .searchMeetingPlaces(
+                                                    query: value,
+                                                    cityId: landmarkCityId,
+                                                    region: preferredCity
+                                                        .countryCode,
+                                                  );
                                             setDialogState(() {
                                               suggestions = next;
                                             });

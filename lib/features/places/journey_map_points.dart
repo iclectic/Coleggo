@@ -526,6 +526,15 @@ List<LatLng> landmarkFilterCameraPoints(
       .toList();
 }
 
+/// Keep the city-centre pin out of the camera fit when the device is elsewhere.
+bool shouldIncludePreferredCityCentreInCameraFit({
+  required double? distanceFromDeviceKm,
+  double thresholdKm = kPreferredCityMismatchKm,
+}) {
+  if (distanceFromDeviceKm == null) return true;
+  return distanceFromDeviceKm < thresholdKm;
+}
+
 /// Collects map centres for the city map camera fit.
 List<LatLng> buildJourneyMapPoints({
   required WorldCity city,
@@ -536,9 +545,10 @@ List<LatLng> buildJourneyMapPoints({
   double? worksiteLongitude,
   List<LocationSharePin> pins = const [],
   List<MeetingPlaceSuggestion> curatedPlaces = const [],
+  bool includeCityCentre = true,
 }) {
   return <LatLng>[
-    LatLng(city.latitude, city.longitude),
+    if (includeCityCentre) LatLng(city.latitude, city.longitude),
     ?devicePoint,
     if (meetingPlaceLatitude != null && meetingPlaceLongitude != null)
       LatLng(meetingPlaceLatitude, meetingPlaceLongitude),
