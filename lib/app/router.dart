@@ -12,6 +12,7 @@ import '../features/commute/commute_form_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/home/journey_history_detail_screen.dart';
 import '../features/home/journey_history_list_screen.dart';
+import '../features/journeys/seat_board_screen.dart';
 import '../features/matches/match_details_screen.dart';
 import '../features/matches/matches_screen.dart';
 import '../features/matches/request_confirmation_screen.dart';
@@ -161,6 +162,10 @@ GoRouter createRouter(AppState state) {
           final journeyId = state.uri.queryParameters['journeyId'];
           return JourneyMapScreen(journeyId: journeyId);
         },
+      ),
+      GoRoute(
+        path: '/seats',
+        builder: (context, state) => const SeatBoardScreen(),
       ),
       GoRoute(
         path: '/journeys/history',

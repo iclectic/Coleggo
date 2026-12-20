@@ -18,6 +18,7 @@ import '../../data/models/notification_record.dart';
 import '../../data/models/recent_journey_page.dart';
 import '../../data/models/ride_request.dart';
 import '../../data/models/location_share_pin.dart';
+import '../../data/models/seat_board_ride.dart';
 import '../../data/models/world_city.dart';
 import '../../data/repositories/backend_domain_repositories.dart';
 import '../../data/repositories/repository_interfaces.dart';
@@ -26,6 +27,7 @@ import '../../data/services/client_telemetry_service.dart';
 import '../../data/services/device_location_service.dart';
 import '../../data/services/map_camera_prefs.dart';
 import '../../data/services/offline_outbox_service.dart';
+import '../journeys/seat_board.dart';
 import 'providers.dart';
 
 enum SocialSignInResult { success, needsLink, failed }
@@ -1712,6 +1714,33 @@ class AppController extends Notifier<AppState> {
       return response.data;
     } on Object {
       return null;
+    }
+  }
+
+  /// Same-day colleague rides to the caller's worksite, with seats still open.
+  Future<List<SeatBoardRide>> loadSeatBoard() async {
+    final profile = state.profile;
+    if (profile == null) return const [];
+    if (!ref.read(backendModeEnabledProvider)) {
+      return buildLocalSeatBoard(
+        circles: state.circles,
+        journeys: state.journeys,
+        worksiteId: profile.worksiteId,
+        viewerProfileId: profile.id,
+      );
+    }
+    try {
+      final response = await ref
+          .read(backendApiClientProvider)
+          .get<Map<String, dynamic>>('/journeys/seat-board');
+      return (response.data?['rides'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(SeatBoardRide.fromJson)
+          .where((ride) => ride.circleId.isNotEmpty)
+          .toList();
+    } on DioException catch (error) {
+      state = state.copyWith(errorMessage: handleDioError(error));
+      rethrow;
     }
   }
 

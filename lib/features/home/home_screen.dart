@@ -120,6 +120,17 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(height: 4),
               const Text('Your private workplace commute network.'),
               const SizedBox(height: 12),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.event_seat_outlined),
+                title: const Text('Today\'s rides'),
+                subtitle: const Text(
+                  'See colleague rides to your worksite and seats still open.',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/seats'),
+              ),
+              const SizedBox(height: 8),
               Builder(
                 builder: (context) {
                   ref.watch(preferredCityRevisionProvider);
