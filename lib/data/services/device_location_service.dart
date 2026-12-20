@@ -3,10 +3,7 @@ import 'package:geolocator/geolocator.dart';
 /// One-shot device location for journey opt-in shares and city framing.
 /// Never starts continuous background tracking.
 class DeviceLocationFix {
-  const DeviceLocationFix({
-    required this.latitude,
-    required this.longitude,
-  });
+  const DeviceLocationFix({required this.latitude, required this.longitude});
 
   final double latitude;
   final double longitude;
@@ -22,11 +19,10 @@ enum DeviceLocationFailure {
 class DeviceLocationResult {
   const DeviceLocationResult._({this.fix, this.failure});
 
-  const DeviceLocationResult.ok(DeviceLocationFix fix)
-      : this._(fix: fix);
+  const DeviceLocationResult.ok(DeviceLocationFix fix) : this._(fix: fix);
 
   const DeviceLocationResult.fail(DeviceLocationFailure failure)
-      : this._(failure: failure);
+    : this._(failure: failure);
 
   final DeviceLocationFix? fix;
   final DeviceLocationFailure? failure;
@@ -73,9 +69,24 @@ class DeviceLocationService {
         ),
       );
     } on Exception {
-      return const DeviceLocationResult.fail(
-        DeviceLocationFailure.unavailable,
-      );
+      return const DeviceLocationResult.fail(DeviceLocationFailure.unavailable);
     }
+  }
+
+  /// Foreground position updates while a map screen is open.
+  ///
+  /// Does not start background tracking. Callers must cancel the subscription.
+  Stream<DeviceLocationFix> watchFixes() {
+    return Geolocator.getPositionStream(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.medium,
+        distanceFilter: 25,
+      ),
+    ).map(
+      (position) => DeviceLocationFix(
+        latitude: position.latitude,
+        longitude: position.longitude,
+      ),
+    );
   }
 }

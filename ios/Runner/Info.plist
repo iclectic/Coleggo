@@ -27,7 +27,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Coleggo uses your location only while you opt in to share an approximate pin on an active journey, or to centre maps on your city. Exact home addresses are never stored.</string>
+	<string>Coleggo uses your location to show you on the map in your town, city or country, and only while you opt in to share an approximate pin on an active journey. Exact home addresses are never stored.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

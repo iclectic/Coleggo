@@ -4745,7 +4745,15 @@ class AppController extends Notifier<AppState> {
     await _setAndPersist(state.copyWith(journeys: optimistic));
   }
 
-  /// Preferred map-framing city for this device (defaults to Birmingham pilot).
+  /// Whether this device already has a saved map-framing place.
+  bool hasSavedPreferredCity() {
+    return ref.read(preferredCityPrefsProvider).hasSavedCity;
+  }
+
+  /// Preferred map-framing place for this device.
+  ///
+  /// Falls back to the Birmingham pilot city only when location is unavailable
+  /// and the user has not saved a place yet.
   WorldCity loadPreferredCity() {
     final saved = ref.read(preferredCityPrefsProvider).load();
     if (saved != null) return saved;
@@ -4949,6 +4957,44 @@ class AppController extends Notifier<AppState> {
     return ref.read(deviceLocationServiceProvider).readCurrentFix();
   }
 
+  /// Foreground location updates while the map is open.
+  Stream<DeviceLocationFix> watchDeviceLocationFixes() {
+    return ref.read(deviceLocationServiceProvider).watchFixes();
+  }
+
+  /// Resolve town, city and country from approximate coordinates.
+  Future<WorldCity> resolvePlaceFromCoordinates({
+    required double latitude,
+    required double longitude,
+  }) async {
+    WorldCity? backendPlace;
+    if (ref.read(backendModeEnabledProvider)) {
+      try {
+        final response = await ref
+            .read(backendApiClientProvider)
+            .get<Map<String, dynamic>>(
+              '/places/reverse',
+              queryParameters: {
+                'lat': latitude.toString(),
+                'lng': longitude.toString(),
+              },
+            );
+        final raw = response.data?['place'];
+        if (raw is Map<String, dynamic>) {
+          final place = WorldCity.fromJson(raw);
+          if (place.id.isNotEmpty) backendPlace = place;
+        }
+      } on DioException {
+        // Fall through to the client lookup.
+      }
+    }
+    return ref.read(placeLookupServiceProvider).resolve(
+          latitude: latitude,
+          longitude: longitude,
+          backendPlace: backendPlace,
+        );
+  }
+
   /// Prefer a one-shot device fix; fall back to preferred city or meeting-place coords.
   Future<({double latitude, double longitude, bool fromDevice})>
       resolveShareCoordinates({
@@ -4988,16 +5034,10 @@ class AppController extends Notifier<AppState> {
       );
       return null;
     }
-    final city = await nearestWorldCity(
+    final city = await resolvePlaceFromCoordinates(
       latitude: device.fix!.latitude,
       longitude: device.fix!.longitude,
     );
-    if (city == null) {
-      state = state.copyWith(
-        errorMessage: 'Could not match your location to a curated city.',
-      );
-      return null;
-    }
     final undo = await savePreferredCity(city);
     return (city: city, undo: undo);
   }
@@ -5059,7 +5099,7 @@ class AppController extends Notifier<AppState> {
   /// Curated public pickup landmarks worldwide. Live Google/Mapbox search stays deferred.
   Future<List<MeetingPlaceSuggestion>> searchMeetingPlaces({
     String query = '',
-    String region = 'GB',
+    String region = '',
     String? cityId,
     int limit = 40,
   }) async {
@@ -5070,8 +5110,10 @@ class AppController extends Notifier<AppState> {
       var catalog = localWorldMeetingPlaces.toList();
       if (city.isNotEmpty) {
         catalog = catalog.where((place) => place.cityId == city).toList();
-      } else {
-        catalog = catalog.where((place) => place.region == region).toList();
+      } else if (region.trim().isNotEmpty) {
+        catalog = catalog
+            .where((place) => place.region == region.trim().toUpperCase())
+            .toList();
       }
       if (needle.isEmpty) return catalog.take(cappedLimit).toList();
       return catalog
@@ -5096,8 +5138,8 @@ class AppController extends Notifier<AppState> {
               if (query.trim().isNotEmpty) 'q': query.trim(),
               if (cityId != null && cityId.trim().isNotEmpty)
                 'cityId': cityId.trim()
-              else
-                'region': region,
+              else if (region.trim().isNotEmpty)
+                'region': region.trim().toUpperCase(),
               'limit': cappedLimit,
             },
           );

@@ -12,6 +12,7 @@ import '../../data/models/location_share_pin.dart';
 import '../../data/models/meeting_place.dart';
 import '../../data/models/world_city.dart';
 import '../../data/services/backend_api_client.dart';
+import '../../data/services/device_location_service.dart';
 import '../../data/services/map_camera_prefs.dart';
 import '../state/providers.dart';
 import 'journey_map_points.dart';
@@ -38,6 +39,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
   final _landmarkSearchController = TextEditingController();
   String _landmarkQuery = '';
   WorldCity _city = localWorldCities.first;
+  WorldCity _savedCity = localWorldCities.first;
   JourneyOccurrence? _journey;
   JourneyLocationShares _shares = const JourneyLocationShares(
     sharingByMe: false,
@@ -53,6 +55,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
   Timer? _landmarkFilterSaveTimer;
   Timer? _landmarkFilterFitTimer;
   Timer? _mapCameraSaveTimer;
+  StreamSubscription<DeviceLocationFix>? _locationSub;
   AnimationController? _cameraRestoreController;
   bool _landmarkSheetOpen = false;
   RememberedMapCamera? _cameraBeforeLandmarkSheet;
@@ -95,6 +98,8 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
     _landmarkFilterSaveTimer?.cancel();
     _landmarkFilterFitTimer?.cancel();
     _mapCameraSaveTimer?.cancel();
+    unawaited(_locationSub?.cancel());
+    _locationSub = null;
     _cancelCameraRestoreAnimation();
     _landmarkSearchController.dispose();
     _mapController.dispose();
@@ -320,9 +325,11 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
     if (covered) {
       _ageTimer?.cancel();
       _ageTimer = null;
+      _stopLocationWatch();
       return;
     }
     _syncAgeRefreshTimer();
+    _syncLocationWatch();
     unawaited(_onPeerPinRefreshTick());
   }
 
@@ -333,11 +340,41 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
     _appInForeground = foreground;
     if (foreground) {
       _syncAgeRefreshTimer();
+      _syncLocationWatch();
       unawaited(_onPeerPinRefreshTick());
     } else {
       _ageTimer?.cancel();
       _ageTimer = null;
+      _stopLocationWatch();
     }
+  }
+
+  void _stopLocationWatch() {
+    unawaited(_locationSub?.cancel());
+    _locationSub = null;
+  }
+
+  void _syncLocationWatch() {
+    if (!_appInForeground || _mapRouteCovered || _devicePoint == null) {
+      _stopLocationWatch();
+      return;
+    }
+    if (_locationSub != null) return;
+    _locationSub = ref
+        .read(appControllerProvider.notifier)
+        .watchDeviceLocationFixes()
+        .listen((fix) {
+      if (!mounted) return;
+      setState(() {
+        _devicePoint = LatLng(fix.latitude, fix.longitude);
+      });
+    });
+  }
+
+  void _centreOnDevice() {
+    final point = _devicePoint;
+    if (point == null) return;
+    _mapController.move(point, 14);
   }
 
   void _syncAgeRefreshTimer() {
@@ -489,7 +526,9 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
     setState(() => _loading = true);
     final notifier = ref.read(appControllerProvider.notifier);
     final state = ref.read(appControllerProvider);
-    final city = notifier.loadPreferredCity();
+    final savedCity = notifier.loadPreferredCity();
+    final hadSavedCity = notifier.hasSavedPreferredCity();
+    var city = savedCity;
 
     JourneyOccurrence? journey;
     final requestedId = widget.journeyId;
@@ -511,41 +550,49 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
       shares = await notifier.loadJourneyLocationShares(journey.id);
     }
 
-    final places = await notifier.searchMeetingPlaces(
-      cityId: city.id,
-      region: city.countryCode,
-      limit: 40,
-    );
-
     final device = await notifier.readDeviceLocationFix();
     LatLng? devicePoint;
     WorldCity? suggestedCity;
+    WorldCity? resolvedPlace;
     if (device.isOk && device.fix != null) {
       devicePoint = LatLng(device.fix!.latitude, device.fix!.longitude);
-      final nearest = await notifier.nearestWorldCity(
+      resolvedPlace = await notifier.resolvePlaceFromCoordinates(
         latitude: device.fix!.latitude,
         longitude: device.fix!.longitude,
       );
-      if (nearest != null) {
-        final distanceKm = haversineKm(
-          city.latitude,
-          city.longitude,
-          device.fix!.latitude,
-          device.fix!.longitude,
-        );
+      // The open map always frames on the device place, anywhere in the world.
+      city = resolvedPlace;
+      final distanceKm = haversineKm(
+        savedCity.latitude,
+        savedCity.longitude,
+        device.fix!.latitude,
+        device.fix!.longitude,
+      );
+      if (!hadSavedCity) {
+        await notifier.savePreferredCity(resolvedPlace);
+      } else {
         final shouldPrompt = shouldPromptPreferredCityMismatch(
-          preferredCityId: city.id,
-          nearestCityId: nearest.id,
+          preferredCityId: savedCity.id,
+          nearestCityId: resolvedPlace.id,
           distanceFromPreferredKm: distanceKm,
         );
         final dismissedNearer = ref
             .read(cityMismatchDismissPrefsProvider)
-            .loadDismissedNearerId(city.id);
-        if (shouldPrompt && nearest.id != dismissedNearer) {
-          suggestedCity = nearest;
+            .loadDismissedNearerId(savedCity.id);
+        if (shouldPrompt && resolvedPlace.id != dismissedNearer) {
+          suggestedCity = resolvedPlace;
         }
       }
     }
+
+    final landmarkCityId = landmarkCityIdFor(resolvedPlace ?? city);
+    final places = landmarkCityId == null
+        ? const <MeetingPlaceSuggestion>[]
+        : await notifier.searchMeetingPlaces(
+            cityId: landmarkCityId,
+            region: (resolvedPlace ?? city).countryCode,
+            limit: 40,
+          );
 
     if (!mounted) return;
     final highlight = _resolveCircleHighlight(
@@ -557,6 +604,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
     final savedCamera = ref.read(mapCameraPrefsProvider).load(city.id);
     setState(() {
       _city = city;
+      _savedCity = savedCity;
       _journey = journey;
       _shares = shares;
       _curatedPlaces = places;
@@ -573,6 +621,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
       _loading = false;
     });
     _syncAgeRefreshTimer();
+    _syncLocationWatch();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -581,6 +630,16 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
         filtered: _mapPlaces,
       )) {
         _applyLandmarkFilterCamera();
+      } else if (_devicePoint != null &&
+          (savedCamera == null ||
+              haversineKm(
+                    savedCamera.center.latitude,
+                    savedCamera.center.longitude,
+                    _devicePoint!.latitude,
+                    _devicePoint!.longitude,
+                  ) >=
+                  kPreferredCityMismatchKm)) {
+        _centreOnDevice();
       } else if (shouldRestorePersistedMapCamera(
         query: savedFilter,
         hasPersistedCamera: savedCamera != null,
@@ -610,7 +669,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
     final suggested = _suggestedCity;
     if (suggested != null) {
       await ref.read(cityMismatchDismissPrefsProvider).dismiss(
-            preferredCityId: _city.id,
+            preferredCityId: _savedCity.id,
             nearerCityId: suggested.id,
           );
     }
@@ -684,6 +743,14 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
     }
     final trip = _journey?.tripCard;
     final highlighted = _highlightedPlace;
+    final deviceDistanceKm = _devicePoint == null
+        ? null
+        : haversineKm(
+            _city.latitude,
+            _city.longitude,
+            _devicePoint!.latitude,
+            _devicePoint!.longitude,
+          );
     final points = buildJourneyMapPoints(
       city: _city,
       devicePoint: _devicePoint,
@@ -695,6 +762,9 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
       worksiteLongitude: trip?.worksiteApproxLongitude,
       pins: _shares.pins,
       curatedPlaces: _mapPlaces,
+      includeCityCentre: shouldIncludePreferredCityCentreInCameraFit(
+        distanceFromDeviceKm: deviceDistanceKm,
+      ),
     );
     if (points.length == 1) {
       _mapController.move(points.first, 12);
@@ -847,13 +917,22 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
     final trip = _journey?.tripCard;
     final mapPlaces = _mapPlaces;
     final highlighted = _highlightedPlace;
+    final placeLabel = _city.displayLabel;
     final markers = <Marker>[
-      _pinMarker(
-        point: LatLng(_city.latitude, _city.longitude),
-        color: Theme.of(context).colorScheme.primary,
-        icon: Icons.location_city,
-        label: _city.displayLabel,
-      ),
+      if (_devicePoint == null ||
+          haversineKm(
+                _city.latitude,
+                _city.longitude,
+                _devicePoint!.latitude,
+                _devicePoint!.longitude,
+              ) >=
+              0.3)
+        _pinMarker(
+          point: LatLng(_city.latitude, _city.longitude),
+          color: Theme.of(context).colorScheme.primary,
+          icon: Icons.location_city,
+          label: _city.displayLabel,
+        ),
       if (_devicePoint != null)
         _pinMarker(
           point: _devicePoint!,
@@ -1063,12 +1142,17 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(_city.name),
+        title: Text(_city.mapTitle),
         actions: [
           IconButton(
-            tooltip: 'Detect my city',
-            onPressed: _loading ? null : _detectCityFromDevice,
+            tooltip: 'Show me on the map',
+            onPressed: _devicePoint == null ? null : _centreOnDevice,
             icon: const Icon(Icons.my_location),
+          ),
+          IconButton(
+            tooltip: 'Use my location',
+            onPressed: _loading ? null : _detectCityFromDevice,
+            icon: const Icon(Icons.travel_explore),
           ),
           IconButton(
             tooltip: 'Refresh',
@@ -1089,8 +1173,8 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
                     Expanded(
                       child: Text(
                         preferredCityMismatchMessage(
-                          preferredCityName: _city.name,
-                          nearerCityName: _suggestedCity!.name,
+                        preferredCityName: _savedCity.displayLabel,
+                        nearerCityName: _suggestedCity!.displayLabel,
                         ),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
@@ -1113,7 +1197,7 @@ class _JourneyMapScreenState extends ConsumerState<JourneyMapScreen>
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
             child: Text(
               highlighted == null
-                  ? 'City map with curated public pickups, worksite and journey-only colleague pins. Use Detect my city if you have travelled somewhere new. Exact home addresses are never shown.'
+                  ? 'You are shown on the map in $placeLabel. The pin follows your location while this map is open. Public pickups, worksite and journey-only colleague pins stay approximate. Exact home addresses are never shown.'
                   : 'Highlighted Circle meeting point: ${highlighted.label}'
                       '${_highlightedCircleName == null ? '' : ' ($_highlightedCircleName)'}. Exact home addresses are never shown.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(

@@ -19,6 +19,7 @@ import '../../data/services/local_storage_service.dart';
 import '../../data/services/matching_service.dart';
 import '../../data/services/offline_outbox_service.dart';
 import '../../data/services/device_location_service.dart';
+import '../../data/services/place_lookup_service.dart';
 import '../../data/services/city_mismatch_dismiss_prefs.dart';
 import '../../data/services/landmark_filter_prefs.dart';
 import '../../data/services/map_camera_prefs.dart';
@@ -66,6 +67,10 @@ final mapCameraPrefsProvider = Provider(
 
 final deviceLocationServiceProvider = Provider(
   (ref) => DeviceLocationService(),
+);
+
+final placeLookupServiceProvider = Provider(
+  (ref) => PlaceLookupService(),
 );
 
 class PreferredCityRevision extends Notifier<int> {

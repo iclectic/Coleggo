@@ -7,6 +7,8 @@ class WorldCity {
     required this.latitude,
     required this.longitude,
     required this.timeZone,
+    this.town,
+    this.landmarkCityId,
     this.distanceKm,
   });
 
@@ -17,9 +19,41 @@ class WorldCity {
   final double latitude;
   final double longitude;
   final String timeZone;
+
+  /// More specific locality than [name], such as a town or suburb.
+  final String? town;
+
+  /// Nearby curated city used for public pickup landmarks, if any.
+  final String? landmarkCityId;
   final double? distanceKm;
 
-  String get displayLabel => '$name, $countryName';
+  /// Town, city and country when those parts differ, otherwise city and country.
+  String get displayLabel {
+    final parts = <String>[];
+    void add(String? value) {
+      final text = value?.trim() ?? '';
+      if (text.isEmpty) return;
+      if (parts.any((part) => part.toLowerCase() == text.toLowerCase())) {
+        return;
+      }
+      parts.add(text);
+    }
+
+    add(town);
+    add(name);
+    add(countryName);
+    if (parts.isEmpty) return 'Your location';
+    return parts.join(', ');
+  }
+
+  /// Short map title: town when known, otherwise the city or location name.
+  String get mapTitle {
+    final localTown = town?.trim() ?? '';
+    if (localTown.isNotEmpty) return localTown;
+    final cityName = name.trim();
+    if (cityName.isNotEmpty) return cityName;
+    return 'Your location';
+  }
 
   factory WorldCity.fromJson(Map<String, dynamic> json) {
     return WorldCity(
@@ -30,20 +64,35 @@ class WorldCity {
       latitude: (json['latitude'] as num?)?.toDouble() ?? 0,
       longitude: (json['longitude'] as num?)?.toDouble() ?? 0,
       timeZone: json['timeZone'] as String? ?? 'UTC',
+      town: json['town'] as String?,
+      landmarkCityId: json['landmarkCityId'] as String?,
       distanceKm: (json['distanceKm'] as num?)?.toDouble(),
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'countryCode': countryCode,
-        'countryName': countryName,
-        'latitude': latitude,
-        'longitude': longitude,
-        'timeZone': timeZone,
-        if (distanceKm != null) 'distanceKm': distanceKm,
-      };
+    'id': id,
+    'name': name,
+    'countryCode': countryCode,
+    'countryName': countryName,
+    'latitude': latitude,
+    'longitude': longitude,
+    'timeZone': timeZone,
+    if (town != null && town!.trim().isNotEmpty) 'town': town,
+    if (landmarkCityId != null && landmarkCityId!.trim().isNotEmpty)
+      'landmarkCityId': landmarkCityId,
+    if (distanceKm != null) 'distanceKm': distanceKm,
+  };
+}
+
+/// Curated city id to use when loading public pickup landmarks for [city].
+String? landmarkCityIdFor(WorldCity city) {
+  final explicit = city.landmarkCityId?.trim() ?? '';
+  if (explicit.isNotEmpty && findLocalWorldCityById(explicit) != null) {
+    return explicit;
+  }
+  if (findLocalWorldCityById(city.id) != null) return city.id;
+  return null;
 }
 
 /// Local demo catalogue mirrored from the backend world-cities seam.
