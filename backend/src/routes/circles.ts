@@ -72,6 +72,7 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
       shiftLabel: circle.shiftLabel,
       days: circle.days,
       departureWindow: circle.departureWindow,
+      returnDepartureWindow: circle.returnDepartureWindow,
       seats: circle.seats,
       state: circle.state,
       backupDriverId: circle.backupDriverId,
@@ -172,6 +173,7 @@ router.get('/:id', requireAuth, async (req: AuthRequest, res) => {
     shiftLabel: circle.shiftLabel,
     days: circle.days,
     departureWindow: circle.departureWindow,
+    returnDepartureWindow: circle.returnDepartureWindow,
     seats: circle.seats,
     state: circle.state,
     isMember,
@@ -336,6 +338,7 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
     seats: z.number().int().min(1).max(8).optional(),
     days: z.array(z.number().int().min(1).max(7)).min(1).max(7).optional(),
     departureWindow: z.string().min(3).optional(),
+    returnDepartureWindow: z.string().min(3).max(20).nullable().optional(),
     meetingPointLabel: z.string().min(3).max(120).nullable().optional(),
     meetingPlaceId: z.string().min(3).max(64).nullable().optional(),
     pickupRecognitionNote: z.string().min(3).max(120).nullable().optional(),
@@ -366,6 +369,15 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
       res.status(400).json({
         error:
           'Departure window must be HH:MM-HH:MM with a non-zero length. End earlier than start means overnight.',
+      });
+      return;
+    }
+  }
+  if (parsed.data.returnDepartureWindow != null) {
+    if (!parseDepartureWindow(parsed.data.returnDepartureWindow)) {
+      res.status(400).json({
+        error:
+          'Ride-home window must be HH:MM-HH:MM with a non-zero length. End earlier than start means overnight.',
       });
       return;
     }
@@ -423,6 +435,7 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
       seats: parsed.data.seats,
       days: uniqueDays,
       departureWindow: parsed.data.departureWindow,
+      returnDepartureWindow: parsed.data.returnDepartureWindow,
       ...(meetingPlaceData ?? {}),
       pickupRecognitionNote: parsed.data.pickupRecognitionNote === undefined
         ? undefined
@@ -448,6 +461,15 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
       subjectType: 'circle',
       subjectId: id,
       payload: { departureWindow: parsed.data.departureWindow },
+    });
+  }
+  if (parsed.data.returnDepartureWindow !== undefined) {
+    await recordEvent({
+      type: 'circle_return_window_updated',
+      actorUserId: req.userId,
+      subjectType: 'circle',
+      subjectId: id,
+      payload: { returnDepartureWindow: parsed.data.returnDepartureWindow },
     });
   }
   if (uniqueDays != null) {
@@ -519,6 +541,9 @@ router.patch('/:id', requireAuth, withIdempotency, async (req: AuthRequest, res)
   if (parsed.data.seats != null) settingChanges.push('seats');
   if (uniqueDays != null) settingChanges.push('commuting days');
   if (parsed.data.departureWindow != null) settingChanges.push('departure window');
+  if (parsed.data.returnDepartureWindow !== undefined) {
+    settingChanges.push('ride home');
+  }
   if (meetingPlaceData) settingChanges.push('meeting point');
   if (costShareTouched) {
     settingChanges.push('cost-share');

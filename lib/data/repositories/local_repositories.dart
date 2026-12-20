@@ -297,6 +297,8 @@ class MockCommuteCircleRepository implements CommuteCircleRepository {
     String? pickupRecognitionNote,
     bool clearPickupRecognitionNote = false,
     String? departureWindow,
+    String? returnDepartureWindow,
+    bool clearReturnRide = false,
     String? costShareAgreement,
     int? costShareAmountPence,
     String? idempotencyKey,
@@ -308,6 +310,9 @@ class MockCommuteCircleRepository implements CommuteCircleRepository {
             final parsed = departureWindow == null
                 ? null
                 : parseDepartureWindow(departureWindow);
+            final parsedReturn = returnDepartureWindow == null
+                ? null
+                : parseDepartureWindow(returnDepartureWindow);
             final matched = meetingPlaceId == null
                 ? null
                 : localUkMeetingPlaces
@@ -326,6 +331,9 @@ class MockCommuteCircleRepository implements CommuteCircleRepository {
               clearPickupRecognitionNote: clearPickupRecognitionNote,
               departureWindowStartMinutes: parsed?.start,
               departureWindowEndMinutes: parsed?.end,
+              returnDepartureWindowStartMinutes: parsedReturn?.start,
+              returnDepartureWindowEndMinutes: parsedReturn?.end,
+              clearReturnRide: clearReturnRide,
               costShareAgreement: costShareAgreement,
               costShareAmountPence: costShareAmountPence,
             );

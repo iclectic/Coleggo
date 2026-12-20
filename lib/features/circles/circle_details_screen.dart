@@ -813,6 +813,122 @@ class CircleDetailsScreen extends ConsumerWidget {
                     ),
                     OutlinedButton(
                       onPressed: () async {
+                        var start =
+                            circle.returnDepartureWindowStartMinutes ?? 17 * 60;
+                        var end =
+                            circle.returnDepartureWindowEndMinutes ??
+                            17 * 60 + 20;
+                        final saved = await showDialog<String>(
+                          context: context,
+                          builder: (context) => StatefulBuilder(
+                            builder: (context, setDialogState) => AlertDialog(
+                              title: const Text('Ride home'),
+                              content: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Text(
+                                    'Optional return from the worksite to the public meeting point. Exact home drop-offs are not stored.',
+                                  ),
+                                  const SizedBox(height: 12),
+                                  ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    title: const Text('Starts'),
+                                    trailing: TextButton(
+                                      onPressed: () async {
+                                        final picked = await showTimePicker(
+                                          context: context,
+                                          initialTime: TimeOfDay(
+                                            hour: start ~/ 60,
+                                            minute: start % 60,
+                                          ),
+                                        );
+                                        if (picked == null) return;
+                                        setDialogState(() {
+                                          start =
+                                              picked.hour * 60 + picked.minute;
+                                        });
+                                      },
+                                      child: Text(formatMinutes(start)),
+                                    ),
+                                  ),
+                                  ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    title: const Text('Ends'),
+                                    trailing: TextButton(
+                                      onPressed: () async {
+                                        final picked = await showTimePicker(
+                                          context: context,
+                                          initialTime: TimeOfDay(
+                                            hour: end ~/ 60,
+                                            minute: end % 60,
+                                          ),
+                                        );
+                                        if (picked == null) return;
+                                        setDialogState(() {
+                                          end =
+                                              picked.hour * 60 + picked.minute;
+                                        });
+                                      },
+                                      child: Text(formatMinutes(end)),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () =>
+                                      Navigator.pop(context, 'clear'),
+                                  child: const Text('Clear'),
+                                ),
+                                TextButton(
+                                  onPressed: () =>
+                                      Navigator.pop(context, 'cancel'),
+                                  child: const Text('Cancel'),
+                                ),
+                                FilledButton(
+                                  onPressed: () =>
+                                      Navigator.pop(context, 'save'),
+                                  child: const Text('Save'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                        if (saved == null || saved == 'cancel') return;
+                        if (saved == 'clear') {
+                          await ref
+                              .read(appControllerProvider.notifier)
+                              .updateCircleDetails(
+                                circleId: circle.id,
+                                clearReturnRide: true,
+                              );
+                          return;
+                        }
+                        if (end == start) {
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Choose a different end time so the window has a length.',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+                        await ref
+                            .read(appControllerProvider.notifier)
+                            .updateCircleDetails(
+                              circleId: circle.id,
+                              returnDepartureWindow: formatDepartureWindow(
+                                start,
+                                end,
+                              ),
+                            );
+                      },
+                      child: const Text('Edit ride home'),
+                    ),
+                    OutlinedButton(
+                      onPressed: () async {
                         final candidates = circle.members
                             .where(
                               (member) =>
@@ -1107,6 +1223,12 @@ class _SummaryPanel extends StatelessWidget {
                 '${isOvernightDepartureWindow(circle.departureWindowStartMinutes, circle.departureWindowEndMinutes) ? ' (overnight)' : ''}',
           ),
           _DetailChip(
+            icon: Icons.home_outlined,
+            label: circle.hasReturnRide
+                ? 'Ride home ${formatMinutes(circle.returnDepartureWindowStartMinutes!)} to ${formatMinutes(circle.returnDepartureWindowEndMinutes!)}'
+                : 'No ride home set',
+          ),
+          _DetailChip(
             icon: Icons.flag_outlined,
             label: 'Arrive by ${formatMinutes(circle.arrivalTargetMinutes)}',
           ),
@@ -1145,7 +1267,7 @@ class _JourneyConfirmation extends ConsumerWidget {
           Text(summary, style: const TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           Text(
-            '${formatMinutes(journey.departureWindowStartMinutes)} to ${formatMinutes(journey.departureWindowEndMinutes)} · ${journey.status.label}',
+            '${journey.isReturnRide ? 'Ride home' : 'To the worksite'} · ${formatMinutes(journey.departureWindowStartMinutes)} to ${formatMinutes(journey.departureWindowEndMinutes)} · ${journey.status.label}',
           ),
           const SizedBox(height: 12),
           Wrap(

@@ -9,6 +9,7 @@ import {
 import { canTransition } from '../journeyStates';
 import { notifyUser } from '../notifyUser';
 import {
+  departureWindowForJourney,
   isOvernightDepartureWindow,
   parseDepartureWindow,
   windowEndFor,
@@ -116,7 +117,7 @@ export async function advanceConfirmationWindows(
       scheduledFor: { lt: now },
     },
     include: {
-      circle: { select: { departureWindow: true } },
+      circle: { select: { departureWindow: true, returnDepartureWindow: true } },
     },
   });
 
@@ -125,7 +126,7 @@ export async function advanceConfirmationWindows(
     if (
       !shouldMarkJourneyMissed(
         journey.scheduledFor,
-        journey.circle.departureWindow,
+        departureWindowForJourney(journey.circle, journey.direction),
         now,
       )
     ) {

@@ -10,6 +10,7 @@ class SeatBoardRide {
     this.journeyId,
     this.meetingPointLabel,
     this.driverFirstName,
+    this.direction = 'outbound',
   });
 
   final String circleId;
@@ -22,6 +23,9 @@ class SeatBoardRide {
   final int travellingCount;
   final int seatsLeft;
   final bool viewerIsMember;
+  final String direction;
+
+  bool get isReturnRide => direction == 'returning';
 
   factory SeatBoardRide.fromJson(Map<String, dynamic> json) {
     return SeatBoardRide(
@@ -35,6 +39,7 @@ class SeatBoardRide {
       travellingCount: _asInt(json['travellingCount']),
       seatsLeft: _asInt(json['seatsLeft']),
       viewerIsMember: json['viewerIsMember'] == true,
+      direction: json['direction'] as String? ?? 'outbound',
     );
   }
 }

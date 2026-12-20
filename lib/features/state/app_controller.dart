@@ -1443,6 +1443,8 @@ class AppController extends Notifier<AppState> {
     String? pickupRecognitionNote,
     bool clearPickupRecognitionNote = false,
     String? departureWindow,
+    String? returnDepartureWindow,
+    bool clearReturnRide = false,
     String? costShareAgreement,
     int? costShareAmountPence,
   }) async {
@@ -1457,6 +1459,10 @@ class AppController extends Notifier<AppState> {
       else if (pickupRecognitionNote != null)
         'pickupRecognitionNote': pickupRecognitionNote,
       if (departureWindow != null) 'departureWindow': departureWindow,
+      if (clearReturnRide)
+        'clearReturnRide': true
+      else if (returnDepartureWindow != null)
+        'returnDepartureWindow': returnDepartureWindow,
       if (costShareAgreement != null) 'costShareAgreement': costShareAgreement,
       if (costShareAmountPence != null)
         'costShareAmountPence': costShareAmountPence,
@@ -1475,6 +1481,8 @@ class AppController extends Notifier<AppState> {
           pickupRecognitionNote: pickupRecognitionNote,
           clearPickupRecognitionNote: clearPickupRecognitionNote,
           departureWindow: departureWindow,
+          returnDepartureWindow: returnDepartureWindow,
+          clearReturnRide: clearReturnRide,
           costShareAgreement: costShareAgreement,
           costShareAmountPence: costShareAmountPence,
           idempotencyKey: idempotencyKey,
@@ -1489,6 +1497,9 @@ class AppController extends Notifier<AppState> {
         final parsed = departureWindow == null
             ? null
             : parseDepartureWindow(departureWindow);
+        final parsedReturn = returnDepartureWindow == null
+            ? null
+            : parseDepartureWindow(returnDepartureWindow);
         final matched = meetingPlaceId == null
             ? null
             : localUkMeetingPlaces
@@ -1509,6 +1520,9 @@ class AppController extends Notifier<AppState> {
             clearPickupRecognitionNote: clearPickupRecognitionNote,
             departureWindowStartMinutes: parsed?.start,
             departureWindowEndMinutes: parsed?.end,
+            returnDepartureWindowStartMinutes: parsedReturn?.start,
+            returnDepartureWindowEndMinutes: parsedReturn?.end,
+            clearReturnRide: clearReturnRide,
             costShareAgreement: costShareAgreement,
             costShareAmountPence: costShareAmountPence,
           );
@@ -5449,6 +5463,8 @@ class AppController extends Notifier<AppState> {
           clearPickupRecognitionNote:
               payload['clearPickupRecognitionNote'] as bool? ?? false,
           departureWindow: payload['departureWindow'] as String?,
+          returnDepartureWindow: payload['returnDepartureWindow'] as String?,
+          clearReturnRide: payload['clearReturnRide'] as bool? ?? false,
           costShareAgreement: payload['costShareAgreement'] as String?,
           costShareAmountPence: payload['costShareAmountPence'] as int?,
           idempotencyKey: idempotencyKey,

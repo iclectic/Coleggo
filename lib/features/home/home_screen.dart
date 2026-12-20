@@ -479,7 +479,10 @@ class _NextJourneyCard extends ConsumerWidget {
                     final site =
                         journey!.tripCard?.worksiteName ?? worksiteName;
                     if (pickup == null || pickup.isEmpty) return site;
-                    return '$pickup · $site';
+                    final leg = journey!.isReturnRide
+                        ? 'Ride home'
+                        : 'To the worksite';
+                    return '$leg · $pickup · $site';
                   }(),
           ),
           if (journey?.tripCard?.plannedPickupLabel != null) ...[

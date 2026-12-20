@@ -78,6 +78,32 @@ export function isDepartureWindowPast(
   return endAt.getTime() < now.getTime() - graceMs;
 }
 
+/**
+ * Ride-home day for a commuting day.
+ * A return that starts earlier than the inbound departure belongs to the next UTC day,
+ * which covers night shifts that leave the worksite in the morning.
+ */
+export function returnCommuteDay(
+  commutingDay: Date,
+  outboundStartMinutes: number,
+  returnStartMinutes: number,
+): Date {
+  return returnStartMinutes < outboundStartMinutes
+    ? addDays(commutingDay, 1)
+    : commutingDay;
+}
+
+/** Window used for missed-journey and trip-card timing. */
+export function departureWindowForJourney(
+  circle: { departureWindow: string; returnDepartureWindow?: string | null },
+  direction: string | null | undefined,
+): string {
+  if (direction === 'returning' && circle.returnDepartureWindow) {
+    return circle.returnDepartureWindow;
+  }
+  return circle.departureWindow;
+}
+
 /** Generate upcoming journey occurrences for active circles over the next N days. */
 export async function generateUpcomingJourneys(
   prisma: PrismaClient,
@@ -105,6 +131,9 @@ export async function generateUpcomingJourneys(
     const parsed = parseDepartureWindow(circle.departureWindow);
     const startMinutes = parsed?.start ?? 7 * 60;
     const endMinutes = parsed?.end ?? startMinutes + 20;
+    const returnParsed = circle.returnDepartureWindow
+      ? parseDepartureWindow(circle.returnDepartureWindow)
+      : null;
     let createdForCircle = 0;
 
     for (let offset = 0; offset < daysAhead; offset += 1) {
@@ -115,16 +144,43 @@ export async function generateUpcomingJourneys(
 
       if (isDepartureWindowPast(day, startMinutes, endMinutes, now)) {
         skipped += 1;
-        continue;
+      } else {
+        const scheduledFor = scheduledDepartureFor(day, startMinutes);
+        try {
+          await prisma.journeyOccurrence.create({
+            data: {
+              circleId: circle.id,
+              scheduledFor,
+              direction: 'outbound',
+              state: JourneyState.scheduled,
+              driverId: organiser?.profileId,
+              attendances: {
+                create: circle.memberships.map((member) => ({
+                  profileId: member.profileId,
+                  status: 'unsure',
+                })),
+              },
+            },
+          });
+          created += 1;
+          createdForCircle += 1;
+        } catch {
+          skipped += 1;
+        }
       }
 
-      const scheduledFor = scheduledDepartureFor(day, startMinutes);
-
+      if (!returnParsed) continue;
+      const returnDay = returnCommuteDay(day, startMinutes, returnParsed.start);
+      if (isDepartureWindowPast(returnDay, returnParsed.start, returnParsed.end, now)) {
+        skipped += 1;
+        continue;
+      }
       try {
         await prisma.journeyOccurrence.create({
           data: {
             circleId: circle.id,
-            scheduledFor,
+            scheduledFor: scheduledDepartureFor(returnDay, returnParsed.start),
+            direction: 'returning',
             state: JourneyState.scheduled,
             driverId: organiser?.profileId,
             attendances: {

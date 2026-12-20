@@ -670,6 +670,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 427. Let members enter a broad home area for any worksite, using colleague suggestions instead of a Birmingham-only catalogue. **Done** (`docs/pilot_worldwide_home_areas_execution_report.md`).
 428. Frame the map on the device location anywhere in the world, name the town, city and country, and follow the You pin while the map is open. **Done** (`docs/pilot_global_map_location_execution_report.md`).
 429. Show today's colleague rides to the shared worksite, with seats still open. **Done** (`docs/pilot_same_day_seat_board_execution_report.md`).
+430. Plan the ride home from the shared worksite, with its own departure window and seat count. **Done** (`docs/pilot_return_ride_home_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

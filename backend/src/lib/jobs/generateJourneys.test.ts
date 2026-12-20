@@ -4,6 +4,7 @@ import {
   isDepartureWindowPast,
   isOvernightDepartureWindow,
   parseDepartureWindow,
+  returnCommuteDay,
   scheduledDepartureFor,
   windowEndFor,
 } from './generateJourneys';
@@ -52,6 +53,14 @@ describe('generateJourneys overnight windows', () => {
     expect(start.getUTCDay()).toBe(5);
     expect(end.getUTCDay()).toBe(6); // Saturday morning
   });
+
+  it('puts a morning ride home on the day after a night-shift departure', () => {
+    const friday = new Date(Date.UTC(2026, 10, 27));
+    const sameDay = returnCommuteDay(friday, 7 * 60, 17 * 60);
+    const nextMorning = returnCommuteDay(friday, 22 * 60, 6 * 60);
+    expect(sameDay.toISOString()).toBe('2026-11-27T00:00:00.000Z');
+    expect(nextMorning.toISOString()).toBe('2026-11-28T00:00:00.000Z');
+  });
 });
 
 describe('generateUpcomingJourneys audit events', () => {
@@ -61,6 +70,7 @@ describe('generateUpcomingJourneys audit events', () => {
       id: 'circle-1',
       days: [5], // Friday
       departureWindow: '22:00-06:00',
+      returnDepartureWindow: '06:20-06:40',
       memberships: [
         { profileId: 'profile-1', role: MembershipRole.organiser },
       ],
@@ -90,14 +100,15 @@ describe('generateUpcomingJourneys audit events', () => {
       daysAhead: 1,
       actorUserId: 'user-facilitator',
     });
-    expect(result.created).toBe(1);
+    expect(result.created).toBe(2);
+    expect(prisma.journeyOccurrence.create).toHaveBeenCalledTimes(2);
     expect(events).toHaveLength(1);
     expect(events[0]).toMatchObject({
       type: 'journeys_generated',
       subjectId: 'circle-1',
       actorUserId: 'user-facilitator',
       subjectType: 'circle',
-      payload: { created: 1, daysAhead: 1 },
+      payload: { created: 2, daysAhead: 1 },
     });
   });
 });

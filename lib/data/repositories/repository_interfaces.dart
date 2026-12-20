@@ -170,6 +170,8 @@ abstract interface class CommuteCircleRepository {
     String? pickupRecognitionNote,
     bool clearPickupRecognitionNote = false,
     String? departureWindow,
+    String? returnDepartureWindow,
+    bool clearReturnRide = false,
     String? costShareAgreement,
     int? costShareAmountPence,
     String? idempotencyKey,
