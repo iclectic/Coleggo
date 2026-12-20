@@ -21,6 +21,13 @@ import {
   listCommuteFeedbackTagOptions,
 } from '../lib/commuteFeedback';
 import { completedTripContextRoute } from '../lib/tripDeepLink';
+import {
+  isSeatBoardJourneyClosed,
+  isoWeekdayUtc,
+  occupiedSeatCount,
+  seatsLeft,
+  utcDayBounds,
+} from '../lib/seatBoard';
 import { isPastWorkingDay, workingDayExpiresAt } from '../lib/workingDayExpiry';
 import { withIdempotency } from '../lib/idempotency';
 import {
@@ -162,6 +169,106 @@ const journeyDetailInclude = {
     },
   },
 } as const;
+
+/**
+ * Same-day colleague rides at the caller's worksite, with seats still open.
+ * Exact home addresses are never included.
+ */
+router.get('/seat-board', requireAuth, async (req: AuthRequest, res) => {
+  const rate = checkRateLimit(`journeys-next:${req.userId ?? 'unknown'}`, 60, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many journey reads. Try again shortly.',
+      { actorUserId: req.userId ?? null, keyPrefix: 'journeys-next' },
+    );
+    return;
+  }
+  const profile = await prisma.profile.findUnique({
+    where: { userId: req.userId },
+    include: { worksite: { include: { workplace: true } } },
+  });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  if (!isVerificationCurrent(profile, profile.worksite.workplace)) {
+    res.status(403).json({ error: WORKPLACE_VERIFICATION_REQUIRED_FOR_JOURNEY_MESSAGE });
+    return;
+  }
+
+  const now = new Date();
+  const { start, end } = utcDayBounds(now);
+  const weekday = isoWeekdayUtc(now);
+  const circles = await prisma.commuteCircle.findMany({
+    where: {
+      worksiteId: profile.worksiteId,
+      state: { in: ['active', 'forming', 'full'] },
+      days: { has: weekday },
+    },
+    include: {
+      memberships: {
+        where: { paused: false },
+        include: { profile: { select: { id: true, firstName: true } } },
+      },
+      journeys: {
+        where: {
+          scheduledFor: { gte: start, lt: end },
+        },
+        include: {
+          attendances: { select: { profileId: true, status: true } },
+        },
+        orderBy: { scheduledFor: 'asc' },
+        take: 1,
+      },
+    },
+    orderBy: { name: 'asc' },
+  });
+
+  const rides = circles.flatMap((circle) => {
+    const journey = circle.journeys[0] ?? null;
+    if (isSeatBoardJourneyClosed(journey?.state)) return [];
+    const memberProfileIds = circle.memberships.map((member) => member.profileId);
+    const occupiedCount = occupiedSeatCount(
+      memberProfileIds,
+      journey?.attendances ?? null,
+    );
+    const travellingCount = journey
+      ? journey.attendances.filter((row) => row.status === AttendanceStatus.travelling).length
+      : circle.memberships.filter((member) => member.role === MembershipRole.passenger).length;
+    const driver = circle.memberships.find(
+      (member) =>
+        member.profile.id === journey?.driverId ||
+        member.role === MembershipRole.driver ||
+        member.role === MembershipRole.organiser,
+    );
+    const viewerMembership = circle.memberships.find(
+      (member) => member.profileId === profile.id,
+    );
+    return [{
+      circleId: circle.id,
+      circleName: circle.name,
+      journeyId: journey?.id ?? null,
+      scheduledFor: (journey?.scheduledFor ?? start).toISOString(),
+      departureWindow: circle.departureWindow,
+      meetingPointLabel: circle.meetingPointLabel,
+      driverFirstName: driver?.profile.firstName ?? null,
+      seats: circle.seats,
+      travellingCount,
+      seatsLeft: seatsLeft(circle.seats, occupiedCount),
+      viewerIsMember: Boolean(viewerMembership),
+      state: journey?.state ?? circle.state,
+    }];
+  }).sort((a, b) => a.departureWindow.localeCompare(b.departureWindow));
+
+  res.json({
+    note:
+      'Same-day colleague rides to your worksite. A member who is not travelling today frees a place. Exact home addresses are never shown.',
+    day: start.toISOString(),
+    rides,
+  });
+});
 
 router.get('/next', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`journeys-next:${req.userId ?? 'unknown'}`, 60, 60_000);
