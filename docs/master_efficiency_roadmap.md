@@ -667,6 +667,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 424. Use the new city's full display label in the city-change snack. **Done** (`docs/pilot_map_city_snack_label_execution_report.md`).
 425. Verify the preferred city switch and Undo round trip with provider-level tests (replaces a Home chip Undo, which would duplicate the city screen flow). **Done** (`docs/pilot_preferred_city_undo_tests_execution_report.md`).
 426. Widget-level test that the city-change snack Undo action restores the previous city.
+427. Let members enter a broad home area for any worksite, using colleague suggestions instead of a Birmingham-only catalogue. **Done** (`docs/pilot_worldwide_home_areas_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

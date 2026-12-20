@@ -21,6 +21,7 @@ import {
   socialAuthorizeUrl,
   socialProviderStatus,
 } from '../lib/socialOauth';
+import { homeAreaValidationError, normaliseHomeArea } from '../lib/homeAreaPolicy';
 import { resumeMembershipsAfterVerification } from '../lib/resumeVerifiedMemberships';
 import {
   WORKPLACE_VERIFICATION_REQUIRED_FOR_CREATE_MESSAGE,
@@ -46,7 +47,7 @@ const registerSchema = z.object({
   firstName: z.string().min(1),
   initials: z.string().min(1).max(3),
   worksiteId: z.string().min(1),
-  homeArea: z.string().min(1),
+  homeArea: z.string().min(1).max(60),
   corridor: z.string().min(1),
   postcodeDistrict: z.string().min(2).max(8).optional(),
   approxLatitude: z.number().min(-90).max(90).optional(),
@@ -72,7 +73,7 @@ const migrateSchema = z.object({
   profile: z.object({
     firstName: z.string().min(1),
     initials: z.string().min(1).max(3),
-    homeArea: z.string().min(1),
+    homeArea: z.string().min(1).max(60),
     corridor: z.string().min(1),
     days: z.array(z.number().int().min(1).max(7)),
     arrivalMinutes: z.number().int(),
@@ -209,6 +210,12 @@ router.post('/register', async (req, res) => {
     return;
   }
   const data = parsed.data;
+  const homeAreaError = homeAreaValidationError(data.homeArea);
+  if (homeAreaError) {
+    res.status(400).json({ error: homeAreaError });
+    return;
+  }
+  data.homeArea = normaliseHomeArea(data.homeArea);
   const emailDomain = data.email.split('@')[1] ?? null;
   const existing = await prisma.user.findUnique({ where: { email: data.email } });
   if (existing) {
@@ -2067,6 +2074,14 @@ router.post('/migrate', requireAuth, async (req: AuthRequest, res) => {
     return;
   }
   const data = parsed.data;
+  if (data.profile?.homeArea) {
+    const homeAreaError = homeAreaValidationError(data.profile.homeArea);
+    if (homeAreaError) {
+      res.status(400).json({ error: homeAreaError });
+      return;
+    }
+    data.profile.homeArea = normaliseHomeArea(data.profile.homeArea);
+  }
   const user = await prisma.user.findUnique({
     where: { id: req.userId },
     include: { profile: { include: { worksite: { include: { workplace: true } } } } },

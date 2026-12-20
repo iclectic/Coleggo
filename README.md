@@ -228,6 +228,7 @@ It is **not** a public taxi marketplace, fare product or live-tracking app. The 
 | Pilot map city undo label | Use the previous city's full display label in the Undo snack hint | `docs/pilot_map_city_undo_label_execution_report.md` |
 | Pilot map city snack label | Use the new city's full display label in the city-change snack | `docs/pilot_map_city_snack_label_execution_report.md` |
 | Pilot preferred city undo tests | Verify the preferred city switch and Undo round trip with provider-level tests | `docs/pilot_preferred_city_undo_tests_execution_report.md` |
+| Pilot worldwide home areas | Broad neighbourhood or town labels for any worksite, not a Birmingham-only list | `docs/pilot_worldwide_home_areas_execution_report.md` |
 | Pilot meeting-place bind | Circle and trip card store curated landmark id and approx public coords | `docs/pilot_meeting_place_bind_execution_report.md` |
 | Pilot driver en-route | Driver can mark heading to the agreed pickup without live GPS | `docs/pilot_driver_enroute_execution_report.md` |
 | Pilot driver arrived | Driver can mark arrival at the agreed pickup without live GPS | `docs/pilot_driver_arrived_execution_report.md` |

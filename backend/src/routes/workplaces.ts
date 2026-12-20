@@ -1,10 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { recordEvent } from '../lib/audit';
-import {
-  PILOT_AREA_CATALOG,
-  mergeAreaCatalog,
-} from '../lib/areaCatalog';
+import { mergeAreaCatalog } from '../lib/areaCatalog';
 import { prisma } from '../lib/prisma';
 import { checkRateLimit, respondRateLimited } from '../lib/rateLimit';
 import {
@@ -37,7 +34,7 @@ const archiveWindowBodySchema = z.object({
   ),
 });
 
-/** Public pilot home-area catalog (broad labels only; no exact addresses). */
+/** Public home-area catalogue. Live areas come from each worksite, not one city. */
 router.get('/areas', async (req, res) => {
   const rate = checkRateLimit(`workplaces-public:${req.ip ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
@@ -51,12 +48,12 @@ router.get('/areas', async (req, res) => {
   }
   res.json({
     note:
-      'Approximate home areas and corridors for commuting matches. Exact home addresses are not collected here.',
-    areas: PILOT_AREA_CATALOG,
+      'Enter a broad neighbourhood or town for your worksite. Exact home addresses are not collected here.',
+    areas: [],
   });
 });
 
-/** Worksite-aware catalog: pilot areas plus colleague home areas at the caller's worksite. */
+/** Worksite-aware catalog: colleague home areas at the caller's worksite. */
 router.get('/me/areas', requireAuth, async (req: AuthRequest, res) => {
   const rate = checkRateLimit(`workplaces-read:${req.userId ?? 'unknown'}`, 60, 60_000);
   if (!rate.allowed) {
@@ -82,8 +79,8 @@ router.get('/me/areas', requireAuth, async (req: AuthRequest, res) => {
   });
   res.json({
     note:
-      'Approximate home areas and corridors for your worksite. Exact home addresses are not collected here.',
-    areas: mergeAreaCatalog(PILOT_AREA_CATALOG, colleagues),
+      'Approximate home areas already used by colleagues at your worksite. You can also enter another broad neighbourhood or town. Exact home addresses are not collected here.',
+    areas: mergeAreaCatalog([], colleagues),
   });
 });
 

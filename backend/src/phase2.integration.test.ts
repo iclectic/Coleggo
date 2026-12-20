@@ -145,7 +145,8 @@ describe('Phase 2 workplace operating system', () => {
 
     const areas = await request(app).get('/workplaces/areas');
     expect(areas.status).toBe(200);
-    expect(areas.body.areas.some((entry: { name: string }) => entry.name === 'Moseley')).toBe(true);
+    expect(areas.body.areas).toEqual([]);
+    expect(String(areas.body.note)).toMatch(/neighbourhood or town/);
   });
 
   it('registers with invitation and renews domain verification', async () => {
