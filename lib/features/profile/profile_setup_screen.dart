@@ -4,9 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/home_area.dart';
 import '../../data/models/commuter_profile.dart';
 import '../../data/models/workplace.dart';
 import '../state/providers.dart';
+import 'home_area_field.dart';
 
 class ProfileSetupScreen extends ConsumerStatefulWidget {
   const ProfileSetupScreen({super.key});
@@ -18,6 +20,7 @@ class ProfileSetupScreen extends ConsumerStatefulWidget {
 class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
+  final _areaController = TextEditingController();
   final _vehicle = TextEditingController();
   final _vehicleColour = TextEditingController();
   final _vehicleRegistration = TextEditingController();
@@ -35,6 +38,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     super.initState();
     final areas = ref.read(workplaceRepositoryProvider).getHomeAreas();
     _area = areas.isEmpty ? '' : areas.first;
+    _areaController.text = _area;
     final existing = ref.read(appControllerProvider).profile;
     if (existing != null) {
       _name.text = existing.firstName;
@@ -43,6 +47,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       _vehicleRegistration.text = existing.vehicleRegistration ?? '';
       _role = existing.role;
       _area = existing.homeArea;
+      _areaController.text = _area;
       _days
         ..clear()
         ..addAll(existing.days);
@@ -57,19 +62,15 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
 
   Future<void> _ensureAreasLoaded() async {
     final repo = ref.read(workplaceRepositoryProvider);
-    if (repo.getHomeAreas().isNotEmpty) return;
     setState(() => _loadingAreas = true);
     await ref.read(appControllerProvider.notifier).loadWorkplaces();
     if (!mounted) return;
-    final areas = ref.read(workplaceRepositoryProvider).getHomeAreas();
+    final areas = repo.getHomeAreas();
     setState(() {
       _loadingAreas = false;
-      if (_area.isEmpty && areas.isNotEmpty) {
+      if (_areaController.text.trim().isEmpty && areas.isNotEmpty) {
         _area = areas.first;
-      } else if (_area.isNotEmpty &&
-          areas.isNotEmpty &&
-          !areas.contains(_area)) {
-        _area = areas.first;
+        _areaController.text = _area;
       }
     });
   }
@@ -77,6 +78,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
   @override
   void dispose() {
     _name.dispose();
+    _areaController.dispose();
     _vehicle.dispose();
     _vehicleColour.dispose();
     _vehicleRegistration.dispose();
@@ -93,14 +95,14 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    if (_area.isEmpty) {
+    final areaError = homeAreaValidationError(_areaController.text);
+    if (areaError != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Choose an approximate home area from the workplace catalog.'),
-        ),
+        SnackBar(content: Text(areaError)),
       );
       return;
     }
+    _area = normaliseHomeArea(_areaController.text);
     if (_days.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Choose at least one commuting day.')),
@@ -224,31 +226,16 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                       setState(() => _role = value.first),
                 ),
                 const SizedBox(height: 24),
-                DropdownButtonFormField<String>(
-                  value: () {
-                    final areas = ref
-                        .watch(workplaceRepositoryProvider)
-                        .getHomeAreas();
-                    if (_area.isNotEmpty && areas.contains(_area)) return _area;
-                    return areas.isEmpty ? null : areas.first;
-                  }(),
-                  decoration: InputDecoration(
-                    labelText: 'Approximate home area',
-                    prefixIcon: const Icon(Icons.near_me_outlined),
-                    helperText: _loadingAreas
-                        ? 'Loading approximate areas from the workplace catalog…'
-                        : null,
-                  ),
-                  items: ref
-                      .watch(workplaceRepositoryProvider)
-                      .getHomeAreas()
-                      .map(
-                        (area) =>
-                            DropdownMenuItem(value: area, child: Text(area)),
-                      )
-                      .toList(),
-                  onChanged: (value) {
-                    if (value != null) setState(() => _area = value);
+                HomeAreaField(
+                  controller: _areaController,
+                  loading: _loadingAreas,
+                  suggestions:
+                      ref.watch(workplaceRepositoryProvider).getHomeAreas(),
+                  onSuggestion: (area) {
+                    setState(() {
+                      _area = area;
+                      _areaController.text = area;
+                    });
                   },
                 ),
                 const SizedBox(height: 16),

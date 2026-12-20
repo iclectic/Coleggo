@@ -106,8 +106,10 @@ describe('composeThanksPendingLabel', () => {
 
 describe('areAllEligiblePassengersThanked', () => {
   it('is true only when every eligible passenger has thanked after worksite arrival', () => {
+    const now = '2026-12-15T12:00:00.000Z';
     expect(
       areAllEligiblePassengersThanked({
+        now,
         driverProfileId: 'driver',
         driverArrivedAtWorksiteAt: null,
         memberships: [
@@ -121,6 +123,7 @@ describe('areAllEligiblePassengersThanked', () => {
     ).toBe(false);
     expect(
       areAllEligiblePassengersThanked({
+        now,
         driverProfileId: 'driver',
         driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
         memberships: [
@@ -136,6 +139,7 @@ describe('areAllEligiblePassengersThanked', () => {
     ).toBe(false);
     expect(
       areAllEligiblePassengersThanked({
+        now,
         driverProfileId: 'driver',
         driverArrivedAtWorksiteAt: '2026-12-15T07:42:00.000Z',
         memberships: [
