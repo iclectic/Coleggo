@@ -2,7 +2,7 @@
 
 **Date:** 20 December 2026  
 **Branch:** `cursor/global-map-location-32d1`  
-**Roadmap item:** 427
+**Roadmap item:** 428
 
 ## Goal
 

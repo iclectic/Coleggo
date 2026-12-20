@@ -3,7 +3,11 @@ export type AreaCatalogEntry = {
   corridor: string;
 };
 
-/** Broad home-area labels for the Birmingham pilot corridor (no exact addresses). */
+/**
+ * Optional Birmingham demo labels for local fixtures.
+ * Live workplace catalogues use colleague areas at the caller's worksite,
+ * plus any broad area the member enters. Exact home addresses are never stored.
+ */
 export const PILOT_AREA_CATALOG: AreaCatalogEntry[] = [
   { name: 'Bearwood', corridor: 'West Birmingham to city centre' },
   { name: 'Bournville', corridor: 'South Birmingham to city centre' },

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/utils/formatters.dart';
+import '../../core/utils/home_area.dart';
+import '../profile/home_area_field.dart';
 import '../state/providers.dart';
 
 class CommuteFormScreen extends ConsumerStatefulWidget {
@@ -12,6 +14,7 @@ class CommuteFormScreen extends ConsumerStatefulWidget {
 
 class _CommuteFormScreenState extends ConsumerState<CommuteFormScreen> {
   late String _area;
+  late final TextEditingController _areaController;
   late Set<int> _days;
   late int _arrival;
   late int _departure;
@@ -21,9 +24,16 @@ class _CommuteFormScreenState extends ConsumerState<CommuteFormScreen> {
     super.initState();
     final commute = ref.read(appControllerProvider).commute!;
     _area = commute.homeArea;
+    _areaController = TextEditingController(text: _area);
     _days = Set.of(commute.days);
     _arrival = commute.arrivalMinutes;
     _departure = commute.departureMinutes;
+  }
+
+  @override
+  void dispose() {
+    _areaController.dispose();
+    super.dispose();
   }
 
   Future<void> _pick(bool arrival) async {
@@ -49,30 +59,14 @@ class _CommuteFormScreenState extends ConsumerState<CommuteFormScreen> {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          DropdownButtonFormField<String>(
-            value: () {
-              final areas =
-                  ref.watch(workplaceRepositoryProvider).getHomeAreas();
-              if (areas.contains(_area)) return _area;
-              return areas.isEmpty ? null : areas.first;
-            }(),
-            decoration: const InputDecoration(
-              labelText: 'Approximate home area',
-            ),
-            items: () {
-              final areas =
-                  ref.watch(workplaceRepositoryProvider).getHomeAreas();
-              final options = areas.contains(_area) || _area.isEmpty
-                  ? areas
-                  : [_area, ...areas];
-              return options
-                  .map(
-                    (area) => DropdownMenuItem(value: area, child: Text(area)),
-                  )
-                  .toList();
-            }(),
-            onChanged: (value) {
-              if (value != null) setState(() => _area = value);
+          HomeAreaField(
+            controller: _areaController,
+            suggestions: ref.watch(workplaceRepositoryProvider).getHomeAreas(),
+            onSuggestion: (area) {
+              setState(() {
+                _area = area;
+                _areaController.text = area;
+              });
             },
           ),
           const SizedBox(height: 22),
@@ -132,6 +126,15 @@ class _CommuteFormScreenState extends ConsumerState<CommuteFormScreen> {
             onPressed: _days.isEmpty
                 ? null
                 : () async {
+                    final areaError =
+                        homeAreaValidationError(_areaController.text);
+                    if (areaError != null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(areaError)),
+                      );
+                      return;
+                    }
+                    _area = normaliseHomeArea(_areaController.text);
                     await ref
                         .read(appControllerProvider.notifier)
                         .updateCommute(

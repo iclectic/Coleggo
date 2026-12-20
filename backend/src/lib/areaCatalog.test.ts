@@ -16,4 +16,13 @@ describe('areaCatalog', () => {
       'South-east Birmingham to city centre',
     );
   });
+
+  it('builds a worksite catalogue from colleague areas alone', () => {
+    const merged = mergeAreaCatalog([], [
+      { homeArea: 'East Legon', corridor: 'East Legon to Airport City' },
+      { homeArea: 'Osu', corridor: 'Osu to Airport City' },
+    ]);
+    expect(merged.map((entry) => entry.name)).toEqual(['East Legon', 'Osu']);
+    expect(merged.some((entry) => entry.name === 'Moseley')).toBe(false);
+  });
 });
