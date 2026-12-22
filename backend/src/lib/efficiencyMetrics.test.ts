@@ -1,4 +1,4 @@
-import { AttendanceStatus, JourneyState } from '@prisma/client';
+import { AttendanceStatus, JourneyDirection, JourneyState } from '@prisma/client';
 import { computeLateCancellationRate, computeMedianTimeToConfirmMinutes } from './efficiencyMetrics';
 
 describe('efficiencyMetrics', () => {
@@ -9,6 +9,7 @@ describe('efficiencyMetrics', () => {
         id: 'j1',
         circleId: 'c1',
         scheduledFor,
+        direction: JourneyDirection.outbound,
         state: JourneyState.cancelled,
         driverId: null,
         driverDepartedForPickupAt: null,
@@ -37,6 +38,7 @@ describe('efficiencyMetrics', () => {
         id: 'j2',
         circleId: 'c1',
         scheduledFor,
+        direction: JourneyDirection.outbound,
         state: JourneyState.cancelled,
         driverId: null,
         driverDepartedForPickupAt: null,
@@ -72,6 +74,7 @@ describe('efficiencyMetrics', () => {
         id: 'j1',
         circleId: 'c1',
         scheduledFor: createdAt,
+        direction: JourneyDirection.outbound,
         state: JourneyState.confirmed,
         driverId: null,
         driverDepartedForPickupAt: null,
@@ -113,6 +116,7 @@ describe('efficiencyMetrics', () => {
         id: 'j2',
         circleId: 'c1',
         scheduledFor: createdAt,
+        direction: JourneyDirection.outbound,
         state: JourneyState.confirmed,
         driverId: null,
         driverDepartedForPickupAt: null,

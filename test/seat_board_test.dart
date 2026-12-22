@@ -27,6 +27,8 @@ void main() {
       days: const {1},
       departureWindowStartMinutes: 7 * 60,
       departureWindowEndMinutes: 7 * 60 + 20,
+      returnDepartureWindowStartMinutes: 17 * 60,
+      returnDepartureWindowEndMinutes: 17 * 60 + 20,
       arrivalTargetMinutes: 8 * 60,
       meetingPointArea: 'Station forecourt',
       availableSeats: 2,
@@ -65,10 +67,12 @@ void main() {
       viewerProfileId: 'local-user',
       now: today,
     );
-    expect(openRide, hasLength(1));
-    expect(openRide.single.seatsLeft, 2);
-    expect(openRide.single.meetingPointLabel, 'Station forecourt');
-    expect(openRide.single.viewerIsMember, isFalse);
+    expect(openRide, hasLength(2));
+    expect(openRide.first.seatsLeft, 2);
+    expect(openRide.first.meetingPointLabel, 'Station forecourt');
+    expect(openRide.first.viewerIsMember, isFalse);
+    expect(openRide.last.isReturnRide, isTrue);
+    expect(openRide.last.departureWindow, '17:00-17:20');
 
     final freedRide = buildLocalSeatBoard(
       circles: [circle],
@@ -77,8 +81,9 @@ void main() {
       viewerProfileId: 'local-user',
       now: today,
     );
-    expect(freedRide.single.seatsLeft, 3);
-    expect(freedRide.single.travellingCount, 0);
+    expect(freedRide, hasLength(2));
+    expect(freedRide.first.seatsLeft, 3);
+    expect(freedRide.first.travellingCount, 0);
   });
 
   test('local seat board hides a cancelled ride for today', () {

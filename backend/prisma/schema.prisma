@@ -25,6 +25,11 @@ enum JourneyState {
   archived
 }
 
+enum JourneyDirection {
+  outbound
+  returning
+}
+
 enum RequestStatus {
   pending
   accepted
@@ -257,6 +262,7 @@ enum DomainEventType {
   incident_updated
   circle_seats_updated
   circle_departure_window_updated
+  circle_return_window_updated
   circle_days_updated
   circle_meeting_point_updated
   circle_pickup_note_updated
@@ -489,6 +495,8 @@ model CommuteCircle {
   shiftLabel           String
   days                 Int[]
   departureWindow      String
+  /// Optional ride-home window, HH:MM-HH:MM. Null means the Circle only plans the inbound commute.
+  returnDepartureWindow String?
   seats                Int
   state                CircleState        @default(active)
   backupDriverId       String?
@@ -552,6 +560,7 @@ model JourneyOccurrence {
   id            String               @id @default(cuid())
   circleId      String
   scheduledFor  DateTime
+  direction     JourneyDirection     @default(outbound)
   state         JourneyState         @default(scheduled)
   driverId      String?
   /// When the driver marked themselves heading to the agreed pickup (manual, not live GPS).
@@ -584,7 +593,7 @@ model JourneyOccurrence {
   cancellations CancellationRecord[]
   feedback      JourneyFeedback[]
 
-  @@unique([circleId, scheduledFor])
+  @@unique([circleId, scheduledFor, direction])
   @@index([state, scheduledFor])
   @@map("journey_occurrences")
 }

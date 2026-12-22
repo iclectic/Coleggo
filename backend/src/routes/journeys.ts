@@ -22,6 +22,10 @@ import {
 } from '../lib/commuteFeedback';
 import { completedTripContextRoute } from '../lib/tripDeepLink';
 import {
+  departureWindowForJourney,
+  parseDepartureWindow,
+} from '../lib/jobs/generateJourneys';
+import {
   isSeatBoardJourneyClosed,
   isoWeekdayUtc,
   occupiedSeatCount,
@@ -205,7 +209,6 @@ router.get('/seat-board', requireAuth, async (req: AuthRequest, res) => {
     where: {
       worksiteId: profile.worksiteId,
       state: { in: ['active', 'forming', 'full'] },
-      days: { has: weekday },
     },
     include: {
       memberships: {
@@ -220,51 +223,78 @@ router.get('/seat-board', requireAuth, async (req: AuthRequest, res) => {
           attendances: { select: { profileId: true, status: true } },
         },
         orderBy: { scheduledFor: 'asc' },
-        take: 1,
       },
     },
     orderBy: { name: 'asc' },
   });
 
   const rides = circles.flatMap((circle) => {
-    const journey = circle.journeys[0] ?? null;
-    if (isSeatBoardJourneyClosed(journey?.state)) return [];
     const memberProfileIds = circle.memberships.map((member) => member.profileId);
-    const occupiedCount = occupiedSeatCount(
-      memberProfileIds,
-      journey?.attendances ?? null,
-    );
-    const travellingCount = journey
-      ? journey.attendances.filter((row) => row.status === AttendanceStatus.travelling).length
-      : circle.memberships.filter((member) => member.role === MembershipRole.passenger).length;
-    const driver = circle.memberships.find(
-      (member) =>
-        member.profile.id === journey?.driverId ||
-        member.role === MembershipRole.driver ||
-        member.role === MembershipRole.organiser,
-    );
     const viewerMembership = circle.memberships.find(
       (member) => member.profileId === profile.id,
     );
-    return [{
-      circleId: circle.id,
-      circleName: circle.name,
-      journeyId: journey?.id ?? null,
-      scheduledFor: (journey?.scheduledFor ?? start).toISOString(),
-      departureWindow: circle.departureWindow,
-      meetingPointLabel: circle.meetingPointLabel,
-      driverFirstName: driver?.profile.firstName ?? null,
-      seats: circle.seats,
-      travellingCount,
-      seatsLeft: seatsLeft(circle.seats, occupiedCount),
-      viewerIsMember: Boolean(viewerMembership),
-      state: journey?.state ?? circle.state,
-    }];
+    const directions: Array<'outbound' | 'returning'> = [];
+    if (circle.days.includes(weekday)) directions.push('outbound');
+    const outboundWindow = parseDepartureWindow(circle.departureWindow);
+    const returnWindow = circle.returnDepartureWindow
+      ? parseDepartureWindow(circle.returnDepartureWindow)
+      : null;
+    const previousWeekday = weekday === 1 ? 7 : weekday - 1;
+    const returnDueToday = Boolean(
+      returnWindow &&
+        outboundWindow &&
+        (returnWindow.start < outboundWindow.start
+          ? circle.days.includes(previousWeekday)
+          : circle.days.includes(weekday)),
+    );
+    if (
+      returnDueToday ||
+      circle.journeys.some((journey) => journey.direction === 'returning')
+    ) {
+      directions.push('returning');
+    }
+
+    return directions.flatMap((direction) => {
+      const journey =
+        circle.journeys.find((item) => item.direction === direction) ?? null;
+      if (isSeatBoardJourneyClosed(journey?.state)) return [];
+      if (direction === 'returning' && !circle.returnDepartureWindow && !journey) {
+        return [];
+      }
+      const occupiedCount = occupiedSeatCount(
+        memberProfileIds,
+        journey?.attendances ?? null,
+      );
+      const travellingCount = journey
+        ? journey.attendances.filter((row) => row.status === AttendanceStatus.travelling).length
+        : circle.memberships.filter((member) => member.role === MembershipRole.passenger).length;
+      const driver = circle.memberships.find(
+        (member) =>
+          member.profile.id === journey?.driverId ||
+          member.role === MembershipRole.driver ||
+          member.role === MembershipRole.organiser,
+      );
+      return [{
+        circleId: circle.id,
+        circleName: circle.name,
+        journeyId: journey?.id ?? null,
+        scheduledFor: (journey?.scheduledFor ?? start).toISOString(),
+        departureWindow: departureWindowForJourney(circle, direction),
+        direction,
+        meetingPointLabel: circle.meetingPointLabel,
+        driverFirstName: driver?.profile.firstName ?? null,
+        seats: circle.seats,
+        travellingCount,
+        seatsLeft: seatsLeft(circle.seats, occupiedCount),
+        viewerIsMember: Boolean(viewerMembership),
+        state: journey?.state ?? circle.state,
+      }];
+    });
   }).sort((a, b) => a.departureWindow.localeCompare(b.departureWindow));
 
   res.json({
     note:
-      'Same-day colleague rides to your worksite. A member who is not travelling today frees a place. Exact home addresses are never shown.',
+      'Same-day colleague rides to and from your worksite. A member who is not travelling frees a place. Exact home addresses are never shown.',
     day: start.toISOString(),
     rides,
   });
@@ -6978,8 +7008,9 @@ router.post('/:id/backup', requireAuth, withIdempotency, async (req: AuthRequest
   const replacement = await prisma.journeyOccurrence.create({
     data: {
       circleId: cancelled.circleId,
-      // Offset by 1 minute to satisfy unique(circleId, scheduledFor) while keeping same day.
+      // Offset by 1 minute to satisfy the unique ride key while keeping the same day.
       scheduledFor: new Date(cancelled.scheduledFor.getTime() + 60 * 1000),
+      direction: cancelled.direction,
       state: JourneyState.scheduled,
       driverId: parsed.data.driverProfileId,
       attendances: {
@@ -7597,7 +7628,10 @@ async function toJourneyDto(journey: any, currentProfileId: string) {
     }));
   const tripCard = buildJourneyTripCard({
     journeyId: journey.id,
-    departureWindow: journey.circle.departureWindow,
+    departureWindow: departureWindowForJourney(
+      journey.circle,
+      journey.direction,
+    ),
     meetingPointLabel: journey.circle.meetingPointLabel,
     pickupRecognitionNote: journey.circle.pickupRecognitionNote ?? null,
     meetingPlaceId: journey.circle.meetingPlaceId,

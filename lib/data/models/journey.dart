@@ -1301,6 +1301,7 @@ class JourneyOccurrence {
     this.attendance = const [],
     this.cancellation,
     this.tripCard,
+    this.direction = 'outbound',
   });
 
   final String id;
@@ -1316,6 +1317,9 @@ class JourneyOccurrence {
   final JourneyBackupPlan backupPlan;
   final CancellationRecord? cancellation;
   final JourneyTripCard? tripCard;
+  final String direction;
+
+  bool get isReturnRide => direction == 'returning';
 
   int get confirmedCount => attendance
       .where((item) => item.status == JourneyAttendanceStatus.confirmed)
@@ -1341,6 +1345,7 @@ class JourneyOccurrence {
     backupPlan: backupPlan ?? this.backupPlan,
     cancellation: cancellation ?? this.cancellation,
     tripCard: tripCard ?? this.tripCard,
+    direction: direction,
   );
 
   Map<String, dynamic> toJson() => {
@@ -1352,6 +1357,7 @@ class JourneyOccurrence {
     'arrivalTargetMinutes': arrivalTargetMinutes,
     'worksiteId': worksiteId,
     'status': status.name,
+    'direction': direction,
     'memberIds': memberIds,
     'attendance': attendance.map((item) => item.toJson()).toList(),
     'backupPlan': backupPlan.toJson(),
@@ -1368,6 +1374,7 @@ class JourneyOccurrence {
         arrivalTargetMinutes: json['arrivalTargetMinutes'] as int,
         worksiteId: json['worksiteId'] as String,
         status: JourneyStatus.values.byName(json['status'] as String),
+        direction: json['direction'] as String? ?? 'outbound',
         memberIds: (json['memberIds'] as List<dynamic>).cast<String>(),
         attendance: (json['attendance'] as List<dynamic>? ?? const [])
             .map(

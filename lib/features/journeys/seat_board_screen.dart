@@ -63,7 +63,7 @@ class _SeatBoardScreenState extends ConsumerState<SeatBoardScreen> {
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
               children: [
                 Text(
-                  'Colleague rides to your worksite today. Seats left are places still open on each ride.',
+                  'Colleague rides to and from your worksite today. Seats left are places still open on each ride.',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 12),
@@ -90,7 +90,11 @@ class _SeatBoardScreenState extends ConsumerState<SeatBoardScreen> {
                   for (final ride in _rides)
                     Card(
                       child: ListTile(
-                        title: Text(ride.circleName),
+                        title: Text(
+                          ride.isReturnRide
+                              ? '${ride.circleName} · Ride home'
+                              : '${ride.circleName} · To the worksite',
+                        ),
                         subtitle: Text(
                           [
                             ride.departureWindow,

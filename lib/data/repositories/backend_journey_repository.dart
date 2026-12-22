@@ -974,6 +974,7 @@ class BackendJourneyRepository implements JourneyRepository {
       backupPlan: JourneyBackupPlan(primaryDriverId: memberIds.isEmpty ? '' : memberIds.first),
       cancellation: cancellations.isEmpty ? null : cancellations.first,
       tripCard: tripCard,
+      direction: json['direction'] as String? ?? 'outbound',
     );
   }
 

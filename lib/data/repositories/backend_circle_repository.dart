@@ -195,6 +195,8 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
     String? pickupRecognitionNote,
     bool clearPickupRecognitionNote = false,
     String? departureWindow,
+    String? returnDepartureWindow,
+    bool clearReturnRide = false,
     String? costShareAgreement,
     int? costShareAmountPence,
     String? idempotencyKey,
@@ -212,6 +214,10 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
           else if (pickupRecognitionNote != null)
             'pickupRecognitionNote': pickupRecognitionNote,
           if (departureWindow != null) 'departureWindow': departureWindow,
+          if (clearReturnRide)
+            'returnDepartureWindow': null
+          else if (returnDepartureWindow != null)
+            'returnDepartureWindow': returnDepartureWindow,
           if (costShareAgreement != null)
             'costShareAgreement': costShareAgreement,
           if (costShareAmountPence != null)
@@ -313,6 +319,9 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
     final parsedWindow = parseDepartureWindow(
       json['departureWindow'] as String?,
     );
+    final parsedReturn = parseDepartureWindow(
+      json['returnDepartureWindow'] as String?,
+    );
     return CommuteCircle(
       id: json['id'] as String,
       name: json['name'] as String,
@@ -325,6 +334,8 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
           parsedWindow?.start ?? shift.departureWindowStartMinutes,
       departureWindowEndMinutes:
           parsedWindow?.end ?? shift.departureWindowEndMinutes,
+      returnDepartureWindowStartMinutes: parsedReturn?.start,
+      returnDepartureWindowEndMinutes: parsedReturn?.end,
       arrivalTargetMinutes: (json['arrivalTargetMinutes'] as int?) ?? shift.endMinutes,
       meetingPointArea: json['meetingPointLabel'] as String? ??
           json['meetingPointArea'] as String? ??

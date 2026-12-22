@@ -78,6 +78,8 @@ class CommuteCircle {
     required this.days,
     required this.departureWindowStartMinutes,
     required this.departureWindowEndMinutes,
+    this.returnDepartureWindowStartMinutes,
+    this.returnDepartureWindowEndMinutes,
     required this.arrivalTargetMinutes,
     required this.meetingPointArea,
     this.meetingPlaceId,
@@ -103,7 +105,13 @@ class CommuteCircle {
   final Set<int> days;
   final int departureWindowStartMinutes;
   final int departureWindowEndMinutes;
+  final int? returnDepartureWindowStartMinutes;
+  final int? returnDepartureWindowEndMinutes;
   final int arrivalTargetMinutes;
+
+  bool get hasReturnRide =>
+      returnDepartureWindowStartMinutes != null &&
+      returnDepartureWindowEndMinutes != null;
   final String meetingPointArea;
   final String? meetingPlaceId;
   final double? meetingPlaceApproxLatitude;
@@ -140,6 +148,9 @@ class CommuteCircle {
     Set<int>? days,
     int? departureWindowStartMinutes,
     int? departureWindowEndMinutes,
+    int? returnDepartureWindowStartMinutes,
+    int? returnDepartureWindowEndMinutes,
+    bool clearReturnRide = false,
     String? costShareAgreement,
     int? costShareAmountPence,
     String? corridorBand,
@@ -157,6 +168,14 @@ class CommuteCircle {
         departureWindowStartMinutes ?? this.departureWindowStartMinutes,
     departureWindowEndMinutes:
         departureWindowEndMinutes ?? this.departureWindowEndMinutes,
+    returnDepartureWindowStartMinutes: clearReturnRide
+        ? null
+        : (returnDepartureWindowStartMinutes ??
+              this.returnDepartureWindowStartMinutes),
+    returnDepartureWindowEndMinutes: clearReturnRide
+        ? null
+        : (returnDepartureWindowEndMinutes ??
+              this.returnDepartureWindowEndMinutes),
     arrivalTargetMinutes: arrivalTargetMinutes,
     meetingPointArea: meetingPointArea ?? this.meetingPointArea,
     meetingPlaceId: clearMeetingPlaceBind
@@ -176,13 +195,13 @@ class CommuteCircle {
     shiftPattern: shiftPattern,
     activity: activity ?? this.activity,
     reliabilitySummaries: reliabilitySummaries,
-    costShareAgreement:
-        clearCostShare ? null : (costShareAgreement ?? this.costShareAgreement),
+    costShareAgreement: clearCostShare
+        ? null
+        : (costShareAgreement ?? this.costShareAgreement),
     costShareAmountPence: clearCostShare
         ? null
         : (costShareAmountPence ?? this.costShareAmountPence),
-    corridorBand:
-        clearCostShare ? null : (corridorBand ?? this.corridorBand),
+    corridorBand: clearCostShare ? null : (corridorBand ?? this.corridorBand),
   );
 
   Map<String, dynamic> toJson() => {
@@ -195,6 +214,8 @@ class CommuteCircle {
     'days': days.toList(),
     'departureWindowStartMinutes': departureWindowStartMinutes,
     'departureWindowEndMinutes': departureWindowEndMinutes,
+    'returnDepartureWindowStartMinutes': returnDepartureWindowStartMinutes,
+    'returnDepartureWindowEndMinutes': returnDepartureWindowEndMinutes,
     'arrivalTargetMinutes': arrivalTargetMinutes,
     'meetingPointArea': meetingPointArea,
     'meetingPlaceId': meetingPlaceId,
@@ -225,15 +246,20 @@ class CommuteCircle {
     days: (json['days'] as List<dynamic>).cast<int>().toSet(),
     departureWindowStartMinutes: json['departureWindowStartMinutes'] as int,
     departureWindowEndMinutes: json['departureWindowEndMinutes'] as int,
+    returnDepartureWindowStartMinutes:
+        json['returnDepartureWindowStartMinutes'] as int?,
+    returnDepartureWindowEndMinutes:
+        json['returnDepartureWindowEndMinutes'] as int?,
     arrivalTargetMinutes: json['arrivalTargetMinutes'] as int,
-    meetingPointArea: json['meetingPointArea'] as String? ??
+    meetingPointArea:
+        json['meetingPointArea'] as String? ??
         json['meetingPointLabel'] as String? ??
         'Public meeting point',
     meetingPlaceId: json['meetingPlaceId'] as String?,
-    meetingPlaceApproxLatitude:
-        (json['meetingPlaceApproxLatitude'] as num?)?.toDouble(),
-    meetingPlaceApproxLongitude:
-        (json['meetingPlaceApproxLongitude'] as num?)?.toDouble(),
+    meetingPlaceApproxLatitude: (json['meetingPlaceApproxLatitude'] as num?)
+        ?.toDouble(),
+    meetingPlaceApproxLongitude: (json['meetingPlaceApproxLongitude'] as num?)
+        ?.toDouble(),
     pickupRecognitionNote: json['pickupRecognitionNote'] as String?,
     availableSeats: json['availableSeats'] as int,
     rules: (json['rules'] as List<dynamic>).cast<String>(),
