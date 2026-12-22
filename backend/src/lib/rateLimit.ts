@@ -442,6 +442,18 @@ export const USER_RATE_LIMIT_POLICIES: RateLimitPolicy[] = [
     description: 'Circle settings updates',
   },
   {
+    keyPrefix: 'circle-pickup-stops:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Circle public pickup stop updates',
+  },
+  {
+    keyPrefix: 'circle-my-pickup-stop:',
+    limit: 20,
+    windowMs: 60_000,
+    description: 'Member public pickup stop choice',
+  },
+  {
     keyPrefix: 'cost-share-apply:',
     limit: 10,
     windowMs: 60_000,

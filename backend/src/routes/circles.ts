@@ -1470,6 +1470,16 @@ router.post('/:id/my-pickup-stop', requireAuth, withIdempotency, async (req: Aut
     res.status(400).json({ error: 'Invalid id' });
     return;
   }
+  const rate = checkRateLimit(`circle-my-pickup-stop:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many pickup stop choices. Try again shortly.',
+      { actorUserId: req.userId, keyPrefix: 'circle-my-pickup-stop' },
+    );
+    return;
+  }
   const schema = z.object({
     pickupStopId: z.string().min(1).nullable(),
   });
