@@ -266,6 +266,8 @@ enum DomainEventType {
   circle_days_updated
   circle_meeting_point_updated
   circle_pickup_note_updated
+  circle_pickup_stops_updated
+  membership_pickup_stop_updated
   circle_cost_share_cleared
   circle_cost_share_updated
   circle_backup_nominated
@@ -518,6 +520,7 @@ model CommuteCircle {
   createdAt            DateTime           @default(now())
   worksite             Worksite           @relation(fields: [worksiteId], references: [id])
   memberships          CircleMembership[]
+  pickupStops          CirclePickupStop[]
   requests             CommuteRequest[]
   journeys             JourneyOccurrence[]
   messageThread        MessageThread?
@@ -534,12 +537,31 @@ model CircleMembership {
   paused      Boolean        @default(false)
   /// Why participation is paused, e.g. workplace_verification_lapsed or user.
   pauseReason String?
+  /// Public pickup stop this member uses. Never a home address.
+  pickupStopId String?
   joinedAt    DateTime       @default(now())
   circle      CommuteCircle  @relation(fields: [circleId], references: [id], onDelete: Cascade)
   profile     Profile        @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  pickupStop  CirclePickupStop? @relation(fields: [pickupStopId], references: [id], onDelete: SetNull)
 
   @@unique([circleId, profileId])
   @@map("circle_memberships")
+}
+
+/// Ordered public pickup for a Circle. Labels and coordinates are landmarks, never homes.
+model CirclePickupStop {
+  id              String             @id @default(cuid())
+  circleId        String
+  sequence        Int
+  label           String
+  meetingPlaceId  String?
+  approxLatitude  Float?
+  approxLongitude Float?
+  circle          CommuteCircle      @relation(fields: [circleId], references: [id], onDelete: Cascade)
+  memberships     CircleMembership[]
+
+  @@unique([circleId, sequence])
+  @@map("circle_pickup_stops")
 }
 
 model CommuteRequest {

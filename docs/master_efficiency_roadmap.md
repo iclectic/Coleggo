@@ -671,6 +671,7 @@ Peer contributions may exist. Driver profit marketplaces should not.
 428. Frame the map on the device location anywhere in the world, name the town, city and country, and follow the You pin while the map is open. **Done** (`docs/pilot_global_map_location_execution_report.md`).
 429. Show today's colleague rides to the shared worksite, with seats still open. **Done** (`docs/pilot_same_day_seat_board_execution_report.md`).
 430. Plan the ride home from the shared worksite, with its own departure window and seat count. **Done** (`docs/pilot_return_ride_home_execution_report.md`).
+431. Let a Circle collect colleagues at ordered public pickup stops, with a seat check. **Done** (`docs/pilot_multi_stop_pickups_execution_report.md`).
 
 ## Critique of earlier plans (keep / change / drop)
 

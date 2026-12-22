@@ -7,39 +7,79 @@ enum CircleMemberRole { primaryDriver, backupDriver, passenger }
 
 enum CircleParticipationStatus { active, paused }
 
+class CirclePickupStop {
+  const CirclePickupStop({
+    required this.id,
+    required this.sequence,
+    required this.label,
+    this.meetingPlaceId,
+  });
+
+  final String id;
+  final int sequence;
+  final String label;
+  final String? meetingPlaceId;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'sequence': sequence,
+    'label': label,
+    'meetingPlaceId': meetingPlaceId,
+  };
+
+  factory CirclePickupStop.fromJson(Map<String, dynamic> json) =>
+      CirclePickupStop(
+        id: json['id'] as String? ?? '',
+        sequence: json['sequence'] as int? ?? 0,
+        label: json['label'] as String? ?? '',
+        meetingPlaceId: json['meetingPlaceId'] as String?,
+      );
+}
+
 class CircleMember {
   const CircleMember({
     required this.profileId,
     required this.role,
     this.status = CircleParticipationStatus.active,
+    this.pickupStopId,
   });
 
   final String profileId;
   final CircleMemberRole role;
   final CircleParticipationStatus status;
+  final String? pickupStopId;
 
   bool get isDriver =>
       role == CircleMemberRole.primaryDriver ||
       role == CircleMemberRole.backupDriver;
 
-  CircleMember copyWith({CircleParticipationStatus? status}) => CircleMember(
+  CircleMember copyWith({
+    CircleParticipationStatus? status,
+    String? pickupStopId,
+    bool clearPickupStop = false,
+  }) => CircleMember(
     profileId: profileId,
     role: role,
     status: status ?? this.status,
+    pickupStopId: clearPickupStop ? null : (pickupStopId ?? this.pickupStopId),
   );
 
   Map<String, dynamic> toJson() => {
     'profileId': profileId,
     'role': role.name,
     'status': status.name,
+    'pickupStopId': pickupStopId,
   };
 
   factory CircleMember.fromJson(Map<String, dynamic> json) => CircleMember(
     profileId: json['profileId'] as String,
     role: CircleMemberRole.values.byName(json['role'] as String),
-    status: CircleParticipationStatus.values.byName(
-      json['status'] as String? ?? CircleParticipationStatus.active.name,
-    ),
+    status: json['paused'] == true
+        ? CircleParticipationStatus.paused
+        : CircleParticipationStatus.values.byName(
+            json['status'] as String? ?? CircleParticipationStatus.active.name,
+          ),
+    pickupStopId: json['pickupStopId'] as String?,
   );
 }
 
@@ -94,6 +134,7 @@ class CommuteCircle {
     this.costShareAgreement,
     this.costShareAmountPence,
     this.corridorBand,
+    this.pickupStops = const [],
   });
 
   final String id;
@@ -125,6 +166,7 @@ class CommuteCircle {
   final String? costShareAgreement;
   final int? costShareAmountPence;
   final String? corridorBand;
+  final List<CirclePickupStop> pickupStops;
 
   bool get hasMappedPublicLandmark =>
       meetingPlaceId != null &&
@@ -156,6 +198,7 @@ class CommuteCircle {
     String? corridorBand,
     bool clearCostShare = false,
     bool clearMeetingPlaceBind = false,
+    List<CirclePickupStop>? pickupStops,
   }) => CommuteCircle(
     id: id,
     name: name,
@@ -202,6 +245,7 @@ class CommuteCircle {
         ? null
         : (costShareAmountPence ?? this.costShareAmountPence),
     corridorBand: clearCostShare ? null : (corridorBand ?? this.corridorBand),
+    pickupStops: pickupStops ?? this.pickupStops,
   );
 
   Map<String, dynamic> toJson() => {
@@ -232,6 +276,7 @@ class CommuteCircle {
     'costShareAgreement': costShareAgreement,
     'costShareAmountPence': costShareAmountPence,
     'corridorBand': corridorBand,
+    'pickupStops': pickupStops.map((stop) => stop.toJson()).toList(),
   };
 
   factory CommuteCircle.fromJson(Map<String, dynamic> json) => CommuteCircle(
@@ -280,5 +325,8 @@ class CommuteCircle {
     costShareAgreement: json['costShareAgreement'] as String?,
     costShareAmountPence: json['costShareAmountPence'] as int?,
     corridorBand: json['corridorBand'] as String?,
+    pickupStops: (json['pickupStops'] as List<dynamic>? ?? const [])
+        .map((item) => CirclePickupStop.fromJson(item as Map<String, dynamic>))
+        .toList(),
   );
 }

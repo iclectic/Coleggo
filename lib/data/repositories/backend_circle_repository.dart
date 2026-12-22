@@ -354,12 +354,20 @@ class BackendCommuteCircleRepository implements CommuteCircleRepository {
       costShareAgreement: json['costShareAgreement'] as String?,
       costShareAmountPence: json['costShareAmountPence'] as int?,
       corridorBand: json['corridorBand'] as String?,
+      pickupStops: (json['pickupStops'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(CirclePickupStop.fromJson)
+          .toList(),
     );
   }
 
   CircleMember _mapMember(Map<String, dynamic> json) => CircleMember(
         profileId: json['id'] as String,
         role: _mapMemberRole(json['role'] as String? ?? 'passenger'),
+        status: json['paused'] == true
+            ? CircleParticipationStatus.paused
+            : CircleParticipationStatus.active,
+        pickupStopId: json['pickupStopId'] as String?,
       );
 
   CircleMemberRole _mapMemberRole(String role) => switch (role) {

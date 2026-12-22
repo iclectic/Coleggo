@@ -1434,6 +1434,100 @@ class AppController extends Notifier<AppState> {
     return true;
   }
 
+  Future<void> replacePickupStops({
+    required String circleId,
+    required List<String> labels,
+  }) async {
+    final circle = state.circles.where((item) => item.id == circleId).firstOrNull;
+    if (circle == null) return;
+    if (labels.length > 6) {
+      state = state.copyWith(
+        errorMessage: 'A Circle can have at most 6 public pickup stops.',
+      );
+      return;
+    }
+    final activeMembers = circle.members
+        .where((member) => member.status == CircleParticipationStatus.active)
+        .length;
+    if (activeMembers > circle.availableSeats &&
+        ref.read(backendModeEnabledProvider)) {
+      state = state.copyWith(
+        errorMessage:
+            'This Circle has more active members than seats. Free a place before changing pickups.',
+      );
+      return;
+    }
+    if (ref.read(backendModeEnabledProvider)) {
+      try {
+        await ref.read(backendApiClientProvider).put<Map<String, dynamic>>(
+          '/circles/$circleId/pickup-stops',
+          data: {
+            'stops': labels.map((label) => {'label': label}).toList(),
+          },
+          idempotencyKey:
+              'circle-pickup-stops-$circleId-${DateTime.now().microsecondsSinceEpoch}',
+        );
+        await syncFromServer();
+      } on DioException catch (error) {
+        state = state.copyWith(errorMessage: handleDioError(error));
+      }
+      return;
+    }
+    final stops = [
+      for (var index = 0; index < labels.length; index += 1)
+        CirclePickupStop(
+          id: 'stop-$circleId-${index + 1}',
+          sequence: index + 1,
+          label: labels[index],
+        ),
+    ];
+    final updated = state.circles.map((item) {
+      if (item.id != circleId) return item;
+      return item.copyWith(
+        pickupStops: stops,
+        meetingPointArea: stops.isEmpty ? item.meetingPointArea : stops.first.label,
+        members: item.members
+            .map((member) => member.copyWith(clearPickupStop: true))
+            .toList(),
+      );
+    }).toList();
+    await _setAndPersist(state.copyWith(circles: updated, clearError: true));
+  }
+
+  Future<void> choosePickupStop({
+    required String circleId,
+    required String? pickupStopId,
+  }) async {
+    final profileId = state.profile?.id;
+    if (profileId == null) return;
+    if (ref.read(backendModeEnabledProvider)) {
+      try {
+        await ref.read(backendApiClientProvider).post<Map<String, dynamic>>(
+          '/circles/$circleId/my-pickup-stop',
+          data: {'pickupStopId': pickupStopId},
+          idempotencyKey:
+              'circle-my-pickup-$circleId-${DateTime.now().microsecondsSinceEpoch}',
+        );
+        await syncFromServer();
+      } on DioException catch (error) {
+        state = state.copyWith(errorMessage: handleDioError(error));
+      }
+      return;
+    }
+    final updated = state.circles.map((circle) {
+      if (circle.id != circleId) return circle;
+      return circle.copyWith(
+        members: circle.members.map((member) {
+          if (member.profileId != profileId) return member;
+          return pickupStopId == null
+              ? member.copyWith(clearPickupStop: true)
+              : member.copyWith(pickupStopId: pickupStopId);
+        }).toList(),
+      );
+    }).toList();
+    await _setAndPersist(state.copyWith(circles: updated));
+  }
+
   Future<void> updateCircleDetails({
     required String circleId,
     int? seats,

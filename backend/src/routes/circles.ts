@@ -25,6 +25,7 @@ import {
   assertCanReceiveOrganiserTransfer,
 } from '../lib/membershipGuards';
 import { resolveCircleMeetingPlace } from '../lib/meetingPlaces';
+import { pickupSeatCheck, resolvePickupStops } from '../lib/pickupStops';
 import { requestExpiresAt } from '../lib/requestExpiry';
 import { assertRequestTransition } from '../lib/requestStates';
 import {
@@ -62,6 +63,8 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
       state: { in: ['active', 'full', 'forming', 'paused'] },
     },
     include: {
+      memberships: { include: { profile: true } },
+      pickupStops: { orderBy: { sequence: 'asc' } },
       _count: { select: { memberships: true, requests: true } },
     },
   });
@@ -86,6 +89,20 @@ router.get('/', requireAuth, async (req: AuthRequest, res) => {
       corridorBand: circle.corridorBand,
       memberCount: circle._count.memberships,
       pendingRequestCount: circle._count.requests,
+      members: circle.memberships.map((member) => ({
+        id: member.profile.id,
+        firstName: member.profile.firstName,
+        initials: member.profile.initials,
+        role: member.role,
+        paused: member.paused,
+        pickupStopId: member.pickupStopId,
+      })),
+      pickupStops: circle.pickupStops.map((stop) => ({
+        id: stop.id,
+        sequence: stop.sequence,
+        label: stop.label,
+        meetingPlaceId: stop.meetingPlaceId,
+      })),
     })),
   });
 });
@@ -150,6 +167,7 @@ router.get('/:id', requireAuth, async (req: AuthRequest, res) => {
     include: {
       worksite: { include: { workplace: true } },
       memberships: { include: { profile: true } },
+      pickupStops: { orderBy: { sequence: 'asc' } },
       requests: { include: { requester: { include: { profile: true } } } },
       journeys: {
         where: { state: { in: ['scheduled', 'awaitingConfirmation', 'confirmed'] } },
@@ -185,7 +203,18 @@ router.get('/:id', requireAuth, async (req: AuthRequest, res) => {
       initials: m.profile.initials,
       role: m.role,
       paused: m.paused,
+      pickupStopId: m.pickupStopId,
     })),
+    pickupStops: circle.pickupStops.map((stop) => ({
+      id: stop.id,
+      sequence: stop.sequence,
+      label: stop.label,
+      meetingPlaceId: stop.meetingPlaceId,
+    })),
+    seatCheck: pickupSeatCheck({
+      seats: circle.seats,
+      activeMemberCount: circle.memberships.filter((member) => !member.paused).length,
+    }),
     requests: isMember
       ? circle.requests
           .filter((r) => r.status === RequestStatus.pending)
@@ -1334,6 +1363,154 @@ router.post('/:id/decline', requireAuth, withIdempotency, async (req: AuthReques
     });
   }
   res.json({ request });
+});
+
+router.put('/:id/pickup-stops', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) {
+    res.status(400).json({ error: 'Invalid id' });
+    return;
+  }
+  const rate = checkRateLimit(`circle-pickup-stops:${req.userId ?? 'unknown'}`, 20, 60_000);
+  if (!rate.allowed) {
+    await respondRateLimited(
+      res,
+      rate,
+      'Too many pickup stop updates. Try again shortly.',
+      { actorUserId: req.userId, keyPrefix: 'circle-pickup-stops' },
+    );
+    return;
+  }
+  const schema = z.object({
+    stops: z.array(z.object({
+      label: z.string().min(3).max(120).optional(),
+      meetingPlaceId: z.string().min(3).max(64).nullable().optional(),
+    })).min(1).max(6),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid pickup stops' });
+    return;
+  }
+  const access = await requireOrganiser(req.userId, id);
+  if (!access.ok) {
+    res.status(access.status).json({ error: access.error });
+    return;
+  }
+  const resolved = resolvePickupStops(parsed.data.stops);
+  if ('error' in resolved) {
+    res.status(400).json({ error: resolved.error });
+    return;
+  }
+  const circle = await prisma.commuteCircle.findUnique({
+    where: { id },
+    include: { memberships: true },
+  });
+  if (!circle) {
+    res.status(404).json({ error: 'Circle not found' });
+    return;
+  }
+  const seatCheck = pickupSeatCheck({
+    seats: circle.seats,
+    activeMemberCount: circle.memberships.filter((member) => !member.paused).length,
+  });
+  if (!seatCheck.ok) {
+    res.status(409).json({
+      error: 'This Circle has more active members than seats. Free a place before changing pickups.',
+      seatCheck,
+    });
+    return;
+  }
+  const first = resolved[0];
+  await prisma.$transaction(async (tx) => {
+    await tx.circleMembership.updateMany({
+      where: { circleId: id },
+      data: { pickupStopId: null },
+    });
+    await tx.circlePickupStop.deleteMany({ where: { circleId: id } });
+    for (const stop of resolved) {
+      await tx.circlePickupStop.create({
+        data: {
+          circleId: id,
+          sequence: stop.sequence,
+          label: stop.label,
+          meetingPlaceId: stop.meetingPlaceId,
+          approxLatitude: stop.approxLatitude,
+          approxLongitude: stop.approxLongitude,
+        },
+      });
+    }
+    await tx.commuteCircle.update({
+      where: { id },
+      data: {
+        meetingPointLabel: first.label,
+        meetingPlaceId: first.meetingPlaceId,
+        meetingPlaceApproxLatitude: first.approxLatitude,
+        meetingPlaceApproxLongitude: first.approxLongitude,
+      },
+    });
+  });
+  await recordEvent({
+    type: 'circle_pickup_stops_updated',
+    actorUserId: req.userId,
+    subjectType: 'circle',
+    subjectId: id,
+    payload: { stopCount: resolved.length },
+  });
+  const stops = await prisma.circlePickupStop.findMany({
+    where: { circleId: id },
+    orderBy: { sequence: 'asc' },
+  });
+  res.json({ pickupStops: stops, seatCheck });
+});
+
+router.post('/:id/my-pickup-stop', requireAuth, withIdempotency, async (req: AuthRequest, res) => {
+  const id = paramId(req, 'id');
+  if (!id) {
+    res.status(400).json({ error: 'Invalid id' });
+    return;
+  }
+  const schema = z.object({
+    pickupStopId: z.string().min(1).nullable(),
+  });
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid pickup stop' });
+    return;
+  }
+  const profile = await prisma.profile.findUnique({ where: { userId: req.userId } });
+  if (!profile) {
+    res.status(404).json({ error: 'Profile not found' });
+    return;
+  }
+  const membership = await prisma.circleMembership.findUnique({
+    where: { circleId_profileId: { circleId: id, profileId: profile.id } },
+  });
+  if (!membership || membership.paused) {
+    res.status(403).json({ error: 'Only active Circle members can choose a pickup stop.' });
+    return;
+  }
+  if (parsed.data.pickupStopId) {
+    const stop = await prisma.circlePickupStop.findFirst({
+      where: { id: parsed.data.pickupStopId, circleId: id },
+    });
+    if (!stop) {
+      res.status(404).json({ error: 'Pickup stop not found' });
+      return;
+    }
+  }
+  const updated = await prisma.circleMembership.update({
+    where: { id: membership.id },
+    data: { pickupStopId: parsed.data.pickupStopId },
+  });
+  await recordEvent({
+    type: 'membership_pickup_stop_updated',
+    actorUserId: req.userId,
+    subjectType: 'circle',
+    subjectId: id,
+    payload: { pickupStopId: updated.pickupStopId },
+  });
+  res.json({ pickupStopId: updated.pickupStopId });
 });
 
 export default router;
