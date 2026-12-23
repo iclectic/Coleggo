@@ -101,6 +101,91 @@ class CircleDetailsScreen extends ConsumerWidget {
                 const SizedBox(height: 6),
                 Text('Pickup tip: ${circle.pickupRecognitionNote}'),
               ],
+              const SizedBox(height: 12),
+              Text(
+                'Public pickup stops',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 4),
+                Text(
+                  'Seat check: ${circle.members.where((member) => member.status == CircleParticipationStatus.active).length} active members.',
+                ),
+              if (circle.pickupStops.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.only(top: 6),
+                  child: Text('This Circle still uses one public meeting point.'),
+                )
+              else
+                for (final stop in circle.pickupStops)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: CircleAvatar(child: Text('${stop.sequence}')),
+                    title: Text(stop.label),
+                    subtitle: Text(
+                      membership?.pickupStopId == stop.id
+                          ? 'Your pickup stop'
+                          : 'Public pickup only',
+                    ),
+                    trailing: isMember
+                        ? TextButton(
+                            onPressed: () => ref
+                                .read(appControllerProvider.notifier)
+                                .choosePickupStop(
+                                  circleId: circle.id,
+                                  pickupStopId: stop.id,
+                                ),
+                            child: const Text('Use this stop'),
+                          )
+                        : null,
+                  ),
+              if (isOrganiser)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: () async {
+                      final controller = TextEditingController();
+                      final label = await showDialog<String>(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          title: const Text('Add public pickup stop'),
+                          content: TextField(
+                            controller: controller,
+                            decoration: const InputDecoration(
+                              labelText: 'Public place name',
+                            ),
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(context),
+                              child: const Text('Cancel'),
+                            ),
+                            FilledButton(
+                              onPressed: () => Navigator.pop(
+                                context,
+                                controller.text.trim(),
+                              ),
+                              child: const Text('Add'),
+                            ),
+                          ],
+                        ),
+                      );
+                      controller.dispose();
+                      if (label == null || label.length < 3) return;
+                      final labels = [
+                        if (circle.pickupStops.isEmpty) circle.meetingPointArea,
+                        ...circle.pickupStops.map((stop) => stop.label),
+                        label,
+                      ];
+                      await ref
+                          .read(appControllerProvider.notifier)
+                          .replacePickupStops(
+                            circleId: circle.id,
+                            labels: labels,
+                          );
+                    },
+                    child: const Text('Add public pickup stop'),
+                  ),
+                ),
               if ((worksiteName.trim().isNotEmpty &&
                       worksiteName != 'Worksite') ||
                   circle.hasMappedPublicLandmark) ...[

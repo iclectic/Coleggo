@@ -484,6 +484,18 @@ abstract final class MockData {
       returnDepartureWindowEndMinutes: 15 * 60 + 30,
       arrivalTargetMinutes: 7 * 60,
       meetingPointArea: 'Solihull station entrance',
+      pickupStops: const [
+        CirclePickupStop(
+          id: 'stop-solihull-station',
+          sequence: 1,
+          label: 'Solihull station entrance',
+        ),
+        CirclePickupStop(
+          id: 'stop-solihull-library',
+          sequence: 2,
+          label: 'Solihull library forecourt',
+        ),
+      ],
       availableSeats: 1,
       rules: const [
         'Use public meeting points only.',
